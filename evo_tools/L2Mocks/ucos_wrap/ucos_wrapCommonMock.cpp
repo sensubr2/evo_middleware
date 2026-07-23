@@ -71,4 +71,22 @@ OS_STATUS OSSetTimeZone(const char *softLinkPath, const char *timeZone)
     return GetInstance<ucos_wrapCommonMock>().OSSetTimeZone(softLinkPath, timeZone);
 }
 
+/* Mock Function Implementation - OS Queue Posting Functions.
+ * OSQPostPayload is conditionally available because some builds map it to
+ * OSQPostPayload_dbg via a macro in ucos.h.
+ */
+#ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
+OS_STATUS OSQPostPayload(OS_EVENT *pevent, ULONG event, void *payload,
+                          USHORT payload_size)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPostPayload(pevent, event, payload, payload_size);
+}
+#endif
+
+OS_STATUS OSQPostPayload_dbg(OS_EVENT *pevent, ULONG event, void *payload,
+                              USHORT payload_size, const char *func, ULONG line)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPostPayload_dbg(pevent, event, payload, payload_size, func, line);
+}
+
 } /* extern "C" */

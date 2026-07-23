@@ -305,11 +305,6 @@ STATUS TimerSetTimerEx(ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
     return(GetInstance<Core_4_0CommonMock>().TimerSetTimerEx(timer_id, delay, pevent, dest_id, source_id, msg_ev));
 }
 
-int CA_DisableService(TAG connection)
-{
-    return(GetInstance<Core_4_0CommonMock>().CA_DisableService(connection));
-}
-
 STATUS CONTEXT_GetContextByXconnection(XCONNECTION xconn, CONTEXT **pcontext)
 {
     return(GetInstance<Core_4_0CommonMock>().CONTEXT_GetContextByXconnection(xconn, pcontext));
@@ -2518,11 +2513,6 @@ char* GetMHCoreApplicationRcsId()
     return (GetInstance<Core_4_0CommonMock>().GetMHCoreApplicationRcsId());
 }
 
-char* GetMHCoreCASMRcsId()
-{
-    return (GetInstance<Core_4_0CommonMock>().GetMHCoreCASMRcsId());
-}
-
 char* GetMHCoreAppEngineRcsId()
 {
     return (GetInstance<Core_4_0CommonMock>().GetMHCoreAppEngineRcsId());
@@ -2730,4 +2720,89 @@ void XAIT_storeXAITXml(UBYTE *file_data, ULONG file_length)
 {
     GetInstance<Core_4_0CommonMock>().XAIT_storeXAITXml(file_data, file_length);
 }
+
+/* CORE_ bridge functions for casm (ca_core.h) */
+int CORE_PostApplicationEvent(ULONG event, void *payload, int payload_length)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_PostApplicationEvent(event, payload, payload_length));
+}
+
+BOOLEAN CORE_IsFullScreenOSD(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_IsFullScreenOSD());
+}
+
+BOOLEAN CORE_IsInteractiveAppRunning(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_IsInteractiveAppRunning());
+}
+
+HANDLE CORE_MAlloc(ULONG num_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_MAlloc(num_bytes));
+}
+
+HANDLE CORE_MLock(const HANDLE handle)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_MLock(handle));
+}
+
+void CORE_MUnlock(const HANDLE handle)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_MUnlock(handle);
+}
+
+void CORE_MFree(const HANDLE handle)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_MFree(handle);
+}
+
+HANDLE CORE_SetAlarm(ULONG delay, void (*AlarmCallback)(HANDLE))
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_SetAlarm(delay, AlarmCallback));
+}
+
+void CORE_CancelAlarm(HANDLE handle)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_CancelAlarm(handle);
+}
+
+TAG CORE_DisplayBitmap(USHORT x, USHORT y, const UBYTE *bitmap)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_DisplayBitmap(x, y, bitmap));
+}
+
+void CORE_ClearBitmap(TAG tag)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_ClearBitmap(tag);
+}
+
+UBYTE CORE_GetFrameTime(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetFrameTime());
+}
+
+void CORE_GuiAddSimpleGraphicObjectToListFromParms(TAG *object, USHORT *parms,
+                                                    BOOLEAN fp_scroll,
+                                                    FP_ANIM_PROPS *fp_scroll_props)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_GuiAddSimpleGraphicObjectToListFromParms(
+        object, parms, fp_scroll, fp_scroll_props);
+}
+
+USHORT CORE_GuiDisplayGraphicObject(TAG go_tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GuiDisplayGraphicObject(go_tag));
+}
+
+USHORT CORE_GuiRemoveGraphicObject(TAG go_tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GuiRemoveGraphicObject(go_tag));
+}
+
+void *CORE_GuiGetGraphicObjectMemory(TAG go_tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GuiGetGraphicObjectMemory(go_tag));
+}
+
 }

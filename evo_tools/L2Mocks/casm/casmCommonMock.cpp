@@ -698,4 +698,16 @@ int iVG_GetCaProperties(unsigned long request_handle, int property_id, int *prop
     return (GetInstance<casmCommonMock>().iVG_GetCaProperties(request_handle, property_id, property_value_length, property_value));
 }
 
+/* Mock Function Implementation - CASM version */
+char * GetMHCoreCASMRcsId(void)
+{
+    return (GetInstance<casmCommonMock>().GetMHCoreCASMRcsId());
+}
+
+/* Mock Function Implementation - CA service control */
+int CA_DisableService(TAG connection)
+{
+    return (GetInstance<casmCommonMock>().CA_DisableService(connection));
+}
+
 }

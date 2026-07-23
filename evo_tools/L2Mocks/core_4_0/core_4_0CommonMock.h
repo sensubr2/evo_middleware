@@ -289,7 +289,6 @@ public:
     MOCK_METHOD(UBYTE, OSGetTaskID, (), ());
     MOCK_METHOD(STATUS, TimerSetTimerEx, (ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
                           UBYTE dest_id, UBYTE source_id, ULONG msg_ev ), ());
-    MOCK_METHOD(int, CA_DisableService, (TAG connection), ());
     MOCK_METHOD(STATUS, CONTEXT_GetContextByXconnection, (XCONNECTION xconn, CONTEXT **pcontext), ());
     MOCK_METHOD(BOOLEAN, IsModuleEnabled, (MODULE *module, CONTEXT *context), ());
     MOCK_METHOD(XCONNID, GetXconnIdForStreamFromVerticalDevice, (), ());
@@ -760,7 +759,6 @@ public:
     MOCK_METHOD(char*, GetMHCoreBrowserRcsId, (), ());
     MOCK_METHOD(char*, GetMHCoreAppmgrRcsId, (), ());
     MOCK_METHOD(char*, GetMHCoreApplicationRcsId, (), ());
-    MOCK_METHOD(char*, GetMHCoreCASMRcsId, (), ());
     MOCK_METHOD(char*, GetMHCoreAppEngineRcsId, (), ());
     MOCK_METHOD(char*, GetMHCoreRcsId, (), ());
     MOCK_METHOD(char*, GetReceiverSwVersion, (), ());
@@ -827,6 +825,25 @@ public:
     MOCK_METHOD(STATUS, APIOfsGetNoOfObjects, (UBYTE *ofs_url, UBYTE *obj_path, USHORT *no_of_objects), ());
     MOCK_METHOD(STATUS, CLIENT_GetTPListAppInfo, (void *app_info), ());
     MOCK_METHOD(void, XAIT_storeXAITXml, (UBYTE *file_data, ULONG file_length), ());
+
+    /* Mock APIs for CORE_ functions used by casm (ca_core.h) */
+    MOCK_METHOD(int, CORE_PostApplicationEvent, (ULONG event, void *payload, int payload_length), ());
+    MOCK_METHOD(BOOLEAN, CORE_IsFullScreenOSD, (), ());
+    MOCK_METHOD(BOOLEAN, CORE_IsInteractiveAppRunning, (), ());
+    MOCK_METHOD(HANDLE, CORE_MAlloc, (ULONG num_bytes), ());
+    MOCK_METHOD(HANDLE, CORE_MLock, (const HANDLE handle), ());
+    MOCK_METHOD(void, CORE_MUnlock, (const HANDLE handle), ());
+    MOCK_METHOD(void, CORE_MFree, (const HANDLE handle), ());
+    MOCK_METHOD(HANDLE, CORE_SetAlarm, (ULONG delay, void (*AlarmCallback)(HANDLE)), ());
+    MOCK_METHOD(void, CORE_CancelAlarm, (HANDLE handle), ());
+    MOCK_METHOD(TAG, CORE_DisplayBitmap, (USHORT x, USHORT y, const UBYTE *bitmap), ());
+    MOCK_METHOD(void, CORE_ClearBitmap, (TAG tag), ());
+    MOCK_METHOD(UBYTE, CORE_GetFrameTime, (), ());
+    MOCK_METHOD(void, CORE_GuiAddSimpleGraphicObjectToListFromParms,
+                (TAG *object, USHORT *parms, BOOLEAN fp_scroll, FP_ANIM_PROPS *fp_scroll_props), ());
+    MOCK_METHOD(USHORT, CORE_GuiDisplayGraphicObject, (TAG go_tag), ());
+    MOCK_METHOD(USHORT, CORE_GuiRemoveGraphicObject, (TAG go_tag), ());
+    MOCK_METHOD(void *, CORE_GuiGetGraphicObjectMemory, (TAG go_tag), ());
 
 };
 

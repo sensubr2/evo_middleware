@@ -230,6 +230,12 @@ public:
     
     /* Mock APIs for VGC CA Properties */
     MOCK_METHOD(int, iVG_GetCaProperties, (unsigned long request_handle, int property_id, int *property_value_length, unsigned char *property_value), ());
+
+    /* Mock APIs for CASM version */
+    MOCK_METHOD(char *, GetMHCoreCASMRcsId, (), ());
+
+    /* Mock APIs for CA service control */
+    MOCK_METHOD(int, CA_DisableService, (TAG connection), ());
     
 };
 #endif /* CASM_COMMON_MOCK_HEADER */

@@ -64,6 +64,15 @@ public:
     
     /* Mock API for timezone functions */
     MOCK_METHOD(OS_STATUS, OSSetTimeZone, (const char *softLinkPath, const char *timeZone), ());
+
+    /* When UCOS_WRAP_DBG_RESOURCE_SNAPSHOT is defined in ucos.h,
+     * OSQPostPayload macro-expands to OSQPostPayload_dbg. Keep the mock under
+     * #ifndef so gMock only sees the real OSQPostPayload symbol.
+     */
+    #ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
+    MOCK_METHOD(OS_STATUS, OSQPostPayload, (OS_EVENT *pevent, ULONG event, void *payload, USHORT payload_size), ());
+    #endif
+    MOCK_METHOD(OS_STATUS, OSQPostPayload_dbg, (OS_EVENT *pevent, ULONG event, void *payload, USHORT payload_size, const char *func, ULONG line), ());
 };
 
 #endif // UCOS_WRAP_MOCK_HEADER
