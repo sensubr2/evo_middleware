@@ -814,3 +814,96 @@ All tests follow L2 best practices with:
   - AppEngineFPMonitorMocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock)
   - Per-test EXPECT_CALL setup with exact Times() counts
   - AppEngine-internal functions (fpmonitor.c, appbase.c TIMERUTIL, dvbsim.c, storage.c, system.c) run as real code
+
+.. _csprofile_l2_testcases_summary:
+
+csprofileTest.cpp
+=================
+
+Overview
+--------
+
+This L2 test suite validates the AppEngine channel segmentation profile (csprofile)
+component integration. The tests target ``CSPROFILE_HandleStbAttributeUpdate`` and
+``CSPROFILE_GenerateProfileIdList`` APIs from ``csprofile.c``.
+
+These tests cover the code paths affected by EVOLUTION-393 bug fixes:
+
+- **Fix 1:** ``ParseProfiletAttributes()`` - ``pb_list_data`` overflow prevention
+  (``BITNUMBERAND``/``BITNUMBEROR`` count bounds check)
+- **Fix 2:** ``CSPROFILE_HandleStbAttributeUpdate()`` - full 8-byte zip code comparison
+  using ``MAX_ZIPCODE_STRING_LENGTH`` instead of skipping first 2 bytes
+- **Fix 3:** ``CompareAttributes()`` - ``CASERVICE_ID_AND`` while-loop break when
+  ``output_data_size == 0``
+
+AppEngine-internal functions (``ENGAPIVideoguardGetCardStatus``, ``TIMEUTIL_*``,
+``APPBASE_Malloc``, etc.) compile and run as real code via ``src.mk``. Only external
+component dependencies (``Core_4_0``, ``storage_util``, ``client_cfg``) are mocked.
+
+Test Environment Notes
+----------------------
+
+- ``ENGAPIVideoguardGetCardStatus``: Returns ``CA_CARD_REMOVED`` (0) in the L2
+  environment because the static card-status variable is zero-initialised.
+- ``CSUTIL_GetProfileFileData``: Returns error/no-data because no profile file
+  exists in the L2 test environment.
+- ``STORAGE_API_PutChannelSegmentationInfo``: Must NOT be called when the card is
+  not ready or when profile parsing fails.
+
+Test Cases
+----------
+
+.. list-table::
+   :widths: 5 45 35 15
+   :header-rows: 1
+
+   * - S.No.
+     - Test Case ID
+     - Test Description
+     - Expected Result
+
+   * - 1
+     - positive_CSPROFILE_HandleStbAttributeUpdate_CardNotReady
+     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with ZIP_CODE,
+       BOUQUET_ID, and BITNUMBEROR attributes when card status is CA_CARD_REMOVED
+       (default L2 state). Verifies no storage API is called, validating the
+       early-exit card-not-ready guard is effective for all impacted attribute types.
+     - Returns without crash; STORAGE_API_Get/PutChannelSegmentationInfo not called
+
+   * - 2
+     - negative_CSPROFILE_GenerateProfileIdList_ProfileFileNotAvailable
+     - Negative test: Calls CSPROFILE_GenerateProfileIdList when no profile file
+       is available in the L2 environment (CSUTIL_GetProfileFileData fails).
+       Verifies graceful error handling path; no storage NVRAM access triggered.
+     - Returns without crash; STORAGE_API_GetChannelSegmentationInfo not called
+
+   * - 3
+     - positive_CSPROFILE_HandleStbAttributeUpdate_AllImpactedAttributesCardNotReady
+     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with all three
+       attribute types directly impacted by EVOLUTION-393 fixes (ZIP_CODE,
+       BITNUMBEROR, CASERVICE_ID) when card is not ready. Validates that the
+       card-not-ready guard prevents storage writes for all fixed code paths.
+     - STORAGE_API_PutChannelSegmentationInfo never called; no crash
+
+Summary
+=======
+
+Total csprofile L2 Test Cases: **3**
+
+Test Breakdown:
+  - CSPROFILE_HandleStbAttributeUpdate tests: **2** (2 positive)
+  - CSPROFILE_GenerateProfileIdList tests: **1** (1 negative)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative prefix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - Real AppEngine source compilation via src.mk
+
+**Integration Paths Tested:**
+  - CSPROFILE_HandleStbAttributeUpdate → ENGAPIVideoguardGetCardStatus (real) → CA_CARD_REMOVED → early exit (no STORAGE_API call)
+  - CSPROFILE_GenerateProfileIdList → CSUTIL_GetProfileFileData (real) → file read failure → ParseProfileFile error path → no STORAGE_API call
+
+**Mock Infrastructure:**
+  - AppEngineCsProfileL2Mocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)
+  - Per-test EXPECT_CALL setup with exact Times() counts (Times(0) to assert no spurious calls)
+  - AppEngine-internal functions (csprofile.c, videoguard.c, appbase.c) run as real code

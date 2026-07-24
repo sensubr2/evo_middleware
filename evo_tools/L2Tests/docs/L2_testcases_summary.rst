@@ -19,8 +19,8 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 60
-     - 60
+     - 63
+     - 63
      - 0
      - 100%
      - 🟢 PASS
@@ -37,8 +37,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **102**
-     - **102**
+     - **119**
+     - **119**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -82,8 +82,11 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - mhcclientTest.cpp
      - 4
      - This L2 test suite validates the AppEngine MHC client component integration for MHCCLIENT_EventHandler(). Tests cover: NULL payload handling (ERROR, no API calls), valid payload with Get success (full Get/Put/Reset path with real UTC time, OK), Get failure path (Put and ResetSettings NOT called, ERROR), and unknown event handling (ERROR). STORAGE_API_* functions are mocked; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code.
+   * - csprofileTest.cpp
+     - 3
+     - This L2 test suite validates the AppEngine channel segmentation profile component integration. Tests cover CSPROFILE_HandleStbAttributeUpdate (card-not-ready early exit for ZIP_CODE, BOUQUET_ID, and BITNUMBEROR attributes) and CSPROFILE_GenerateProfileIdList (graceful handling when profile file is not available in the L2 environment). AppEngine-internal functions (ENGAPIVideoguardGetCardStatus, TIMEUTIL_*, APPBASE_*) run as real compiled code; storage_util external interfaces are mocked with exact Times() counts.
 
-**Total AppEngine Component Test Cases: 60**
+**Total AppEngine Component Test Cases: 63**
 
 **Detailed Documentation:**
 

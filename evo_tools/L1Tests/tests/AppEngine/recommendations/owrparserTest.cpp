@@ -26,9 +26,9 @@
 
 #include "owrparserMock.h" // For AppEngine_OwrParserMock and C function prototypes
 #include "csprofileMock.h"      // For AppEngine_csprofileMock
-#include "periodicrebootMock.h" // For AppEngine_periodicRebootMock
 #include "commercialiconMock.h" // For AppEngine_commercialiconMock
 #include "dvbsimMock.h"         // For AppEngine_dvbsimMock
+#include "ciscosafecMock.h"     // For ciscosafecMock
 
 
 namespace {
@@ -37,7 +37,8 @@ class AppEngineOwrParserMocks
     : public ::testing::NiceMock<AppEngine_OwrParserMock>,
       public ::testing::NiceMock<AppEngine_commercialiconMock>,
       public ::testing::NiceMock<AppEngine_dvbsimMock>,
-      public ::testing::NiceMock<AppEngine_csprofileMock>
+      public ::testing::NiceMock<AppEngine_csprofileMock>,
+      public ::testing::NiceMock<ciscosafecMock>
 {
 public:
     AppEngineOwrParserMocks() {}

@@ -342,12 +342,10 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
             case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
                 if (OK == ENGAPIVideoguardGetZipCode(zip_code))
                 {
-                    /*Ignore first two bytes of zip code, as we should not consider 
-                    first two char which represents state like KA560061 */
-                    if(memcmp(&zip_code[2],&f_attribute_info.zip_code,MAX_ZIPCODE_LENGTH) != 0)
+                    if(memcmp(zip_code, f_attribute_info.zip_code, MAX_ZIPCODE_STRING_LENGTH) != 0)
                     {
-                        memcpy_s(&f_attribute_info.zip_code, (rsize_t)MAX_ZIPCODE_LENGTH, &zip_code[2],
-                                (rsize_t)MAX_ZIPCODE_LENGTH);
+                        memcpy_s(f_attribute_info.zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH,
+                                zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH);
                         update_flag = TRUE;
                     }
                 }
@@ -823,7 +821,7 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     else 
                     {
                         /*Previous BitNumberAND was matched so no need to compare further BitNumberAND 
-                        BitNumberAND – a double array of lists of absolute personal bits (0-1024), 
+                        BitNumberAND ï¿½ a double array of lists of absolute personal bits (0-1024), 
                         values within each list are AND-ed, while the lists themselves are OR-ed. */
                     }
                     EPGE_DBG(("CompareAttributes :personal bit profile_attribute = %d, matched = %d, bit_number_and_matched = %d",
@@ -863,14 +861,20 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                                 {
                                     status = ENGAPIVideoguardGetOPPVTable(slot, output_data, &output_data_size);
 
-                                    if (status != OK) 
+                                    /*Error or output_data_size zero: No data returned, stop reading.*/
+                                    if ((status != OK) || (output_data_size == 0))
                                     {
-                                        break; /*Reading all oppv slots are done.*/
+                                        break;
                                     }
 
                                     /*read byte from index 4 to index 5 to get 2 byte ca service id from output_data*/
                                     ca_service_id = READ_2_BYTES(output_data, 4);
                                     EPGE_DBG(("CompareAttributes: ENGAPIVideoguardGetOPPVTable ca_service_id = 0x%x",ca_service_id));
+                                    if (ca_service_id == 0)
+                                    {
+                                        EPGE_DBG(("CompareAttributes End of OPPV slot"));
+                                        break; /*No ca service id returned, stop reading. End of OPPV slot*/
+                                    }
                                     /*compare only uppser 2 bytes of ca_service_id with  attribute ca service id*/
                                     if (ca_service_id == attribute->ca_service_ids[loop_cnt].ca_service_id)
                                     {
@@ -925,13 +929,19 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                                 {
                                     status = ENGAPIVideoguardGetOPPVTable(slot, output_data, &output_data_size);
 
-                                    if (status != OK) 
+                                    /*Error or output_data_size zero: No data returned, stop reading.*/
+                                    if ((status != OK) || (output_data_size == 0))
                                     {
-                                        break; /*Reading all oppv slots are done.*/
+                                        break;
                                     }
 
-                                    /*read byte from index 2 to index 5 to get 4 byte ca service id from output_data*/
+                                    /*read byte from index 4 to index 5 to get 2 byte ca service id from output_data*/
                                     ca_service_id = READ_2_BYTES(output_data, 4);
+                                    if (ca_service_id == 0)
+                                    {
+                                        EPGE_DBG(("CompareAttributes End of OPPV slot"));
+                                        break; /*No ca service id returned, stop reading. End of OPPV slot*/
+                                    }
                                     EPGE_DBG(("CompareAttributes: ENGAPIVideoguardGetOPPVTable ca_service_id = 0x%x",ca_service_id));
                                     /*compare only uppser 2 bytes of ca_service_id with  attribute ca service id*/
                                     if (ca_service_id == (ULONG)attribute->ca_service_id_and[loop_cnt].ca_service_id)
@@ -1310,6 +1320,15 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
             {
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 attribute_type = profile_binary_data[local_offset - 1]; /* get attribute_type, local_offset was incread in switch */
+
+                if (bit_number_attribute_cnt >= MAX_NUM_BIT_ATTRIBUTES)
+                {
+                    EPGE_DBG(("ParseProfiletAttributes: pb_list_data overflow, max = %d",
+                        MAX_NUM_BIT_ATTRIBUTES));
+                    status = NOT_OK;
+                    break;
+                }
+
                 num_item = profile_binary_data[local_offset]; 
                 local_offset++;
                 EPGE_DBG(("ParseProfiletAttributes: attribute_type = %d, num_item = %d, num_personal_bit_data = %d",

@@ -82,7 +82,8 @@ cmake_minimum_required(VERSION 3.8)
         pmmTest.cpp
         autostandbyTest.cpp
         diagnosticsTest.cpp
-        mhcclientTest.cpp)
+        mhcclientTest.cpp
+        csprofileTest.cpp)
 
     include(src.mk)
 	

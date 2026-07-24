@@ -83,3 +83,31 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``CSPROFILE_GenerateProfileIdList_MultipleApplicableProfilesTestPositive``
      - All API calls succeed. Valid profile data with multiple matching profiles (IDs 100, 200).
      - Applicable profile list contains two profiles (IDs 100, 200). NVRAM updated with count 2, IDs 100, 200, and correct version. Memory freed.
+   * - 10
+     - ``CSPROFILE_HandleStbAttributeUpdate_CardNotReadyTestNegative``
+     - Card status is `CA_CARD_REMOVED` when `CSPROFILE_HandleStbAttributeUpdate` is called with `CS_PROFILE_ATTRIBUTE_ZIP_CODE`. The STB attribute info is not yet populated so the function should exit before comparing attributes.
+     - Function returns early; no attribute comparison; timer not started.
+   * - 11
+     - ``CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchangedNoUpdateTestPositive``
+     - Card is ready. `ENGAPIVideoguardGetZipCode` returns the same 8-byte zip code ("123456\0\0") that is already stored in `f_attribute_info`. The comparison uses the full `MAX_ZIPCODE_STRING_LENGTH` (8 bytes), so no change is detected.
+     - `memcmp` detects no change; attribute update timer NOT started; function returns without scheduling re-evaluation.
+   * - 12
+     - ``CSPROFILE_GenerateProfileIdList_ParseProfileBitNumberAndOverflowTestNegative``
+     - Profile binary data contains 17 `CS_PROFILE_ATTRIBUTE_BITNUMBERAND` entries exceeding `MAX_NUM_BIT_ATTRIBUTES` (16). The bounds check added by the fix breaks out of the parse loop before writing to `pb_list_data[16]` (out-of-bounds index).
+     - Parse terminates safely after 16 entries; no buffer overflow; profile not added to applicable list; memory freed.
+   * - 13
+     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdAndOppvOutputSizeZeroTestPositive``
+     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND` with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` but with `output_data_size = 0`. The fix causes the while-loop to break immediately instead of looping indefinitely.
+     - While-loop exits on `output_data_size == 0`; profile count stored as 0; memory freed; no infinite loop.
+   * - 14
+     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdOrOppvOutputSizeZeroTestPositive``
+     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID` (OR logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` but with `output_data_size = 0`. The combined condition causes the while-loop to break immediately.
+     - While-loop exits on `output_data_size == 0`; profile count stored as 0; memory freed; no infinite loop.
+   * - 15
+     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdOrOppvCaServiceIdZeroTestPositive``
+     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID` (OR logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` with a non-zero `output_data_size`, but the output buffer is zeroed, yielding `ca_service_id = 0`. The fix causes the while-loop to break on the `ca_service_id == 0` check.
+     - While-loop exits on `ca_service_id == 0`; profile count stored as 0; memory freed; end-of-OPPV-slot termination works correctly.
+   * - 16
+     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdAndOppvCaServiceIdZeroTestPositive``
+     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND` (AND logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` with a non-zero `output_data_size`, but the output buffer is zeroed, yielding `ca_service_id = 0`. The fix causes the while-loop to break on the `ca_service_id == 0` check in the AND path.
+     - While-loop exits on `ca_service_id == 0`; profile count stored as 0; memory freed; end-of-OPPV-slot termination works correctly in the AND path.

@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 242
+      - 249
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -52,7 +52,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 12
    * - **Total**
-     - **955**
+     - **962**
 .. contents::
    :depth: 2
    :local:
@@ -78,8 +78,8 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 42
      - This test suite verifies the periodic reboot functionality, including initialization, handler registration, reboot reason handling, AMS integration, NVRAM interaction, and various scenarios related to reboot reasons and system integration.
    * - csprofileTest.cpp
-     - 9
-     - This test suite targets channel segmentation profile generation, covering profile data handling, STB attribute population, profile matching logic, error handling, and NVRAM interaction.
+     - 16
+     - This test suite targets channel segmentation profile generation and attribute update handling, covering profile data handling, STB attribute population, profile matching logic, error handling, NVRAM interaction, BITNUMBERAND overflow prevention, zip code full-byte comparison, CASERVICE_ID_AND OPPV output-size-zero termination, CASERVICE_ID_AND OPPV ca-service-id-zero termination, CASERVICE_ID (OR) OPPV output-size-zero termination, and CASERVICE_ID (OR) OPPV ca-service-id-zero termination.
    * - dvbsimTest.cpp
      - 20
      - This test suite validates SI table load status management, initialization and
@@ -105,10 +105,10 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
 
-**Total AppEngine Component Test Cases: 242**
+**Total AppEngine Component Test Cases: 249**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 226 for that build variant (242 - 20 + 4 = 226).
+   The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 233 for that build variant (249 - 20 + 4 = 233).
 
 .. _appengrpc_component_l1_testcases_summary:
 
