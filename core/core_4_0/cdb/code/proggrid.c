@@ -146,7 +146,7 @@
             (PTE << CDB_PG_END_TIME_SHIFT) & CDB_PG_TIME_MASK,\
             limit);
 #endif
-
+
 typedef enum cdb_series_search_type
 {
     CDB_SERIES_SEARCH_TYPE_IMMEDIATE,
@@ -817,6 +817,10 @@ static int CDB_PG_GetSearchResultsCB(void *pArg, int argc, char **strVal, int *s
     UBYTE temp_evt_name[CDB_MAX_EVENT_NAME_LENGTH];
     SERVICE_REF serv_ref;
     ULONG end_time;
+    ULONG overflow = 0;
+    USHORT days_back = 0;
+    ULONG start_offset = 0;
+
 #if defined(SERIES_LINK)
     UBYTE *temp_buffer = NULL;
     USHORT bytes_processed;
@@ -875,8 +879,25 @@ static int CDB_PG_GetSearchResultsCB(void *pArg, int argc, char **strVal, int *s
     }
     else
     {
-        /*Crossover event*/
-        srf->event_start_time = END_OF_DAY - ((srf->event_duration - end_time) % END_OF_DAY);
+        /* Crossover event: event started on an earlier day and ends on the current day */
+        overflow   = srf->event_duration - end_time;
+        days_back = (USHORT)((overflow + END_OF_DAY - 1U) / END_OF_DAY);
+        start_offset = overflow % END_OF_DAY;
+
+        /* When overflow is an exact multiple of END_OF_DAY the start time is midnight (0),
+           not END_OF_DAY, which the original modulo expression would incorrectly return. */
+        srf->event_start_time = (start_offset == 0U) ? 0U : (END_OF_DAY - start_offset);
+
+        /* Decrement start day by the actual number of days crossed over,
+           guarding against USHORT underflow if event_start_day is 0. */
+        if (srf->event_start_day >= days_back)
+        {
+            srf->event_start_day = srf->event_start_day - days_back;
+        }
+        else
+        {
+            srf->event_start_day = 0;
+        }
     }
 
 #if defined(CDB_ENABLE_ROW_PRINTS)
