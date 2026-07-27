@@ -574,22 +574,25 @@ The test cases validate the integration paths within the AppEngine FP Monitor (F
 
 The test cases cover:
 
-- Event-based API (FPMONITOR_HandleEvent) with all event types (NIT_RECEIVED, OVERT_FP_RECEIVED, STANDBY, SIGNAL_STATUS, CA_PROBLEM)
+- Event-based API (FPMONITOR_HandleEvent) with all event types (NIT_RECEIVED, OVERT_FP_RECEIVED, STANDBY, SIGNAL_STATUS, CA_PROBLEM, PMT_UPDATE)
 - MTR and TT timer start/stop/restart management (FPMONITOR_StartTimer/StopTimer/RestartTimer)
+- Timer callback flow testing (MTR timer callback, TT timer callback, complete sanction flow)
 - Sanction OSD handler registration (ENGAPIRegisterFPMonitorSanctionOSDHandler)
 - FP monitor state clearing (ENGAPIFPMonitorClearSanctionState)
 - Event payload validation and error handling
+- Edge cases including zero threshold time and timer state transitions
 
 Test Suite Overview
 ===================
 
 The test suite for ``fpmonitorTest.cpp`` verifies the AppEngine FP Monitor component integration paths through real component code from ``fpmonitor.c`` and ``appbase.c`` (TIMERUTIL). External dependencies (Core_4_0, Client_Cfg, storage_util) are mocked.
 
-- **Positive Testing (20 tests):** Timer operations, NIT bootup/runtime restart, OVERT_FP timer restart, STANDBY enter/exit, signal lost/restored, CA problem handling, CA CLEAR unconditional start, handler registration, sanction clearing
-- **Negative Testing (14 tests):** Monitoring disabled paths, NULL payload errors, invalid event types, edge cases for standby/signal/CA events, NIT parsing failures
-- **Component Integration:** FPMONITOR_HandleEvent → event dispatcher → HandleNewNitReceived/HandleOvertFPReceived/HandleStandbyMode/HandleSignalLockStatus/HandleCAViewingProblem
-- **Event-Based Architecture:** All operations driven through FPMONITOR_HandleEvent with FP_MONITOR_EVENT_PAYLOAD union; event types: NIT_RECEIVED, OVERT_FP_RECEIVED, STANDBY, SIGNAL_STATUS, CA_PROBLEM, NONE, MAX
+- **Positive Testing (24 tests):** Timer operations, NIT bootup/runtime restart, OVERT_FP timer restart, STANDBY enter/exit, signal lost/restored, CA problem handling, CA CLEAR unconditional start, handler registration, sanction clearing, timer callback flows, complete sanction flow, PMT_UPDATE handling
+- **Negative Testing (16 tests):** Monitoring disabled paths, NULL payload errors, invalid event types, edge cases for standby/signal/CA/overt FP events, NIT parsing failures, zero threshold time edge case
+- **Component Integration:** FPMONITOR_HandleEvent → event dispatcher → HandleNewNitReceived/HandleOvertFPReceived/HandleStandbyMode/HandleSignalLockStatus/HandleCAViewingProblem/HandleNewPMTUpdate
+- **Event-Based Architecture:** All operations driven through FPMONITOR_HandleEvent with FP_MONITOR_EVENT_PAYLOAD union; event types: NIT_RECEIVED, OVERT_FP_RECEIVED, STANDBY, SIGNAL_STATUS, CA_PROBLEM, PMT_UPDATE, NONE, MAX
 - **Timer Architecture:** TIMERUTIL_StartTimer/StopTimer (real appbase.c code) → APISetTimerCallback/APIClearTimerCallback (mocked)
+- **Timer Callback Testing:** Direct invocation of real timer callbacks (FPMonitorMTRTimerCallback, FPMonitorThresholdTimerCallback) to validate MTR→TT→Sanction flow
 
 Test Case Details
 =================
@@ -659,86 +662,91 @@ Test Case Details
     - Returns OK; no operations
 
   * - 12
+    - FPMONITOR_HandleEvent_OvertFPTimerStopped_NoOpTestNegative
+    - Negative test: OVERT_FP_RECEIVED with monitoring enabled but timer in stopped state (e.g., STOPPED_FOR_SIGNAL_LOSS). OVERT_FP only restarts already-running timers per design. Tests defensive code path when state is not MTR_TIMER_RUNNING or THRESHOLD_TIMER_RUNNING.
+    - Returns OK; no timer restart
+
+  * - 13
     - FPMONITOR_HandleEvent_StandbyEnter_StopsTimerTestPositive
     - Positive test: STANDBY event with STANDBY_MODE. Timer stopped.
     - Returns OK; timer cleared
 
-  * - 13
+  * - 14
     - FPMONITOR_HandleEvent_StandbyNullPayload_ReturnsErrorTestNegative
     - Negative test: STANDBY event with NULL payload. Parameter validation.
     - Returns ERROR
 
-  * - 14
+  * - 15
     - FPMONITOR_HandleEvent_StandbyExit_HandledTestPositive
     - Positive test: STANDBY event with NORMAL_MODE. Logged; PMT_UPDATE handles restart.
     - Returns OK
 
-  * - 15
+  * - 16
     - FPMONITOR_HandleEvent_SignalLost_StopsTimerTestPositive
     - Positive test: SIGNAL_STATUS event with TUNING_STATUS_NOT_LOCKED. Timer stopped.
     - Returns OK; timer cleared
 
-  * - 16
+  * - 17
     - FPMONITOR_HandleEvent_SignalStatusNullPayload_ReturnsErrorTestNegative
     - Negative test: SIGNAL_STATUS event with NULL payload. Parameter validation.
     - Returns ERROR
 
-  * - 17
+  * - 18
     - FPMONITOR_HandleEvent_CAProblemCardNotInserted_StopsTimerTestPositive
     - Positive test: CA_PROBLEM event with APP_CA_MSG_INSERT_CARD. Timer stopped (exempt CA problem).
     - Returns OK; timer cleared
 
-  * - 18
+  * - 19
     - FPMONITOR_HandleEvent_CAProblemClearMessage_StartsTimerTestPositive
     - Positive test: CA_PROBLEM CLEAR message after INSERT_CARD. Timer started unconditionally.
     - Returns OK; timer started
 
-  * - 19
+  * - 20
     - FPMONITOR_HandleEvent_CAProblemNullPayload_ReturnsErrorTestNegative
     - Negative test: CA_PROBLEM event with NULL payload. Parameter validation.
     - Returns ERROR
 
-  * - 20
+  * - 21
     - FPMONITOR_HandleEvent_CAProblemMonitoringDisabled_NoOpTestNegative
     - Negative test: CA_PROBLEM with monitoring disabled. No-op.
     - Returns OK; no operations
 
-  * - 21
+  * - 22
     - FPMONITOR_HandleEvent_CAProblemMultipleTypes_HandlesAllTestPositive
     - Positive test: Multiple exempt CA message types (INSERT_CARD, CARD_INVALID, SERVICE_BLOCKED, etc.). All handled.
     - Returns OK for all
 
-  * - 22
+  * - 23
     - ENGAPIRegisterFPMonitorSanctionOSDHandler_ValidCallback_SucceedsTestPositive
     - Positive test: Register non-NULL sanction OSD handler.
     - void; no crash
 
-  * - 23
+  * - 24
     - ENGAPIRegisterFPMonitorSanctionOSDHandler_NullCallback_AcceptedTestNegative
     - Negative test: Register NULL handler (caller responsibility).
     - void; no crash
 
-  * - 24
+  * - 25
     - ENGAPIFPMonitorClearSanctionState_MonitoringEnabled_RestartsTimerTestPositive
     - Positive test: Monitoring enabled. ENGAPIFPMonitorClearSanctionState restarts timer.
     - void; timer restarted
 
-  * - 25
+  * - 26
     - ENGAPIFPMonitorClearSanctionState_MonitoringDisabled_NoOpTestNegative
     - Negative test: Monitoring disabled. ENGAPIFPMonitorClearSanctionState no-op.
     - void; no timer start
 
-  * - 26
+  * - 27
     - FPMONITOR_HandleEvent_EventNone_ReturnsErrorTestNegative
     - Negative test: FP_MONITOR_EVENT_NONE event. Invalid event type.
     - Returns ERROR
 
-  * - 27
+  * - 28
     - FPMONITOR_HandleEvent_InvalidEventType_ReturnsErrorTestNegative
     - Negative test: Event type beyond FP_MONITOR_EVENT_MAX. Invalid.
     - Returns ERROR
 
-  * - 28
+  * - 29
     - FPMONITOR_HandleEvent_NITReceivedNegativeScenarios_HandledCorrectlyTestNegative
     - Negative test: NIT_RECEIVED scenarios - STANDBY_MODE no timer, disabled monitoring, parsing failure, runtime disabled.
     - Varies per scenario
@@ -773,25 +781,52 @@ Test Case Details
     - Negative test: NULL payload for events requiring payload (STANDBY, SIGNAL_STATUS, CA_PROBLEM).
     - Returns ERROR
 
+  * - 36
+    - FPMONITOR_HandleEvent_PMTUpdateMonitoringDisabled_NoOpTestNegative
+    - Negative test: FP_MONITOR_EVENT_PMT_UPDATE with monitoring disabled. Returns OK without any timer operations.
+    - Returns OK; no timer operations
+
+  * - 37
+    - FPMonitorMTRTimerCallback_Invoked_StartsTTTimerTestPositive
+    - Positive test: MTR timer callback invocation starts Threshold Timer (TT). Tests complete timer transition: MTR expires → TT starts. Simulates timer expiry by invoking real callback via timer_proc. APIMalloc does real malloc() to capture timer node pointer.
+    - TT timer started via APISetTimerCallback
+
+  * - 38
+    - FPMonitorTTTimerCallback_Invoked_InvokesSanctionHandlerTestPositive
+    - Positive test: Complete sanction flow - MTR expires → TT starts → TT expires → NotifySanctionEvent invokes registered sanction OSD handler. Tests full timer cascade to sanction notification via real callbacks with real malloc() for timer nodes.
+    - Sanction handler invoked with auto_tune_time parameter
+
+  * - 39
+    - CompleteSanctionFlow_MTRToTTToNotification_SuccessTestPositive
+    - Positive test: End-to-end sanction flow validation. Enable monitoring → Start MTR → MTR expires → TT starts → TT expires → Sanction notification. Validates complete timer cascade and state transitions through all phases.
+    - Sanction state reached after TT expiry
+
+  * - 40
+    - FPMonitorMTRCallback_ZeroThresholdTime_AppliesSanctionImmediatelyTestNegative
+    - Negative test: Edge case with threshold_time=0 in NIT configuration. MTR callback does NOT start TT timer but applies sanction immediately via NotifySanctionEvent. Tests TT timer bypass scenario.
+    - No TT timer started; sanction applied immediately
+
 Summary
 =======
 
-Total fpmonitor Test Cases: **34**
+Total fpmonitor Test Cases: **40**
 
 Test Breakdown:
   - FPMONITOR_StartTimer tests: **2** (1 positive, 1 negative)
   - FPMONITOR_StopTimer tests: **2** (1 positive, 1 negative)
   - FPMONITOR_RestartTimer tests: **2** (1 positive, 1 negative)
   - FP_MONITOR_EVENT_NIT_RECEIVED tests: **3** (1 positive, 2 negative)
-  - FP_MONITOR_EVENT_OVERT_FP_RECEIVED tests: **2** (1 positive, 1 negative)
+  - FP_MONITOR_EVENT_OVERT_FP_RECEIVED tests: **3** (1 positive, 2 negative)
   - FP_MONITOR_EVENT_STANDBY tests: **3** (2 positive, 1 negative)
   - FP_MONITOR_EVENT_SIGNAL_STATUS tests: **3** (1 positive, 2 negative)
   - FP_MONITOR_EVENT_CA_PROBLEM tests: **5** (2 positive, 3 negative)
+  - FP_MONITOR_EVENT_PMT_UPDATE tests: **1** (1 negative)
   - ENGAPIRegisterFPMonitorSanctionOSDHandler tests: **2** (1 positive, 1 negative)
   - ENGAPIFPMonitorClearSanctionState tests: **2** (1 positive, 1 negative)
   - Event validation tests: **2** (2 negative)
   - Comprehensive negative scenarios: **4** (4 negative)
   - Additional CA/Signal tests: **2** (1 positive, 1 negative)
+  - Timer callback flow tests: **4** (3 positive, 1 negative)
 
 All tests follow L2 best practices with:
   - TestPositive/TestNegative suffix naming convention
@@ -799,6 +834,7 @@ All tests follow L2 best practices with:
   - EXPECT_EQ assertions with specific expected values
   - ON_CALL in SetUp for defaults (APIMalloc, APIFree, APIGetSTBOperatingMode, APISetTimerCallback, APIClearTimerCallback)
   - VerifyAndClearExpectations to avoid TearDown() interference
+  - Direct timer callback invocation for MTR→TT→Sanction flow validation
 
 **Integration Paths Tested:**
   - FPMONITOR_HandleEvent(NIT_RECEIVED) → HandleNewNitReceived → ParseFPMonitorNitLinkageDescriptor → ENGAPIDvbSimGetLinkageService (real) → CLIENT_GetLinkageTypePerFeature/STORAGE_API_GetGeneralSettings/CLIENT_GetPrimaryBroadcasterNetworkId/APIGetNITLinkageDescriptor (mocked) → Bootup check (ENGAPISystemGetSTBOpertingMode real → APIGetSTBOperatingMode mocked) / Runtime check (timer state) → FPMONITOR_StartTimer or RestartTimer
@@ -806,104 +842,16 @@ All tests follow L2 best practices with:
   - FPMONITOR_HandleEvent(STANDBY) → HandleStandbyMode → STANDBY_MODE: FPMONITOR_StopTimer / NORMAL_MODE: logged
   - FPMONITOR_HandleEvent(SIGNAL_STATUS) → HandleSignalLockStatus → TUNING_STATUS_NOT_LOCKED: FPMONITOR_StopTimer / TUNING_STATUS_LOCKED: logged (PMT_UPDATE handles restart)
   - FPMONITOR_HandleEvent(CA_PROBLEM) → HandleCAViewingProblem → IsExemptCAViewingProblem (real) → exempt: FPMONITOR_StopTimer / CLEAR: FPMONITOR_StartTimer unconditionally
+  - FPMONITOR_HandleEvent(PMT_UPDATE) → HandleNewPMTUpdate → STREAMSTATE_GetCurrentDecoderServiceLocator (real) → IsHomeNetworkService (real) → VIDEOGUARD_IsCurrentServiceScrambled (real) → Third-party/FTA: FPMONITOR_StopTimer / Home network + Scrambled: FPMONITOR_StartTimer
   - FPMONITOR_StartTimer → TIMERUTIL_StartTimer (real appbase.c) → APIMalloc (mocked) → APISetTimerCallback (mocked)
   - FPMONITOR_StopTimer → TIMERUTIL_StopTimer (real) → APIClearTimerCallback (mocked) → APIFree (mocked)
   - FPMONITOR_RestartTimer → StopTimer → StartTimer chain
+  - MTR Timer Callback Flow: FPMonitorMTRTimerCallback (real, invoked via timer_proc) → CalculateThresholdTimerDelay (real) → TIMERUTIL_StartTimer (TT timer, real) → APISetTimerCallback (mocked)
+  - TT Timer Callback Flow: FPMonitorThresholdTimerCallback (real, invoked via timer_proc) → NotifySanctionEvent (real) → ENGAPIAppBaseGetCurrentUTCTimeAsLong (real) → f_sanction_handler callback (registered)
+  - Complete Sanction Flow: NIT_RECEIVED → FPMONITOR_StartTimer → MTR timer_proc → TT timer_proc → NotifySanctionEvent → Sanction applied
 
 **Mock Infrastructure:**
   - AppEngineFPMonitorMocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock)
   - Per-test EXPECT_CALL setup with exact Times() counts
   - AppEngine-internal functions (fpmonitor.c, appbase.c TIMERUTIL, dvbsim.c, storage.c, system.c) run as real code
-
-.. _csprofile_l2_testcases_summary:
-
-csprofileTest.cpp
-=================
-
-Overview
---------
-
-This L2 test suite validates the AppEngine channel segmentation profile (csprofile)
-component integration. The tests target ``CSPROFILE_HandleStbAttributeUpdate`` and
-``CSPROFILE_GenerateProfileIdList`` APIs from ``csprofile.c``.
-
-These tests cover the code paths affected by EVOLUTION-393 bug fixes:
-
-- **Fix 1:** ``ParseProfiletAttributes()`` - ``pb_list_data`` overflow prevention
-  (``BITNUMBERAND``/``BITNUMBEROR`` count bounds check)
-- **Fix 2:** ``CSPROFILE_HandleStbAttributeUpdate()`` - full 8-byte zip code comparison
-  using ``MAX_ZIPCODE_STRING_LENGTH`` instead of skipping first 2 bytes
-- **Fix 3:** ``CompareAttributes()`` - ``CASERVICE_ID_AND`` while-loop break when
-  ``output_data_size == 0``
-
-AppEngine-internal functions (``ENGAPIVideoguardGetCardStatus``, ``TIMEUTIL_*``,
-``APPBASE_Malloc``, etc.) compile and run as real code via ``src.mk``. Only external
-component dependencies (``Core_4_0``, ``storage_util``, ``client_cfg``) are mocked.
-
-Test Environment Notes
-----------------------
-
-- ``ENGAPIVideoguardGetCardStatus``: Returns ``CA_CARD_REMOVED`` (0) in the L2
-  environment because the static card-status variable is zero-initialised.
-- ``CSUTIL_GetProfileFileData``: Returns error/no-data because no profile file
-  exists in the L2 test environment.
-- ``STORAGE_API_PutChannelSegmentationInfo``: Must NOT be called when the card is
-  not ready or when profile parsing fails.
-
-Test Cases
-----------
-
-.. list-table::
-   :widths: 5 45 35 15
-   :header-rows: 1
-
-   * - S.No.
-     - Test Case ID
-     - Test Description
-     - Expected Result
-
-   * - 1
-     - positive_CSPROFILE_HandleStbAttributeUpdate_CardNotReady
-     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with ZIP_CODE,
-       BOUQUET_ID, and BITNUMBEROR attributes when card status is CA_CARD_REMOVED
-       (default L2 state). Verifies no storage API is called, validating the
-       early-exit card-not-ready guard is effective for all impacted attribute types.
-     - Returns without crash; STORAGE_API_Get/PutChannelSegmentationInfo not called
-
-   * - 2
-     - negative_CSPROFILE_GenerateProfileIdList_ProfileFileNotAvailable
-     - Negative test: Calls CSPROFILE_GenerateProfileIdList when no profile file
-       is available in the L2 environment (CSUTIL_GetProfileFileData fails).
-       Verifies graceful error handling path; no storage NVRAM access triggered.
-     - Returns without crash; STORAGE_API_GetChannelSegmentationInfo not called
-
-   * - 3
-     - positive_CSPROFILE_HandleStbAttributeUpdate_AllImpactedAttributesCardNotReady
-     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with all three
-       attribute types directly impacted by EVOLUTION-393 fixes (ZIP_CODE,
-       BITNUMBEROR, CASERVICE_ID) when card is not ready. Validates that the
-       card-not-ready guard prevents storage writes for all fixed code paths.
-     - STORAGE_API_PutChannelSegmentationInfo never called; no crash
-
-Summary
-=======
-
-Total csprofile L2 Test Cases: **3**
-
-Test Breakdown:
-  - CSPROFILE_HandleStbAttributeUpdate tests: **2** (2 positive)
-  - CSPROFILE_GenerateProfileIdList tests: **1** (1 negative)
-
-All tests follow L2 best practices with:
-  - TestPositive/TestNegative prefix naming convention
-  - EXPECT_CALL with exact .Times() counts per test
-  - Real AppEngine source compilation via src.mk
-
-**Integration Paths Tested:**
-  - CSPROFILE_HandleStbAttributeUpdate → ENGAPIVideoguardGetCardStatus (real) → CA_CARD_REMOVED → early exit (no STORAGE_API call)
-  - CSPROFILE_GenerateProfileIdList → CSUTIL_GetProfileFileData (real) → file read failure → ParseProfileFile error path → no STORAGE_API call
-
-**Mock Infrastructure:**
-  - AppEngineCsProfileL2Mocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)
-  - Per-test EXPECT_CALL setup with exact Times() counts (Times(0) to assert no spurious calls)
-  - AppEngine-internal functions (csprofile.c, videoguard.c, appbase.c) run as real code
+  - Timer callback testing uses real malloc() to capture TIMER_NODE pointers for direct callback invocation

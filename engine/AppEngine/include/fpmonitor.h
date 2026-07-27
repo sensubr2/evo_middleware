@@ -46,26 +46,28 @@ typedef enum _FP_MONITOR_EVENT
  * ------------------------------------------------------------------------- */
 typedef union _FP_MONITOR_EVENT_PAYLOAD
 {
-    int operating_mode;                    /* For STANDBY event */
-    struct
-    {
-        int tuning_status;
-        USHORT context_id;
-    } signal_lock_info;                    /* For SIGNAL_STATUS event */
-    ULONG ca_msg_num;                      /* For CA_VIEWING_PROBLEM event - CA message number */
+    OPERATING_MODES operating_mode;
+    SIGNAL_LOCK_INFO signal_lock_info;
+    ULONG ca_msg_num;
 } FP_MONITOR_EVENT_PAYLOAD;
 
 
 /* FP Monitor state machine - tracks timer and monitoring state */
 typedef enum _FP_MONITOR_STATE
 {
-    FP_MONITOR_STATE_IDLE = 0,                 /* No timers running, monitoring inactive */
-    FP_MONITOR_STATE_MTR_TIMER_RUNNING,        /* MTR timer is active */
-    FP_MONITOR_STATE_THRESHOLD_TIMER_RUNNING,  /* Threshold (TT) timer is active */
-    FP_MONITOR_STATE_MTR_TIMER_STOPPED,        /* MTR timer stopped (e.g., due to standby) */
-    FP_MONITOR_STATE_THRESHOLD_TIMER_STOPPED,  /* Threshold timer stopped (e.g., due to standby) */
-    FP_MONITOR_STATE_SANCTION_APPLIED,         /* Sanction state notified to EPG to display OSD, auto-tune pending */
-    FP_MONITOR_STATE_SANCTION_CLEARED          /* Sanction cleared and tune to landing channel and restart monitoring cycle */
+
+    FP_MONITOR_STATE_IDLE = 0,                      /* No timers running, initial state after bootup  */
+    FP_MONITOR_STATE_NIT_DESC_NOT_FOUND,            /* NIT descriptor not found from NIT table */
+    FP_MONITOR_STATE_NIT_FEATURE_DISABLED,          /* NIT descriptor found but feature disabled */
+    FP_MONITOR_STATE_MTR_TIMER_RUNNING,             /* MTR timer is active */
+    FP_MONITOR_STATE_THRESHOLD_TIMER_RUNNING,       /* Threshold (TT) timer is active */
+    FP_MONITOR_STATE_STOPPED_FOR_FTA,               /* for FTA service FP monitoring should be paused */
+    FP_MONITOR_STATE_STOPPED_FOR_THIRD_PARTY_FTA,   /* for Third party FTA service FP monitoring should be paused */
+    FP_MONITOR_STATE_STOPPED_FOR_NO_SIGNAL,         /* for no signal case FP monitoring should be paused */
+    FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM,        /* any viewing problem occured FP monitoring should be paused */
+    FP_MONITOR_STATE_STOPPED_FOR_STANDBY,           /* when box is in standby mode FP monitoring should be paused */
+    FP_MONITOR_STATE_SANCTION_APPLIED,              /* Sanction state notified to EPG to display OSD, auto-tune pending */
+    FP_MONITOR_STATE_SANCTION_CLEARED               /* Sanction cleared and tune to landing channel and restart monitoring cycle */
 } FP_MONITOR_STATE;
 
 /* -------------------------------------------------------------------------
@@ -78,7 +80,6 @@ typedef struct _FP_MONITOR_STATUS_INFO
     UBYTE              min_overt_fp_reception_time;  /* minimum overt FP reception (MTR) cycle time (minutes) */
     UBYTE              threshold_time;               /* sanction threshold time (TT) in minutes */
     UBYTE              auto_tune_time;               /* auto tune time (TOT) in seconds */
-    FP_MONITOR_EVENT   fp_monitor_event;             /* Current/last FP monitor event type */
     FP_MONITOR_STATE   fp_monitor_state;             /* Current state in FP monitoring state machine */
     ULONG              last_sanction_ansi_time;      /* ANSI time of last sanction */
 } FP_MONITOR_STATUS_INFO;
@@ -208,6 +209,6 @@ STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_di
  *
  * Returns     :  OK on success, ERROR otherwise
  ******************************************************************************/
-STATUS FPMONITOR_HandleEvent(_in_ FP_MONITOR_EVENT event, _in_ void *payload);
+STATUS FPMONITOR_HandleEvent(_in_ FP_MONITOR_EVENT event, _in_ FP_MONITOR_EVENT_PAYLOAD *fp_payload);
 
 #endif /* _FPMONITOR_H_ */

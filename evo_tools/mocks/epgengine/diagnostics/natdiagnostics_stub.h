@@ -68,6 +68,7 @@
 #define _EIT_SCH_SCAN_STORE_H_
 #define _GIRGIT_H
 #define _DCSSPRGM_H_
+#define _FPMONITOR_H_
 #define _NATADATA_H_
 #define _NAT_H_
 #define AVCODEC_JNI_H
@@ -85,8 +86,10 @@
 #define NULL ((void*)0)
 #endif
 
-#define TRUE  1
-#define FALSE 0
+/* TRUE/FALSE kept for legacy code compatibility but cast to int to avoid
+ * strict type warnings. Use BTRUE/BFALSE for BOOLEAN enum values. */
+#define TRUE  ((int)1)
+#define FALSE ((int)0)
 #define NULLVAL 0
 #define OK    ((STATUS)0)
 #define ERROR ((STATUS)(-1))
@@ -245,6 +248,22 @@ typedef enum {
     TUNING_STATUS_TUNER_NON_EXISTENT     = 9
 } TUNING_STATUS;
 
+/* OPERATING_MODES (from apisvm.h) */
+typedef enum operating_modes
+{
+    NORMAL_MODE          = 0,
+    STANDBY_MODE         = 1,
+    SHUTDOWN_MODE        = 2,
+    PASSIVE_STANDBY_MODE = 3
+} OPERATING_MODES;
+
+/* SIGNAL_LOCK_INFO (from transportstream.h) */
+typedef struct _SIGNAL_LOCK_INFO
+{
+    TUNING_STATUS tuning_status;
+    USHORT context_id;
+} SIGNAL_LOCK_INFO;
+
 /* RF_STRENGTH_CAPABILITY (from apisvm.h) */
 typedef struct {
     USHORT signal_strength_min;
@@ -292,6 +311,20 @@ struct hdmi_cec_diags {
 /* Add the typedef here so C++ mock sees it; diagnostics.h repeats it
  * for the C translation unit — GCC permits same-type typedef redefinition. */
 typedef struct hdmi_cec_diags HDMI_CEC_DIAGS;
+
+/* struct _FP_MONITOR_DIAGNOSTICS_INFO for FP Monitor testing.
+ * Provides the definition since fpmonitor.h is blocked.
+ * Uses the same struct tag as fpmonitor.h. */
+struct _FP_MONITOR_DIAGNOSTICS_INFO {
+    BOOLEAN fp_monitor_control;
+    USHORT  min_overt_fp_reception_time;
+    USHORT  threshold_time;
+    USHORT  auto_tune_time;
+    ULONG   last_sanction_ansi_time;
+};
+
+typedef struct _FP_MONITOR_DIAGNOSTICS_INFO FP_MONITOR_DIAGNOSTICS_INFO;
+
 #define DLD_MAX_ERR_COMMENT       (30)
 
 /* CA_STB_MAX_DATA_LENGTH needed by natdiagnostics.h */
@@ -428,6 +461,19 @@ extern STATUS ENGAPIStorageGetNvramCorruptionInfo(
 extern STATUS ENGAPIOnSimGetLastServiceScanTime(ULONG *scan_time);
 extern STATUS ENGAPIEITSchScanStoreGetLastStorageTime(ULONG *scan_time);
 extern STATUS ENGAPICSGetDiagnosticsInfo(CS_DIAGNOSTICS_INFO *diag);
+
+/* When diagnostics.h is blocked (C++ mock compilation), provide void*
+ * signatures for functions that use complex diagnostic structs.
+ * When diagnostics.h is NOT blocked (C source compilation), it provides
+ * the real typed declarations. */
+#ifdef _DIAGNOSTICS_H_
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+extern STATUS ENGAPIGetHDMICECDiagInfo(HDMI_CEC_DIAGS *p_diag_info);
+#endif /* FEATURE_HDMI_CEC_SUPPORT */
+#ifdef FEATURE_FP_MONITORING
+extern STATUS ENGAPIDiagnosticsGetFPMonitorDiagInfo(void *p_diag_info);
+#endif /* FEATURE_FP_MONITORING */
+#endif /* _DIAGNOSTICS_H_ */
 
 #ifdef __cplusplus
 }

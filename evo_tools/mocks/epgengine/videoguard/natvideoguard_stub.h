@@ -406,6 +406,35 @@ extern void        JavaStringToCUBYTEArray();
 }
 #endif
 
+/* Types needed by fpmonitor.h (from blocked headers) */
+typedef enum
+{
+    NOTUNING = 0,
+    TUNINGINPROGRESS,
+    TUNED,
+    TUNINGFAILED,
+    SIGNAL_LOST,
+    SIGNAL_RECOVERED,
+    AUTOTUNE_TUNING,
+    AUTOTUNE_TUNED,
+    AUTOTUNE_TUNING_FAILED,
+    NO_STREAM_PRESENT
+} TUNING_STATUS;
+
+typedef enum
+{
+    NORMAL_MODE = 0,
+    STANDBY_MODE,
+    SHUTDOWN_MODE,
+    PASSIVE_STANDBY_MODE
+} OPERATING_MODES;
+
+typedef struct
+{
+    TUNING_STATUS tuning_status;
+    ULONG         context_id;
+} SIGNAL_LOCK_INFO;
+
 /* Include fpmonitor.h for the FPMonitorSanctionOSDHandler typedef and
  * EPGAPIRegisterFPMonitorSanctionOSDHandler / ENGAPIFPMonitorClearSanctionState
  * declarations — the genuine external dependencies of the functions under test. */

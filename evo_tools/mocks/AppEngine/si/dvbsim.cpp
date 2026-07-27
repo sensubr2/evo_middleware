@@ -881,7 +881,7 @@ STATUS FPMONITOR_InitiateFPMonitor(void)
     return GetInstance<AppEngine_dvbsimMock>().FPMONITOR_InitiateFPMonitor();
 }
 
-STATUS FPMONITOR_HandleEvent(FP_MONITOR_EVENT event, void *payload)
+STATUS FPMONITOR_HandleEvent(FP_MONITOR_EVENT event, FP_MONITOR_EVENT_PAYLOAD *payload)
 {
     return GetInstance<AppEngine_dvbsimMock>().FPMONITOR_HandleEvent(event, payload);
 }

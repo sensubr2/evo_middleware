@@ -32,7 +32,7 @@ The following table provides a quick overview of all components and their test c
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 57
+     - 63
    * - HDI_CDI_SHIM_2_0
       - 69
    * - logging_client
@@ -262,13 +262,13 @@ This section summarizes the test cases implemented in the EpgEngine component.
       - 6
       - This test suite validates the native HDMI CEC JNI bridge APIs, covering enabled/disabled mappings, JNI_TRUE/JNI_FALSE conversion, setter/getter success paths, and JNI_ERROR handling on ENGAPI failures for CEC and One-Touch Play. CEC and OTP bridge functions follow the same mapping logic; each scenario pair is validated in a single test.
    * - natdiagnosticsTest.cpp
-      - 5
+      - 11
       - This test suite validates HDMI CEC diagnostics JNI plumbing in ``natGetHDMICECDiagInfo``: NULL ``env`` and NULL Java object guards, ENGAPI failure handling, NULL object reference handling after ``NatGetObjRef``, and success-path mapping of ``cec_opcode`` and ``cec_write_error_status`` into Java long fields.
    * - natvideoguardTest.cpp
      - 10
      - This test suite validates the FP monitoring (EVOLUTION-321) additions to natvideoguard.c: ``NATVIDEOGUARD_natSetFPSanctionOSDListener`` registration/deregistration (NULL env, zero callback object, clearing a previously-persisted object, NAT_GET_OBJCLASSREF returning NULL aborting registration, successful and repeated registrations), ``NotifyJava_FPSanctionOSD`` callback invocation with and without a registered method, and ``NATVIDEOGUARD_natFPMonitorClearSanctionState`` unconditionally calling ENGAPIFPMonitorClearSanctionState with valid and NULL env.
 
-**Total EpgEngine Component Test Cases: 57**
+**Total EpgEngine Component Test Cases: 63**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 

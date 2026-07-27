@@ -408,7 +408,7 @@ public:
     MOCK_METHOD(STATUS, ENGAPISystemIsApplicationActive, (BOOLEAN *is_app_active), ());
     #ifdef ENABLE_FP_MONITORING
     MOCK_METHOD(STATUS, FPMONITOR_InitiateFPMonitor, (), ());
-    MOCK_METHOD(STATUS, FPMONITOR_HandleEvent, (FP_MONITOR_EVENT event, void *payload), ());
+    MOCK_METHOD(STATUS, FPMONITOR_HandleEvent, (FP_MONITOR_EVENT event, FP_MONITOR_EVENT_PAYLOAD *payload), ());
     #endif /* ENABLE_FP_MONITORING */
     #ifdef EVOC_TARGET_ENABLED
     MOCK_METHOD(STATUS, ENGAPIDvbSimGetServiceType, (LOCATOR *serv_loc, SERVICE_TYPE *service_type), ());

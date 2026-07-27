@@ -3,10 +3,10 @@
 ========================================================================
 
 :Author: Code Designer Agent
-:Date: 2026-07-20
-:Version: 2.1
+:Date: 2026-07-24
+:Version: 2.5
 :Status: Completed
-:JIRA ID: EVOLUTION-266, EVOLUTION-267, EVOLUTION-268, EVOLUTION-316, EVOLUTION-317, EVOLUTION-318, EVOLUTION-319, EVOLUTION-320, EVOLUTION-321, EVOLUTION-356
+:JIRA ID: EVOLUTION-266, EVOLUTION-267, EVOLUTION-268, EVOLUTION-316, EVOLUTION-317, EVOLUTION-318, EVOLUTION-319, EVOLUTION-320, EVOLUTION-321, EVOLUTION-356, EVOLUTION-441
 
 .. _index:
 
@@ -25,12 +25,13 @@ Index
 10. `Story: EVOLUTION-320 — Interactive App Handling`_ - Kill interactive app before sanction OSD
 11. `Story: EVOLUTION-321 — EPGEngine Diagnostics Interface`_ - Java & Native API to expose FP monitoring diagnostics
 12. `Story: EVOLUTION-356 — EPGEngine Sanction OSD Interface`_ - Java & Native callback for sanction OSD and clear-sanction APIs
-13. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-14. `L2 Test Coverage Summary`_ - Consolidated L2 component test coverage across all stories
-15. `L3 Integration Test Coverage Summary`_ - L3 integration testing (not planned)
-16. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-17. `Acceptance Criteria`_ - Acceptance criteria for the User Stories of this CR
-18. `Change History`_ - Version history of this design document
+13. `Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning`_ - Expanded edge-case validation and L1/L2 test fine tuning for FP monitor flows
+14. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+15. `L2 Test Coverage Summary`_ - Consolidated L2 component test coverage across all stories
+16. `L3 Integration Test Coverage Summary`_ - L3 integration testing (not planned)
+17. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+18. `Acceptance Criteria`_ - Acceptance criteria for the User Stories of this CR
+19. `Change History`_ - Version history of this design document
 
 ----
 
@@ -88,7 +89,7 @@ Stories
      - REQ-EVOLUTION-317
      - Copilot / rohanalli87
      - `PR #1759 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1759>`_
-     - Pending
+     - 2026-07-22
      - `Story: EVOLUTION-317 — Process NIT Linkage Update Table Case`_
      - TC-EVOLUTION-317 (`L1 Test Coverage Summary`_ / `L2 Test Coverage Summary`_)
    * - 6
@@ -104,7 +105,7 @@ Stories
      - REQ-EVOLUTION-319
      - Copilot / rohanalli87
      - `PR #1759 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1759>`_
-     - Pending
+     - 2026-07-22
      - `Story: EVOLUTION-319 — Exempt Condition Handling`_
      - TC-EVOLUTION-319 (`L1 Test Coverage Summary`_ / `L2 Test Coverage Summary`_)
    * - 8
@@ -131,6 +132,14 @@ Stories
      - 2026-07-10
      - `Story: EVOLUTION-356 — EPGEngine Sanction OSD Interface`_
      - TC-EVOLUTION-356 (`L1 Test Coverage Summary`_ / `L2 Test Coverage Summary`_)
+   * - 11
+     - `EVOLUTION-441 <https://jira01.engit.synamedia.com/browse/EVOLUTION-441>`_
+     - REQ-EVOLUTION-441
+     - Copilot / rohanalli87
+     - `PR #1771 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1771>`_
+     - Pending
+     - `Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning`_
+     - TC-EVOLUTION-441 (`L1 Test Coverage Summary`_ / `L2 Test Coverage Summary`_)
 
 ----
 
@@ -908,25 +917,23 @@ Design
 Implementation
 --------------
 
-.. note::
+**Files Changed:**
 
-   **Implementation status: design intent — not yet present in codebase snapshot (PR #1734).**
-   The file changes listed below describe the planned implementation. The exempt condition hooks
-   (``FPMONITOR_StopTimer`` / ``FPMONITOR_StartTimer`` calls in ``videoguard.c``) have not been
-   added in the current PR. This section will be updated once implemented in a follow-on PR.
-
-**Files Changed (planned):**
-
-- ``engine/AppEngine/code/videoguard.c`` — To add ``FPMONITOR_StopTimer()`` and
-  ``FPMONITOR_StartTimer()`` calls at the appropriate entry and exit points for each
-  exempt condition within the existing AppEngine event dispatch logic, gated under
-  ``#ifdef ENABLE_FP_MONITORING``.
+- ``engine/AppEngine/code/fpmonitor.c`` — Exempt condition handlers are implemented and wired
+  through ``FPMONITOR_HandleEvent`` for standby, signal-status, CA problem and PMT update flows.
+- ``engine/AppEngine/include/fpmonitor.h`` — Event payload and state handling updated for
+  dedicated exempt-condition event data and PMT update flow.
+- ``engine/AppEngine/code/videoguard.c`` / ``engine/AppEngine/code/transportstream.c`` —
+  AppEngine event bridges forward FP monitor events with typed payloads to the FP monitor module.
 
 **Module Descriptions:**
 
-- Exempt condition hooks in ``videoguard.c`` will identify the event (e.g. no-signal event,
-  CA viewing problem OSD, channel tune event, standby state change) and call the
-  corresponding ``FPMONITOR_StopTimer`` / ``FPMONITOR_StartTimer`` APIs.
+- ``HandleStandbyMode`` stops monitoring on ``STANDBY_MODE`` and defers restart to PMT update.
+- ``HandleSignalLockStatus`` stops timer/state on ``TUNING_STATUS_NOT_LOCKED``.
+- ``HandleCAViewingProblem`` stops timer for exempt CA errors and resumes on ``APP_CA_MSG_CLEAR``
+  when no other exempt condition blocks restart.
+- ``HandleNewPMTUpdate`` enforces FTA/third-party exemptions and restarts monitoring for
+  scrambled home-network services.
 
 Threads Involved
 ----------------
@@ -1339,6 +1346,49 @@ Memory Details
 
 ----
 
+.. _`Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning`:
+
+Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning
+=======================================================================
+
+This story extends FP monitoring validation depth with additional edge-case handling checks
+and L1/L2 fine tuning focused on event-payload correctness, state transitions, and timer
+callback flow stability.
+
+Design
+------
+
+**Scope:** Strengthen developer-facing test coverage for FP monitor paths touched in
+EVOLUTION-317/319 and maintain consistency across L1/L2 mocks and test scaffolding.
+
+**Focus areas:**
+
+1. Event-payload typed handling across AppEngine FP monitor events
+2. Exempt-condition state transitions (standby, no signal, CA problems, FTA/third-party)
+3. Timer callback cascade coverage (MTR -> TT -> sanction callback)
+4. L1/L2 mock signature alignment and build-stability fine tuning
+
+Implementation
+--------------
+
+**Files updated (test fine tuning):**
+
+- ``evo_tools/L2Tests/tests/AppEngine/fpmonitorTest.cpp`` / ``fpmonitorTest.h`` — Expanded
+  event-driven and callback-driven validation scenarios.
+- ``evo_tools/L2Tests/tests/AppEngine/videoguardTest.cpp`` — Updated FP status event handling checks.
+- ``evo_tools/L1Tests/tests/AppEngine/si/dvbsimTest.cpp`` and related mocks/stubs —
+  FP monitor event bridge and payload/mocking consistency updates.
+- ``evo_tools/mocks/epgengine/videoguard/natvideoguard_stub.h`` — Native stub alignment for L1 build stability.
+
+L1/L2 Test Cases
+----------------
+
+- L1 fine tuning validates FP monitor bridge/mocks integration in AppEngine and native stubs.
+- L2 fine tuning expands ``AppEngineFPMonitorTest`` coverage to deep event and timer callback
+  flows, including MTR-to-TT-to-sanction sequence validation and exempt-condition edge cases.
+
+----
+
 .. _`L1 Test Coverage Summary`:
 
 L1 Test Coverage Summary
@@ -1398,10 +1448,15 @@ L1 Test Coverage Summary
      - Boot-up NIT update path invokes FP monitor initiation;
       linkage-type lookup for FP monitor configuration and negative validation
    * - EVOLUTION-317 / 319
-     - N/A
-     - 0 tests
-     - N/A
-     - PR #1759 added AppEngine L2 tests only; no L1 test case additions
+     - AppEngineDvbsimTest
+
+      (``evo_tools/L1Tests/tests/AppEngine/si/dvbsimTest.cpp``)
+     - 2 tests
+     - • DVBSIM_Handler_NitUpdated_FPMonitorCalledOnce_TestPositive
+
+       • DVBSIM_Handler_NitUpdated_FPMonitorReturnsError_HandlerStillOk_TestNegative
+     - L1 validation for NIT_UPDATED to FP monitor event-bridge behavior used by
+       EVOLUTION-317/319 runtime flow handling
    * - EVOLUTION-320 / 321
      - N/A
      - 0 tests
@@ -1435,12 +1490,20 @@ L1 Test Coverage Summary
        Java notification with auto_tune_time;
        clear sanction state delegation to native;
        null/invalid env and callback handling
+   * - EVOLUTION-441
+     - AppEngineDvbsimTest, Epgengine_natvideoguardTest
+
+      (``evo_tools/L1Tests/tests/AppEngine/si/dvbsimTest.cpp``,
+      ``evo_tools/L1Tests/tests/epgengine/videoguard/natvideoguardTest.cpp``)
+     - Existing suite fine tuning
+     - Shared suites updated for mock/payload compatibility with latest FP monitor changes
+     - L1 build and mock-layer stability fine tuning for FP monitor diagnostics/event payload paths
 
 .. note::
 
-   The current repository snapshot does not contain additional FP monitoring L1 unit
-   tests beyond the cases listed above. EVOLUTION-317/319 and EVOLUTION-320/321
-   still have no dedicated L1 coverage in ``evo_tools/L1Tests/tests``.
+   EVOLUTION-320/321 still have no dedicated L1 coverage in
+   ``evo_tools/L1Tests/tests``. EVOLUTION-317/319 and EVOLUTION-441 currently
+   rely on shared AppEngine/NAT VideoGuard suites listed above.
 
 ----
 
@@ -1506,11 +1569,21 @@ L2 Test Coverage Summary
        monitor-initiation and timer-restart behavior, disabled-feature no-op
        cases, and the ENGAPIDvbSimGetLinkageService error path.
    * - EVOLUTION-317 / 319
-     - N/A
-     - 0 tests
-     - N/A
-     - PR #1759 contains planned/pending L2 coverage, but those test cases are not
-       present in the current repository snapshot
+     - AppEngineFPMonitorTest
+
+       (``evo_tools/L2Tests/tests/AppEngine/fpmonitorTest.cpp``)
+     - 40 tests (shared suite; includes EVOLUTION-317/319 paths)
+     - • FPMONITOR_HandleEvent_NITReceivedRuntimeRunning_RestartsTimerTestPositive
+
+       • FPMONITOR_HandleEvent_StandbyEnter_StopsTimerTestPositive
+
+       • FPMONITOR_HandleEvent_SignalLost_StopsTimerTestPositive
+
+       • FPMONITOR_HandleEvent_CAProblemCardNotInserted_StopsTimerTestPositive
+
+       • FPMONITOR_HandleEvent_CAProblemClearMessage_StartsTimerTestPositive
+     - Runtime NIT update and exempt-condition stop/start behavior across standby,
+       no-signal, CA problem and PMT-driven service-type transitions
    * - EVOLUTION-320 / 321
      - N/A
      - 0 tests
@@ -1524,6 +1597,21 @@ L2 Test Coverage Summary
      - • EPGAPIRegisterFPMonitorSanctionOSDHandler_ValidHandler_TestPositive
      - AppEngine-side sanction OSD handler registration for TT-expiry
        notification path
+   * - EVOLUTION-441
+     - AppEngineFPMonitorTest, AppEngineVideoguardTest
+
+       (``evo_tools/L2Tests/tests/AppEngine/fpmonitorTest.cpp``,
+       ``evo_tools/L2Tests/tests/AppEngine/videoguardTest.cpp``)
+     - 46 tests (shared suites fine-tuned)
+     - • FPMonitorMTRTimerCallback_Invoked_StartsTTTimerTestPositive
+
+       • FPMonitorTTTimerCallback_Invoked_InvokesSanctionHandlerTestPositive
+
+       • CompleteSanctionFlow_MTRToTTToNotification_SuccessTestPositive
+
+       • FPMONITOR_HandleEvent_PMTUpdateMonitoringDisabled_NoOpTestNegative
+     - In-depth developer validation of timer-callback cascades, event payload handling,
+       and L2 mock/service integration fine tuning
 
 ----
 
@@ -1612,6 +1700,12 @@ Acceptance Criteria
   print.
 - Necessary L1/L2 test cases added.
 
+**EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning**
+
+- Edge-case event handling paths validated in depth (standby/no-signal/CA/PMT update).
+- Timer callback chain validated for MTR -> TT -> sanction flow.
+- L1/L2 mocks and test scaffolding updated to keep build and runtime assertions stable.
+
 ----
 
 .. _`Change History`:
@@ -1670,3 +1764,11 @@ Change History
        repo snapshot, and kept
        ``EPGAPIRegisterFPMonitorSanctionOSDHandler_ValidHandler_TestPositive``
        under EVOLUTION-356.
+   * - 2.5
+     - 2026-07-24
+     - **EVOLUTION-319 + EVOLUTION-441 updates** — Updated EVOLUTION-317/319 merge
+       metadata to reflect merged PR #1759 (2026-07-22), replaced EVOLUTION-319
+       implementation status from planned to implemented behavior, added new
+       EVOLUTION-441 story section for in-depth developer testing and L1/L2 fine
+       tuning, and refreshed L1/L2 coverage tables with shared-suite entries for
+       EVOLUTION-317/319 and EVOLUTION-441.

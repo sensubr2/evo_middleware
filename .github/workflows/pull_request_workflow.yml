@@ -657,13 +657,29 @@ jobs:
         if: steps.check_skip.outputs.skipped == 'false'
         uses: actions/checkout@v4
       
-      - name: Download all L4 summary artifacts
+      - name: Download L4 Tataplay summary artifact
         if: steps.check_skip.outputs.skipped == 'false'
         uses: actions/download-artifact@v4
+        continue-on-error: true
         with:
+          name: l4-tataplay-hw-reports
           path: artifacts/
-          pattern: l4-*-reports*
-          merge-multiple: true
+
+      - name: Download L4 EvoC Astro summary artifact
+        if: steps.check_skip.outputs.skipped == 'false'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: l4-evoc-reports-astro
+          path: artifacts/
+
+      - name: Download L4 EvoC Bein summary artifact
+        if: steps.check_skip.outputs.skipped == 'false'
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: l4-evoc-reports-bein
+          path: artifacts/
 
       - name: Install Python dependencies
         if: steps.check_skip.outputs.skipped == 'false'

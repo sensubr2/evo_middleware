@@ -19,8 +19,14 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 63
-     - 63
+     - 112
+     - 112
+     - 0
+     - 100%
+     - 🟢 PASS
+   * - casm
+     - 3
+     - 3
      - 0
      - 100%
      - 🟢 PASS
@@ -37,8 +43,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **119**
-     - **119**
+     - **171**
+     - **171**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -68,8 +74,8 @@ This section summarizes the L2 component-level test cases implemented for the Ap
       - 7
       - This L2 test suite validates the AppEngine VideoGuard (conditional access) component integration. Tests cover VIDEOGUARD_Init (initialization with subscriber type configuration), VIDEOGUARD_Term (clean teardown), VIDEOGUARD_FPMonitorSanctionOSDHandler (FP sanction OSD integration), and VIDEOGUARD_ChannelChangeHandler (channel change CA state handling). All AppEngine source files compile as real code; CA-related external interfaces are mocked with exact Times() counts.
     * - fpmonitorTest.cpp
-      - 13
-      - This L2 test suite validates the AppEngine FP Monitor (Fingerprint Monitor) component integration across all 7 public APIs. Tests cover: FPMONITOR_InitiateFPMonitor (3 tests: enabled NIT data, disabled NIT data, NIT read error), FPMONITOR_StartTimer (2 tests: monitoring enabled/disabled), FPMONITOR_StopTimer (1 test: active timer cleanup), FPMONITOR_RestartTimer (2 tests: enabled/disabled), FPMonitor_HandleOvertFPReceived (3 tests: no sanction applied, sanction APPLIED via MTR+TT timer callback chain, monitoring disabled), EPGAPIRegisterFPMonitorSanctionOSDHandler (1 test: handler registration), ENGAPIFPMonitorClearSanctionState (1 test: full teardown). Real TIMERUTIL integration via appbase.c; Core_4_0, Client_Cfg, and storage_util external interfaces mocked with exact Times() counts.
+      - 40
+      - This L2 test suite validates the AppEngine FP Monitor (Fingerprint Monitor) component integration using event-based API. Tests cover: 2 FPMONITOR_StartTimer tests (monitoring enabled/disabled), 2 FPMONITOR_StopTimer tests (active timer/no active timer), 2 FPMONITOR_RestartTimer tests (active timer/monitoring disabled), 3 FP_MONITOR_EVENT_NIT_RECEIVED tests (enabled monitoring, disabled NIT, runtime restart), 3 FP_MONITOR_EVENT_OVERT_FP_RECEIVED tests (running timer restart, monitoring disabled, timer stopped no-op), 3 FP_MONITOR_EVENT_STANDBY tests (enter standby stops timer, NULL payload error, exit standby handled), 3 FP_MONITOR_EVENT_SIGNAL_STATUS tests (signal lost stops timer, NULL payload error), 5 FP_MONITOR_EVENT_CA_PROBLEM tests (card not inserted stops timer, CLEAR message starts timer, NULL payload error, monitoring disabled, multiple CA types), 1 FP_MONITOR_EVENT_PMT_UPDATE test (monitoring disabled no-op), 2 ENGAPIRegisterFPMonitorSanctionOSDHandler tests (valid callback, NULL callback), 2 ENGAPIFPMonitorClearSanctionState tests (monitoring enabled restarts timer, monitoring disabled no-op), 2 event validation tests (EVENT_NONE, invalid event type), 4 comprehensive negative scenario tests (NIT/STANDBY/SIGNAL_STATUS/CA_PROBLEM no-op paths), 2 additional tests (signal restored no restart, CA CLEAR restart), and 4 timer callback flow tests (MTR callback starts TT, TT callback invokes sanction handler, complete sanction flow, zero threshold time immediate sanction). Real TIMERUTIL integration via appbase.c; Core_4_0, Client_Cfg, and storage_util external interfaces mocked with exact Times() counts. Timer callback tests use real malloc() to capture TIMER_NODE pointers for direct callback invocation.
     * - autostandbyTest.cpp
      - 5
      - This L2 test suite validates the AppEngine Auto Standby module component integration. Tests cover ENGAPIAutoStandbyInit (3 tests: settings-not-updated failure, first init with AUTO_STANDBY_DISABLED mode when CE reboot config fails, already-initialised early-return) and AUTOSTANDBY_HandleCAEvents (2 tests: CE bit unchanged no-op, multiple consecutive calls). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked with exact Times() counts.
@@ -82,11 +88,11 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - mhcclientTest.cpp
      - 4
      - This L2 test suite validates the AppEngine MHC client component integration for MHCCLIENT_EventHandler(). Tests cover: NULL payload handling (ERROR, no API calls), valid payload with Get success (full Get/Put/Reset path with real UTC time, OK), Get failure path (Put and ResetSettings NOT called, ERROR), and unknown event handling (ERROR). STORAGE_API_* functions are mocked; ENGAPIAppBaseGetCurrentUTCTimeAsLong() runs as real code.
-   * - csprofileTest.cpp
-     - 3
-     - This L2 test suite validates the AppEngine channel segmentation profile component integration. Tests cover CSPROFILE_HandleStbAttributeUpdate (card-not-ready early exit for ZIP_CODE, BOUQUET_ID, and BITNUMBEROR attributes) and CSPROFILE_GenerateProfileIdList (graceful handling when profile file is not available in the L2 environment). AppEngine-internal functions (ENGAPIVideoguardGetCardStatus, TIMEUTIL_*, APPBASE_*) run as real compiled code; storage_util external interfaces are mocked with exact Times() counts.
+   * - commercialiconTest.cpp
+     - 52
+     - This L2 test suite validates the AppEngine Commercial Icon module component integration. Tests cover: 9 COMMERCIAL_ICON_Init tests (client config failure, handler registration failure, happy path, strncpy_s failures, file extension updates, real use-case data, max values, get all active filenames error, successful update), 7 COMMERCIAL_ICON_EventHandler tests (send notification event, unhandled event, NWM connectivity events for connected/disconnected/non-commercial states, CA property read failure, NULL payload, fetch icon file event, file not found), 8 COMMERCIAL_ICON_ProcessNewBAT tests (not DTH, linkage type zero, not commercial STB, CA property read failure, BAT linkage failure, private data/descriptor length mismatches, no data changed, data changed), 9 COMMERCIAL_ICON_HandleCAEvents tests (not DTH, linkage type zero, not commercial STB, BAT linkage failure, private data/descriptor length mismatches, data changed, no data changed, connected mode fetch rule file, connected mode icon file complete), 3 ENGAPISystemGetCommercialIconInfo tests (NULL input, APIStrCpy failure, valid output), 2 COMMERCIAL_ICON_HandleServiceLogoUpdate tests (invalid service ref, valid service ref logo fetch), 6 HTTP async callback tests (end-to-end positive/negative for write/async callbacks, fetch icon file callbacks, header/write/async errors), and 3 additional tests (async notification download failed, timer callback file not found, init registers connection status handler). All tests use EXPECT_CALL with exact .Times() counts and EXPECT_EQ with specific expected values.
 
-**Total AppEngine Component Test Cases: 63**
+**Total AppEngine Component Test Cases: 112**
 
 **Detailed Documentation:**
 
@@ -94,6 +100,32 @@ For detailed test case information, build configuration, test execution results,
 
 - Component Overview: ``evo_tools/L2Tests/tests/AppEngine/docs/index.rst``
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/AppEngine/docs/AppEngine_testcases_summary.rst``
+
+.. _casm_component_l2_testcases_summary:
+
+casm Component L2 Test cases Summary 
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the casm component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - casmTest.cpp
+     - 3
+     - This L2 test suite validates the casm (CA Service Manager) component integration for initialization functions. Tests cover: CA_Initialise with CA_WRAPPER_V_1_0 version (creates CA semaphore via OSSemCreate, starts CASM task via OSAddTask, returns NOT_OK when verifier init fails with ca_version set to 0), CA_Initialise with invalid core version (skips initialization, returns NOT_OK with ca_version unchanged), and CASM_TimeAvailable (posts CA_EV_TDT_AVAILABLE event to CASM_EV_QUEUE via OSQEasyPost with OSGetTaskID for source task). All casm source files from init.c are compiled as real code; Core_4_0 (OS queue/task APIs) and ucos_wrap (semaphore APIs) are mocked with exact Times() counts.
+
+**Total casm Component Test Cases: 3**
+
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Component Tests: ``evo_tools/L2Tests/tests/casm/casmTest.cpp``
 
 .. _storage_util_component_l2_testcases_summary:
 
