@@ -108,7 +108,7 @@ jobs:
 
           # Run analysis scripts.
           bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/gcov_collect_and_report.sh
-          bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/cloc_components.sh
+          bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/cloc_components.sh run_srcmk
           bash ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/scripts/Consolidated_Script_Final.sh
 
       # Publish test results 
@@ -214,12 +214,3 @@ jobs:
           path: |
             ${{ github.workspace }}/artifacts/
             ${{ github.workspace }}/code/evo_middleware/evo_tools/L1Tests/utils/comp_wise_html/
-
-
-
-
-
-
-
-
-

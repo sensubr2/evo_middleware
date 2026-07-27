@@ -55,9 +55,9 @@ find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while 
         subpath="${idx#*$comp_dir/}"
         subpath_lower=$(echo "$subpath" | tr '[:upper:]' '[:lower:]')
 
-        # Only include if subpath contains /code/<component>/ (case-insensitive)
+        # Only include if subpath contains the component name (case-insensitive)
         # Exclude if subpath contains /tests/ or /mocks/
-        if [[ "$subpath_lower" != */code/${comp_lower}/* && "$subpath_lower" != */code/evo_middleware/core/${comp_lower}/* ]]; then
+        if [[ "$subpath_lower" != */${comp_lower}/* ]]; then
             continue
         fi
         if [[ "$subpath_lower" == *"/tests/"* || "$subpath_lower" == *"/mocks/"* ]]; then
@@ -126,7 +126,6 @@ awk -F, '
 ' "$OUTPUT_CSV_1" "$OUTPUT_CSV" > "$TMP_MERGED"
 
 mv "$TMP_MERGED" "$OUTPUT_CSV"
-sed -i '1d' "$OUTPUT_CSV"
 echo "Merged Total Lines Covered from html_extract_data.csv into $OUTPUT_CSV (column H)."
 
 #####################################################################
