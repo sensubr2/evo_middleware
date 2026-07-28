@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -38,9 +38,18 @@
 #ifdef __cplusplus
 extern "C" {
 #endif
+#include "jni.h"
 #include "type.h"
 #include "apitype.h"
 #include "apiofs.h"
+#include "locator.h"
+#ifndef _in_
+#define _in_
+#endif
+#ifndef _in_out_
+#define _in_out_
+#endif
+#include "natlocator.h"
 
 #ifdef __cplusplus
 }
@@ -65,6 +74,33 @@ public:
     
     /* Mock APIs for Platform Shutdown */
     MOCK_METHOD(void, EPG_Platform_shutdown, (), ());
+
+    /* Mock APIs for NATLOCATOR Operations (used by epgengine natvideoguard.c) */
+    MOCK_METHOD(STATUS, NATLOCATOR_DeSerialiseLocatorArray, (NatEnv *env, jobjectArray jObjectArray, LOCATOR *loc_array, USHORT nb_loc), ());
+    MOCK_METHOD(STATUS, NATLOCATOR_DeSerialiseLocatorToEngineLocator, (NatEnv *env, jobject jObjLocator, LOCATOR *loc), ());
+    MOCK_METHOD(STATUS, NATLOCATOR_SerialiseLocatorFromEngineLocator, (NatEnv *env, jobject jObjLocator, LOCATOR *loc), ());
+
+    /* Mock APIs for JNI Java/C array and string utilities (used by epgengine natvideoguard.c) */
+    MOCK_METHOD(jbyteArray, JavaByteArrayFromCDataArray, (NatEnv *env, UBYTE *in_array, ULONG len), ());
+    MOCK_METHOD(jbyteArray, JavaByteArrayFromCByteArray, (NatEnv *env, UBYTE *in_array), ());
+    MOCK_METHOD(jshortArray, JavaShortArrayFromCUByteArray, (NatEnv *env, UBYTE *in_array, USHORT len), ());
+    MOCK_METHOD(void,       JavaByteArrayToCUBYTEArray, (NatEnv *env, jbyteArray javaByteArray, UBYTE *cPtr, USHORT max_len), ());
+    MOCK_METHOD(jintArray,  JavaIntArrayFromCShortArray, (NatEnv *env, USHORT *in_array, USHORT len), ());
+    MOCK_METHOD(jstring,    JavaStringFromCByteArray, (NatEnv *env, UBYTE *in_array), ());
+    MOCK_METHOD(jstring,    JavaStringFromCDataArray, (NatEnv *env, UBYTE *in_array, ULONG len), ());
+    MOCK_METHOD(void,       JavaStringToCUBYTEArray, (NatEnv *env, jstring javaString, UBYTE *cPtr, USHORT max_len), ());
+
+    /* Mock APIs for delivery-descriptor serialisation (used by natdiagnostics.c) */
+    MOCK_METHOD(STATUS, SerialiseSatelliteDelivery,
+        (NatEnv *env, jobject jobj, SATELLITE_DELIVERY *p_sat), ());
+    MOCK_METHOD(STATUS, SerialiseCableDelivery,
+        (NatEnv *env, jobject jobj, CABLE_DELIVERY *p_cab), ());
+    MOCK_METHOD(STATUS, SerialiseIPDeliveryFromIPDelObj,
+        (NatEnv *env, jobject jobj, IP_DELIVERY *p_ip), ());
+    MOCK_METHOD(STATUS, SerialiseTerrestrialDelivery,
+        (NatEnv *env, jobject jobj, TERRESTRIAL_DELIVERY *p_ter), ());
+    MOCK_METHOD(STATUS, SerialiseTerrestrial2Delivery,
+        (NatEnv *env, jobject jobj, T2_TERRESTRIAL_DELIVERY *p_t2), ());
 };
 
 #endif /* EPGENGINE_MOCK_HEADER */

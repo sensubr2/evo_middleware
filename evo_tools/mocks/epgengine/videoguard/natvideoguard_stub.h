@@ -432,7 +432,7 @@ typedef enum
 typedef struct
 {
     TUNING_STATUS tuning_status;
-    ULONG         context_id;
+    USHORT        context_id;
 } SIGNAL_LOCK_INFO;
 
 /* Include fpmonitor.h for the FPMonitorSanctionOSDHandler typedef and

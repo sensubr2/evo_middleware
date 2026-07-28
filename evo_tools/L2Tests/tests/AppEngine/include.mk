@@ -151,6 +151,7 @@
         ${INC_FILE_OFFSET}/build_system/
         ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/include
         ${INC_FILE_OFFSET}/evo_middleware/engine/DynamicLite/code/inc
+        ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/appbase/
         ${MOCK_FILE_OFFSET}/storage_util/
         ${MOCK_FILE_OFFSET}/core_4_0/
         ${MOCK_FILE_OFFSET}/cmcf_evolution/

@@ -42,9 +42,15 @@ The following table provides a quick overview of all components and their test r
      - 0
      - 100%
      - 🟢 PASS
+   * - epgengine
+     - 28
+     - 28
+     - 0
+     - 100%
+     - 🟢 PASS
    * - **Total**
-     - **171**
-     - **171**
+     - **199**
+     - **199**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -178,3 +184,41 @@ This section summarizes the L2 component-level test cases implemented for the MH
 For detailed test case information, build configuration, test execution results, and coverage analysis, see:
 
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``
+
+.. _epgengine_component_l2_testcases_summary:
+
+epgengine Component L2 Test cases Summary
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the epgengine component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - epgengineTest.cpp
+     - 28
+     - This L2 test suite validates the epgengine JNI bridge framework with
+       nathdmicec.c, natvideoguard.c, natdiagnostics.c, and epgengver.c compiled
+       as real code. AppEngineCommonMock supplies the external ENGAPI HDMI CEC,
+       VideoGuard, and primary-context APIs, while epgengineCommonMock supplies
+       the external NATLOCATOR and Java* helper APIs referenced from non-compiled
+       epgengine sources. Hardcopy stub headers (nat.h, jni.h,
+       natvideoguard_stub.h, natdiagnostics_stub.h, version.h) replace missing
+       platform-generated headers. Tests cover 9 HDMI CEC JNI bridge scenarios,
+       2 epgengver accessor checks, and 17 VideoGuard JNI bridge scenarios
+       including card activation, smart-card status, bouquet ID, currency ID,
+       XTV support, third-party FTA subscription status, and current CA status.
+       All tests use exact EXPECT_CALL Times(n) counts and specific EXPECT_EQ
+       assertions.
+
+**Total epgengine Component Test Cases: 28**
+
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Detailed Test Cases: ``evo_tools/L2Tests/tests/epgengine/docs/epgengine_L2_testcases.rst``
