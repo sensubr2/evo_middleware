@@ -43,44 +43,21 @@ done
 COMP_WISE_HTML_BASE="$SCRIPT_DIR/../comp_wise_html"
 
 rm -f "$OUTPUT_CSV_1"
-echo "Component,Total Lines Covered" > "$OUTPUT_CSV_1"
+echo "Component,Total Instrumented Lines,Total Lines Covered" > "$OUTPUT_CSV_1"
 
 find "$COMP_WISE_HTML_BASE" -maxdepth 1 -type d -name "*_coverage_html" | while read -r comp_dir; do
     comp=$(basename "$comp_dir" | sed 's/_coverage_html$//')
-    comp_lower=$(echo "$comp" | tr '[:upper:]' '[:lower:]')
-    total_lines=0
+    info_file="$comp_dir/${comp}.info"
 
-    while read -r idx; do
-        # Get the subpath after <component>_coverage_html/
-        subpath="${idx#*$comp_dir/}"
-        subpath_lower=$(echo "$subpath" | tr '[:upper:]' '[:lower:]')
+    if [[ ! -f "$info_file" ]]; then
+        echo "Coverage info not found: $info_file, skipping $comp."
+        continue
+    fi
 
-        # Only include if subpath contains the component name (case-insensitive)
-        # Exclude if subpath contains /tests/ or /mocks/
-        if [[ "$subpath_lower" != */${comp_lower}/* ]]; then
-            continue
-        fi
-        if [[ "$subpath_lower" == *"/tests/"* || "$subpath_lower" == *"/mocks/"* ]]; then
-            continue
-        fi
+    total_lines=$(grep -c '^DA:' "$info_file" 2>/dev/null || true)
+    covered_lines=$(awk -F'[:,]' '/^DA:/ && ($3 + 0) > 0 { hit++ } END { print hit + 0 }' "$info_file")
 
-        lines=$(awk '
-            BEGIN { IGNORECASE=1; found=0 }
-            /<td[^>]*class="headerItem"[^>]*>Lines:<\/td>/ { found=1; next }
-            found && /<td[^>]*class="headerCovTableEntry">[0-9]+<\/td>/ {
-                match($0, /<td[^>]*class="headerCovTableEntry">([0-9]+)<\/td>/, arr)
-                print arr[1]
-                found=0
-            }
-        ' "$idx")
-
-        if [[ "$lines" =~ ^[0-9]+$ ]]; then
-            total_lines=$((total_lines + lines))
-        fi
-		
-    done < <(find "$comp_dir" -type f -name index.html)
-
-    echo "$comp,$total_lines" >> "$OUTPUT_CSV_1"
+    echo "$comp,$total_lines,$covered_lines" >> "$OUTPUT_CSV_1"
 done
 
 # Remove any duplicate rows by component name (just in case)
@@ -88,6 +65,11 @@ awk -F, '!a[$1]++' "$OUTPUT_CSV_1" > "${OUTPUT_CSV_1}.tmp" && mv "${OUTPUT_CSV_1
 
 echo "HTML parsing complete. Data written to $OUTPUT_CSV_1"
 ######################################################################
+# Ensure a header exists even when cloc data is missing for every component
+if [[ ! -s "$TMP_CSV" ]]; then
+    echo "Component,C_files_count,C_code,C++_files_count,C++_code,Total_C_CPP_Files,Total_C_CPP_Code" > "$TMP_CSV"
+fi
+
 # Remove duplicate component rows (keep header and first occurrence)
 awk -F, '!a[$1]++' "$TMP_CSV" > "$OUTPUT_CSV"
 rm -f "$TMP_CSV"
@@ -95,16 +77,26 @@ rm -f "$TMP_CSV"
 echo "Consolidated data written to $OUTPUT_CSV"
 
 ######################################################################
-# Merge "Total Lines Covered" from html_extract_data.csv (column B) into Consolidated_Final.csv (column H) by component name
+# Merge coverage data from html_extract_data.csv into Consolidated_Final.csv by component name
 TMP_MERGED="$SCRIPT_DIR/../Consolidated_Final_merged.csv"
 
 awk -F, '
-    NR==FNR && FNR>1 { hit[$1]=$2; next }
-    FNR==1 {
+    BEGIN {
         OFS=",";
+    }
+    NR==FNR {
+        if (FNR > 1) {
+            total[$1]=$2;
+            hit[$1]=$3;
+            order[++count]=$1;
+        }
+        next
+    }
+    FNR==1 {
         n=split($0, h, ",");
-        # Ensure at least 8 columns for header, set H to "Total Lines Covered"
+        # Ensure at least 8 columns for header, set G/H to coverage denominator/numerator
         for(i=n+1;i<=8;i++) h[i]="";
+        h[7]="Total_C_CPP_Code";
         h[8]="Total Lines Covered";
         out=h[1];
         for(i=2;i<=8;i++) out=out","h[i];
@@ -113,15 +105,27 @@ awk -F, '
         next
     }
     FNR>1 {
-        OFS=",";
         n=split($0, f, ",");
-        # Ensure at least 8 columns for data
         for(i=n+1;i<=8;i++) f[i]="";
-        f[8]=hit[f[1]]; # Set H column to value from html_extract_data.csv
+        if ((f[7] + 0 == 0) && ($1 in total) && (total[$1] + 0 > 0)) {
+            f[7]=total[$1];
+        }
+        if ($1 in hit) {
+            f[8]=hit[$1];
+        }
+        seen[$1]=1;
         out=f[1];
-        for(i=2;i<=n;i++) out=out","f[i];
-        for(i=n+1;i<=8;i++) out=out","f[i];
+        for(i=2;i<=8;i++) out=out","f[i];
+        for(i=9;i<=n;i++) out=out","f[i];
         print out;
+    }
+    END {
+        for (i=1; i<=count; i++) {
+            comp=order[i];
+            if (!(comp in seen)) {
+                print comp ",,,,,," total[comp] "," hit[comp];
+            }
+        }
     }
 ' "$OUTPUT_CSV_1" "$OUTPUT_CSV" > "$TMP_MERGED"
 

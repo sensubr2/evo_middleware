@@ -73,7 +73,17 @@ for comp in "${COMPONENTS[@]}"; do
 
     if command -v lcov >/dev/null 2>&1 && command -v genhtml >/dev/null 2>&1; then
         lcov --capture --directory "$SRC_ROOT" --output-file "$HTML_OUT/${comp}_all.info"
-        lcov --extract "$HTML_OUT/${comp}_all.info" "*/$comp/*" --output-file "$HTML_OUT/${comp}.info"
+        lcov --remove "$HTML_OUT/${comp}_all.info" \
+            "*/tests/*" \
+            "*/mocks/*" \
+            "*/_deps/*" \
+            "*/googletest-src/*" \
+            "*/googlemock/*" \
+            "*/googletest/*" \
+            "*/gmock/*" \
+            "*/gtest/*" \
+            "*/CMakeFiles/*" \
+            --output-file "$HTML_OUT/${comp}.info"
         # Use --prefix to ensure correct folder structure in HTML output
         genhtml --prefix "$BUILD_ROOT" "$HTML_OUT/${comp}.info" --output-directory "$HTML_OUT"
         echo "HTML coverage report for $comp generated at $HTML_OUT/index.html"
