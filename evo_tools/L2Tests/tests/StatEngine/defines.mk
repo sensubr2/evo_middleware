@@ -1,0 +1,12 @@
+add_definitions(
+        -DAPI=40
+        -DMW_CORE
+        -DNVRAM_MANAGER_SUPPORTED
+        -DSYSTEMD_SUPPORT
+        -DCDI_IOCTL_DEFINITIONS=\"ioctl_magic.h\"
+        -DDIAG_DEBUG_LEVEL=0
+        -DDEBUG
+        -D_DEBUG
+        -DL2_TEST_BUILD
+        -DENABLE_LP64_SUPPORT
+    )

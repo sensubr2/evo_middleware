@@ -72,8 +72,10 @@ OS_STATUS OSSetTimeZone(const char *softLinkPath, const char *timeZone)
 }
 
 /* Mock Function Implementation - OS Queue Posting Functions.
- * OSQPostPayload is conditionally available because some builds map it to
- * OSQPostPayload_dbg via a macro in ucos.h.
+ * OSQPostPayload, OSQCreate, OSQPend and OSSyncResponse are conditionally
+ * available because some builds map them to *_dbg variants via macros in
+ * ucos.h.  Guard each implementation with the same #ifndef used in the
+ * header so the linker only sees one definition.
  */
 #ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
 OS_STATUS OSQPostPayload(OS_EVENT *pevent, ULONG event, void *payload,
@@ -81,12 +83,95 @@ OS_STATUS OSQPostPayload(OS_EVENT *pevent, ULONG event, void *payload,
 {
     return GetInstance<ucos_wrapCommonMock>().OSQPostPayload(pevent, event, payload, payload_size);
 }
+
+OS_EVENT *OSQCreate(void **start, UBYTE size)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQCreate(start, size);
+}
+
+void *OSQPend(OS_EVENT *pevent, USHORT timeout, UBYTE *err)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPend(pevent, timeout, err);
+}
+
+OS_STATUS OSSyncResponse(void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                          UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                          USHORT mb_count)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSyncResponse(payload, payload_size,
+                                                              pevent, source_id, dest_id,
+                                                              msg_ev, mb_count);
+}
+
+OS_STATUS OSQEasyPostSyncTimeout(void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                                 UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                                 ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz,
+                                 USHORT timeout)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQEasyPostSyncTimeout(payload, payload_size,
+                                                                     pevent, source_id,
+                                                                     dest_id, msg_ev,
+                                                                     ret_ev, ret_pl,
+                                                                     ret_pl_sz, timeout);
+}
 #endif
 
+/* Mock Function Implementation - Debug (_dbg) Queue Functions.
+ * These are only compiled when UCOS_WRAP_DBG_RESOURCE_SNAPSHOT is defined,
+ * i.e. when ucos.h redirects OSQPostPayload/OSQCreate/OSQPend/OSSyncResponse
+ * to their *_dbg counterparts via macros.
+ */
+#ifdef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
 OS_STATUS OSQPostPayload_dbg(OS_EVENT *pevent, ULONG event, void *payload,
                               USHORT payload_size, const char *func, ULONG line)
 {
     return GetInstance<ucos_wrapCommonMock>().OSQPostPayload_dbg(pevent, event, payload, payload_size, func, line);
 }
+
+OS_EVENT *OSQCreate_dbg(void **start, UBYTE size, char *queue_name, ULONG line)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQCreate_dbg(start, size, queue_name, line);
+}
+
+void *OSQPend_dbg(OS_EVENT *pevent, USHORT timeout, UBYTE *err, const char *func, ULONG line)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPend_dbg(pevent, timeout, err, func, line);
+}
+
+OS_STATUS OSSyncResponse_dbg(void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                              UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                              USHORT mb_count, const char *func, ULONG line)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSSyncResponse_dbg(payload, payload_size,
+                                                                 pevent, source_id, dest_id,
+                                                                 msg_ev, mb_count, func, line);
+}
+
+OS_STATUS OSQEasyPostSyncTimeout_dbg(void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                                    UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                                    ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz,
+                                    USHORT timeout, const char *func, ULONG line)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQEasyPostSyncTimeout_dbg(payload, payload_size,
+                                                                        pevent, source_id,
+                                                                        dest_id, msg_ev,
+                                                                        ret_ev, ret_pl,
+                                                                        ret_pl_sz, timeout,
+                                                                        func, line);
+}
+#endif /* UCOS_WRAP_DBG_RESOURCE_SNAPSHOT */
+
+/* OSFreeMsgBuffer: always available (no debug-macro variant). */
+void OSFreeMsgBuffer(OSMsg *msg)
+{
+    GetInstance<ucos_wrapCommonMock>().OSFreeMsgBuffer(msg);
+}
+
+/*
+ * task_sync_sem: global semaphore handle declared extern in secore.c.
+ * Defined here so any L2 test linking ucos_wrapCommonMock resolves the
+ * symbol without needing to start the SE task.
+ */
+OS_EVENT *task_sync_sem = NULL;
 
 } /* extern "C" */

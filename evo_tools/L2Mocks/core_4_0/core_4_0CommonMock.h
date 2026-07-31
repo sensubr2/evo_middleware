@@ -845,6 +845,50 @@ public:
     MOCK_METHOD(USHORT, CORE_GuiRemoveGraphicObject, (TAG go_tag), ());
     MOCK_METHOD(void *, CORE_GuiGetGraphicObjectMemory, (TAG go_tag), ());
 
+    /* Mock APIs for additional CORE_ functions from ca_core.h (casm stubs) */
+    MOCK_METHOD(void, CORE_CaStartDecoding, (TAG connection, USHORT elementary_pid), ());
+    MOCK_METHOD(void, CORE_CaStopDecoding, (TAG connection, USHORT elementary_pid), ());
+    MOCK_METHOD(UBYTE *, CORE_LockSISubTable, (HANDLE subtable_tag), ());
+    MOCK_METHOD(void, CORE_UnlockSISubTable, (HANDLE subtable_tag), ());
+    MOCK_METHOD(UBYTE *, CORE_NextSISubTableSection, (HANDLE subtable_tag), ());
+    MOCK_METHOD(void, CORE_DisableSISubTable, (HANDLE handle), ());
+    MOCK_METHOD(HANDLE, CORE_EnableSISubTable,
+                (TAG connection, USHORT PID, const SUB_TABLE_ID *sub_table_id,
+                 void (*FnSTAvailable)(HANDLE context)), ());
+    MOCK_METHOD(USHORT, CORE_GetNdsPdtPid, (), ());
+    MOCK_METHOD(int, CORE_DownloadSoftware, (const DOWNLOAD *download), ());
+    MOCK_METHOD(int, CORE_SwitchSoftware, (ULONG software_version), ());
+    MOCK_METHOD(int, CORE_GetCurrentTime, (struct tm *ansi_time), ());
+    MOCK_METHOD(int, CORE_GetLocalTime, (struct tm *ansi_time), ());
+    MOCK_METHOD(int, CORE_GetCurrentTimeSince1970, (ULONG *p_current_time), ());
+    MOCK_METHOD(UBYTE *, CORE_GetWpFlashAddr, (TABLE_CODE flash_code), ());
+    MOCK_METHOD(void, CORE_SetCciData, (ULONG x_connection, UBYTE cci_byte), ());
+    MOCK_METHOD(void, CORE_InitialiseAntiTaping, (), ());
+    MOCK_METHOD(void, CORE_ConfigureMacrovisionV6, (UBYTE length, UBYTE *data), ());
+    MOCK_METHOD(void, CORE_ConfigureMacrovisionV7, (UBYTE length, UBYTE *data), ());
+    MOCK_METHOD(HDI_STATUS, CORE_SetMacrovisionAntiTaping, (TAG xconnection, BOOLEAN taping_prevented), ());
+    MOCK_METHOD(void, CORE_SetMaxEcmComponentsToSvm, (int max_components), ());
+    MOCK_METHOD(USHORT, CORE_GetReportBackDiagStatus,
+                (USHORT prev_status, RETURNPATH_OP_TYPE rp_op_type, CBS_STATUS rp_op_status), ());
+    MOCK_METHOD(ETH_STATUS, CORE_GetEthernetInterfaceStatus, (), ());
+    MOCK_METHOD(USHORT, CORE_EthernetDisconnect, (), ());
+    MOCK_METHOD(USHORT, CORE_EthernetConnect,
+                (BYTE *username, BYTE *password, UBYTE *phone_no, USHORT *modem_link_status), ());
+    MOCK_METHOD(void, CORE_HandleDataToIrd, (UBYTE *buffer, LONG length), ());
+    MOCK_METHOD(ULONG, CORE_GetDefaultDecXconn, (), ());
+    MOCK_METHOD(ULONG, CORE_GetGlobalSIConnection, (), ());
+    MOCK_METHOD(void, CORE_PurchaseDataBundle,
+                (USHORT event_id, USHORT service_id, USHORT transport_stream_id,
+                 USHORT original_network_id, UBYTE *purchase_bundle, TAG xconnection), ());
+    MOCK_METHOD(int, CORE_PostApplicationEventEx,
+                (ULONG event, void *payload, int payload_length, UBYTE queue_priority), ());
+    MOCK_METHOD(void, CORE_GetIrdCaNumber, (ULONG *ca_number), ());
+    MOCK_METHOD(int, CORE_ReadNvram,
+                (int nvram_area_type, ULONG addr, ULONG data_length, void *data_addr), ());
+    MOCK_METHOD(int, CORE_WriteNvram,
+                (int nvram_area_type, ULONG addr, ULONG data_length, void *data_addr), ());
+    MOCK_METHOD(int, CORE_RequestNvram, (int nvram_area_type, ULONG number_bytes), ());
+
 };
 
 #endif /* CORE_4_0_MOCK_HEADER */

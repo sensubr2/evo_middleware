@@ -2805,4 +2805,188 @@ void *CORE_GuiGetGraphicObjectMemory(TAG go_tag)
     return (GetInstance<Core_4_0CommonMock>().CORE_GuiGetGraphicObjectMemory(go_tag));
 }
 
+/* Additional CORE_ bridge functions from ca_core.h (migrated from casm stubs) */
+void CORE_CaStartDecoding(TAG connection, USHORT elementary_pid)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_CaStartDecoding(connection, elementary_pid);
+}
+
+void CORE_CaStopDecoding(TAG connection, USHORT elementary_pid)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_CaStopDecoding(connection, elementary_pid);
+}
+
+UBYTE *CORE_LockSISubTable(HANDLE subtable_tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_LockSISubTable(subtable_tag));
+}
+
+void CORE_UnlockSISubTable(HANDLE subtable_tag)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_UnlockSISubTable(subtable_tag);
+}
+
+UBYTE *CORE_NextSISubTableSection(HANDLE subtable_tag)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_NextSISubTableSection(subtable_tag));
+}
+
+void CORE_DisableSISubTable(HANDLE handle)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_DisableSISubTable(handle);
+}
+
+HANDLE CORE_EnableSISubTable(TAG connection, USHORT PID, const SUB_TABLE_ID *sub_table_id,
+                              void (*FnSTAvailable)(HANDLE context))
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_EnableSISubTable(connection, PID,
+                                                                     sub_table_id, FnSTAvailable));
+}
+
+USHORT CORE_GetNdsPdtPid(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetNdsPdtPid());
+}
+
+int CORE_DownloadSoftware(const DOWNLOAD *download)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_DownloadSoftware(download));
+}
+
+int CORE_SwitchSoftware(ULONG software_version)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_SwitchSoftware(software_version));
+}
+
+int CORE_GetCurrentTime(struct tm *ansi_time)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetCurrentTime(ansi_time));
+}
+
+int CORE_GetLocalTime(struct tm *ansi_time)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetLocalTime(ansi_time));
+}
+
+int CORE_GetCurrentTimeSince1970(ULONG *p_current_time)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetCurrentTimeSince1970(p_current_time));
+}
+
+UBYTE *CORE_GetWpFlashAddr(TABLE_CODE flash_code)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetWpFlashAddr(flash_code));
+}
+
+void CORE_SetCciData(ULONG x_connection, UBYTE cci_byte)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_SetCciData(x_connection, cci_byte);
+}
+
+void CORE_InitialiseAntiTaping(void)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_InitialiseAntiTaping();
+}
+
+void CORE_ConfigureMacrovisionV6(UBYTE length, UBYTE *data)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_ConfigureMacrovisionV6(length, data);
+}
+
+void CORE_ConfigureMacrovisionV7(UBYTE length, UBYTE *data)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_ConfigureMacrovisionV7(length, data);
+}
+
+HDI_STATUS CORE_SetMacrovisionAntiTaping(TAG xconnection, BOOLEAN taping_prevented)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_SetMacrovisionAntiTaping(xconnection,
+                                                                             taping_prevented));
+}
+
+void CORE_SetMaxEcmComponentsToSvm(int max_components)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_SetMaxEcmComponentsToSvm(max_components);
+}
+
+USHORT CORE_GetReportBackDiagStatus(USHORT prev_status, RETURNPATH_OP_TYPE rp_op_type,
+                                     CBS_STATUS rp_op_status)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetReportBackDiagStatus(prev_status,
+                                                                            rp_op_type,
+                                                                            rp_op_status));
+}
+
+ETH_STATUS CORE_GetEthernetInterfaceStatus(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetEthernetInterfaceStatus());
+}
+
+USHORT CORE_EthernetDisconnect(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_EthernetDisconnect());
+}
+
+USHORT CORE_EthernetConnect(BYTE *username, BYTE *password, UBYTE *phone_no,
+                             USHORT *modem_link_status)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_EthernetConnect(username, password,
+                                                                    phone_no, modem_link_status));
+}
+
+void CORE_HandleDataToIrd(UBYTE *buffer, LONG length)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_HandleDataToIrd(buffer, length);
+}
+
+ULONG CORE_GetDefaultDecXconn(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetDefaultDecXconn());
+}
+
+ULONG CORE_GetGlobalSIConnection(void)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_GetGlobalSIConnection());
+}
+
+void CORE_PurchaseDataBundle(USHORT event_id, USHORT service_id,
+                              USHORT transport_stream_id, USHORT original_network_id,
+                              UBYTE *purchase_bundle, TAG xconnection)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_PurchaseDataBundle(event_id, service_id,
+                                                               transport_stream_id,
+                                                               original_network_id,
+                                                               purchase_bundle, xconnection);
+}
+
+int CORE_PostApplicationEventEx(ULONG event, void *payload, int payload_length,
+                                 UBYTE queue_priority)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_PostApplicationEventEx(event, payload,
+                                                                           payload_length,
+                                                                           queue_priority));
+}
+
+void CORE_GetIrdCaNumber(ULONG *ca_number)
+{
+    GetInstance<Core_4_0CommonMock>().CORE_GetIrdCaNumber(ca_number);
+}
+
+int CORE_ReadNvram(int nvram_area_type, ULONG addr, ULONG data_length, void *data_addr)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_ReadNvram(nvram_area_type, addr,
+                                                              data_length, data_addr));
+}
+
+int CORE_WriteNvram(int nvram_area_type, ULONG addr, ULONG data_length, void *data_addr)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_WriteNvram(nvram_area_type, addr,
+                                                               data_length, data_addr));
+}
+
+int CORE_RequestNvram(int nvram_area_type, ULONG number_bytes)
+{
+    return (GetInstance<Core_4_0CommonMock>().CORE_RequestNvram(nvram_area_type, number_bytes));
+}
+
 }

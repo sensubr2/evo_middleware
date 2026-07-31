@@ -9,8 +9,26 @@
  * L2 Framework:
  *   All mandatory casm core/code and app/code source files are compiled
  *   directly. External dependencies are provided through the GMock framework:
- *     - Core_4_0CommonMock : OSQEasyPost, OSGetTaskID
- *     - ucos_wrapCommonMock: OSSemCreate, OSSemPend, OSSemPost, OSAddTask
+ *     - Core_4_0CommonMock : OSQEasyPost, OSGetTaskID,
+ *                            CORE_CaStartDecoding, CORE_CaStopDecoding,
+ *                            CORE_LockSISubTable, CORE_UnlockSISubTable,
+ *                            CORE_NextSISubTableSection, CORE_DisableSISubTable,
+ *                            CORE_EnableSISubTable, CORE_GetNdsPdtPid,
+ *                            CORE_DownloadSoftware, CORE_SwitchSoftware,
+ *                            CORE_GetCurrentTime, CORE_GetLocalTime,
+ *                            CORE_GetCurrentTimeSince1970, CORE_GetWpFlashAddr,
+ *                            CORE_SetCciData, CORE_InitialiseAntiTaping,
+ *                            CORE_ConfigureMacrovisionV6, CORE_ConfigureMacrovisionV7,
+ *                            CORE_SetMacrovisionAntiTaping, CORE_SetMaxEcmComponentsToSvm,
+ *                            CORE_GetReportBackDiagStatus, CORE_GetEthernetInterfaceStatus,
+ *                            CORE_EthernetDisconnect, CORE_EthernetConnect,
+ *                            CORE_HandleDataToIrd, CORE_GetDefaultDecXconn,
+ *                            CORE_GetGlobalSIConnection, CORE_PurchaseDataBundle,
+ *                            CORE_PostApplicationEventEx, CORE_GetIrdCaNumber,
+ *                            CORE_ReadNvram, CORE_WriteNvram, CORE_RequestNvram
+ *     - ucos_wrapCommonMock: OSSemCreate, OSSemPend, OSSemPost, OSAddTask,
+ *                            OSFreeMsgBuffer, OSQCreate, OSQPend,
+ *                            OSSyncResponse, OSQEasyPostSyncTimeout
  *   Non-mockable linker dependencies (verifier API callbacks, NVRAM HDI)
  *   are provided as minimal C stubs in casmTest.cpp.
  *   The casmCommonMock is NOT used — casm is the component under test.

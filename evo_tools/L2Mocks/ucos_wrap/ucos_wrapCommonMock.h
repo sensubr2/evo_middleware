@@ -66,13 +66,35 @@ public:
     MOCK_METHOD(OS_STATUS, OSSetTimeZone, (const char *softLinkPath, const char *timeZone), ());
 
     /* When UCOS_WRAP_DBG_RESOURCE_SNAPSHOT is defined in ucos.h,
-     * OSQPostPayload macro-expands to OSQPostPayload_dbg. Keep the mock under
-     * #ifndef so gMock only sees the real OSQPostPayload symbol.
+     * OSQPostPayload, OSQCreate, OSQPend and OSSyncResponse macro-expand to
+     * their *_dbg counterparts.  Keep the non-dbg mocks under #ifndef so
+     * gMock only sees the real (non-macro) symbols.  The *_dbg variants are
+     * guarded with #ifdef so they are only compiled in debug-snapshot builds.
      */
     #ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
     MOCK_METHOD(OS_STATUS, OSQPostPayload, (OS_EVENT *pevent, ULONG event, void *payload, USHORT payload_size), ());
+    MOCK_METHOD(OS_EVENT*, OSQCreate, (void **start, UBYTE size), ());
+    MOCK_METHOD(void*, OSQPend, (OS_EVENT *pevent, USHORT timeout, UBYTE *err), ());
+    MOCK_METHOD(OS_STATUS, OSSyncResponse, (void *payload, UBYTE payload_size, OS_EVENT *pevent, UBYTE source_id, UBYTE dest_id, ULONG msg_ev, USHORT mb_count), ());
+    MOCK_METHOD(OS_STATUS, OSQEasyPostSyncTimeout,
+                (void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                 UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                 ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz, USHORT timeout), ());
     #endif
+    #ifdef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
     MOCK_METHOD(OS_STATUS, OSQPostPayload_dbg, (OS_EVENT *pevent, ULONG event, void *payload, USHORT payload_size, const char *func, ULONG line), ());
+    MOCK_METHOD(OS_EVENT*, OSQCreate_dbg, (void **start, UBYTE size, char *queue_name, ULONG line), ());
+    MOCK_METHOD(void*, OSQPend_dbg, (OS_EVENT *pevent, USHORT timeout, UBYTE *err, const char *func, ULONG line), ());
+    MOCK_METHOD(OS_STATUS, OSSyncResponse_dbg, (void *payload, UBYTE payload_size, OS_EVENT *pevent, UBYTE source_id, UBYTE dest_id, ULONG msg_ev, USHORT mb_count, const char *func, ULONG line), ());
+    MOCK_METHOD(OS_STATUS, OSQEasyPostSyncTimeout_dbg,
+                (void *payload, UBYTE payload_size, OS_EVENT *pevent,
+                 UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
+                 ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz, USHORT timeout,
+                 const char *func, ULONG line), ());
+    #endif
+
+    /* OSFreeMsgBuffer: always available (no debug-macro variant). */
+    MOCK_METHOD(void, OSFreeMsgBuffer, (OSMsg *msg), ());
 };
 
 #endif // UCOS_WRAP_MOCK_HEADER

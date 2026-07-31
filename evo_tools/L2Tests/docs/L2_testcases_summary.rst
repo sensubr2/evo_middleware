@@ -42,6 +42,12 @@ The following table provides a quick overview of all components and their test r
      - 0
      - 100%
      - 🟢 PASS
+   * - StatEngine
+     - 7
+     - 7
+     - 0
+     - 100%
+     - 🟢 PASS
    * - epgengine
      - 28
      - 28
@@ -49,8 +55,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **199**
-     - **199**
+     - **206**
+     - **206**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -222,3 +228,29 @@ This section summarizes the L2 component-level test cases implemented for the ep
 For detailed test case information, build configuration, test execution results, and coverage analysis, see:
 
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/epgengine/docs/epgengine_L2_testcases.rst``
+
+.. _statengine_component_l2_testcases_summary:
+
+StatEngine Component L2 Test cases Summary
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the StatEngine (Statistics Engine) component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - StatEngineTest.cpp
+     - 7
+     - This L2 test suite validates the StatEngine client registration and notification subsystem (seinit.c). All StatEngine source files (secore.c, sepersistentstore.c, sehpquery.c, senvramservices.c, seffsservices.c, setimer.c, sefeeder.c, seinit.c, sedbm.c, sequery.c, seconfig.c, seutil.c, feed.c) are compiled as real code. Tests cover: SEINIT_AddClient (NULL client_params, NULL handle, and valid registration), SEINIT_RemoveClient (valid handle after registration, out-of-range handle), and SEINIT_NotifyClient (zero event rejection, valid event with empty client list). External NVRAM and OS API functions are mocked via Core_4_0CommonMock and ucos_wrapCommonMock. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
+
+**Total StatEngine Component Test Cases: 7**
+
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Detailed Test Cases: ``evo_tools/L2Tests/tests/StatEngine/docs/StatEngine_L2_testcases.rst``
