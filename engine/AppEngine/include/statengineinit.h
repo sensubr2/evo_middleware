@@ -28,6 +28,17 @@
 #ifndef _SE_INIT_H_
 #define _SE_INIT_H_
 
+/* Channel list type for ENGAPIStatisticsEngineGetChannelLcnList */
+typedef enum
+{
+    SE_CHANNEL_LIST_TYPE_MOST_WATCHED   = 0,
+    SE_CHANNEL_LIST_TYPE_RECENT_WATCHED = 1
+} SE_CHANNEL_LIST_TYPE;
+
+/* SE_MAX_MOST_WATCHED_CHANNELS / SE_MAX_RECENT_WATCHED_CHANNELS are defined
+ * in sequery.h (StatEngine list-type hard caps); reused here rather than
+ * duplicated. */
+
 /************************************************************************/
 /* Function Name: STATISTICS_ENGINE_Init                                   */
 /*                                                                      */
@@ -70,6 +81,32 @@ STATUS STATISTICS_ENGINE_HandleChannelChange(_in_ SERVICE_REF *svc_ref);
 /*                            ERROR   otherwise                         */
 /************************************************************************/
 STATUS STATISTICS_ENGINE_HandleStandby(OPERATING_MODES operating_mode);
+
+/************************************************************************/
+/* Function Name: ENGAPIStatisticsEngineGetChannelLcnList               */
+/*                                                                      */
+/* Description  : Returns a list of channel LCNs for the requested      */
+/*                list type (most-watched or recently-watched).         */
+/*                                                                      */
+/* Parameters   : _in_     list_type List type:                         */
+/*                                    SE_CHANNEL_LIST_TYPE_MOST_WATCHED */
+/*                                    SE_CHANNEL_LIST_TYPE_RECENT_WATCHED */
+/*                _in_out_ count     In: Maximum number of LCNs to      */
+/*                                    return (caller's buffer capacity).*/
+/*                                    Must be greater than 0.           */
+/*                                    Out: Number of LCNs written into  */
+/*                                    lcn_list on success.              */
+/*                _out_    lcn_list  Caller-allocated array to receive */
+/*                                    the LCN values.                   */
+/*                                                                      */
+/* Returns      : STATUS    - OK      if successful (or no data)        */
+/*                            ERROR   if parameters are invalid or      */
+/*                                    StatEngine hard-fails             */
+/************************************************************************/
+STATUS ENGAPIStatisticsEngineGetChannelLcnList(
+    _in_     SE_CHANNEL_LIST_TYPE  list_type,
+    _in_out_ USHORT *count,
+    _out_    USHORT *lcn_list);
 
 
 #endif /*_SE_INIT_H_*/

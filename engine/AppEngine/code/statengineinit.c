@@ -106,6 +106,10 @@ static void CopySuppressedSvcListToSESuppressedSvcList(_in_ STAT_ENG_SERVICE_SUP
 
 static STATUS getServiceGenreInfo (SERVICE_REF *svc_ref,DVB_SERVICE_GENRE_INFO *svc_genre_info);
 
+static STATUS PopulateSEListParamFromChannelType(_in_     SE_CHANNEL_LIST_TYPE  list_type,
+                                         _out_    SE_LIST_PARAM        *se_list_param,
+                                         _in_out_ USHORT               *max_count);
+
 #ifdef STATENGINEINIT_DEBUG
 static void PRINT_SUPP_SVC_LIST(STAT_ENG_SERVICE_SUPPRESSION_LIST *autofav_suppressed_svcs);
 static void PRINT_SUPP_GENRE_LIST(STAT_ENG_GENRE_SUPPRESSION_LIST *autofav_suppressed_genres);
@@ -496,6 +500,136 @@ static void CopySuppressedSvcListToSESuppressedSvcList(_in_ STAT_ENG_SERVICE_SUP
         se_svc_suppression_list->se_service_ref[count].original_network_id =
                 supp_svc->se_service_ref[count].original_network_id;
     }
+}
+
+/****************************************************************************
+ * Function      : PopulateSEListParamFromChannelType
+ * Description   : Resolves the StatEngine query parameters and the request
+ *                 cap for a given channel list type. Also reads the active
+ *                 user ID from StatEngine config and sets list_user_id.
+ *
+ * Parameters    : list_type     [in]     SE_CHANNEL_LIST_TYPE_MOST_WATCHED or
+ *                                        SE_CHANNEL_LIST_TYPE_RECENT_WATCHED.
+ *                 se_list_param [out]    StatEngine query parameters for the
+ *                                        resolved route (including list_user_id).
+ *                 max_count     [in/out] In:  Caller-requested maximum entry
+ *                                        count.
+ *                                        Out: min(requested max, route hard
+ *                                        cap).
+ *
+ * Returns       : OK    - list_type was recognised.
+ *                 ERROR - list_type is not supported.
+ ****************************************************************************/
+static STATUS PopulateSEListParamFromChannelType(_in_     SE_CHANNEL_LIST_TYPE  list_type,
+                                         _out_    SE_LIST_PARAM        *se_list_param,
+                                         _in_out_ USHORT               *max_count)
+{
+    STATUS  status = OK;
+    USHORT  requested_max = *max_count;
+    SEUBYTE active_user_id = 0;
+
+    SECONFIGAPI_GetConfigParam(SE_CFG_USER_ID, &active_user_id);
+    se_list_param->list_user_id = active_user_id;
+    se_list_param->sort_order   = DESCENDING;
+    se_list_param->filter       = NON_RADIO_CHANNELS;
+
+    if (list_type == SE_CHANNEL_LIST_TYPE_MOST_WATCHED)
+    {
+        se_list_param->list_type  = MOST_WATCHED_CHANNEL;
+        se_list_param->sort_type  = SE_LIST_SORT_TYPE_RANK;
+
+        *max_count = (requested_max < (USHORT)SE_MAX_MOST_WATCHED_CHANNELS) ?
+                       requested_max : (USHORT)SE_MAX_MOST_WATCHED_CHANNELS;
+    }
+    else if (list_type == SE_CHANNEL_LIST_TYPE_RECENT_WATCHED)
+    {
+        se_list_param->list_type  = RECENT_WATCHED_CHANNEL;
+        se_list_param->sort_type  = SE_LIST_SORT_TYPE_TIME;
+
+        *max_count = (requested_max < (USHORT)SE_MAX_RECENT_WATCHED_CHANNELS) ?
+                       requested_max : (USHORT)SE_MAX_RECENT_WATCHED_CHANNELS;
+    }
+    else
+    {
+        /* Defensive branch: caller passed a list_type this API does not support. */
+        EPGE_DBG(("PopulateSEListParamFromChannelType: unsupported list_type [%d]", list_type));
+        status = ERROR;
+    }
+
+    return status;
+}
+
+/****************************************************************************
+ * Function      : ENGAPIStatisticsEngineGetChannelLcnList
+ * Description   : Returns channel LCNs for the requested watched/recent
+ *                 list type by querying StatEngine.
+ *
+ * Parameters    : list_type [in]      Requested AppEngine channel list type.
+ *                 count     [in/out]  In: maximum number of LCNs requested.
+ *                                      Out: number of LCNs returned.
+ *                 lcn_list  [out]     Caller-allocated LCN output buffer.
+ *
+ * Returns       : OK    - query completed successfully.
+ *                 ERROR - invalid parameters or StatEngine failure.
+ ****************************************************************************/
+STATUS ENGAPIStatisticsEngineGetChannelLcnList(
+    _in_     SE_CHANNEL_LIST_TYPE  list_type,
+    _in_out_ USHORT *count,
+    _out_    USHORT *lcn_list)
+{
+    STATUS             status = OK;
+    SESTATUS           se_status = SESTATUS_OK;
+    SE_LIST_PARAM      se_list_param = {0};
+    SEUSHORT           num_items = 0;
+    USHORT             capped_max = 0;
+
+    if ((lcn_list == NULL) || (count == NULL))
+    {
+        EPGE_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: NULL output pointer supplied"));
+        return ERROR;
+    }
+
+    EPGE_ENTRY_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: list_type[%d] count[%d]",
+        list_type, *count));
+
+    capped_max = *count;
+    *count = 0;
+
+    if (capped_max == 0U)
+    {
+        EPGE_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: count must be non-zero"));
+        return ERROR;
+    }
+
+    status = PopulateSEListParamFromChannelType(list_type, &se_list_param, &capped_max);
+    if (status != OK)
+    {
+        EPGE_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: PopulateSEListParamFromChannelType failed with status=[%d] for list_type=[%d]", status, list_type));
+        return ERROR;
+    }
+
+    /* StatEngine returns the LCN (pseudo channel) list directly for
+     * MOST_WATCHED_CHANNEL / RECENT_WATCHED_CHANNEL list types, so lcn_list
+     * is passed straight through as the output buffer - no intermediate
+     * SE_SERVICE_RECORD conversion is required. */
+    num_items = (SEUSHORT)capped_max;
+    /* Start index is 0 because this API always requests the list from the first entry. */
+    se_status = SEQUERYAPI_GetList(&se_list_param, 0, &num_items, (void *)lcn_list);
+
+    if (se_status == SESTATUS_OK)
+    {
+        *count = (USHORT)num_items;
+    }
+    else
+    {
+        EPGE_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: SEQUERYAPI_GetList failed, se_status[%d]",
+            se_status));
+        status = ERROR;
+    }
+
+    EPGE_EXIT_DBG(("ENGAPIStatisticsEngineGetChannelLcnList: status[%d] count[%d]",
+        status, *count));
+    return status;
 }
 
 #ifdef STATENGINEINIT_DEBUG
