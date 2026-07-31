@@ -136,6 +136,22 @@ _PRIVATE_ SE_BOOLEAN
 _PRIVATE_ SE_BOOLEAN
     f_service_genres_table_initialised = SE_FALSE;
 
+/*
+Recent watched query uses file-scope scratch buffers to avoid large stack allocations.
+Caller must serialize access to this API; concurrent use is rejected as non-reentrant.
+*/
+_PRIVATE_ SE_BOOLEAN
+    f_recent_list_api_in_use = SE_FALSE;
+
+_PRIVATE_ SE_SERVICE_REF
+    f_recent_svc_ref_list[USER_MAX_CH_TAB_SIZE];
+
+_PRIVATE_ SEUSHORT
+    f_recent_lcn_cache[USER_MAX_CH_TAB_SIZE];
+
+_PRIVATE_ SEULONG
+    f_recent_start_time_mins[USER_MAX_CH_TAB_SIZE];
+
 _PRIVATE_ SE_CFG_ALL_GENRE_COMBOS
     f_all_genres = {0,0};
 
@@ -253,6 +269,9 @@ _PRIVATE_ void
     DumpTableView(void);
 
 _PRIVATE_ void
+    DumpAllNvramLoadedEntries(void);
+
+_PRIVATE_ void
     DumpTable(SEUBYTE user_id);
 
 _PRIVATE_ void
@@ -327,11 +346,19 @@ _PRIVATE_ SE_BOOLEAN
     IsElementInArray(_in_ SEUBYTE element, _in_ SEUBYTE *array, _in_ SEUBYTE length);
 
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeFavouriteChannels(_in_ SE_LIST_PARAM *list_param,
+    GetListTypeFavouriteChannels(_in_ SE_LIST_PARAM *list_param,
         _out_ SE_SERVICE_RECORD *record_list,_in_ SEUSHORT *num_rec);
 
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeMostViewedGenre(_in_ SE_LIST_PARAM *list_param, 
+    GetListTypeMostWatchedChannels(_in_ SE_LIST_PARAM *list_param,
+        _out_ SEUSHORT *lcn_list, _in_ SEUSHORT *num_rec);
+
+_PRIVATE_ SESTATUS
+    GetListTypeRecentWatchedChannels(_in_ SE_LIST_PARAM *list_param,
+        _out_ SEUSHORT *lcn_list, _in_ SEUSHORT *num_rec);
+
+_PRIVATE_ SESTATUS
+    GetListTypeMostViewedGenre(_in_ SE_LIST_PARAM *list_param, 
         _out_ SE_SERVICE_GENRE_RECORD *record_list, _in_out_ SEUSHORT *num_rec);
 
 _PRIVATE_ void
@@ -351,7 +378,7 @@ _PRIVATE_ void
     DumpAllSortedGenres( _in_ SE_USER_WATCHED_GENRES *list, _in_ SEUBYTE list_size);
 
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeMostViewedGenreHierarchy(_in_ SE_LIST_PARAM *list_param, 
+    GetListTypeMostViewedGenreHierarchy(_in_ SE_LIST_PARAM *list_param, 
         _out_ SE_SERVICE_GENRE_RECORD *record_list, _in_out_ SEUSHORT *num_rec);
 
 _PRIVATE_ SE_BOOLEAN
@@ -388,23 +415,38 @@ _PUBLIC_ SESTATUS
 _PUBLIC_ SESTATUS
     SEDBM_GetList(SE_LIST_PARAM *list_param, void *memory, SEUSHORT *num_rec)
     {
+        if((list_param == NULL) || (memory == NULL) || (num_rec == NULL))
+        {
+            SE_ERROR_DBG(("SE:: SEDBM_GetList invalid input: list_param[%p] memory[%p] num_rec[%p]",
+                list_param, memory, num_rec));
+            return SESTATUS_ILLEGAL_PARAMETER;
+        }
+
         switch (list_param->list_type)
         {
             case FAOURITE_CHANNEL:
-                return(SEDBM_GetListTypeFavouriteChannels(list_param, (SE_SERVICE_RECORD *)memory, num_rec));
-            case MOST_VIEWED_SERVICE_GENRE:
-                return(SEDBM_GetListTypeMostViewedGenre(list_param, (SE_SERVICE_GENRE_RECORD *)memory, num_rec));
+                return(GetListTypeFavouriteChannels(list_param, (SE_SERVICE_RECORD *)memory, num_rec));
             case MOST_VIEWED_SERVICE_GENRE_HIERARCHY:
-                return(SEDBM_GetListTypeMostViewedGenreHierarchy(list_param, (SE_SERVICE_GENRE_RECORD *)memory, num_rec));
+                return(GetListTypeMostViewedGenreHierarchy(list_param, (SE_SERVICE_GENRE_RECORD *)memory, num_rec));
+            case MOST_VIEWED_SERVICE_GENRE:
+                return(GetListTypeMostViewedGenre(list_param, (SE_SERVICE_GENRE_RECORD *)memory, num_rec));
+            case MOST_WATCHED_CHANNEL:
+                return(GetListTypeMostWatchedChannels(list_param, (SEUSHORT *)memory, num_rec));
+            case RECENT_WATCHED_CHANNEL:
+                return(GetListTypeRecentWatchedChannels(list_param, (SEUSHORT *)memory, num_rec));
             default:
                 break;
         }
+
+        SE_ERROR_DBG(("SE:: SEDBM_GetList unsupported list_type[%u]", list_param->list_type));
+
+        return SESTATUS_ILLEGAL_PARAMETER;
     }
 
 _PUBLIC_ SESTATUS
     SEDBM_GetSENVRAMRecoveryData(SEUSHORT *recover_items, SEUBYTE *recover_count)
-{
-        SESTATUS                se_status   = SESTATUS_ERROR;   
+    {
+        SESTATUS                se_status   = SESTATUS_ERROR;
         SE_NVRAM_ENABLE_MODE    mode = {0};
 
         se_status = SENVRAM_GetSEEnableMode(f_file_handle_wr, &mode);
@@ -413,11 +455,12 @@ _PUBLIC_ SESTATUS
             recover_items = mode.recover_items;
             recover_count = mode.recover_count;
             SE_ERROR_DBG((" SEDBM_GetSENVRAMRecoveryData() Recovery Data as[%d & %d] ", mode.recover_items, mode.recover_count));            
-        } 
-}
+        }
+        return se_status;
+    }
 
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeFavouriteChannels(_in_ SE_LIST_PARAM *list_param,_out_ SE_SERVICE_RECORD *record_list,_in_ SEUSHORT *num_rec)
+    GetListTypeFavouriteChannels(_in_ SE_LIST_PARAM *list_param,_out_ SE_SERVICE_RECORD *record_list,_in_ SEUSHORT *num_rec)
     {
         SESTATUS se_status = SESTATUS_ERROR;
         SESHORT p_index = 0;
@@ -434,20 +477,20 @@ _PRIVATE_ SESTATUS
             }
         }
 
-        SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeFavouriteChannels() : Step 1: se_status [%d]",se_status));
+        SE_INFO_DBG(("\nSE:: GetListTypeFavouriteChannels() : Step 1: se_status [%d]",se_status));
         if(se_status == SESTATUS_OK)
         {
-               SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeFavouriteChannels() : Step 2 : f_rank_calculated [%d]",f_rank_calculated));
+               SE_INFO_DBG(("\nSE:: GetListTypeFavouriteChannels() : Step 2 : f_rank_calculated [%d]",f_rank_calculated));
             if(f_rank_calculated == SE_FALSE)
             {
                 CalculateAndAssignRank(list_param->list_user_id);
-                SE_ERROR_DBG(("\nSE:: SEDBM_GetListTypeFavouriteChannels() : Step 3: CalculateAndAssignRank() returned "));
+                SE_ERROR_DBG(("\nSE:: GetListTypeFavouriteChannels() : Step 3: CalculateAndAssignRank() returned "));
             }
 
 
 
             max_entry = createSortedViewOnEntireTable((SE_SORT_TYPE)list_param->sort_type, (SE_SORT_ORDER)list_param->sort_order, f_chn_ch_header.num_of_table, list_param->list_user_id);
-            SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeFavouriteChannels() : Step 6: createSortedViewOnEntireTable() returned max_entry [%d]",max_entry));
+            SE_INFO_DBG(("\nSE:: GetListTypeFavouriteChannels() : Step 6: createSortedViewOnEntireTable() returned max_entry [%d]",max_entry));
             SE_INFO_DBG(("\nSE:: *num_rec %d", *num_rec));
             for(p_index = 0, client_index = 0; (client_index < *num_rec) && (p_index < max_entry); p_index++)
             {
@@ -457,17 +500,260 @@ _PRIVATE_ SESTATUS
                 record_list[client_index].hit           = f_table_view_query_data[p_index].hit;
                 client_index++;
             }
-            SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeFavouriteChannels() : Step 7: For loop completed. client_index [%d]",client_index));
+            SE_INFO_DBG(("\nSE:: GetListTypeFavouriteChannels() : Step 7: For loop completed. client_index [%d]",client_index));
         }
 
         *num_rec = client_index;
 #ifdef SE_DEBUG
-        printf("\nSE:: SEDBM_GetListTypeFavouriteChannels : OUTPUT ");
+        printf("\nSE:: GetListTypeFavouriteChannels : OUTPUT ");
         for (client_index = 0; client_index < *num_rec; client_index++)
             printf("%d ",record_list[client_index].serv_ref.service_id);
         printf("\n");
 #endif
-        SE_INFO_DBG(("\nSE:: Exit: SEDBM_GetListTypeFavouriteChannels() : se_status [%d] ",se_status));
+        SE_INFO_DBG(("\nSE:: Exit: GetListTypeFavouriteChannels() : se_status [%d] ",se_status));
+        return se_status;
+    }
+
+_PRIVATE_ SESTATUS
+    GetListTypeMostWatchedChannels(_in_ SE_LIST_PARAM *list_param, _out_ SEUSHORT *lcn_list, _in_ SEUSHORT *num_rec)
+    {
+        SESTATUS se_status = SESTATUS_ERROR;
+        SEUSHORT p_index = 0;
+        SEUSHORT client_index = 0;
+        SEULONG max_entry = 0;
+        SEUSHORT requested_items = 0;
+        SE_ENABLE_LOG se_enable_log = {0};
+
+        requested_items = *num_rec;
+        *num_rec = 0;
+
+        if((requested_items == 0) || (list_param->list_user_id >= SE_MAX_USERS))
+        {
+            SE_ERROR_DBG(("SE:: GetListTypeMostWatchedChannels invalid request: requested_items[%u] user_id[%u]",
+                requested_items, list_param->list_user_id));
+            return SESTATUS_ILLEGAL_PARAMETER;
+        }
+
+        SECONFIGAPI_GetConfigParam(SE_CFG_ENABLE_LOGGING, &se_enable_log);
+        /* Query output is considered valid only when StatEngine logging is enabled. */
+        if(se_enable_log.enable_mode == SE_TRUE)
+        {
+            se_status = SESTATUS_OK;
+        }
+
+        if(se_status == SESTATUS_OK)
+        {
+            if(f_rank_calculated == SE_FALSE)
+            {
+                CalculateAndAssignRank(list_param->list_user_id);
+            }
+            max_entry = createSortedViewOnEntireTable(list_param->sort_type, list_param->sort_order,
+                            f_chn_ch_header.num_of_table, list_param->list_user_id);
+
+            if(requested_items > SE_MAX_MOST_WATCHED_CHANNELS)
+            {
+                requested_items = SE_MAX_MOST_WATCHED_CHANNELS;
+            }
+
+            for(p_index = 0, client_index = 0;
+                (client_index < requested_items) && (p_index < max_entry);
+                p_index++)
+            {
+                if(f_table_view_query_data[p_index].pseudo_ch != 0)
+                {
+                    lcn_list[client_index] = f_table_view_query_data[p_index].pseudo_ch;
+                    client_index++;
+                }
+            }
+            *num_rec = client_index;
+            SE_INFO_DBG(("\nSE:: GetListTypeMostWatchedChannels() : num_rec [%d]", *num_rec));
+        }
+        else
+        {
+            SE_ERROR_DBG(("SE:: GetListTypeMostWatchedChannels early exit: logging disabled or config not ready, status[%u]",
+                se_status));
+        }
+
+#ifdef SE_DEBUG
+        SE_INFO_DBG(("\nSE:: GetListTypeMostWatchedChannels : OUTPUT "));
+        for (client_index = 0; client_index < *num_rec; client_index++)
+            SE_INFO_DBG(("%d ", lcn_list[client_index]));
+        SE_INFO_DBG(("\n"));
+#endif
+        SE_INFO_DBG(("\nSE:: Exit: GetListTypeMostWatchedChannels() : se_status [%d], num_rec [%d] ",
+            se_status, *num_rec));
+        return se_status;
+    }
+
+   /************************************************************************************************
+    * Scans the selected user's tables and collects valid services with non-zero LCN and start time.
+    * De-duplicates by service triplet and keeps only the most recent start-time per service.
+    * Sorts the collected entries by start-time in descending order (latest watched first).
+    * Copies ordered LCNs to output, limited by requested count and SE_MAX_RECENT_WATCHED_CHANNELS.
+    ************************************************************************************************/
+
+_PRIVATE_ SESTATUS
+    GetListTypeRecentWatchedChannels(_in_ SE_LIST_PARAM *list_param, _out_ SEUSHORT *lcn_list, _in_ SEUSHORT *num_rec)
+    {
+        SESTATUS se_status = SESTATUS_ERROR;
+        SEUSHORT requested_items = 0;
+        SEUSHORT actual_items = 0;
+        SEUSHORT pass = 0;
+        SEUSHORT sort_index = 0;
+        SEUSHORT max_scan_index = 0;
+        SEUSHORT start_scan_index = 0;
+        SEUSHORT insert_index = 0;
+        SEUSHORT out_index = 0;
+        SEULONG cur_time_mins = 0;
+        SEULONG tmp_time_mins = 0;
+        SE_ENABLE_LOG se_enable_log = {0};
+        SE_SERVICE_REF tmp_svc_ref = {0};
+        SEUSHORT tmp_lcn = 0;
+
+        requested_items = *num_rec;
+        *num_rec = 0;
+
+        if((requested_items == 0) || (list_param->list_user_id >= SE_MAX_USERS))
+        {
+            SE_ERROR_DBG(("SE:: GetListTypeRecentWatchedChannels invalid request: requested_items[%u] user_id[%u]",
+                requested_items, list_param->list_user_id));
+            return SESTATUS_ILLEGAL_PARAMETER;
+        }
+
+        if(f_recent_list_api_in_use == SE_TRUE)
+        {
+            SE_ERROR_DBG(("SE:: GetListTypeRecentWatchedChannels re-entry detected"));
+            return se_status;
+        }
+
+        f_recent_list_api_in_use = SE_TRUE;
+        memset(f_recent_svc_ref_list, 0, sizeof(f_recent_svc_ref_list));
+        memset(f_recent_lcn_cache, 0, sizeof(f_recent_lcn_cache));
+        memset(f_recent_start_time_mins, 0, sizeof(f_recent_start_time_mins));
+
+        SECONFIGAPI_GetConfigParam(SE_CFG_ENABLE_LOGGING, &se_enable_log);
+        /* Query output is considered valid only when StatEngine logging is enabled. */
+        if(se_enable_log.enable_mode == SE_TRUE)
+        {
+            se_status = SESTATUS_OK;
+        }
+
+        if(se_status != SESTATUS_OK)
+        {
+            SE_ERROR_DBG(("SE:: GetListTypeRecentWatchedChannels early exit: logging disabled or config not ready, status[%u]",
+                se_status));
+            f_recent_list_api_in_use = SE_FALSE;
+            return se_status;
+        }
+
+        if(requested_items > SE_MAX_RECENT_WATCHED_CHANNELS)
+        {
+            requested_items = SE_MAX_RECENT_WATCHED_CHANNELS;
+        }
+
+        if(f_chn_ch_header.num_of_table == 0)
+        {
+            max_scan_index = MAX_CH_TAB_ENTRY;
+        }
+        else
+        {
+            max_scan_index = (SEUSHORT)(f_chn_ch_header.num_of_table * MAX_CH_TAB_ENTRY);
+        }
+
+        if(max_scan_index > USER_MAX_CH_TAB_SIZE)
+        {
+            max_scan_index = USER_MAX_CH_TAB_SIZE;
+        }
+
+        start_scan_index = (SEUSHORT)(list_param->list_user_id * USER_MAX_CH_TAB_SIZE);
+        max_scan_index = (SEUSHORT)(start_scan_index + max_scan_index);
+
+        for(pass = start_scan_index; pass < max_scan_index; pass++)
+        {
+            if((f_table_view[pass].table_etry->valid_entry == SE_TRUE) &&
+               (f_table_view[pass].table_etry->pseudo_ch != 0))
+            {
+                cur_time_mins = 0;
+                SEUTIL_ConvertTimeStampToMinutes(&(f_table_view[pass].table_etry->start_time), &cur_time_mins);
+
+                if(cur_time_mins > 0)
+                {
+                    insert_index = USER_MAX_CH_TAB_SIZE;
+                    for(sort_index = 0; sort_index < actual_items; sort_index++)
+                    {
+                        if(SE_TRUE == IsSameServiceRef(&(f_recent_svc_ref_list[sort_index]), &(f_table_view[pass].table_etry->svc_ref)))
+                        {
+                            insert_index = sort_index;
+                            break;
+                        }
+                    }
+
+                    if(insert_index < USER_MAX_CH_TAB_SIZE)
+                    {
+                        if(cur_time_mins > f_recent_start_time_mins[insert_index])
+                        {
+                            f_recent_start_time_mins[insert_index] = cur_time_mins;
+                            f_recent_lcn_cache[insert_index] = f_table_view[pass].table_etry->pseudo_ch;
+                        }
+                    }
+                    else if(actual_items < USER_MAX_CH_TAB_SIZE)
+                    {
+                        f_recent_svc_ref_list[actual_items] = f_table_view[pass].table_etry->svc_ref;
+                        f_recent_lcn_cache[actual_items] = f_table_view[pass].table_etry->pseudo_ch;
+                        f_recent_start_time_mins[actual_items] = cur_time_mins;
+                        actual_items++;
+                    }
+                }
+            }
+        }
+
+        if(actual_items > 1)
+        {
+            for(pass = 0; pass < (SEUSHORT)(actual_items - 1); pass++)
+            {
+                for(sort_index = 0; sort_index < (SEUSHORT)((actual_items - 1) - pass); sort_index++)
+                {
+                    if(f_recent_start_time_mins[sort_index] < f_recent_start_time_mins[sort_index + 1])
+                    {
+                        tmp_time_mins = f_recent_start_time_mins[sort_index];
+                        f_recent_start_time_mins[sort_index] = f_recent_start_time_mins[sort_index + 1];
+                        f_recent_start_time_mins[sort_index + 1] = tmp_time_mins;
+
+                        tmp_lcn = f_recent_lcn_cache[sort_index];
+                        f_recent_lcn_cache[sort_index] = f_recent_lcn_cache[sort_index + 1];
+                        f_recent_lcn_cache[sort_index + 1] = tmp_lcn;
+
+                        tmp_svc_ref = f_recent_svc_ref_list[sort_index];
+                        f_recent_svc_ref_list[sort_index] = f_recent_svc_ref_list[sort_index + 1];
+                        f_recent_svc_ref_list[sort_index + 1] = tmp_svc_ref;
+                    }
+                }
+            }
+        }
+
+        if(requested_items > actual_items)
+        {
+            requested_items = actual_items;
+        }
+
+        for(out_index = 0; out_index < requested_items; out_index++)
+        {
+            lcn_list[out_index] = f_recent_lcn_cache[out_index];
+        }
+
+        *num_rec = requested_items;
+        SE_INFO_DBG(("\nSE:: GetListTypeRecentWatchedChannels() : num_rec [%d]", *num_rec));
+
+
+#ifdef SE_DEBUG
+        SE_INFO_DBG(("\nSE:: GetListTypeRecentWatchedChannels : OUTPUT "));
+        for (out_index = 0; out_index < *num_rec; out_index++)
+            SE_INFO_DBG(("%d ", lcn_list[out_index]));
+        SE_INFO_DBG(("\n"));
+#endif
+        SE_INFO_DBG(("\nSE:: Exit: GetListTypeRecentWatchedChannels() : se_status [%d], num_rec [%d] ",
+            se_status, *num_rec));
+        f_recent_list_api_in_use = SE_FALSE;
         return se_status;
     }
 
@@ -985,6 +1271,43 @@ _PRIVATE_ void
             SE_INFO_DBG(("\nSE:: f_view_data[%d]->duration %u", d_index, f_view_data[d_index]->duration));
             SE_INFO_DBG(("\nSE:: f_view_data[%d]->rank %u", d_index, f_view_data[d_index]->rank));
         }
+    }
+
+_PRIVATE_ void
+    DumpAllNvramLoadedEntries(void)
+    {
+        SEUSHORT view_index = 0;
+
+        SE_INFO_DBG(("\n\n========== NVRAM -> RAM COPY (ALL WEEKS) =========="));
+        SE_INFO_DBG(("\nActive Week Index: %u | Num Of Weeks: %u\n",
+            f_chn_ch_header.active_table_index,
+            f_chn_ch_header.num_of_table));
+
+        for(view_index = 0; view_index < MAX_CH_TAB_SIZE; view_index++)
+        {
+            if(f_chn_ch_header.table[view_index].valid_entry == SE_TRUE)
+            {
+                SE_INFO_DBG(("\n[View Index %u]:", view_index));
+                SE_INFO_DBG(("\n  Service ID: %u | TSid: %u | ONid: %u",
+                    f_chn_ch_header.table[view_index].svc_ref.service_id,
+                    f_chn_ch_header.table[view_index].svc_ref.transport_stream_id,
+                    f_chn_ch_header.table[view_index].svc_ref.original_network_id));
+                SE_INFO_DBG(("\n  LCN (pseudo_ch): %u", f_chn_ch_header.table[view_index].pseudo_ch));
+                SE_INFO_DBG(("\n  Genre: %u", f_chn_ch_header.table[view_index].svc_genre));
+                SE_INFO_DBG(("\n  Start Time: day=%u, mins=%u, secs=%u",
+                    f_chn_ch_header.table[view_index].start_time.day,
+                    f_chn_ch_header.table[view_index].start_time.mins,
+                    f_chn_ch_header.table[view_index].start_time.secs));
+                SE_INFO_DBG(("\n  Duration: %u mins | Hit Count: %u | Rank: %u",
+                    f_chn_ch_header.table[view_index].duration,
+                    f_chn_ch_header.table[view_index].hit,
+                    f_chn_ch_header.table[view_index].rank));
+                SE_INFO_DBG(("\n  Valid: YES"));
+                SE_INFO_DBG(("\n  --"));
+            }
+        }
+
+        SE_INFO_DBG(("\n===================================================\n"));
     }
 
 _PRIVATE_ void
@@ -1743,6 +2066,9 @@ _PRIVATE_ SEULONG
 
         QUERY_TABLE_CHANNEL_CHANGE temp = {0};
 
+        /* Shared scratch view: always clear before rebuilding query entries. */
+        memset(&(f_table_view_query_data), 0, USER_MAX_CH_TAB_SIZE * sizeof(QUERY_TABLE_CHANNEL_CHANGE));
+
         SE_INFO_DBG(("\nSE:: Entry: createSortedViewOnEntireTable(). sort_type %d order %d num_table %d\n", sort_type, order, num_table));
 
         /* f_chn_ch_header.num_of_table is initialized to 1. */
@@ -1768,6 +2094,7 @@ _PRIVATE_ SEULONG
                         f_table_view_query_data[sort_index].duration  += f_table_view[pass].table_etry->duration;
                         f_table_view_query_data[sort_index].hit       += f_table_view[pass].table_etry->hit;
                         f_table_view_query_data[sort_index].rank      += f_table_view[pass].table_etry->rank;
+                        f_table_view_query_data[sort_index].pseudo_ch = f_table_view[pass].table_etry->pseudo_ch;
                         match = SE_TRUE;
                         break;
                     }
@@ -1775,6 +2102,7 @@ _PRIVATE_ SEULONG
                 if(match == SE_FALSE)
                 {
                     f_table_view_query_data[query_index].svc_ref   = f_table_view[pass].table_etry->svc_ref;
+                    f_table_view_query_data[query_index].pseudo_ch = f_table_view[pass].table_etry->pseudo_ch;
                     f_table_view_query_data[query_index].duration  = f_table_view[pass].table_etry->duration;
                     f_table_view_query_data[query_index].svc_genre = f_table_view[pass].table_etry->svc_genre;
                     f_table_view_query_data[query_index].hit       = f_table_view[pass].table_etry->hit;
@@ -2396,6 +2724,11 @@ _PRIVATE_ SESTATUS
                 }
 #endif
             }
+
+#ifdef SE_DEBUG
+            DumpAllNvramLoadedEntries();
+#endif
+
         }
 
         return se_status;
@@ -2958,7 +3291,7 @@ _PRIVATE_ SE_BOOLEAN
 
 /*IMPORTANT : This API returns SESTATUS_NOT_HANDLED if sort_type is anything other than rank*/
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeMostViewedGenre(_in_ SE_LIST_PARAM *list_param, _out_ SE_SERVICE_GENRE_RECORD *record_list,
+    GetListTypeMostViewedGenre(_in_ SE_LIST_PARAM *list_param, _out_ SE_SERVICE_GENRE_RECORD *record_list,
                                                     _in_out_ SEUSHORT *num_rec)
     {
         SESTATUS    se_status = SESTATUS_ERROR;
@@ -2982,7 +3315,7 @@ _PRIVATE_ SESTATUS
             if(f_rank_calculated == SE_FALSE)
             {
                 CalculateAndAssignRank(list_param->list_user_id);
-                SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeMostViewedGenre() : Step 1: CalculateAndAssignRank() returned "));
+                SE_INFO_DBG(("\nSE:: GetListTypeMostViewedGenre() : Step 1: CalculateAndAssignRank() returned "));
             }
 
             /******************STEP 2: Populate the matrix with user watched genres for all channels in channel change table*/
@@ -3026,23 +3359,23 @@ _PRIVATE_ SESTATUS
                     memcpy(&record_list[p_index], &f_user_genre_list[p_index].genre_record, sizeof(SE_SERVICE_GENRE_RECORD));
             }
 
-            SE_INFO_DBG(("\nSE: SEDBM_GetListTypeMostViewedGenre: Returning %d items from SE", *num_rec));
+            SE_INFO_DBG(("\nSE: GetListTypeMostViewedGenre: Returning %d items from SE", *num_rec));
             SEHPAPI_Free((void *)f_user_genre_list);
             se_status = SESTATUS_OK;
         }
 #ifdef SE_DEBUG
-                printf("\nSE:: SEDBM_GetListTypeMostViewedGenre : OUTPUT ");
+                printf("\nSE:: GetListTypeMostViewedGenre : OUTPUT ");
                 for (p_index = 0; p_index < *num_rec; p_index++)
                     printf(" (%d , %d) ",record_list[p_index].srv_genres[0], record_list[p_index].srv_genres[1]);
                 printf("\n");
 #endif
-        SE_INFO_DBG(("\nSE:: Exit: SEDBM_GetListTypeMostViewedGenre() : se_status [%d] ",se_status));
+        SE_INFO_DBG(("\nSE:: Exit: GetListTypeMostViewedGenre() : se_status [%d] ",se_status));
         return se_status;
     }
 
 /*IMPORTANT : This API returns SESTATUS_NOT_HANDLED if sort_type is anything other than rank*/
 _PRIVATE_ SESTATUS
-    SEDBM_GetListTypeMostViewedGenreHierarchy(_in_ SE_LIST_PARAM *list_param, _out_ SE_SERVICE_GENRE_RECORD *record_list,
+    GetListTypeMostViewedGenreHierarchy(_in_ SE_LIST_PARAM *list_param, _out_ SE_SERVICE_GENRE_RECORD *record_list,
                                                                     _in_out_ SEUSHORT *num_rec)
     {
         SESTATUS    se_status = SESTATUS_ERROR;
@@ -3065,7 +3398,7 @@ _PRIVATE_ SESTATUS
             if(f_rank_calculated == SE_FALSE)
             {
                 CalculateAndAssignRank(list_param->list_user_id);
-                SE_INFO_DBG(("\nSE:: SEDBM_GetListTypeMostViewedGenreHierarchy() : Step 1: CalculateAndAssignRank() returned "));
+                SE_INFO_DBG(("\nSE:: GetListTypeMostViewedGenreHierarchy() : Step 1: CalculateAndAssignRank() returned "));
             }
 
             /******************STEP 2: Populate the matrix with user watched genres for all channels in channel change table*/
@@ -3102,17 +3435,17 @@ _PRIVATE_ SESTATUS
             }
             *num_rec = p_index;
 
-            SE_INFO_DBG(("\nSE: SEDBM_GetListTypeMostViewedGenreHierarchy: Returning %d %d items from SE", *num_rec, p_index));
+            SE_INFO_DBG(("\nSE: GetListTypeMostViewedGenreHierarchy: Returning %d %d items from SE", *num_rec, p_index));
             se_status = SESTATUS_OK;
         }
 
 #ifdef SE_DEBUG
-            printf("\nSE:: SEDBM_GetListTypeMostViewedGenreHierarchy : OUTPUT ");
+            printf("\nSE:: GetListTypeMostViewedGenreHierarchy : OUTPUT ");
             for (p_index = 0; p_index < *num_rec; p_index++)
                 printf(" (%d , %d) ",record_list[p_index].srv_genres[0], record_list[p_index].srv_genres[1]);
             printf("\n");
 #endif
-        SE_INFO_DBG(("\nSE:: Exit: SEDBM_GetListTypeMostViewedGenreHierarchy() : se_status [%d] ",se_status));
+        SE_INFO_DBG(("\nSE:: Exit: GetListTypeMostViewedGenreHierarchy() : se_status [%d] ",se_status));
         return se_status;
     }
 

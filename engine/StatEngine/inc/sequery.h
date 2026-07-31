@@ -29,6 +29,10 @@
 #ifndef _SE_QUERY_H_
 #define _SE_QUERY_H_
 
+/* Max number of channels returned by list type. */
+#define SE_MAX_MOST_WATCHED_CHANNELS     (20)
+#define SE_MAX_RECENT_WATCHED_CHANNELS   (10)
+
 /* EPG defined service Genre menu hirarchy.
  * This could be used to get valid combinations of genres for a service
  */
@@ -39,9 +43,12 @@
 typedef enum 
     _SE_LIST_TYPE_
     {
+        /* Legacy list type used by existing EPG/AppEngine flows. */
         FAOURITE_CHANNEL = 0,                   /*_IN_ Specifies to query for most viewed channels */
         MOST_VIEWED_SERVICE_GENRE_HIERARCHY,    /*_IN_ Specifies to query for most viewed genre combinations */
-        MOST_VIEWED_SERVICE_GENRE               /*_IN_ Specifies to query for most viewed genres individually */
+        MOST_VIEWED_SERVICE_GENRE,              /*_IN_ Specifies to query for most viewed genres individually */
+        MOST_WATCHED_CHANNEL,                   /*_IN_ Specifies to query for most viewed channels(LCN output). */
+        RECENT_WATCHED_CHANNEL                  /*_IN_ Specifies to query for recently viewed channels (LCN output) */
     }SE_LIST_TYPE;
 
 typedef enum 
@@ -101,10 +108,13 @@ typedef struct
  *  Function Name : SEQUERYAPI_GetList
  *  Description   : To get the statistics engine service/genre list.
  *
- * \param    IN : SE_LIST_PARAM list_param: List for Favourite channels, Most viewed Genre
+ * \param    IN : SE_LIST_PARAM list_param: List for Favourite channels, Most viewed Genre,
+ *                                           Most watched channels, Recently watched channels
  *           IN : SEUSHORT start_index : Start Index
  *           IN : SEUSHORT num_items : In&out parameter of number of items
  *           OUT: void *memory : SE_SERVICE_RECORD -> if list type is FAOURITE_CHANNEL
+ *              : void *memory : SEUSHORT[] -> if list type is MOST_WATCHED_CHANNEL
+ *              : void *memory : SEUSHORT[] -> if list type is RECENT_WATCHED_CHANNEL
  *              : void *memory : SE_SERVICE_GENRE_RECORD -> if list type is MOST_VIEWED_SERVICE_GENRE_HIERARCHY
  *              : void *memory : SE_SERVICE_GENRE_RECORD -> if list type is MOST_VIEWED_SERVICE_GENRE
  *

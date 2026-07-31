@@ -92,6 +92,7 @@ typedef struct
     _QUERY_TABLE_CHANNEL_CHANGE_
     {
         SE_SERVICE_REF  svc_ref;
+        SEUSHORT        pseudo_ch;
         SEUBYTE         svc_genre;
         SEUSHORT        duration;   /* in minutes, limmitation 45 days */
         SEULONG         hit;        /* Approximate hit par day considered as 0xFFFFFFFF/45 */
