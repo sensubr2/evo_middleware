@@ -97,6 +97,8 @@
 #include "clientdef.h"
 
 #include "appenglog.h"
+#include "natutil.h"
+#include "statengineinit.h"
 
 /* Macro Definitions*/
 #if (defined _DEBUG  || defined WIN32)
@@ -165,5 +167,82 @@ NATEXPORT jbyteArray NATCALL Java_com_nds_core_MostViewedUserData_natGetMostView
     }
 
     EPGE_EXIT_DBG(("MostViewedInfo_natGetMostViewedInfo"));
+    return jret;
+}
+
+/*******************************************************************************
+ * Function:    Java_com_nds_core_MostViewedUserData_natGetChannelList
+ *
+ * Description: JNI entry point for LCN list retrieval.
+ *              Queries the Statistics Engine via AppEngine for most-watched
+ *              or recently-watched channels, resolves service references to
+ *              LCNs, and marshals the result back as a Java int[].
+ *
+ * Parameters:  env          - JNI environment pointer
+ *              thisClass    - Java class reference
+ *              jRequestType - 0 = MOST_WATCHED, 1 = RECENT_WATCHED
+ *              jSize        - Number of channels requested (must be > 0)
+ *
+ * Returns:     jintArray of LCNs in ranked order, or NULL if:
+ *              - Invalid parameters (size <= 0, invalid type)
+ *              - Query failed (status != OK)
+ *              - No data available (status == OK but channelCount  == 0)
+ ******************************************************************************/
+NATEXPORT jintArray NATCALL Java_com_nds_core_MostViewedUserData_natGetChannelList(
+    NatEnv *env, jclass thisClass, jint jRequestType, jint jSize)
+{
+    STATUS status = ERROR;
+    jintArray jret = NULL;
+    USHORT channelCount  = 0;
+    USHORT *channelList = NULL;
+
+    EPGE_ENTRY_DBG(("MostViewedUserData_natGetChannelList"));
+    EPGE_DBG(("natGetChannelList: requestType=%d size=%d", jRequestType, jSize));
+
+    /* Input validation is handled at Java layer (MostViewedUserData.getChannels).
+     * Java validates size and type, throwing IllegalArgumentException if invalid.
+     * This JNI function assumes Java-validated inputs; no redundant validation here. */
+
+    channelCount  = (USHORT)jSize;
+
+    channelList = (USHORT *)APIMalloc((size_t)(channelCount * sizeof(USHORT)));
+    if (channelList == NULL)
+    {
+        EPGE_ERROR_DBG(("natGetChannelList: APIMalloc failed for channelList"));
+        goto cleanup;
+    }
+    memset(channelList, 0, (size_t)(channelCount * sizeof(USHORT)));
+
+    /* Query Statistics Engine via AppEngine */
+    status = ENGAPIStatisticsEngineGetChannelLcnList(
+        (SE_CHANNEL_LIST_TYPE)jRequestType, &channelCount , channelList);
+
+    if ((status == OK) && (channelCount  > 0))
+    {
+        EPGE_DBG(("natGetChannelList: Got %d LCNs from StatEngine", channelCount ));
+
+        /* Create Java int array using NatEnv wrapper */
+        jret = JavaIntArrayFromCShortArray(env, channelList, channelCount );
+        if (jret == NULL)
+        {
+            EPGE_ERROR_DBG(("natGetChannelList: JavaIntArrayFromCShortArray failed"));
+        }
+    }
+    else
+    {
+        /* Either status != OK (query failed) or channelCount  == 0 (no data available).
+         * In both cases, return NULL to indicate no data is available.
+         * Returning NULL (vs empty array) is acceptable as Java API allows null. */
+        EPGE_DBG(("natGetChannelList: No data returned, status=%d count=%d", status, channelCount ));
+    }
+
+cleanup:
+    if (channelList != NULL)
+    {
+        APIFree(channelList);
+        channelList = NULL;
+    }
+
+    EPGE_EXIT_DBG(("MostViewedUserData_natGetChannelList"));
     return jret;
 }

@@ -31,6 +31,7 @@
 //[FEATURE_ONEWAY_RECOMMENDATIONS_START]//
 
 package com.nds.core;
+
 /**
  * <p>
  * The class <code>MostViewedUserData</code> is a singleton class that provides
@@ -49,6 +50,15 @@ public final class MostViewedUserData{
 
     private static final int MOST_VIEWED_REQUEST_TYPE_LANGUAGE = 1;
 
+    public static final int CHANNEL_LIST_TYPE_MOST_WATCHED = 0;
+
+    public static final int CHANNEL_LIST_TYPE_RECENT_WATCHED = 1;
+
+    /* Maximum channel list sizes per request type */
+    private static final int MAX_MOST_WATCHED_CHANNELS = 20;
+
+    private static final int MAX_RECENT_WATCHED_CHANNELS = 10;
+
 
     /** constructor */
     private MostViewedUserData()
@@ -59,6 +69,8 @@ public final class MostViewedUserData{
 
     /** Get the most viewed info **/
     private static native byte[] natGetMostViewedInfo(int type);
+
+    private static native int[] natGetChannelList(int type, int size);
 
     /**
      * Create a <code>MostViewedUserData</code> object.
@@ -175,6 +187,66 @@ public final class MostViewedUserData{
 
         // This handles cases where dataByte (after natGetMostViewedInfo()) is null
         return null;
+    }
+	 
+  /**
+     * Retrieves channel LCNs for the requested list type.
+     * <p>
+     * Supported request types:
+     * <ul>
+     *   <li>{@code CHANNEL_LIST_TYPE_MOST_WATCHED} ({@code 0})</li>
+     *   <li>{@code CHANNEL_LIST_TYPE_RECENT_WATCHED} ({@code 1})</li>
+     * </ul>
+     * </p>
+     * <p>
+     * Ordering:
+     * <ul>
+     *   <li>Most Watched: ordered by backend most-watched ranking.</li>
+     *   <li>Recent Watched: ordered by most recently tuned/viewed first.</li>
+     * </ul>
+     * </p>
+     * <p>
+     * Size limits:
+     * <ul>
+     *   <li>Most Watched: maximum {@link #MAX_MOST_WATCHED_CHANNELS} channels</li>
+     *   <li>Recent Watched: maximum {@link #MAX_RECENT_WATCHED_CHANNELS} channels</li>
+     * </ul>
+     * Maximum result size is fixed per request type: MOST_WATCHED supports up to 20 LCNs, 
+     * and RECENT_WATCHED supports up to 10 LCNs. Any requested size above these limits 
+     * will be capped to the configured maximum.
+     * </p>
+     *
+     * @param type request type:
+     *             {@code CHANNEL_LIST_TYPE_MOST_WATCHED} or
+     *             {@code CHANNEL_LIST_TYPE_RECENT_WATCHED}
+     * @param size requested number of channels (must be greater than 0)
+     * @return array of channel LCNs in ranked order, or {@code null} if no data is available
+     * @throws IllegalArgumentException if {@code size <= 0}
+     * @throws IllegalArgumentException if {@code type} is not 0 or 1
+     */
+    public int[] getChannels(int type, int size) throws IllegalArgumentException {
+        // Validate input size
+        if (size <= 0) {
+            throw new IllegalArgumentException("getChannels: size must be > 0, got " + size);
+        }
+        
+        // Validate request type and cap size to maximum
+        if (type == CHANNEL_LIST_TYPE_MOST_WATCHED) {
+            if (size > MAX_MOST_WATCHED_CHANNELS) {
+                size = MAX_MOST_WATCHED_CHANNELS;
+            }
+        } else if (type == CHANNEL_LIST_TYPE_RECENT_WATCHED) {
+            if (size > MAX_RECENT_WATCHED_CHANNELS) {
+                size = MAX_RECENT_WATCHED_CHANNELS;
+            }
+        } else {
+            throw new IllegalArgumentException("getChannels: invalid type " + type + ", expected 0 (MOST_WATCHED) or 1 (RECENT_WATCHED)");
+        }
+        
+        // Call native layer for LCN data
+        int[] result = natGetChannelList(type, size);
+
+        return result;
     }
 }
 //[FEATURE_ONEWAY_RECOMMENDATIONS_END]//
