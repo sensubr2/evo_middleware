@@ -138,11 +138,8 @@ _PRIVATE_ SE_BOOLEAN
 
 /*
 Recent watched query uses file-scope scratch buffers to avoid large stack allocations.
-Caller must serialize access to this API; concurrent use is rejected as non-reentrant.
+Caller must serialize access to this API; this routine does not enforce re-entry guards.
 */
-_PRIVATE_ SE_BOOLEAN
-    f_recent_list_api_in_use = SE_FALSE;
-
 _PRIVATE_ SE_SERVICE_REF
     f_recent_svc_ref_list[USER_MAX_CH_TAB_SIZE];
 
@@ -620,13 +617,6 @@ _PRIVATE_ SESTATUS
             return SESTATUS_ILLEGAL_PARAMETER;
         }
 
-        if(f_recent_list_api_in_use == SE_TRUE)
-        {
-            SE_ERROR_DBG(("SE:: GetListTypeRecentWatchedChannels re-entry detected"));
-            return se_status;
-        }
-
-        f_recent_list_api_in_use = SE_TRUE;
         memset(f_recent_svc_ref_list, 0, sizeof(f_recent_svc_ref_list));
         memset(f_recent_lcn_cache, 0, sizeof(f_recent_lcn_cache));
         memset(f_recent_start_time_mins, 0, sizeof(f_recent_start_time_mins));
@@ -642,15 +632,16 @@ _PRIVATE_ SESTATUS
         {
             SE_ERROR_DBG(("SE:: GetListTypeRecentWatchedChannels early exit: logging disabled or config not ready, status[%u]",
                 se_status));
-            f_recent_list_api_in_use = SE_FALSE;
             return se_status;
         }
 
+        /* Enforce API max bound for recent watched list output size. */
         if(requested_items > SE_MAX_RECENT_WATCHED_CHANNELS)
         {
             requested_items = SE_MAX_RECENT_WATCHED_CHANNELS;
         }
 
+        /* Determine how many table entries to scan for this user across available weeks. */
         if(f_chn_ch_header.num_of_table == 0)
         {
             max_scan_index = MAX_CH_TAB_ENTRY;
@@ -660,6 +651,7 @@ _PRIVATE_ SESTATUS
             max_scan_index = (SEUSHORT)(f_chn_ch_header.num_of_table * MAX_CH_TAB_ENTRY);
         }
 
+        /* Clamp scan span to one-user partition limit. */
         if(max_scan_index > USER_MAX_CH_TAB_SIZE)
         {
             max_scan_index = USER_MAX_CH_TAB_SIZE;
@@ -668,17 +660,21 @@ _PRIVATE_ SESTATUS
         start_scan_index = (SEUSHORT)(list_param->list_user_id * USER_MAX_CH_TAB_SIZE);
         max_scan_index = (SEUSHORT)(start_scan_index + max_scan_index);
 
+        /* Walk the user partition and build a de-duplicated service list. */
         for(pass = start_scan_index; pass < max_scan_index; pass++)
         {
+            /* Skip invalid rows and rows without a channel number. */
             if((f_table_view[pass].table_etry->valid_entry == SE_TRUE) &&
                (f_table_view[pass].table_etry->pseudo_ch != 0))
             {
                 cur_time_mins = 0;
                 SEUTIL_ConvertTimeStampToMinutes(&(f_table_view[pass].table_etry->start_time), &cur_time_mins);
 
+                /* Keep only entries that have a meaningful watch start timestamp. */
                 if(cur_time_mins > 0)
                 {
                     insert_index = USER_MAX_CH_TAB_SIZE;
+                    /* Check whether this service is already present in scratch output. */
                     for(sort_index = 0; sort_index < actual_items; sort_index++)
                     {
                         if(SE_TRUE == IsSameServiceRef(&(f_recent_svc_ref_list[sort_index]), &(f_table_view[pass].table_etry->svc_ref)))
@@ -688,6 +684,7 @@ _PRIVATE_ SESTATUS
                         }
                     }
 
+                    /* Existing service: retain the latest timestamp and matching LCN. */
                     if(insert_index < USER_MAX_CH_TAB_SIZE)
                     {
                         if(cur_time_mins > f_recent_start_time_mins[insert_index])
@@ -696,6 +693,7 @@ _PRIVATE_ SESTATUS
                             f_recent_lcn_cache[insert_index] = f_table_view[pass].table_etry->pseudo_ch;
                         }
                     }
+                    /* New service: append while scratch capacity is available. */
                     else if(actual_items < USER_MAX_CH_TAB_SIZE)
                     {
                         f_recent_svc_ref_list[actual_items] = f_table_view[pass].table_etry->svc_ref;
@@ -707,6 +705,7 @@ _PRIVATE_ SESTATUS
             }
         }
 
+        /* Order by recency (descending minutes); swap all parallel arrays together. */
         if(actual_items > 1)
         {
             for(pass = 0; pass < (SEUSHORT)(actual_items - 1); pass++)
@@ -731,11 +730,13 @@ _PRIVATE_ SESTATUS
             }
         }
 
+        /* Do not return more entries than actually collected. */
         if(requested_items > actual_items)
         {
             requested_items = actual_items;
         }
 
+        /* Copy final ordered recent LCN list to caller output buffer. */
         for(out_index = 0; out_index < requested_items; out_index++)
         {
             lcn_list[out_index] = f_recent_lcn_cache[out_index];
@@ -753,7 +754,6 @@ _PRIVATE_ SESTATUS
 #endif
         SE_INFO_DBG(("\nSE:: Exit: GetListTypeRecentWatchedChannels() : se_status [%d], num_rec [%d] ",
             se_status, *num_rec));
-        f_recent_list_api_in_use = SE_FALSE;
         return se_status;
     }
 

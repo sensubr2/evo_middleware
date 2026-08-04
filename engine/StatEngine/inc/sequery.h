@@ -118,6 +118,9 @@ typedef struct
  *              : void *memory : SE_SERVICE_GENRE_RECORD -> if list type is MOST_VIEWED_SERVICE_GENRE_HIERARCHY
  *              : void *memory : SE_SERVICE_GENRE_RECORD -> if list type is MOST_VIEWED_SERVICE_GENRE
  *
+ *  Note         : When list_param->list_type is RECENT_WATCHED_CHANNEL, this function
+ *                 is non-reentrant due to shared file-scope scratch buffers. Callers
+ *                 must serialize concurrent access externally.
  *
  *  Modifies      : Nothing.
  *

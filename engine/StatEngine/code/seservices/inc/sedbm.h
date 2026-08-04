@@ -129,6 +129,9 @@ SESTATUS
 SESTATUS
     SEDBM_ClearAllRecords(void);
 
+/* Note: when list_param->list_type is RECENT_WATCHED_CHANNEL, this function
+ * is non-reentrant due to shared file-scope scratch buffers. Callers must
+ * serialize concurrent access externally. */
 SESTATUS
     SEDBM_GetList(SE_LIST_PARAM *list_param, void *record_list, SEUSHORT *num_rec);
 
