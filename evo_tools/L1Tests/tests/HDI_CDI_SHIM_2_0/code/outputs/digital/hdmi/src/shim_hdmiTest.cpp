@@ -55,6 +55,9 @@ extern "C" {
  * We access it via the extern declaration in shim_hdmiMock.h. */
 extern BOOLEAN bInitStatus;
 extern bool isgenie;
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+extern BOOLEAN skip_cec_cmd_on_bootup;
+#endif
 #ifdef __cplusplus
 }
 #endif
@@ -86,6 +89,9 @@ public:
         g_hdmicec.user_cec_enable = TRUE;
         g_hdmicec.user_one_touch_play_enable = TRUE;
         SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+        SHIM_hdmi_TestSetRunningState(FALSE);
+        SHIM_hdmi_TestSetConnectionState(FALSE, FALSE);
+        SHIM_hdmi_TestSetReadyState();
         /* Set HDMI_FEATURE_CEC and HDMI_FEATURE_EXTENDED_CEC bits so
          * cecWriteIoctl calls ioctl (EXTENDED_CEC path is checked first) */
         SHIM_hdmi_TestSetupCEC(
@@ -102,6 +108,9 @@ public:
         g_hdmicec.user_cec_enable = FALSE;
         g_hdmicec.user_one_touch_play_enable = FALSE;
         SHIM_hdmi_TestSetTvActiveSourceNotStb(FALSE);
+        SHIM_hdmi_TestSetRunningState(FALSE);
+        SHIM_hdmi_TestSetConnectionState(FALSE, FALSE);
+        SHIM_hdmi_TestSetReadyState();
     }
 };
 
@@ -1068,4 +1077,55 @@ TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
     EXPECT_EQ(SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(), TRUE);
 }
 
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+/**
+ * @Test Case Number: 37
+ * @brief: Bootup suppression enabled -> no standby CEC writes.
+ * @details: With skip_cec_cmd_on_bootup=TRUE, the test helper
+ *           SHIM_hdmi_TestHandleBootupStandbyCec() executes the same
+ *           macro-guarded standby CEC block used in standby-mode handling and
+ *           skips SHIM_hdmiCEC_standby(TRUE), so no CEC_WRITE/CEC_WRITE_EX
+ *           ioctls are sent. The skip flag must be cleared for later transitions.
+ * @return: skip_cec_cmd_on_bootup becomes FALSE and CEC write count stays 0.
+ */
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmi_BootupStandbyCecSuppressionEnabled_SkipsCecTestPositive)
+{
+    skip_cec_cmd_on_bootup = TRUE;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(0);
+
+    HDI_STATUS result = SHIM_hdmi_TestHandleBootupStandbyCec();
+
+    EXPECT_EQ(result, (HDI_STATUS)OK);
+    EXPECT_EQ(skip_cec_cmd_on_bootup, FALSE);
+}
+
+/**
+ * @Test Case Number: 38
+ * @brief: Post-boot transition -> standby CEC writes are sent.
+ * @details: With skip_cec_cmd_on_bootup=FALSE, the helper executes the same
+ *           macro-guarded standby CEC block and
+ *           must call SHIM_hdmiCEC_standby(TRUE), which sends
+ *           INACTIVE_SOURCE + STANDBY writes (2 total CEC writes).
+ * @return: exactly 2 CEC write ioctls are observed.
+ */
+TEST_F(HDI_CDI_SHIM_2_0_Shim_HdmiTest,
+       SHIM_hdmi_BootupStandbyCecSuppressionDisabled_SendsCecTestPositive)
+{
+    skip_cec_cmd_on_bootup = FALSE;
+
+    EXPECT_CALL(GetInstance<HDI_CDI_SHIM_2_0_Shim_HdmiMock>(),
+                ioctl_mock(_, _, _))
+        .Times(2)
+        .WillRepeatedly(Return(0));
+
+    HDI_STATUS result = SHIM_hdmi_TestHandleBootupStandbyCec();
+
+    EXPECT_EQ(result, (HDI_STATUS)NOT_OK);
+    EXPECT_EQ(skip_cec_cmd_on_bootup, FALSE);
+}
+#endif /* SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP */
 } /* namespace */

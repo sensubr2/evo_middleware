@@ -426,7 +426,10 @@ char* ReOpenFuncTableStr[] ={
 
 OPERATING_MODES f_operatingMode;
 extern ULONG DebugTaskStack[SHIM_DEBUG_TASK_STACK_SIZE/ 4];
-
+#if defined(SHIM_HDMI_CEC_SUPPORT) && defined(SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP)
+/* Skip sending HDMI-CEC standby commands during STB bootup. */
+extern BOOLEAN skip_cec_cmd_on_bootup ;
+#endif
 /**************************/
 /*  FUNCTION DEFINITIONS  */
 /**************************/
@@ -816,12 +819,14 @@ HDI_STATUS HDISetOperatingMode (OPERATING_MODES mode)
 #ifdef SHIM_HDMI_CEC_SUPPORT
         if(f_operatingMode == NORMAL_MODE)
         {
-            SHIM_hdmiCEC_standby(FALSE);
-        }
-        else if(f_operatingMode == STANDBY_MODE)
-        {
-            SHIM_hdmiCEC_standby(TRUE);
-        }
+			SHIM_hdmiCEC_standby(FALSE);
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+			/* If the STB boots in normal mode, reset the flag to FALSE to allow
+			   subsequent CEC commands to be sent to the TV. */
+			skip_cec_cmd_on_bootup = FALSE;
+#endif
+		}
+
 #endif   /*SHIM_HDMI_CEC_SUPPORT*/
     SYS_DBG(ALL_FEATURES,SHIM_LOG_INTERFACE_EXIT, "returning %d\n", retval);
     return retval;

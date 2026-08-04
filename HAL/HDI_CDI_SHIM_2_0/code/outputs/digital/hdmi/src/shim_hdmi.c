@@ -307,6 +307,10 @@ static SHIM_HDMI_t g_Hdmi[SHIM_HDMI_MAX_DEVICES];
 extern DECODER_OUTPUT_CAPABILITY g_SHIM_decOpCaps;
 #ifdef SHIM_HDMI_CEC_SUPPORT
 SHIM_HDMI_CEC g_hdmicec;
+/* Skip sending HDMI-CEC standby commands during STB bootup. */
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+BOOLEAN skip_cec_cmd_on_bootup = TRUE;
+#endif
 #ifdef SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE
 /*
  * Track whether TV has switched to a non-STB active source so FALSE-path OTP
@@ -1562,6 +1566,37 @@ BOOLEAN SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(void)
 #else
     return FALSE;
 #endif /* SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE */
+}
+
+void SHIM_hdmi_TestSetRunningState(BOOLEAN running)
+{
+    g_Hdmi[SHIM_HDMI_DEVICE_0].running = running;
+}
+
+void SHIM_hdmi_TestSetConnectionState(BOOLEAN powered, BOOLEAN attached)
+{
+    g_Hdmi[SHIM_HDMI_DEVICE_0].status.powered = powered;
+    g_Hdmi[SHIM_HDMI_DEVICE_0].status.attached = attached;
+}
+
+void SHIM_hdmi_TestSetReadyState(void)
+{
+    g_Hdmi[SHIM_HDMI_DEVICE_0].hdmi_state = HDMI_READY;
+}
+
+HDI_STATUS SHIM_hdmi_TestHandleBootupStandbyCec(void)
+{
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+    HDI_STATUS status = OK;
+    if (!skip_cec_cmd_on_bootup)
+    {
+        status = SHIM_hdmiCEC_standby(TRUE);
+    }
+    skip_cec_cmd_on_bootup = FALSE;
+    return status;
+#else
+    return SHIM_hdmiCEC_standby(TRUE);
+#endif /* SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP */
 }
 #endif /* SHIM_HDMI_L1_TEST */
 
@@ -3559,6 +3594,24 @@ HDI_STATUS SHIM_HDMI_HandleOpMode(OPERATING_MODES mode)
                     /* Need not retain HDCP encryption Flag */
                     bReatainHDCPEncrytionFlag = FALSE;
 #endif /* SHIM_HDMI_HDCP_SUPPORT */
+#ifdef SHIM_HDMI_CEC_SUPPORT
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+                    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                             "skip_cec_cmd_on_bootup:%d",skip_cec_cmd_on_bootup);
+                    if (!skip_cec_cmd_on_bootup)
+                    {
+                        SHIM_hdmiCEC_standby(TRUE);
+                    }
+                    else
+                    {
+                        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                                 "Skipping standby CEC command during bootup");
+                    }
+                    skip_cec_cmd_on_bootup = FALSE;
+#else
+                    SHIM_hdmiCEC_standby(TRUE);
+#endif
+#endif
                     usRetVal =SHIM_HDMI_Stop(pHdmi,bReatainHDCPEncrytionFlag);
                     if(usRetVal != OK)
                     {
@@ -3568,7 +3621,28 @@ HDI_STATUS SHIM_HDMI_HandleOpMode(OPERATING_MODES mode)
 
                     pHdmi->isHDMIStopped = TRUE;
                 }
-
+                else 
+                {
+#ifdef SHIM_HDMI_CEC_SUPPORT
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+/* HDMI is not running; send standby CEC if not suppressed during bootup. */
+                    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                             "skip_cec_cmd_on_bootup:%d",skip_cec_cmd_on_bootup);
+                    if (!skip_cec_cmd_on_bootup)
+                    {
+                        SHIM_hdmiCEC_standby(TRUE);
+                    }
+                    else
+                    {
+                        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                                 "Skipping standby CEC command during bootup");
+                    }
+                    skip_cec_cmd_on_bootup = FALSE;
+#else
+                    SHIM_hdmiCEC_standby(TRUE);
+#endif
+#endif
+                }                
                 SHIM_HDMI_SetStandbyModeStatus(pHdmi,TRUE);
 
 #ifdef SHIM_CONFIG_HDMI_OUTLET_SUPPORT
@@ -5836,10 +5910,14 @@ HDI_STATUS SHIM_HDMI_ReservePort (BOOLEAN reserve)
                 HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR,"SHIM_HDMI_Configure Failed and returned %u",usRetVal);
             }
 #ifdef SHIM_HDMI_CEC_SUPPORT
+#ifdef FEATURE_OPEN_APP_SUPPORT
+/* During physical removal and reconnection of HDMI cable (hotplug event),
+   send CEC wake commands in Normal Mode for IVP projects only */
             if(f_operatingMode == NORMAL_MODE)
             {
                 SHIM_hdmiCEC_standby(FALSE);
             }
+#endif
 #endif
         }
         else

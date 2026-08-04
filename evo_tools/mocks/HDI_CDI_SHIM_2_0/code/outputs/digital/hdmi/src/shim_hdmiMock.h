@@ -130,6 +130,10 @@ extern void SHIM_hdmiCEC_HandleRoutingOpcodeFromTv_L1Test(uint8_t opcode,
                                                           uint8_t active_path_msb,
                                                           uint8_t active_path_lsb);
 extern BOOLEAN SHIM_hdmi_TestGetTvActiveSourceNotStb_L1Test(void);
+extern void SHIM_hdmi_TestSetRunningState(BOOLEAN running);
+extern void SHIM_hdmi_TestSetConnectionState(BOOLEAN powered, BOOLEAN attached);
+extern void SHIM_hdmi_TestSetReadyState(void);
+extern HDI_STATUS SHIM_hdmi_TestHandleBootupStandbyCec(void);
 
 /* Global CEC state (defined in shim_hdmi.c as a non-static global) */
 extern SHIM_HDMI_CEC g_hdmicec;
