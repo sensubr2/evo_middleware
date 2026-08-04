@@ -9295,8 +9295,10 @@ static STATUS
 #ifdef FEATURE_TIME_BASED_BLOCK
         ULONG   time_based_blocked_msg    = 0;
 #endif
+#ifdef ALIGN_WITH_OVP
         UBYTE           entitlement_status;
         UBYTE           entitlement_type;
+#endif /* ALIGN_WITH_OVP */
 
     /* Check for the Card messages related problem */
     if (IsCardMessagesNeedToBeIgnored() == FALSE)
@@ -9462,7 +9464,7 @@ static STATUS
             *msg_number      = unknown_ca_sys_id_msg;
         }
     }
-
+#ifdef ALIGN_WITH_OVP
 	/* APP_CA_MSG_CLEAR is highest priority,so priority check is not added */
 	if(*msg_number == APP_CA_MSG_CLEAR)
 	{
@@ -9475,6 +9477,7 @@ static STATUS
             *msg_number      = APP_CA_MSG_INDIVIDUAL_FREE_PREVIEW;
         }
     }
+#endif
 
     EPGE_DBG(("GetAppCAMsg: Return Status = OK. Output Message Number = %d",
                 *msg_number));
@@ -15070,3 +15073,4 @@ STATUS VIDEOGUARD_GetLowBalanceType(_in_ LOWBALNCE_THRESHOLD_TYPE *threshold_typ
     EPGE_EXIT_DBG(("VIDEOGUARD_GetLowBalanceType"));
     return status;
 }
+
