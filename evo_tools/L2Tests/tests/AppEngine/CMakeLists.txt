@@ -51,7 +51,7 @@ cmake_minimum_required(VERSION 3.8)
        ${BASEDIR}/projects/stubs.h
        ${BASEDIR}/mspif.h
        ${BASEDIR}/msptypes.h
-       ${BASEDIR}/dai-sdk-api.h
+       ${BASEDIR}/ABR.h
        ${BASEDIR}/safe_types.h
        ${BASEDIR}/safe_lib_errno.h
        ${BASEDIR}/safec_mem_lib.h
@@ -68,6 +68,64 @@ cmake_minimum_required(VERSION 3.8)
    if (EMPTY_HEADERS)
        file(TOUCH ${EMPTY_HEADERS})
    endif ()
+   
+   # Generate dai-sdk-api.h with type definitions for L2 testing
+   # Used by uplayerCommonMock.h (mock methods) and adssubst.c (runtime code)
+   file(WRITE ${BASEDIR}/dai-sdk-api.h "/*
+ * Stub dai-sdk-api.h for L2 test builds
+ * Provides minimal DAI SDK type definitions and function declarations
+ * Used to satisfy dependencies in uplayerCommonMock.cpp and adssubst.c
+ */
+
+#ifndef DAI_SDK_API_H
+#define DAI_SDK_API_H
+
+#include \"type.h\"
+
+#ifdef __cplusplus
+extern \"C\" {
+#endif
+
+/* DAI SDK Status Type */
+typedef USHORT DAI_SDK_STATUS;
+
+/* DAI SDK Status Constants */
+#define DAI_SDK_STATUS_OK          (0)
+#define DAI_SDK_STATUS_ERROR       (1)
+
+/* DAI SDK Diagnostics Type Enum - used in adssubst.c and mocks */
+typedef enum
+{
+    E_DAI_SDK_API_DIAGNOSTICS_TYPE_ATTRIBUTE = 0,
+    E_DAI_SDK_API_DIAGNOSTICS_TYPE_LAST = 1,
+    E_DAI_SDK_DIAGNOSTICS_TYPE_ATTRIBUTE = 0,
+    E_DAI_SDK_DIAGNOSTICS_TYPE_LAST = 1
+} E_DAI_SDK_API_DIAGNOSTICS_TYPE;
+
+/* DAI SDK Run Level Type - alias for consistency */
+typedef enum
+{
+    DAI_SDK_RUN_LEVEL_INACTIVE = 0,
+    DAI_SDK_RUN_LEVEL_ACTIVE = 1
+} DAI_SDK_RUN_LEVEL;
+
+/* DAI SDK Run Level Request State Enum - used by appinit.c */
+typedef enum
+{
+    E_DAI_SDK_RUN_LEVEL_REQUEST_STATE_INACTIVE = 0,
+    E_DAI_SDK_RUN_LEVEL_REQUEST_STATE_ACTIVE = 1
+} E_DAI_SDK_RUN_LEVEL_REQUEST_STATE;
+
+/* DAI SDK API Function Declarations - Stub implementations for L2 Testing */
+DAI_SDK_STATUS DAI_SDK_API_GetDiagnosticsInfo(E_DAI_SDK_API_DIAGNOSTICS_TYPE diag_info_type, uint32_t diag_buffer_len, uint8_t *diag_buffer);
+DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state);
+
+#ifdef __cplusplus
+}
+#endif
+
+#endif /* DAI_SDK_API_H */
+")
    endif()
 
     include(defines.mk)
@@ -83,6 +141,7 @@ cmake_minimum_required(VERSION 3.8)
         autostandbyTest.cpp
         diagnosticsTest.cpp
         mhcclientTest.cpp
+        channelsegmentationTest.cpp
         csprofileTest.cpp)
 
     include(src.mk)

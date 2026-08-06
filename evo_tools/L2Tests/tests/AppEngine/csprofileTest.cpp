@@ -145,3 +145,97 @@ TEST_F(AppEngineCsProfileL2Test,
     /* CASERVICE_ID path: shared OPPV query logic (related to Bug Fix 3) */
     CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_CASERVICE_ID);
 }
+
+/*
+ * Test Case Number: 4
+ * Test: CSPROFILE_GenerateProfileIdList - MAX_NUM_PROFILE_ATTRIBUTES array size
+ *       validation (EVOLUTION-484 Change 1)
+ * Description: Verify at runtime that CS_PROFILE_ATTRIBUTE_DATA.attributes[] has
+ *              exactly MAX_NUM_PROFILE_ATTRIBUTES (255) elements, as enlarged by
+ *              EVOLUTION-484 (previously CS_PROFILE_ATTRIBUTE_MAX = 16).
+ *              ParseProfiletAttributes now accepts profiles with up to 255
+ *              attributes instead of rejecting 17-255 with "attributes overflow".
+ *              Calls CSPROFILE_GenerateProfileIdList to confirm the enlarged struct
+ *              causes no memory issues when the profile file is unavailable
+ *              (OFSOpen fails in the L2 environment).
+ * Expected Result: sizeof(attributes[]) / sizeof(element) == 255;
+ *                  function completes without crash; no storage access triggered.
+ */
+TEST_F(AppEngineCsProfileL2Test,
+    positive_CSPROFILE_GenerateProfileIdList_MaxAttributeArraySizeTestPositive)
+{
+    CS_PROFILE_ATTRIBUTE_DATA attr_data;
+
+    /*
+     * Runtime check: the attributes array must accommodate MAX_NUM_PROFILE_ATTRIBUTES
+     * (255) elements. Prior to EVOLUTION-484, the array was [CS_PROFILE_ATTRIBUTE_MAX]
+     * (16 elements) and ParseProfiletAttributes rejected num_attributes > 16.
+     * After the fix the array is [MAX_NUM_PROFILE_ATTRIBUTES] (255 elements) and
+     * the overflow check becomes num_attributes > 255.
+     */
+    ASSERT_EQ(sizeof(attr_data.attributes) / sizeof(CS_PROFILE_ATTRIBUTE),
+              (size_t)MAX_NUM_PROFILE_ATTRIBUTES);
+
+    /* Storage mocks: no NVRAM access expected when profile file is unavailable */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_PutChannelSegmentationInfo(testing::_))
+        .Times(0);
+
+    /* Call with no profile file — must not crash with the enlarged struct */
+    CSPROFILE_GenerateProfileIdList();
+}
+
+/*
+ * Test Case Number: 5
+ * Test: CSPROFILE_GenerateProfileIdList - OFSOpen failure propagates NOT_OK
+ *       through the call chain (EVOLUTION-484 Change 2)
+ * Description: When APIOfsObjectOpen returns NOT_OK, CSUTIL_GetFileData returns
+ *              NOT_OK, and ParseProfileAndFetchSTBData exits the do-while early.
+ *              f_cs_profile_data_status remains CS_PROFILE_DATA_STATUS_NOT_AVAILABLE.
+ *              This documents the error-preservation path complementing the
+ *              status |= APPBASE_OFSClose(objtag) fix in csutil.c: even though
+ *              OFSOpen failure means the |= line is never reached in L2, the
+ *              NOT_OK from APPBASE_OFSOpen is correctly propagated upward.
+ *              A subsequent CSPROFILE_GetApplicableProfiles call confirms the
+ *              data-not-ready state by returning ERROR.
+ * Expected Result: CSPROFILE_GetApplicableProfiles returns ERROR; no NVRAM access.
+ */
+TEST_F(AppEngineCsProfileL2Test,
+    negative_CSPROFILE_GenerateProfileIdList_OFSOpenFailStatusNotOkPropagatedTestNegative)
+{
+    CS_PROFILE_ID_LIST profiles;
+    STATUS status;
+
+    memset(&profiles, 0, sizeof(profiles));
+
+    /* Storage mocks: no NVRAM access expected */
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetStorageMock(),
+        STORAGE_API_PutChannelSegmentationInfo(testing::_))
+        .Times(0);
+
+    /*
+     * APIOfsObjectOpen returns NOT_OK → APPBASE_OFSOpen propagates NOT_OK →
+     * CSUTIL_GetFileData returns NOT_OK → CSUTIL_GetProfileFileData returns NOT_OK →
+     * ParseProfileAndFetchSTBData breaks early (ffs_data_size == 0 guard) →
+     * f_cs_profile_data_status stays CS_PROFILE_DATA_STATUS_NOT_AVAILABLE.
+     */
+    EXPECT_CALL(GetCoreMock(),
+        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return((STATUS)NOT_OK));
+
+    CSPROFILE_GenerateProfileIdList();
+
+    /* Confirm error propagated: profile data status is NOT_AVAILABLE */
+    status = CSPROFILE_GetApplicableProfiles(&profiles);
+
+    EXPECT_EQ(status, (STATUS)ERROR);
+}

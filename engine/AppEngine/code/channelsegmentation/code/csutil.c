@@ -73,6 +73,12 @@ STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_dat
     STATUS status = NOT_OK;
     UBYTE file_path[CS_MAX_FILE_PATH_SIZE] = {0};
 
+    if ((NULL == binary_data) || (NULL == ffs_data_size))
+    {
+        EPGE_DBG(("CSUTIL_GetProfileFileData: invalid output parameter"));
+        return NOT_OK;
+    }
+
     CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM, (UBYTE *)PROFILE_BINARY_FILE, file_path);
     status = CSUTIL_GetFileData(file_path, binary_data, ffs_data_size);
 
@@ -82,6 +88,12 @@ STATUS CSUTIL_GetCampaignFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_da
 {
     STATUS status = NOT_OK;
     UBYTE file_path[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    if ((NULL == binary_data) || (NULL == ffs_data_size))
+    {
+        EPGE_DBG(("CSUTIL_GetCampaignFileData: invalid output parameter"));
+        return NOT_OK;
+    }
 
     CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_FFS, (UBYTE *)CAMPAIGN_BINARY_FILE, file_path);
     status = CSUTIL_GetFileData(file_path, binary_data, ffs_data_size);
@@ -93,6 +105,13 @@ void CSUTIL_CreateFileStoragePath(_in_ STORAGE_FILE_SYSTEM_TYPE storage_type,
     _in_ UBYTE *file_name, _out_ UBYTE * src_file_path)
 {
     EPGE_ENTRY_DBG(("CSUTIL_CreateFileStoragePath"));
+	
+    if ((NULL == file_name) || (NULL == src_file_path))
+    {
+        EPGE_DBG(("CSUTIL_CreateFileStoragePath: invalid input"));
+        return;
+    }
+
     EPGE_DBG(("CSUTIL_CreateFileStoragePath storage_type = %d, file_name = %s",
         storage_type, file_name));
     if(storage_type == STORAGE_FILE_SYSTEM_RAM)
@@ -118,6 +137,12 @@ STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
     ULONG     file_size = 0;
 
     EPGE_ENTRY_DBG(("CSUTIL_GetFileData"));
+
+    if ((NULL == file_path) || (NULL == file_data) || (NULL == file_data_size))
+    {
+        EPGE_DBG(("CSUTIL_GetFileData: invalid input parameter"));
+        return NOT_OK;
+    }
     status = APPBASE_OFSOpen(file_path, &objtag, &file_size, (UBYTE*)"r");
     if ((OK == status) && (file_size > 0))
     {
@@ -147,7 +172,7 @@ STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
         {
             EPGE_DBG(("CSUTIL_GetFileData  APPBASE_Malloc Failed size[%u]",file_size));
         }
-        status = APPBASE_OFSClose(objtag);
+        status |= APPBASE_OFSClose(objtag);
         EPGE_DBG(("CSUTIL_GetFileData: APPBASE_OFSClose status[%d] file_size is %d",status,file_size));
     }
 

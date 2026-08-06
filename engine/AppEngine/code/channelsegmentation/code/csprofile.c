@@ -138,11 +138,13 @@ typedef enum _PROFILE_HEADER_FIELD
 #define APPLICABLE_PROFILE(record_type, schema) \
            ((PROFILE_RCOERD_TYPE == record_type)  && (PROFILE_SCHEMA_VERSION == schema))
 
-#define GET_BOX_RESOLUTION(value, mask) (value & mask) ==  BOX_RESOLUTION_UNDEF ? BOX_RESOLUTION_UNDEF : \
-    ((value & mask) == BOX_RESOLUTION_SD ? BOX_RESOLUTION_SD :  BOX_RESOLUTION_HD);
+#define GET_BOX_RESOLUTION(value, mask) \
+    (((value) & (mask)) == BOX_RESOLUTION_UNDEF ? BOX_RESOLUTION_UNDEF : \
+     (((value) & (mask)) == BOX_RESOLUTION_SD ? BOX_RESOLUTION_SD : BOX_RESOLUTION_HD))
 
-#define GET_DUNNING_STATE(value, mask) (value & mask) == DUNNING_STATE_UNDEF ? DUNNING_STATE_UNDEF : \
-    ((value & mask) == DUNNING_STATE_INACTIVE ? DUNNING_STATE_INACTIVE : DUNNING_STATE_ACTIVE)
+#define GET_DUNNING_STATE(value, mask) \
+    (((value) & (mask)) == DUNNING_STATE_UNDEF ? DUNNING_STATE_UNDEF : \
+     (((value) & (mask)) == DUNNING_STATE_INACTIVE ? DUNNING_STATE_INACTIVE : DUNNING_STATE_ACTIVE))
 
 #define GET_SUBSCRIPTION_STATE(value, mask) (value & mask) == SUBSCRIPTION_STATE_UNDEF ? SUBSCRIPTION_STATE_UNDEF : \
     ((value & mask) == SUBSCRIPTION_STATE_ACTIVE ? SUBSCRIPTION_STATE_ACTIVE : SUBSCRIPTION_STATE_DEACTIVE)
@@ -401,12 +403,26 @@ STATUS CSPROFILE_GetApplicableProfiles(_out_ CS_PROFILE_ID_LIST *list)
 {
     STATUS status = ERROR;
     EPGE_ENTRY_DBG(("CSPROFILE_GetApplicableProfiles"));
+
+    if (NULL == list)
+    {
+        EPGE_DBG(("CSPROFILE_GetApplicableProfiles: list is NULL"));
+        return ERROR;
+    }
+
     if(CS_PROFILE_DATA_STATUS_READY == f_cs_profile_data_status)
     {
-        list->num_profiles = f_applicable_profile_ids.num_profiles;
-        memcpy_s(list->profile_ids, list->num_profiles,
-            f_applicable_profile_ids.profile_ids, f_applicable_profile_ids.num_profiles);
-        status = OK;
+        if (f_applicable_profile_ids.num_profiles <= EPGE_NV_MAX_CS_APPLICABLE_PROFILES)
+        {
+            list->num_profiles = f_applicable_profile_ids.num_profiles;
+            memcpy_s(list->profile_ids, sizeof(list->profile_ids),
+                f_applicable_profile_ids.profile_ids, f_applicable_profile_ids.num_profiles);
+            status = OK;
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("CSPROFILE_GetApplicableProfiles: num_profiles exceeds buffer capacity [max=%d]", EPGE_NV_MAX_CS_APPLICABLE_PROFILES));
+        }
     }
     EPGE_DBG(("CSPROFILE_GetApplicableProfiles: status = %d",status));
     EPGE_EXIT_DBG(("CSPROFILE_GetApplicableProfiles"));
@@ -443,7 +459,7 @@ STATUS CSPROFILE_GetProfileFileInfo(_out_ USHORT *version,
     {
         status = NOT_OK;
     }
-    EPGE_DBG(("CSPROFILE_GetProfileFileInfo: status = %d, version = %d",status, *version));
+    EPGE_DBG(("CSPROFILE_GetProfileFileInfo: status = %d, version = %d",status, (NULL != version) ? *version : 0xFFFF));
     EPGE_EXIT_DBG(("CSPROFILE_GetProfileFileInfo"));
     return status;
 }
@@ -473,6 +489,8 @@ static void ParseProfileAndFetchSTBData(void)
         EPGE_DBG(("ParseProfileAndFetchSTBData: ffs_data_size = %d",ffs_data_size));
         if ((OK != status) || (ffs_data_size == 0))
         {
+            EPGE_DBG(("ParseProfileAndFetchSTBData: profile data not available, status=%d ffs_data_size=%lu",status,ffs_data_size));
+            f_cs_profile_data_status = CS_PROFILE_DATA_STATUS_NOT_AVAILABLE;
             break;
         }
 
@@ -559,6 +577,8 @@ static STATUS ParseProfileFile(UBYTE *profile_binary_data)
         if (OK != status)
         {
             EPGE_DBG(("ParseProfileFile APPBASE_Malloc failed"));
+            f_master_profile_data.num_profiles = 0; /*reset to avoid false version match on retry*/
+            f_master_profile_data.profile_version = INVALID_PROFILE_VERSION; /*reset to avoid stale version on retry*/
             break;
         }
         for (profile_cnt = 0; ((profile_cnt < f_master_profile_data.num_profiles) && (OK == status)); profile_cnt++)
@@ -567,7 +587,7 @@ static STATUS ParseProfileFile(UBYTE *profile_binary_data)
                 &f_master_profile_data.profile_attribute_data[profile_cnt]);
             if (OK != status)
             {
-                f_master_profile_data.num_profiles = profile_cnt; /*FreeProfileDataMem frees num_profiles intance*/
+                f_master_profile_data.num_profiles = profile_cnt + 1; /*include failing entry so FreeProfileDataMem can release its partial sub-arrays*/
                 FreeProfileDataMem();
                 break;
             }
@@ -753,6 +773,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
 
                 case CS_PROFILE_ATTRIBUTE_BITNUMBEROR:
                 {
+                    if (pb_list_cnt >= MAX_NUM_BIT_ATTRIBUTES)
+                    {
+                        EPGE_DBG(("CompareAttributes: CS_PROFILE_ATTRIBUTE_BITNUMBEROR pb_list_cnt=%d exceeds MAX_NUM_BIT_ATTRIBUTES", pb_list_cnt));
+                        break;
+                    }
                     number_of_items = attribute->personal_bit_data.pb_list_data[pb_list_cnt].number_of_items;
                     pb_list_cnt++;/*increament, so next iteration will have incremented value*/
                     bit_cnt = bit_number_cnt;
@@ -765,7 +790,10 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                         sign = SIGN_BIT(attribute->personal_bit_data.bit_numbers[bit_cnt]);
                         status = GetAreaAndRelativeBitFromAbsoluteBit(attribute->personal_bit_data.bit_numbers[bit_cnt],
                             &region_block_index, &personal_bit);
-                        status |= GetCAPersonalBitStatus(region_block_index, personal_bit, &is_set);
+                        if (OK == status)
+                        {
+                            status = GetCAPersonalBitStatus(region_block_index, personal_bit, &is_set);
+                        }
                         if ((OK == status) &&
                             (((POSITIVE_SIGN == sign)  && (TRUE == is_set)) ||
                             ((NEGATIVE_SIGN == sign)  && (FALSE == is_set))))
@@ -783,6 +811,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     if (FALSE == bit_number_and_matched)
                     {
                         bit_number_and_matched = TRUE; /*make it as TRUE, if match fails making it as FALSE*/
+                        if (pb_list_cnt >= MAX_NUM_BIT_ATTRIBUTES)
+                        {
+                            EPGE_DBG(("CompareAttributes: CS_PROFILE_ATTRIBUTE_BITNUMBERAND pb_list_cnt=%d exceeds MAX_NUM_BIT_ATTRIBUTES", pb_list_cnt));
+                            break;
+                        }
                         number_of_items = attribute->personal_bit_data.pb_list_data[pb_list_cnt].number_of_items;
                         pb_list_cnt++; /*increament, so next iteration will have incremented value*/
                         bit_cnt = bit_number_cnt;
@@ -794,7 +827,10 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                             sign = SIGN_BIT(attribute->personal_bit_data.bit_numbers[bit_cnt]);
                             status = GetAreaAndRelativeBitFromAbsoluteBit(attribute->personal_bit_data.bit_numbers[bit_cnt],
                                 &region_block_index, &personal_bit);
-                            status |= GetCAPersonalBitStatus(region_block_index, personal_bit, &is_set);
+                            if (OK == status)
+                            {
+                                status = GetCAPersonalBitStatus(region_block_index, personal_bit, &is_set);
+                            }
                             if ((OK != status) || 
                                 ((POSITIVE_SIGN == sign)  && (FALSE == is_set)) ||
                                 ((NEGATIVE_SIGN == sign)  && (TRUE == is_set)))
@@ -1108,6 +1144,7 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
     local_offset++;
     profile_attribute_data->num_attributes = num_attributes;
     EPGE_DBG(("ParseProfiletAttributes: num_attributes = %d",num_attributes));
+
     profile_attribute_data->personal_bit_data.num_personal_bit = profile_binary_data[local_offset];
     local_offset++;
     if (profile_attribute_data->personal_bit_data.num_personal_bit > 0)
@@ -1320,7 +1357,12 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
             {
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 attribute_type = profile_binary_data[local_offset - 1]; /* get attribute_type, local_offset was incread in switch */
-
+                if (NULL == profile_attribute_data->personal_bit_data.bit_numbers)
+                {
+                    EPGE_DBG(("ParseProfiletAttributes: bit_numbers is NULL, this should not happen binary data improper"));
+                    status = NOT_OK;
+                    break;
+                }
                 if (bit_number_attribute_cnt >= MAX_NUM_BIT_ATTRIBUTES)
                 {
                     EPGE_DBG(("ParseProfiletAttributes: pb_list_data overflow, max = %d",
@@ -1361,6 +1403,7 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
     *offset = local_offset; /*return back the offset to caller*/
     EPGE_DBG(("ParseProfiletAttributes: status = %d, *offset = %d",status,*offset));
+
     return status;
 }
 

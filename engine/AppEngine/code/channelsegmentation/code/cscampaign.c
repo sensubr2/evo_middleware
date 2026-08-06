@@ -216,6 +216,7 @@ void CSCAMPAIGN_GenerateSegmentedServiceList(void)
         if (NULL != f_campaign_data.service_campaign_data)
         {
             FreeServiceCampaignData(f_campaign_data.service_campaign_data, f_campaign_data.num_campaigns);
+            f_campaign_data.service_campaign_data = NULL; /*reset pointer after free to prevent double-free*/
         }
         memset_s(&f_campaign_data, sizeof(SEGMENTATION_CAMPAIGN_DATA), 0, sizeof(SEGMENTATION_CAMPAIGN_DATA));
         memset_s(&f_enhanced_seg_srvs_list, sizeof(ENHANCED_SEGMENTED_SERVICES),0,sizeof(ENHANCED_SEGMENTED_SERVICES));
@@ -247,16 +248,24 @@ void CSCAMPAIGN_GenerateSegmentedServiceList(void)
                 /* Free allocated memory for previous instances */
                 /* decrement campaigns_cnt by one as incremented campaigns_cnt iteration was failed 
                   and memory free happened already for campaigns_cnt in ParseCampaignData() */
-                campaigns_cnt--;
+                if (campaigns_cnt > 0)
+                {
+                    campaigns_cnt--;
+                }
                 FreeServiceCampaignData(service_campaign_data, campaigns_cnt);
+                f_campaign_data.service_campaign_data = NULL; /*reset pointer after free*/
                 f_campaign_data.num_campaigns = 0; /*reset to zero*/
                 f_enhanced_seg_srvs_list.num_enhanced_seg_srvs = 0;
                 break;
             }
         }
         /*As part of ParseCampaignData f_enhanced_seg_srvs_list is generated,
-        Now sort the enhanced_seg_srvs. Binary search work with sorted data only */
-        QuickSort(f_enhanced_seg_srvs_list.enhanced_seg_srvs , 0, f_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
+        Now sort the enhanced_seg_srvs. Binary search work with sorted data only 
+        ignore sorting when 0 or 1 item present */
+        if (f_enhanced_seg_srvs_list.num_enhanced_seg_srvs > 1)
+        {
+            QuickSort(f_enhanced_seg_srvs_list.enhanced_seg_srvs, 0, f_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
+        }
     }while (FALSE);
     
     if (NULL != campaign_binary_data)
@@ -274,9 +283,9 @@ BOOLEAN CSCAMPAIGN_IsEnhancedSegmentedservice(_in_ USHORT service_id)
 {
     BOOLEAN segmented_service = FALSE;
     SHORT mid = 0;
-    USHORT left = 0;
+    SHORT left = 0;
     SHORT right = 0;
-    SHORT *list = (SHORT *)f_enhanced_seg_srvs_list.enhanced_seg_srvs; /*Used SHORT to avoid crash due to wrap around*/
+    USHORT *list = f_enhanced_seg_srvs_list.enhanced_seg_srvs;
 
     EPGE_ENTRY_DBG(("CSCAMPAIGN_IsEnhancedSegmentedservice"));
 
@@ -327,6 +336,7 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
     EPGE_ENTRY_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign"));
     
     if ((NULL != profile_id_list) &&  (NULL != switched_campaign) &&
+        (NULL != f_campaign_data.service_campaign_data) &&
         (TRUE == IsCampaignActive()))
     {
         PRINT_START_TIMESTAMP(__func__);
@@ -337,6 +347,10 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
         {
             num_enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].num_enhanced_seg_srvs;
             enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].enhanced_seg_srvs;
+            if ((num_enhanced_seg_srvs > 0) && (NULL == enhanced_seg_srvs))
+            {
+                continue;
+            }
             for (seg_srvs_cnt = 0; seg_srvs_cnt < num_enhanced_seg_srvs; seg_srvs_cnt++)
             {
                 if (original_service_id == enhanced_seg_srvs[seg_srvs_cnt])
@@ -435,11 +449,13 @@ STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
         {
             *version = f_campaign_data.header.version;
             strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
+            EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: version = %d",status,*version));
         }
         else if (OK == CSUTIL_GetCampaignFileData(&binary_data, &ffs_data_size))
         {
             // parsed data not available. If campaign available in FFS return file name. No version data 
             strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
+            APPBASE_Free((void**)&binary_data);
         }
         else
         {
@@ -450,7 +466,7 @@ STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
     {
         status = NOT_OK;
     }
-    EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: status = %d, version = %d",status,*version));
+    EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: status = %d",status));
     EPGE_EXIT_DBG(("CSCAMPAIGN_GetCampaignFileInfo"));
     return status;
 }
@@ -556,6 +572,12 @@ static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data,
 
                 /*copy enahanced segment service id into global list, 
                  use num_enhanced_seg_srvs as index to copy service number*/
+                 if (f_enhanced_seg_srvs_list.num_enhanced_seg_srvs >= MAX_ENHANCED_SEGMENTED_SERVICES)
+                {
+                    EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: MAX_ENHANCED_SEGMENTED_SERVICES limit reached"));
+                    status = NOT_OK;
+                    break;
+                }
                 f_enhanced_seg_srvs_list.enhanced_seg_srvs[f_enhanced_seg_srvs_list.num_enhanced_seg_srvs] = 
                     service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt];
                 EPGE_DBG(("DeserializeEnhancedSegSrvs: global enhanced_seg_srvs = 0x%x",f_enhanced_seg_srvs_list.enhanced_seg_srvs[f_enhanced_seg_srvs_list.num_enhanced_seg_srvs]));
@@ -573,8 +595,8 @@ static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data
             _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data)
 {
     USHORT serv_campaigns_cnt = 0;
-    UBYTE cnt = 0;
-    STATUS status = NOT_OK;
+    USHORT cnt = 0;
+    STATUS status = OK;
     ULONG local_offset = *offset;
 
     EPGE_DBG(("DeserializeServiceCampaigns *offset = %d",*offset));
@@ -595,7 +617,7 @@ static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data
                 if (OK != status)
                 {
                     /*Free memeory allocated for profile_ids in previous loops*/
-                    for (cnt = 0; cnt < serv_campaigns_cnt; cnt++)
+                    for (cnt = 0; cnt <= serv_campaigns_cnt; cnt++)
                     {
                         APPBASE_Free((void **)&service_campaign_data->serv_campaigns[cnt].applicable_profile_id.profile_ids);
                     }
@@ -620,13 +642,21 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
     STATUS status = OK;
     ULONG local_offset = *offset;
     UBYTE num_fields = 0; /* Number of fields in service campaign */
+    CAMPAIGN_DATA_FIELDS field_type = CAMPAIGN_DATA_FIELDS_SERVICE_ID;
 
     EPGE_DBG(("DeserializeServiceCampaignData *offset = %d",*offset));
     num_fields=  campaign_binary_data[local_offset++];
     EPGE_DBG(("DeserializeServiceCampaignData num_fields = %d",num_fields));
     for (;(field_cnt < num_fields) && (OK == status); field_cnt++)
     {
-        switch(campaign_binary_data[local_offset++])
+        field_type = (CAMPAIGN_DATA_FIELDS)campaign_binary_data[local_offset];
+        if (field_type > CAMPAIGN_DATA_FIELDS_AUDIO)
+        {
+            EPGE_DBG(("DeserializeServiceCampaignData: invalid field_type [%d] received at [%lu]", (int)field_type, local_offset));
+        }
+        local_offset++;
+
+        switch (field_type)
         {
             case CAMPAIGN_DATA_FIELDS_SERVICE_ID:
             {
@@ -688,6 +718,13 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
                 EPGE_DBG(("DeserializeServiceCampaignData audio_lang = %c%c%c",serv_campaigns->audio_lang.lang[0],
                     serv_campaigns->audio_lang.lang[1],serv_campaigns->audio_lang.lang[2]));
                 local_offset += sizeof(ISO639);
+            }
+            break;
+
+            default:
+            {
+                EPGE_DBG(("DeserializeServiceCampaignData: unsupported field"));
+                status = NOT_OK;
             }
             break;
         }

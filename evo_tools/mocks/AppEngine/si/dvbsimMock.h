@@ -406,6 +406,8 @@ public:
     MOCK_METHOD(STATUS, APIGetSTBOperatingMode, (OPERATING_MODES *mode), ());
     MOCK_METHOD(STATUS, LEDFrontPanel_DisplayTimeOnBootup, (), ());
     MOCK_METHOD(STATUS, ENGAPISystemIsApplicationActive, (BOOLEAN *is_app_active), ());
+    MOCK_METHOD(void, ENGAPIAppStateSetLastITVExitEvent, (ULONG event), ());
+    MOCK_METHOD(STATUS, ApplicationExitInteractive, (), ());
     #ifdef ENABLE_FP_MONITORING
     MOCK_METHOD(STATUS, FPMONITOR_InitiateFPMonitor, (), ());
     MOCK_METHOD(STATUS, FPMONITOR_HandleEvent, (FP_MONITOR_EVENT event, FP_MONITOR_EVENT_PAYLOAD *payload), ());

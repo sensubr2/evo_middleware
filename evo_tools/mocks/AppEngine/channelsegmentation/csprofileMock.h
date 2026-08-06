@@ -102,6 +102,8 @@ extern "C" {
 #define TEST_PROFILEVERSION_6 0x06
 #define TEST_PROFILEVERSION_7 0x07
 #define TEST_PROFILEVERSION_8 0x08
+#define TEST_PROFILEVERSION_9 0x09
+#define TEST_PROFILEVERSION_10 0x0A
 
 using namespace ::testing;
 

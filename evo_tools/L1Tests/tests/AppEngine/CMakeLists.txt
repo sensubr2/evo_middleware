@@ -49,6 +49,91 @@ cmake_minimum_required(VERSION 3.8)
        file(TOUCH ${EMPTY_HEADERS})
    endif ()
    endif()
+
+   # Create stub SafeC headers for standalone builds where the ciscosafec
+   # library is not available (e.g., single-repo CI or local developer builds).
+   set(SAFEC_STUB_DIR ${CMAKE_CURRENT_SOURCE_DIR}/${EMPTY_HEADERS_INC_OFFSET}/ciscosafec)
+   file(MAKE_DIRECTORY ${SAFEC_STUB_DIR})
+
+   if(NOT EXISTS ${SAFEC_STUB_DIR}/safe_types.h)
+       file(WRITE ${SAFEC_STUB_DIR}/safe_types.h
+[=[
+/* Stub safe_types.h for L1 unit test builds. */
+#ifndef SAFE_TYPES_H
+#define SAFE_TYPES_H
+#include <stddef.h>
+#include <errno.h>
+typedef int    errno_t;
+typedef size_t rsize_t;
+#endif /* SAFE_TYPES_H */
+]=])
+   endif()
+
+   if(NOT EXISTS ${SAFEC_STUB_DIR}/safe_lib_errno.h)
+       file(WRITE ${SAFEC_STUB_DIR}/safe_lib_errno.h
+[=[
+/* Stub safe_lib_errno.h for L1 unit test builds. */
+#ifndef SAFE_LIB_ERRNO_H
+#define SAFE_LIB_ERRNO_H
+#include "safe_types.h"
+#define EOK 0
+#endif /* SAFE_LIB_ERRNO_H */
+]=])
+   endif()
+
+   if(NOT EXISTS ${SAFEC_STUB_DIR}/safec_mem_lib.h)
+       file(WRITE ${SAFEC_STUB_DIR}/safec_mem_lib.h
+[=[
+/* Stub safec_mem_lib.h for L1 unit test builds. */
+#ifndef SAFEC_MEM_LIB_H
+#define SAFEC_MEM_LIB_H
+#include "safe_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+errno_t memcpy_s(void *dest, rsize_t destsz, const void *src, rsize_t count);
+errno_t memcmp_s(const void *dest, rsize_t destsz, const void *src, rsize_t count, int *diff);
+errno_t memset_s(void *s, rsize_t smax, int c, rsize_t n);
+#ifdef __cplusplus
+}
+#endif
+#endif /* SAFEC_MEM_LIB_H */
+]=])
+   endif()
+
+   if(NOT EXISTS ${SAFEC_STUB_DIR}/safec_str_lib.h)
+       file(WRITE ${SAFEC_STUB_DIR}/safec_str_lib.h
+[=[
+/* Stub safec_str_lib.h for L1 unit test builds. */
+#ifndef SAFEC_STR_LIB_H
+#define SAFEC_STR_LIB_H
+#include "safe_types.h"
+#ifdef __cplusplus
+extern "C" {
+#endif
+errno_t strcpy_s(char *dest, rsize_t dmax, const char *src);
+errno_t strncpy_s(char *dest, rsize_t destsz, const char *src, rsize_t count);
+size_t  strnlen_s(const char *str, size_t maxlen);
+errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **substring);
+#ifdef __cplusplus
+}
+#endif
+#endif /* SAFEC_STR_LIB_H */
+]=])
+   endif()
+
+   if(NOT EXISTS ${SAFEC_STUB_DIR}/safe_lib.h)
+       file(WRITE ${SAFEC_STUB_DIR}/safe_lib.h
+[=[
+/* Stub safe_lib.h for L1 unit test builds. */
+#ifndef SAFE_LIB_H
+#define SAFE_LIB_H
+#include "safec_mem_lib.h"
+#include "safec_str_lib.h"
+#endif /* SAFE_LIB_H */
+]=])
+   endif()
+
    if (EVOC_TARGET STREQUAL "ON")
        set(DVB_SIM_TEST si/dvbsim_newTest.cpp)
        set(DVB_SIM_SOURCE ${SRC_FILE_OFFSET}/AppEngine/code/si/dvbsim_new.c)
@@ -146,6 +231,8 @@ cmake_minimum_required(VERSION 3.8)
         autostandbyTest.cpp
         mhcclientTest.cpp
         channelsegmentation/csprofileTest.cpp
+        channelsegmentation/cscampaignTest.cpp
+        channelsegmentation/channelsegmentationTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
         ${DVB_SIM_TEST})
@@ -158,6 +245,8 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby_test_support.c
         ${SRC_FILE_OFFSET}/AppEngine/code/mhcclient/mhcclient.c
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/cscampaign.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/channelsegmentation.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
         ${DVB_SIM_SOURCE})
@@ -170,6 +259,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/mhcclient.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/si/dvbsim.cpp

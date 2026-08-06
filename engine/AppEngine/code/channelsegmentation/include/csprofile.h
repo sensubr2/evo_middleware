@@ -27,6 +27,7 @@
 #define MAX_ZIPCODE_LENGTH (6)
 #define MAX_PLATFORM_TYPE_LENGTH (4)
 #define MAX_NUM_BIT_ATTRIBUTES (16) /*Max number of bitNumberOR and bitNumberAND attributes together in a single profile*/
+#define MAX_NUM_PROFILE_ATTRIBUTES 255
 #define MAX_ZIPCODE_STRING_LENGTH (8)
 
 typedef enum _CS_ATTRIBUTE_OTHER_TYPE
@@ -106,7 +107,7 @@ typedef struct _CS_PROFILE_ATTRIBUTE_DATA
     UBYTE subscription_state; /* uses values from SUBSCRIPTION_STATE */
     UBYTE box_profile; /* uses values from BOX_TYPE*/
     UBYTE num_attributes;
-    CS_PROFILE_ATTRIBUTE attributes[CS_PROFILE_ATTRIBUTE_MAX];/*attribute set for the profile id*/
+    CS_PROFILE_ATTRIBUTE attributes[MAX_NUM_PROFILE_ATTRIBUTES];/*attribute set for the profile id*/
 }CS_PROFILE_ATTRIBUTE_DATA;
 
 //stb info

@@ -110,7 +110,7 @@ STATUS ENGAPICSGetSwitchedServiceInfo(_in_ LOCATOR *serv_loc,
     PRINT_START_TIMESTAMP(__func__);
 
     do {
-        if ((NULL == serv_loc) && (NULL == switched_serv_info))
+        if ((NULL == serv_loc) || (NULL == switched_serv_info))
         {
             EPGE_DBG(("ENGAPICSGetSwitchedServiceInfo: NULL parameter passed"));
             break;

@@ -238,8 +238,11 @@ static BOOLEAN CopyFileToFFS(_in_ UBYTE *file_name)
         if ((OK == status) && (TRUE == new_data))
         {
             status = APPBASE_OFSOpen(ffs_file_path, &objtag, &ram_data_size, (UBYTE*)"w");
-            status |= APPBASE_OFSWrite(objtag, ram_data_buffer, ram_data_size);
-            status |= APPBASE_OFSClose(objtag);
+            if (OK == status)
+            {
+                status = APPBASE_OFSWrite(objtag, ram_data_buffer, ram_data_size);
+            	status |= APPBASE_OFSClose(objtag);
+            }
             if (OK == status)
             {
                 copied = TRUE;
@@ -428,7 +431,7 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
                 CSPROFILE_GenerateProfileIdList();
                 /*Delete the file from RAM after parsing*/
                 status = DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,STORAGE_FILE_SYSTEM_RAM);
-                memset(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, 0, sizeof(AQUISITION_INFO));
+                memset_s(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
                 status = MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_PROFILE, module_payload->handle);
             }
             else
@@ -448,7 +451,7 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
 
                 /*Delete the file from RAM*/
                 status = DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,STORAGE_FILE_SYSTEM_RAM);
-                memset(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, 0, sizeof(AQUISITION_INFO)); 
+                memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE)); 
                 status = MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, module_payload->handle);
                 if(TRUE == copied)
                 {
@@ -479,13 +482,16 @@ static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload)
     APPENG_MHC_MODULE_PAYLOAD *module_payload = (APPENG_MHC_MODULE_PAYLOAD*)payload;
     
     EPGE_DBG(("CSHandleVersionChanged"));
-    if(module_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
+    if (module_payload != NULL)
     {
-        status = AcquireCSProfile();
-    }
-    else if(module_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN)
-    {
-        status = AcquireCSCampaign();
+        if(module_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
+        {
+            status = AcquireCSProfile();
+        }
+        else if(module_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN)
+        {
+            status = AcquireCSCampaign();
+        }
     }
     EPGE_DBG(("CSHandleVersionChanged"));
     return status;

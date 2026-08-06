@@ -875,6 +875,16 @@ STATUS ENGAPISystemIsApplicationActive(BOOLEAN *is_app_active)
 {
     return GetInstance<AppEngine_dvbsimMock>().ENGAPISystemIsApplicationActive(is_app_active);
 }
+
+void ENGAPIAppStateSetLastITVExitEvent(ULONG event)
+{
+    GetInstance<AppEngine_dvbsimMock>().ENGAPIAppStateSetLastITVExitEvent(event);
+}
+
+STATUS ApplicationExitInteractive(void)
+{
+    return GetInstance<AppEngine_dvbsimMock>().ApplicationExitInteractive();
+}
 #ifdef ENABLE_FP_MONITORING
 STATUS FPMONITOR_InitiateFPMonitor(void)
 {

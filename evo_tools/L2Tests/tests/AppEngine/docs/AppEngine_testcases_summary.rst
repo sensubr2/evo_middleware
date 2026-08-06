@@ -855,3 +855,243 @@ All tests follow L2 best practices with:
   - Per-test EXPECT_CALL setup with exact Times() counts
   - AppEngine-internal functions (fpmonitor.c, appbase.c TIMERUTIL, dvbsim.c, storage.c, system.c) run as real code
   - Timer callback testing uses real malloc() to capture TIMER_NODE pointers for direct callback invocation
+
+ChannelSegmentation Component Tests (channelsegmentationTest.cpp)
+-----------------------------------------------------------------
+
+This section documents the L2 component-level tests for ``cscampaign.c``,
+``csprofile.c``, and ``channelsegmentation.c`` (EVOLUTION-484 changes and
+Coverity fixes).
+
+Test cases cover:
+
+- **CSCAMPAIGN_GenerateSegmentedServiceList:** file-open failure path.
+- **CSPROFILE_GetApplicableProfiles:** data-not-ready guard (memcpy_s
+  dest-size fix, EVOLUTION-484).
+- **CSCAMPAIGN_GetCampaignFileInfo:** file-open failure with "NA" fallback.
+- **CSPROFILE_GetProfileFileInfo:** both-NULL output parameters guard
+  (commit 2b35489a).
+- **ENGAPICSGetSwitchedServiceInfo:** NULL parameter guard (Coverity CWE-476
+  fix: ``&&`` changed to ``||``).
+- **CSCAMPAIGN_GenerateSegmentedServiceList:** zero enhanced services path
+  (Coverity CWE-190 QuickSort guard fix).
+
+.. list-table::
+  :widths: 5 50 55 40
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case/Test Suite
+    - Scenarios Covered
+    - Expected Result
+
+  * - 1
+    - CSCAMPAIGN_GenerateSegmentedServiceList_FileOpenFailTestNegative
+    - APIOfsObjectOpen returns NOT_OK; CSUTIL_GetCampaignFileData fails.
+      Function exits without accessing campaign data structures.
+    - void; APIOfsObjectOpen called once; no crash
+
+  * - 2
+    - CSPROFILE_GetApplicableProfiles_DataNotReadyTestNegative
+    - CSPROFILE_GenerateProfileIdList called first with APIOfsObjectOpen
+      returning NOT_OK (resets f_cs_profile_data_status to NOT_AVAILABLE).
+      CSPROFILE_GetApplicableProfiles then called.
+    - Returns ERROR; memcpy_s not reached
+
+  * - 3
+    - CSCAMPAIGN_GetCampaignFileInfo_FileOpenFailTestNegative
+    - f_campaign_data.num_campaigns == 0; APIOfsObjectOpen returns NOT_OK.
+      Called with valid version and file_name output pointers.
+    - Returns OK; version == 0xFFFF; file_name == "NA"
+
+  * - 4
+    - CSPROFILE_GetProfileFileInfo_BothNullParamsTestNegative
+    - Both version and file_name output pointers are NULL.
+      No file I/O is triggered; function evaluates
+      ``(NULL != version || NULL != file_name)`` as false and takes the
+      else branch.
+    - Returns NOT_OK; APIOfsObjectOpen not called
+
+  * - 5
+    - ENGAPICSGetSwitchedServiceInfo_NullServLocTestNegative
+    - serv_loc is NULL; switched_serv_info is a valid pointer.
+      Before the fix, ``&&`` condition evaluated to false here, allowing
+      execution to dereference the NULL serv_loc. After the fix, ``||``
+      triggers the early return. Validates Coverity CWE-476 fix.
+    - Returns ERROR; no crash or NULL dereference
+
+  * - 6
+    - ENGAPICSGetSwitchedServiceInfo_NullSwitchedServInfoTestNegative
+    - switched_serv_info is NULL; serv_loc is a valid pointer.
+      Before the fix, ``&&`` would not catch this (only both-NULL triggered
+      the guard). After the fix, ``||`` triggers the early return.
+      Validates Coverity CWE-476 fix.
+    - Returns ERROR; no crash or NULL dereference
+
+  * - 7
+    - CSCAMPAIGN_GenerateSegmentedServiceList_ZeroEnhancedSrvsNoQuickSortCrashTestPositive
+    - APIOfsObjectOpen fails; f_enhanced_seg_srvs_list.num_enhanced_seg_srvs
+      stays at 0. Verifies the ``if (num_enhanced_seg_srvs > 0)`` QuickSort
+      guard prevents underflow (``0 - 1`` for USHORT → 0xFFFF) from reaching
+      QuickSort. Validates Coverity CWE-190 fix.
+    - Function completes without crash; QuickSort not called with -1 as high
+
+  * - 8
+    - CSCAMPAIGN_GenerateSegmentedServiceList_ParseCampaignDataFailsFirstCampaignTestNegative
+    - Valid campaign binary injected; APIMalloc fails on 3rd call (enhanced_seg_srvs
+      for campaign 0). ParseCampaignData returns NOT_OK with campaigns_cnt == 0.
+      Guard ``if (campaigns_cnt > 0)`` prevents USHORT underflow (0 → 0xFFFF).
+    - No crash; FreeServiceCampaignData not called with 0xFFFF count
+
+  * - 9
+    - CSCAMPAIGN_GenerateAndGetFileInfo_FileOpenFailErrorPropagatedTestNegative
+    - Documents error propagation from CSUTIL_GetFileData (EVOLUTION-484 Change 2).
+      APIOfsObjectOpen returns NOT_OK twice (once per function).
+      Call 1: CSCAMPAIGN_GenerateSegmentedServiceList → CSUTIL_GetCampaignFileData →
+      APIOfsObjectOpen NOT_OK → exits; num_campaigns stays 0.
+      Call 2: CSCAMPAIGN_GetCampaignFileInfo → num_campaigns == 0 → retries file
+      read → APIOfsObjectOpen NOT_OK → "NA" fallback path.
+    - status == OK; version == 0xFFFF; file_name == "NA"
+
+.. _csprofile_l2_testcases_summary:
+
+csprofileTest.cpp
+=================
+
+Overview
+--------
+
+This L2 test suite validates the AppEngine channel segmentation profile (csprofile)
+component integration. The tests target ``CSPROFILE_HandleStbAttributeUpdate`` and
+``CSPROFILE_GenerateProfileIdList`` APIs from ``csprofile.c``.
+
+These tests cover the code paths affected by EVOLUTION-393 and EVOLUTION-484 bug fixes:
+
+- **Fix 1:** ``ParseProfiletAttributes()`` - ``pb_list_data`` overflow prevention
+  (``BITNUMBERAND``/``BITNUMBEROR`` count bounds check)
+- **Fix 2:** ``CSPROFILE_HandleStbAttributeUpdate()`` - full 8-byte zip code comparison
+  using ``MAX_ZIPCODE_STRING_LENGTH`` instead of skipping first 2 bytes
+- **Fix 3:** ``CompareAttributes()`` - ``CASERVICE_ID_AND`` while-loop break when
+  ``output_data_size == 0``
+- **Fix 4 (EVOLUTION-484):** ``MAX_NUM_PROFILE_ATTRIBUTES = 255`` - array enlarged from
+  16 to 255 elements; profiles with 17-255 attributes now accepted
+- **Fix 5 (EVOLUTION-484):** ``status |= APPBASE_OFSClose(objtag)`` - error status from
+  ``APPBASE_OFSRead`` preserved when closing file (was overwritten by ``=``)
+
+AppEngine-internal functions (``ENGAPIVideoguardGetCardStatus``, ``TIMEUTIL_*``,
+``APPBASE_Malloc``, etc.) compile and run as real code via ``src.mk``. Only external
+component dependencies (``Core_4_0``, ``storage_util``, ``client_cfg``) are mocked.
+
+Test Environment Notes
+----------------------
+
+- ``ENGAPIVideoguardGetCardStatus``: Returns ``CA_CARD_REMOVED`` (0) in the L2
+  environment because the static card-status variable is zero-initialised.
+- ``CSUTIL_GetProfileFileData``: Returns error/no-data because no profile file
+  exists in the L2 test environment.
+- ``STORAGE_API_PutChannelSegmentationInfo``: Must NOT be called when the card is
+  not ready or when profile parsing fails.
+
+Test Cases
+----------
+
+.. list-table::
+   :widths: 5 45 35 15
+   :header-rows: 1
+
+   * - S.No.
+     - Test Case ID
+     - Test Description
+     - Expected Result
+
+   * - 1
+     - positive_CSPROFILE_HandleStbAttributeUpdate_CardNotReady
+     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with ZIP_CODE,
+       BOUQUET_ID, and BITNUMBEROR attributes when card status is CA_CARD_REMOVED
+       (default L2 state). Verifies no storage API is called, validating the
+       early-exit card-not-ready guard is effective for all impacted attribute types.
+     - Returns without crash; STORAGE_API_Get/PutChannelSegmentationInfo not called
+
+   * - 2
+     - negative_CSPROFILE_GenerateProfileIdList_ProfileFileNotAvailable
+     - Negative test: Calls CSPROFILE_GenerateProfileIdList when no profile file
+       is available in the L2 environment (CSUTIL_GetProfileFileData fails).
+       Verifies graceful error handling path; no storage NVRAM access triggered.
+     - Returns without crash; STORAGE_API_GetChannelSegmentationInfo not called
+
+   * - 3
+     - positive_CSPROFILE_HandleStbAttributeUpdate_AllImpactedAttributesCardNotReady
+     - Positive test: Calls CSPROFILE_HandleStbAttributeUpdate with all three
+       attribute types directly impacted by EVOLUTION-393 fixes (ZIP_CODE,
+       BITNUMBEROR, CASERVICE_ID) when card is not ready. Validates that the
+       card-not-ready guard prevents storage writes for all fixed code paths.
+     - STORAGE_API_PutChannelSegmentationInfo never called; no crash
+
+   * - 4
+     - positive_CSPROFILE_GenerateProfileIdList_MaxAttributeArraySizeTestPositive
+     - Positive test (EVOLUTION-484 Change 1): Validates at runtime that
+       CS_PROFILE_ATTRIBUTE_DATA.attributes[] has exactly MAX_NUM_PROFILE_ATTRIBUTES
+       (255) elements (was 16 before). ParseProfiletAttributes now accepts profiles
+       with up to 255 attributes. Calls CSPROFILE_GenerateProfileIdList with file
+       unavailable to confirm no memory issues with the enlarged struct.
+     - sizeof(attributes[])/sizeof(element) == 255; no crash; no storage access
+
+   * - 5
+     - negative_CSPROFILE_GenerateProfileIdList_OFSOpenFailStatusNotOkPropagatedTestNegative
+     - Negative test (EVOLUTION-484 Change 2): APIOfsObjectOpen returns NOT_OK;
+       CSUTIL_GetFileData returns NOT_OK; ParseProfileAndFetchSTBData exits early;
+       f_cs_profile_data_status stays NOT_AVAILABLE. Documents error propagation
+       path complementing the status |= APPBASE_OFSClose fix: NOT_OK from OFSOpen
+       propagates through the full chain. Confirmed by CSPROFILE_GetApplicableProfiles
+       returning ERROR.
+     - CSPROFILE_GetApplicableProfiles returns ERROR; no NVRAM access
+
+Summary
+=======
+
+Total channelsegmentation L2 Test Cases: **9**
+
+Test Breakdown:
+  - CSCAMPAIGN_GenerateSegmentedServiceList tests: **4** (2 negative, 2 positive)
+  - CSPROFILE_GetApplicableProfiles tests: **1** (1 negative)
+  - CSCAMPAIGN_GetCampaignFileInfo tests: **2** (2 negative; 1 standalone, 1 in chain)
+  - CSPROFILE_GetProfileFileInfo tests: **1** (1 negative)
+  - ENGAPICSGetSwitchedServiceInfo tests: **2** (2 negative, Coverity CWE-476)
+
+**Integration Paths Tested (channelsegmentationTest.cpp):**
+  - CSCAMPAIGN_GenerateSegmentedServiceList → CSUTIL_GetCampaignFileData (real) → APPBASE_OFSOpen (real) → APIOfsObjectOpen (mocked, NOT_OK)
+  - CSPROFILE_GetApplicableProfiles → f_cs_profile_data_status guard (returns ERROR when NOT_AVAILABLE)
+  - CSCAMPAIGN_GetCampaignFileInfo → CSUTIL_GetCampaignFileData (real) → APIOfsObjectOpen (mocked, NOT_OK) → "NA" fallback via strcpy_s (mocked with real strncpy)
+  - CSPROFILE_GetProfileFileInfo → NULL-parameter guard (both NULL → returns NOT_OK without file I/O)
+  - ENGAPICSGetSwitchedServiceInfo → NULL serv_loc || NULL switched_serv_info → early return with ERROR (Coverity CWE-476 fix)
+  - CSCAMPAIGN_GenerateSegmentedServiceList → num_enhanced_seg_srvs == 0 → QuickSort guard fires (Coverity CWE-190 fix)
+  - CSCAMPAIGN_GenerateSegmentedServiceList + CSCAMPAIGN_GetCampaignFileInfo chain → both calls fail OFSOpen → "NA" defaults confirm error propagation (EVOLUTION-484 Change 2 context)
+
+**Mock Infrastructure (channelsegmentationTest.cpp):**
+  - AppEngineChannelSegmentationMocks (Core_4_0CommonMock + AppEngineCommonMock + ciscosafecCommonMock)
+  - Per-test EXPECT_CALL with exact Times() counts for APIOfsObjectOpen
+  - ON_CALL defaults for APIMalloc/APIFree (real malloc/free), memset_s/memcpy_s/strcpy_s (real implementations)
+  - AppEngine-internal functions (cscampaign.c, csprofile.c, channelsegmentation.c, csutil.c, appbase.c, TIMERUTIL_*) run as real code
+
+Total csprofile L2 Test Cases: **5**
+
+Test Breakdown:
+  - CSPROFILE_HandleStbAttributeUpdate tests: **2** (2 positive)
+  - CSPROFILE_GenerateProfileIdList tests: **3** (1 negative existing, 1 positive EVOLUTION-484 Change 1, 1 negative EVOLUTION-484 Change 2)
+
+All tests follow L2 best practices with:
+  - positive_/negative_ prefix naming convention for csprofileTest.cpp
+  - TestPositive/TestNegative suffix naming convention for channelsegmentationTest.cpp
+  - EXPECT_CALL with exact .Times() counts per test
+  - Real AppEngine source compilation via src.mk
+
+**Integration Paths Tested (csprofileTest.cpp):**
+  - CSPROFILE_HandleStbAttributeUpdate → ENGAPIVideoguardGetCardStatus (real) → CA_CARD_REMOVED → early exit (no STORAGE_API call)
+  - CSPROFILE_GenerateProfileIdList → CSUTIL_GetProfileFileData (real) → file read failure → ParseProfileFile error path → no STORAGE_API call
+  - CSPROFILE_GenerateProfileIdList → CS_PROFILE_ATTRIBUTE_DATA struct size validation (sizeof(attributes[]) / sizeof(CS_PROFILE_ATTRIBUTE) == 255) (EVOLUTION-484 Change 1)
+  - CSPROFILE_GenerateProfileIdList (APIOfsObjectOpen NOT_OK) → CSPROFILE_GetApplicableProfiles returns ERROR (f_cs_profile_data_status = NOT_AVAILABLE) (EVOLUTION-484 Change 2)
+
+**Mock Infrastructure (csprofileTest.cpp):**
+  - AppEngineCsProfileL2Mocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)
+  - Per-test EXPECT_CALL setup with exact Times() counts (Times(0) to assert no spurious calls)
+  - AppEngine-internal functions (csprofile.c, videoguard.c, appbase.c) run as real code

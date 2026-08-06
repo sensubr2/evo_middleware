@@ -111,3 +111,25 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``CSPROFILE_GenerateProfileIdList_CaServiceIdAndOppvCaServiceIdZeroTestPositive``
      - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND` (AND logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` with a non-zero `output_data_size`, but the output buffer is zeroed, yielding `ca_service_id = 0`. The fix causes the while-loop to break on the `ca_service_id == 0` check in the AND path.
      - While-loop exits on `ca_service_id == 0`; profile count stored as 0; memory freed; end-of-OPPV-slot termination works correctly in the AND path.
+   * - 17
+     - ``CSPROFILE_GetApplicableProfiles_DataNotReadyTestNegative``
+     - ``CSPROFILE_GenerateProfileIdList`` is called with ``CSUTIL_GetProfileFileData`` returning ``NOT_OK`` to ensure ``f_cs_profile_data_status`` is ``CS_PROFILE_DATA_STATUS_NOT_AVAILABLE``. Then ``CSPROFILE_GetApplicableProfiles`` is called.
+     - Returns ``ERROR`` because profile data status is not ready. Validates PR fix: ``memcpy_s`` dest-size correction in ``CSPROFILE_GetApplicableProfiles`` (EVOLUTION-484) is safe when guard returns early.
+   * - 18
+     - ``CSPROFILE_GetProfileFileInfo_BothNullParamsTestNegative``
+     - Both ``version`` and ``file_name`` output parameters are ``NULL``.
+     - Returns ``NOT_OK`` without dereferencing either pointer. Validates the
+       NULL-parameter guard corrected in commit 2b35489a: the
+       ``if (NULL != version || NULL != file_name)`` condition evaluates to
+       ``false`` when both are ``NULL``, so the else branch returns ``NOT_OK``.
+   * - 19
+     - ``CSPROFILE_GetApplicableProfiles_NullListTestNegative``
+     - ``CSPROFILE_GetApplicableProfiles`` is called with a ``NULL`` output
+       list pointer. This validates the NULL guard added in commit 1914cc030:
+       ``if (NULL == list) { return ERROR; }``. No external functions
+       (``CSUTIL_GetProfileFileData``, ``memcpy_s``) are called.
+     - Returns ``ERROR`` immediately without dereferencing the pointer and
+       without making any external API calls. The ``memcpy_s`` dest-size fix
+       (``sizeof(list->profile_ids)`` instead of
+       ``EPGE_NV_MAX_CS_APPLICABLE_PROFILES``) in the same commit is also
+       exercised safely on the data-ready path by tests 5, 8, and 9.
