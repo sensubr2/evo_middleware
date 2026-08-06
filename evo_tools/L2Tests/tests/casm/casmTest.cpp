@@ -134,7 +134,7 @@ TEST_F(CasmComponentTest,
     memset(&nds_time, 0, sizeof(nds_time));
 
     /* OSGetTaskID is called once to obtain the source task ID for the post */
-    EXPECT_CALL(GetCoreMock(), OSGetTaskID())
+    EXPECT_CALL(GetOSMock(), OSGetTaskID())
         .Times(1)
         .WillOnce(Return((UBYTE)1));
 

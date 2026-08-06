@@ -26,6 +26,11 @@
 
 #include "ucos_wrapCommonMock.h"
 
+/* Non-null dummy OS_EVENT used as the default return value for OSSemCreate()
+ * and OSQCreate() so tests that do not override these mocks receive a valid
+ * handle instead of nullptr. */
+OS_EVENT g_ucosWrapDummyEvent = {};
+
 extern "C"
 {
 
@@ -161,11 +166,33 @@ OS_STATUS OSQEasyPostSyncTimeout_dbg(void *payload, UBYTE payload_size, OS_EVENT
 }
 #endif /* UCOS_WRAP_DBG_RESOURCE_SNAPSHOT */
 
-/* OSFreeMsgBuffer: always available (no debug-macro variant). */
+/* Mock Function Implementations - OS Queue/Task functions (always real in ucos.h). */
+UBYTE OSGetTaskID(void)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSGetTaskID();
+}
+
+OSMsg *OSGetMsgBuffer(USHORT length, UBYTE *err)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSGetMsgBuffer(length, err);
+}
+
 void OSFreeMsgBuffer(OSMsg *msg)
 {
     GetInstance<ucos_wrapCommonMock>().OSFreeMsgBuffer(msg);
 }
+
+OS_STATUS OSQPostToCore(ULONG event, void *payload, USHORT payload_size)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPostToCore(event, payload, payload_size);
+}
+
+#ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
+USHORT OSQPost(OS_EVENT *pevent, void *msg, UBYTE source_id, UBYTE dest_id, ULONG message_id)
+{
+    return GetInstance<ucos_wrapCommonMock>().OSQPost(pevent, msg, source_id, dest_id, message_id);
+}
+#endif
 
 /*
  * task_sync_sem: global semaphore handle declared extern in secore.c.

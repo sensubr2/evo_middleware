@@ -42,6 +42,12 @@ The following table provides a quick overview of all components and their test r
      - 0
      - 100%
      - 🟢 PASS
+   * - HDI_CDI_SHIM_2_0
+     - 7
+     - 7
+     - 0
+     - 100%
+     - 🟢 PASS
    * - StatEngine
      - 7
      - 7
@@ -190,6 +196,32 @@ This section summarizes the L2 component-level test cases implemented for the MH
 For detailed test case information, build configuration, test execution results, and coverage analysis, see:
 
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``
+
+.. _hdi_cdi_shim_2_0_component_l2_testcases_summary:
+
+HDI_CDI_SHIM_2_0 Component L2 Test cases Summary
+-------------------------------------------------------
+
+This section summarizes the L2 component-level test cases implemented for the HDI_CDI_SHIM_2_0 (SHIM 2.0) component.
+
+.. list-table::
+   :widths: 30 15 55
+   :header-rows: 1
+
+   * - Testcase File Name
+     - Test Case Count
+     - Test Cases File Summary
+   * - HDI_CDI_SHIM_2_0Test.cpp
+     - 7
+     - This L2 test suite validates the HDI_CDI_SHIM_2_0 shim_init component integration. ``shim_init.c`` is compiled as real code; all external sub-system init functions and power-control outputs are resolved via minimal C stubs. Tests cover: HDIInit null-pointer guard (PARAMETER_ERROR), HDIInit valid-pointer full-init path (NOT_OK, f_operatingMode set to STANDBY_MODE by SystemInit), HDISetOperatingMode for NORMAL_MODE (f_operatingMode updated), STANDBY_MODE (f_operatingMode updated), PASSIVE_STANDBY_MODE (IsBoxWakupFromPstandbySuspend set to TRUE), SHUTDOWN_MODE (NOT_OK returned), and an invalid mode value (PARAMETER_ERROR, f_operatingMode unchanged). All tests use EXPECT_EQ with specific expected values.
+
+**Total HDI_CDI_SHIM_2_0 Component Test Cases: 7**
+
+**Detailed Documentation:**
+
+For detailed test case information, build configuration, test execution results, and coverage analysis, see:
+
+- Detailed Test Cases: ``evo_tools/L2Tests/tests/HDI_CDI_SHIM_2_0/docs/HDI_CDI_SHIM_2_0_L2_testcases.rst``
 
 .. _epgengine_component_l2_testcases_summary:
 

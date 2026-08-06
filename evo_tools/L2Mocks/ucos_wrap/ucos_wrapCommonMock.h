@@ -46,9 +46,27 @@ extern "C" {
 
 using namespace ::testing;
 
+/* Dummy OS_EVENT handle returned by default from OSSemCreate() and OSQCreate().
+ * Declared here so that the default ON_CALL actions in the constructor can
+ * take its address.  Defined once in ucos_wrapCommonMock.cpp. */
+extern OS_EVENT g_ucosWrapDummyEvent;
+
 class ucos_wrapCommonMock : public EvoModuleMock
 {
 public:
+    ucos_wrapCommonMock()
+    {
+        /* Return a non-null dummy handle by default so that callers that treat
+         * a NULL return as a hard failure (e.g. SHIMInitializeAudioDecoder,
+         * SHIMPcmPlayerWriteTask) do not bail out prematurely in tests that do
+         * not care about OS-primitive creation results. */
+        ON_CALL(*this, OSSemCreate(_))
+            .WillByDefault(Return(&g_ucosWrapDummyEvent));
+        #ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
+        ON_CALL(*this, OSQCreate(_, _))
+            .WillByDefault(Return(&g_ucosWrapDummyEvent));
+        #endif
+    }
     virtual ~ucos_wrapCommonMock(){}
 
     /* Mock API for OS functions */
@@ -81,6 +99,18 @@ public:
                  UBYTE source_id, UBYTE dest_id, ULONG msg_ev,
                  ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz, USHORT timeout), ());
     #endif
+    /* Mock API for OS queue/task functions (always real functions in ucos.h). */
+    MOCK_METHOD(UBYTE, OSGetTaskID, (), ());
+    MOCK_METHOD(OSMsg*, OSGetMsgBuffer, (USHORT length, UBYTE *err), ());
+    MOCK_METHOD(void, OSFreeMsgBuffer, (OSMsg *msg), ());
+    MOCK_METHOD(OS_STATUS, OSQPostToCore, (ULONG event, void *payload, USHORT payload_size), ());
+
+    /* OSQPost is a real function when UCOS_WRAP_DBG_RESOURCE_SNAPSHOT is not
+     * defined; with the flag it becomes a macro expanding to OSQPost_dbg. */
+    #ifndef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
+    MOCK_METHOD(USHORT, OSQPost, (OS_EVENT *pevent, void *msg, UBYTE source_id, UBYTE dest_id, ULONG message_id), ());
+    #endif
+
     #ifdef UCOS_WRAP_DBG_RESOURCE_SNAPSHOT
     MOCK_METHOD(OS_STATUS, OSQPostPayload_dbg, (OS_EVENT *pevent, ULONG event, void *payload, USHORT payload_size, const char *func, ULONG line), ());
     MOCK_METHOD(OS_EVENT*, OSQCreate_dbg, (void **start, UBYTE size, char *queue_name, ULONG line), ());
@@ -92,9 +122,6 @@ public:
                  ULONG *ret_ev, void *ret_pl, UBYTE ret_pl_sz, USHORT timeout,
                  const char *func, ULONG line), ());
     #endif
-
-    /* OSFreeMsgBuffer: always available (no debug-macro variant). */
-    MOCK_METHOD(void, OSFreeMsgBuffer, (OSMsg *msg), ());
 };
 
 #endif // UCOS_WRAP_MOCK_HEADER

@@ -55,6 +55,7 @@ extern "C" {
 #include "hdidemux.h"
 #include "hdiaudio.h"
 #include "hdisectn.h"
+#include "hdicicam.h"
 #ifdef CDI
 #include "hdishim_pvr.h"
 #include "shimip.h"
@@ -98,6 +99,7 @@ extern "C" {
 #include "cmi_cmm.h"
 
 #include "hdishim_av.h"
+#include "hdishim_demux.h"
 #include "apiplay.h"
 
 #include "apidld.h"
@@ -234,6 +236,50 @@ public:
 
     /* mock api */
     MOCK_METHOD(void, CoreDebugLog, (ULONG severity, const char* szFilename, long nLine, const char * fun_name, const char *msg, va_list args), ());
+    MOCK_METHOD(HDI_STATUS, CORESetDriverInfoVa, (const USHORT num_args, const UBYTE *version_str, va_list args), ());
+    MOCK_METHOD(void, CoreDebug, (const char *msg_str, va_list args), ());
+    MOCK_METHOD(HDI_STATUS, CORESetNumNvramBytesXt, (ULONG num_nvram_bytes), ());
+    MOCK_METHOD(HDI_STATUS, CORESetAVDecodersXt, (DEVICE_NO av_decoders), ());
+    MOCK_METHOD(HDI_STATUS, CORESetDecoderCapabilitiesXt, (DEVICE_NO device_no, DECODER_CAPABILITY *capabilities), ());
+    MOCK_METHOD(HDI_STATUS, CORESetDecoderOutputXt, (DEVICE_NO decoder, DECODER_OUTPUT_CAPABILITY *capability), ());
+    MOCK_METHOD(HDI_STATUS, COREResolveXconnectionXt, (XCONNECTION xconnection, DEVICE_NO *demux_device_p,
+                PRODUCER_DEV_TYPE *prod_type_p, DEVICE_NO *prod_device_p,
+                CONSUMER_DEV_TYPE *cons_type_p, DEVICE_NO *cons_device_p), ());
+    MOCK_METHOD(HDI_STATUS, CORESetTimeCode, (ULONG time_code), ());
+    MOCK_METHOD(HDI_STATUS, COREVideoUserDataTransferredXt, (DEVICE_NO decoder, VIDEO_USER_DATA user_field), ());
+    MOCK_METHOD(HDI_STATUS, CORERequestVideoUserDataTransferXt, (DEVICE_NO decoder, VIDEO_USER_DATA user_field,
+                USHORT pict_length, USHORT ud_length, VIDEO_USER_DATA_BUFFER *buffer_params_p), ());
+    MOCK_METHOD(HDI_STATUS, CORESetAudioLimits, (BYTE min_level, BYTE max_level, BOOLEAN balance), ());
+    MOCK_METHOD(HDI_STATUS, CORESetDigitalAudioDelayLimit, (DIGITAL_AUDIO_OUTPUT output, USHORT max_delay), ());
+    MOCK_METHOD(HDI_STATUS, CORESetRfFrontendCapabilities, (DEVICE_NO dev_no, FRONTEND_CAPABILITIES *caps), ());
+    MOCK_METHOD(HDI_STATUS, CORESetDemuxGroupCapabilities, (USHORT num_demux_groups, DEMUX_GROUP_CAPABILITIES *demux_group_caps), ());
+    MOCK_METHOD(HDI_STATUS, COREPesTransferredXt, (DEVICE_NO device_no, UBYTE pes_data_filter_id, USHORT filter_qualifier), ());
+    MOCK_METHOD(HDI_STATUS, CORERequestPesTransferXt, (DEVICE_NO device_no, UBYTE pes_data_filter_id,
+                USHORT filter_qualifier, USHORT length, PACKET_TRANSFER_PARAMS *buffer_params_p), ());
+    MOCK_METHOD(HDI_STATUS, COREPmtTransferXt, (XCONNECTION xconnection, USHORT data_length, UBYTE *PmtData), ());
+    MOCK_METHOD(HDI_STATUS, CORESetSupportedIRUnits, (UBYTE num_supported_ir), ());
+    MOCK_METHOD(HDI_STATUS, COREGetSectionBuffer, (USHORT section_size, UBYTE **buffer_data_ptr_p, TAG *section_buffer_id_p), ());
+    MOCK_METHOD(HDI_STATUS, COREFreeSectionBuffer, (TAG section_buffer_id), ());
+    MOCK_METHOD(HDI_STATUS, COREReceivedEEDID, (USHORT length, void *buffer), ());
+    MOCK_METHOD(HDI_STATUS, CORERequestEEDIDBufferXt, (USHORT length, void **buffer), ());
+    MOCK_METHOD(HDI_STATUS, COREModemRxDataTransferred, (USHORT num_bytes_transferred), ());
+    MOCK_METHOD(HDI_STATUS, CORERequestModemRxDataBuffer, (UBYTE length, PACKET_TRANSFER_PARAMS *buffer_params_p), ());
+    MOCK_METHOD(HDI_STATUS, CORECiSlotCapabilites, (USHORT slot_id, UBYTE num_of_tuner_devices, DEVICE_NO *array_of_tuner_numbers), ());
+    MOCK_METHOD(HDI_STATUS, CORECiCaRegister, (), ());
+    MOCK_METHOD(HDI_STATUS, CORECiCaListCaSystemId, (USHORT *list, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiCaUnregister, (), ());
+    MOCK_METHOD(HDI_STATUS, CORECiDtTimeRequest, (ULONG *utc_time, SHORT *local_offset), ());
+    MOCK_METHOD(HDI_STATUS, CORECiHcTune, (USHORT network_id, USHORT original_network_id,
+                USHORT transport_stream_id, USHORT service_id, USHORT reference,
+                USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiHcReplace, (USHORT old_pid, USHORT new_pid, USHORT reference, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiHcClear, (USHORT reference, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiMmiOpen, (UBYTE mmi_id, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiMmiClose, (UBYTE mmi_id, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiInsertModule, (USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiExtractModule, (USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiMmiListAppli, (CI_MSG_INFO_APPLI_CHANGE *list_appli, USHORT slot_id), ());
+    MOCK_METHOD(HDI_STATUS, CORECiMmiCmd, (UBYTE mmi_id, CI_MMI_TYPE mmi_type, CI_MMI_DATA *mmi_data, USHORT slot_id), ());
     MOCK_METHOD(STATUS, APIAbortNetworkSearch,(), ());
     MOCK_METHOD(STATUS, APIActivateSevenSegmentDigit, (UBYTE digit_number,UBYTE segments), ());
     MOCK_METHOD(STATUS, APIAddSecondsToNdsTime,(NDS_TIME *nds_time, LONG seconds), ());
@@ -270,14 +316,11 @@ public:
     MOCK_METHOD(STATUS, XCFreeLock, (), ());
     MOCK_METHOD(BOOLEAN, GetDigitalAudioInterfaceCapab, (), ());
     MOCK_METHOD(void, GetAudioPortInfo, (DIGITAL_AUDIO_OUTPUT_TYPE output_type,DIGITAL_AUDIO_PORT_INFO *audio_port_info), ());
-    MOCK_METHOD(HDI_STATUS, HDISetDigitalAudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source), ());
     MOCK_METHOD(void, SetAudioPortInfo, (DIGITAL_AUDIO_PORT_INFO port_info), ());
     MOCK_METHOD(    IEC958_SUPPORT, GetIEC958Support, (), ());
     MOCK_METHOD(void, GetIEC958AudioSourceResult, (DIGITAL_AUDIO_SOURCES *audio_result), ());
-    MOCK_METHOD(HDI_STATUS, HDISetIEC958AudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source), ());
     MOCK_METHOD(BOOLEAN, IsClearPidSupported, (DEVICE_NO device_no), ());
     MOCK_METHOD(XCONNID, GetXconnIdForAbrVod, (), ());
-    MOCK_METHOD(HDI_STATUS, HDIDisablePcrRecoveryXt, (DEVICE_NO demux_device), ());
     MOCK_METHOD(STATUS, SetConsumerPids, (DEVICE_NO device_no, XCONNECTION xconnection, UBYTE num_components, ESDESC *es_desc), ());
     MOCK_METHOD(STATUS, TimerClearTimerEx, (UBYTE source_id, ULONG timer_id), ());
     MOCK_METHOD(void, ParsePMTForAudioComponents, ( UBYTE *section_data, AUDIO_COMPONENT_IN_PMT *audio_info_in_pmt, UBYTE* total_num_audio_in_pmt, UBYTE max_num_audios ), ());
@@ -286,14 +329,12 @@ public:
     MOCK_METHOD(STATUS, XCGetPmtContext, (XCONNECTION xconnection, XC_PMT_TABLE_ACCESS *pmt_context), ());
     MOCK_METHOD(void, CheckAndStopAudioFilePlay, (), ());
     MOCK_METHOD(SERVICE_CONTROL_STATUS, ServiceControlState, (CORE_CONNECTION *pcc), ());
-    MOCK_METHOD(UBYTE, OSGetTaskID, (), ());
     MOCK_METHOD(STATUS, TimerSetTimerEx, (ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
                           UBYTE dest_id, UBYTE source_id, ULONG msg_ev ), ());
     MOCK_METHOD(STATUS, CONTEXT_GetContextByXconnection, (XCONNECTION xconn, CONTEXT **pcontext), ());
     MOCK_METHOD(BOOLEAN, IsModuleEnabled, (MODULE *module, CONTEXT *context), ());
     MOCK_METHOD(XCONNID, GetXconnIdForStreamFromVerticalDevice, (), ());
     MOCK_METHOD(STATUS, ExtractPcrPid, (USHORT service_id, USHORT *pcr_pid, XCONNECTION xconnection), ());
-    MOCK_METHOD(HDI_STATUS, HDIEnablePcrRecoveryXt, (DEVICE_NO demux_device), ());
     MOCK_METHOD(void, UpdateNWFilePlaybackCodecChangeFlag, (XCONNECTION xconnection, BOOLEAN flag), ());
     MOCK_METHOD(void, GetCurrentServiceRef, (CORE_CONNECTION *pcc, SERVICE_REF *service_ref), ());
     MOCK_METHOD(void, ConvertXLocatorToDVB, (const XLOCATOR_EVENT *event_ref, DVB_EVENT_REF *dvb_event_ref), ());
@@ -311,23 +352,16 @@ public:
     MOCK_METHOD(OS_STATUS, OSQEasyPost,      (void *payload, UBYTE payload_size, OS_EVENT *pevent,
                 UBYTE source_id, UBYTE dest_id, ULONG msg_ev), ());
     MOCK_METHOD(STATUS, RESGetConsumerClass, (CORE_DEVICE_TYPE cons_type, CONSUMER_CLASS **cons_class), ());
-    MOCK_METHOD(HDI_STATUS, HDISetAudioRouting, (AUDIO_ROUTING routing_mode), ());
     MOCK_METHOD(BOOLEAN, isAlternateLanguageMatched, (ULONG preflang, ULONG isolang), ());
     MOCK_METHOD(BOOLEAN, GetDolbyDigitalDecoderSupport, (), ());
     MOCK_METHOD(DOLBYDIGITAL_OPMODE, GetDolbyDigitalOperationalMode, (), ());
-    MOCK_METHOD(HDI_STATUS, HDISetDolbyDigitalOpMode, (DOLBY_OP_MODE mode), ());
     MOCK_METHOD(void, GetIEC958OutputPref, (IEC958_OUTPUT_PREF* iec958Pref), ());
     MOCK_METHOD(void, SetIEC958AudioSourceResult, (DIGITAL_AUDIO_SOURCES audio_result), ());
     MOCK_METHOD(STATUS, XCGetXconnType, (XCONNECTION xconnection, XCONNTYPE * xconn_type), ());
     MOCK_METHOD(STATUS, XCGetDefaultContextPcc, (CORE_CONNECTION **pccon), ());
-    MOCK_METHOD(HDI_STATUS,HDISHIM_SetDigitalAudioOutputPreference,(DEVICE_NO decoder,DIGITAL_AUDIO_OUTPUT output_device ,DIGITAL_AUDIO_USER_PREFERNCE output_preference),());
     MOCK_METHOD(BOOLEAN, IsAllMediaDevicesClosed, (), ());
     MOCK_METHOD(BOOLEAN, IsAudioResourcesReleased, (), ());
     MOCK_METHOD(XCONNECTION, XCGetAudioDecoderXconnection, (), ());
-    MOCK_METHOD(HDI_STATUS, HDIStopAudioXt, (DEVICE_NO decoder), ());
-    MOCK_METHOD(HDI_STATUS, HDIStartAudioXt, (DEVICE_NO decoder), ());
-    MOCK_METHOD(HDI_STATUS, HDIReleaseAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done), ());
-    MOCK_METHOD(HDI_STATUS, HDIReaquireAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_start_needed), ());
     MOCK_METHOD(void, DisablePid, (MODULE *self), ());
     MOCK_METHOD(STATUS, CONTEXT_HandlePendingSwap, (), ());
     MOCK_METHOD(STATUS, APICCaptionSetFonts,
@@ -824,7 +858,6 @@ public:
     MOCK_METHOD(STATUS, APIOfsGetObjectNameList, (UBYTE *ofs_url, USHORT *no_of_objects, OBJECT_REQUEST *object_request, OBJ_NAME_LIST *obj_name_list), ());
     MOCK_METHOD(STATUS, APIOfsGetNoOfObjects, (UBYTE *ofs_url, UBYTE *obj_path, USHORT *no_of_objects), ());
     MOCK_METHOD(STATUS, CLIENT_GetTPListAppInfo, (void *app_info), ());
-    MOCK_METHOD(void, XAIT_storeXAITXml, (UBYTE *file_data, ULONG file_length), ());
 
     /* Mock APIs for CORE_ functions used by casm (ca_core.h) */
     MOCK_METHOD(int, CORE_PostApplicationEvent, (ULONG event, void *payload, int payload_length), ());

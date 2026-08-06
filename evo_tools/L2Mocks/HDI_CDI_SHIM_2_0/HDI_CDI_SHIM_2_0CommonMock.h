@@ -41,6 +41,10 @@ extern "C" {
 #include "ucos.h"
 
 #include "hditype.h"
+#include "hdiaudio.h"
+#include "hdidemux.h"
+#include "hdivideo.h"
+#include "hdishim_av.h"
 
 #ifdef __cplusplus
 }
@@ -59,6 +63,19 @@ public:
     MOCK_METHOD(int, HDIActivateFrontPanelLED, (int type, uint8_t status), ());
     MOCK_METHOD(HDI_STATUS, HDIResetSTB, (), ());
     MOCK_METHOD(char*, GetHDI2CDI_ShimRcsId, (), ());
+
+    /* Mock API for HDI audio/PCR functions */
+    MOCK_METHOD(HDI_STATUS, HDISetDigitalAudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source), ());
+    MOCK_METHOD(HDI_STATUS, HDISetIEC958AudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source), ());
+    MOCK_METHOD(HDI_STATUS, HDIDisablePcrRecoveryXt, (DEVICE_NO demux_device), ());
+    MOCK_METHOD(HDI_STATUS, HDIEnablePcrRecoveryXt, (DEVICE_NO demux_device), ());
+    MOCK_METHOD(HDI_STATUS, HDISetAudioRouting, (AUDIO_ROUTING routing_mode), ());
+    MOCK_METHOD(HDI_STATUS, HDIStopAudioXt, (DEVICE_NO decoder), ());
+    MOCK_METHOD(HDI_STATUS, HDIStartAudioXt, (DEVICE_NO decoder), ());
+    MOCK_METHOD(HDI_STATUS, HDIReleaseAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done), ());
+    MOCK_METHOD(HDI_STATUS, HDISetDolbyDigitalOpMode, (DOLBY_OP_MODE mode), ());
+    MOCK_METHOD(HDI_STATUS, HDIReaquireAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_start_needed), ());
+    MOCK_METHOD(HDI_STATUS, HDISHIM_SetDigitalAudioOutputPreference, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output_device, DIGITAL_AUDIO_USER_PREFERNCE output_preference), ());
 };
 
 #endif // HDI_CDI_SHIM_2_0_MOCK_HEADER

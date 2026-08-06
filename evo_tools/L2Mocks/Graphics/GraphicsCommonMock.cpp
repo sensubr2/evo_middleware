@@ -171,4 +171,10 @@ STATUS DavinciService_cleanUpOnCrash(int32_t clientHandle, void *planeHandle)
     return GetInstance<GraphicsCommonMock>().DavinciService_cleanUpOnCrash(clientHandle, planeHandle);
 }
 
+/* HDI graphics surface API */
+void HDSurface_attach(void)
+{
+    GetInstance<GraphicsCommonMock>().HDSurface_attach();
+}
+
 } /* extern "C" */

@@ -123,6 +123,9 @@ public:
     
     /* Davinci Service cleanup operations */
     MOCK_METHOD(STATUS, DavinciService_cleanUpOnCrash, (int32_t clientHandle, void *planeHandle), ());
+
+    /* HDI graphics surface API */
+    MOCK_METHOD(void, HDSurface_attach, (), ());
 };
 
 #endif /* __GRAPHICS_COMMON_MOCK_H__ */

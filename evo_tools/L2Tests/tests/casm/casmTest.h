@@ -9,7 +9,7 @@
  * L2 Framework:
  *   All mandatory casm core/code and app/code source files are compiled
  *   directly. External dependencies are provided through the GMock framework:
- *     - Core_4_0CommonMock : OSQEasyPost, OSGetTaskID,
+ *     - Core_4_0CommonMock : OSQEasyPost,
  *                            CORE_CaStartDecoding, CORE_CaStopDecoding,
  *                            CORE_LockSISubTable, CORE_UnlockSISubTable,
  *                            CORE_NextSISubTableSection, CORE_DisableSISubTable,
@@ -28,7 +28,8 @@
  *                            CORE_ReadNvram, CORE_WriteNvram, CORE_RequestNvram
  *     - ucos_wrapCommonMock: OSSemCreate, OSSemPend, OSSemPost, OSAddTask,
  *                            OSFreeMsgBuffer, OSQCreate, OSQPend,
- *                            OSSyncResponse, OSQEasyPostSyncTimeout
+ *                            OSSyncResponse, OSQEasyPostSyncTimeout,
+ *                            OSGetTaskID
  *   Non-mockable linker dependencies (verifier API callbacks, NVRAM HDI)
  *   are provided as minimal C stubs in casmTest.cpp.
  *   The casmCommonMock is NOT used — casm is the component under test.

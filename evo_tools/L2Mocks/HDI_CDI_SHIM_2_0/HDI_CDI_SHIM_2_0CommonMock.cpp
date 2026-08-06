@@ -44,4 +44,59 @@ char* GetHDI2CDI_ShimRcsId()
     return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().GetHDI2CDI_ShimRcsId());
 }
 
+__attribute__((weak)) HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source));
+}
+
+__attribute__((weak)) HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetIEC958AudioSourceXt(decoder, source));
+}
+
+__attribute__((weak)) HDI_STATUS HDIDisablePcrRecoveryXt(DEVICE_NO demux_device)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIDisablePcrRecoveryXt(demux_device));
+}
+
+__attribute__((weak)) HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device));
+}
+
+__attribute__((weak)) HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetAudioRouting(routing_mode));
+}
+
+__attribute__((weak)) HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStopAudioXt(decoder));
+}
+
+__attribute__((weak)) HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStartAudioXt(decoder));
+}
+
+__attribute__((weak)) HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
+}
+
+__attribute__((weak)) HDI_STATUS HDISetDolbyDigitalOpMode(DOLBY_OP_MODE mode)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetDolbyDigitalOpMode(mode));
+}
+
+__attribute__((weak)) HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
+}
+
+__attribute__((weak)) HDI_STATUS HDISHIM_SetDigitalAudioOutputPreference(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output_device, DIGITAL_AUDIO_USER_PREFERNCE output_preference)
+{
+    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISHIM_SetDigitalAudioOutputPreference(decoder, output_device, output_preference));
+}
+
 } /* extern "C" */

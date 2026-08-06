@@ -32,7 +32,226 @@ OS_EVENT *SVM_EV_QUEUE;
 OS_EVENT *APP_EV_QUEUE;
 extern "C"
 {
-	
+
+HDI_STATUS CORESetDriverInfo(const USHORT num_args, const UBYTE *version_str, ...)
+{
+    HDI_STATUS status;
+    va_list args;
+
+    va_start(args, version_str);
+    status = GetInstance<Core_4_0CommonMock>().CORESetDriverInfoVa(num_args, version_str, args);
+    va_end(args);
+
+    return status;
+}
+
+HDI_STATUS CORESetNumNvramBytesXt(ULONG num_nvram_bytes)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetNumNvramBytesXt(num_nvram_bytes);
+}
+
+HDI_STATUS CORESetAVDecodersXt(DEVICE_NO av_decoders)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetAVDecodersXt(av_decoders);
+}
+
+HDI_STATUS CORESetDecoderCapabilitiesXt(DEVICE_NO device_no, DECODER_CAPABILITY *capabilities)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetDecoderCapabilitiesXt(device_no, capabilities);
+}
+
+HDI_STATUS CORESetDecoderOutputXt(DEVICE_NO decoder, DECODER_OUTPUT_CAPABILITY *capability)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetDecoderOutputXt(decoder, capability);
+}
+
+HDI_STATUS COREResolveXconnectionXt(XCONNECTION xconnection, DEVICE_NO *demux_device_p,
+                                    PRODUCER_DEV_TYPE *prod_type_p, DEVICE_NO *prod_device_p,
+                                    CONSUMER_DEV_TYPE *cons_type_p, DEVICE_NO *cons_device_p)
+{
+    return GetInstance<Core_4_0CommonMock>().COREResolveXconnectionXt(xconnection, demux_device_p,
+                                                                       prod_type_p, prod_device_p,
+                                                                       cons_type_p, cons_device_p);
+}
+
+HDI_STATUS CORESetTimeCode(ULONG time_code)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetTimeCode(time_code);
+}
+
+HDI_STATUS COREVideoUserDataTransferredXt(DEVICE_NO decoder, VIDEO_USER_DATA user_field)
+{
+    return GetInstance<Core_4_0CommonMock>().COREVideoUserDataTransferredXt(decoder, user_field);
+}
+
+HDI_STATUS CORERequestVideoUserDataTransferXt(DEVICE_NO decoder, VIDEO_USER_DATA user_field,
+                                              USHORT pict_length, USHORT ud_length,
+                                              VIDEO_USER_DATA_BUFFER *buffer_params_p)
+{
+    return GetInstance<Core_4_0CommonMock>().CORERequestVideoUserDataTransferXt(decoder, user_field,
+                                                                                 pict_length, ud_length,
+                                                                                 buffer_params_p);
+}
+
+HDI_STATUS CORESetAudioLimits(BYTE min_level, BYTE max_level, BOOLEAN balance)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetAudioLimits(min_level, max_level, balance);
+}
+
+HDI_STATUS CORESetDigitalAudioDelayLimit(DIGITAL_AUDIO_OUTPUT output, USHORT max_delay)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetDigitalAudioDelayLimit(output, max_delay);
+}
+
+HDI_STATUS CORESetRfFrontendCapabilities(DEVICE_NO dev_no, FRONTEND_CAPABILITIES *caps)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetRfFrontendCapabilities(dev_no, caps);
+}
+
+HDI_STATUS CORESetDemuxGroupCapabilities(USHORT num_demux_groups, DEMUX_GROUP_CAPABILITIES *demux_group_caps)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetDemuxGroupCapabilities(num_demux_groups, demux_group_caps);
+}
+
+HDI_STATUS COREPesTransferredXt(DEVICE_NO device_no, UBYTE pes_data_filter_id, USHORT filter_qualifier)
+{
+    return GetInstance<Core_4_0CommonMock>().COREPesTransferredXt(device_no, pes_data_filter_id, filter_qualifier);
+}
+
+HDI_STATUS CORERequestPesTransferXt(DEVICE_NO device_no, UBYTE pes_data_filter_id,
+                                    USHORT filter_qualifier, USHORT length,
+                                    PACKET_TRANSFER_PARAMS *buffer_params_p)
+{
+    return GetInstance<Core_4_0CommonMock>().CORERequestPesTransferXt(device_no, pes_data_filter_id,
+                                                                       filter_qualifier, length,
+                                                                       buffer_params_p);
+}
+
+HDI_STATUS COREPmtTransferXt(XCONNECTION xconnection, USHORT data_length, UBYTE *PmtData)
+{
+    return GetInstance<Core_4_0CommonMock>().COREPmtTransferXt(xconnection, data_length, PmtData);
+}
+
+HDI_STATUS CORESetSupportedIRUnits(UBYTE num_supported_ir)
+{
+    return GetInstance<Core_4_0CommonMock>().CORESetSupportedIRUnits(num_supported_ir);
+}
+
+HDI_STATUS COREGetSectionBuffer(USHORT section_size, UBYTE **buffer_data_ptr_p, TAG *section_buffer_id_p)
+{
+    return GetInstance<Core_4_0CommonMock>().COREGetSectionBuffer(section_size, buffer_data_ptr_p, section_buffer_id_p);
+}
+
+HDI_STATUS COREFreeSectionBuffer(TAG section_buffer_id)
+{
+    return GetInstance<Core_4_0CommonMock>().COREFreeSectionBuffer(section_buffer_id);
+}
+
+HDI_STATUS COREReceivedEEDID(USHORT length, void *buffer)
+{
+    return GetInstance<Core_4_0CommonMock>().COREReceivedEEDID(length, buffer);
+}
+
+HDI_STATUS CORERequestEEDIDBufferXt(USHORT length, void **buffer)
+{
+    return GetInstance<Core_4_0CommonMock>().CORERequestEEDIDBufferXt(length, buffer);
+}
+
+HDI_STATUS COREModemRxDataTransferred(USHORT num_bytes_transferred)
+{
+    return GetInstance<Core_4_0CommonMock>().COREModemRxDataTransferred(num_bytes_transferred);
+}
+
+HDI_STATUS CORERequestModemRxDataBuffer(UBYTE length, PACKET_TRANSFER_PARAMS *buffer_params_p)
+{
+    return GetInstance<Core_4_0CommonMock>().CORERequestModemRxDataBuffer(length, buffer_params_p);
+}
+
+HDI_STATUS CORECiSlotCapabilites(USHORT slot_id, UBYTE num_of_tuner_devices,
+                                 DEVICE_NO *array_of_tuner_numbers)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiSlotCapabilites(slot_id, num_of_tuner_devices,
+                                                                    array_of_tuner_numbers);
+}
+
+HDI_STATUS CORECiCaRegister(void)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiCaRegister();
+}
+
+HDI_STATUS CORECiCaListCaSystemId(USHORT *list, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiCaListCaSystemId(list, slot_id);
+}
+
+HDI_STATUS CORECiCaUnregister(void)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiCaUnregister();
+}
+
+HDI_STATUS CORECiDtTimeRequest(ULONG *utc_time, SHORT *local_offset)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiDtTimeRequest(utc_time, local_offset);
+}
+
+HDI_STATUS CORECiHcTune(USHORT network_id, USHORT original_network_id,
+                        USHORT transport_stream_id, USHORT service_id, USHORT reference,
+                        USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiHcTune(network_id, original_network_id,
+                                                           transport_stream_id, service_id,
+                                                           reference, slot_id);
+}
+
+HDI_STATUS CORECiHcReplace(USHORT old_pid, USHORT new_pid, USHORT reference, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiHcReplace(old_pid, new_pid, reference, slot_id);
+}
+
+HDI_STATUS CORECiHcClear(USHORT reference, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiHcClear(reference, slot_id);
+}
+
+HDI_STATUS CORECiMmiOpen(UBYTE mmi_id, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiMmiOpen(mmi_id, slot_id);
+}
+
+HDI_STATUS CORECiMmiClose(UBYTE mmi_id, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiMmiClose(mmi_id, slot_id);
+}
+
+HDI_STATUS CORECiInsertModule(USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiInsertModule(slot_id);
+}
+
+HDI_STATUS CORECiExtractModule(USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiExtractModule(slot_id);
+}
+
+HDI_STATUS CORECiMmiListAppli(CI_MSG_INFO_APPLI_CHANGE *list_appli, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiMmiListAppli(list_appli, slot_id);
+}
+
+HDI_STATUS CORECiMmiCmd(UBYTE mmi_id, CI_MMI_TYPE mmi_type, CI_MMI_DATA *mmi_data, USHORT slot_id)
+{
+    return GetInstance<Core_4_0CommonMock>().CORECiMmiCmd(mmi_id, mmi_type, mmi_data, slot_id);
+}
+
+void CoreDebug(const char *msg_str, ...)
+{
+    va_list args;
+
+    va_start(args, msg_str);
+    GetInstance<Core_4_0CommonMock>().CoreDebug(msg_str, args);
+    va_end(args);
+}
+
 STATUS  APIAbortNetworkSearch()
 {
     return GetInstance<Core_4_0CommonMock>().APIAbortNetworkSearch();
@@ -214,11 +433,6 @@ void GetAudioPortInfo(DIGITAL_AUDIO_OUTPUT_TYPE output_type,DIGITAL_AUDIO_PORT_I
     GetInstance<Core_4_0CommonMock>().GetAudioPortInfo(output_type, audio_port_info);
 }
 
-HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source));
-}
-
 void SetAudioPortInfo(DIGITAL_AUDIO_PORT_INFO port_info)
 {
     GetInstance<Core_4_0CommonMock>().SetAudioPortInfo(port_info);
@@ -234,11 +448,6 @@ void GetIEC958AudioSourceResult(DIGITAL_AUDIO_SOURCES *audio_result)
     GetInstance<Core_4_0CommonMock>().GetIEC958AudioSourceResult(audio_result);
 }
 
-HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDISetIEC958AudioSourceXt(decoder,source));
-}
-
 BOOLEAN IsClearPidSupported(DEVICE_NO device_no)
 {
     return(GetInstance<Core_4_0CommonMock>().IsClearPidSupported(device_no));
@@ -247,11 +456,6 @@ BOOLEAN IsClearPidSupported(DEVICE_NO device_no)
 XCONNID GetXconnIdForAbrVod(void)
 {
     return(GetInstance<Core_4_0CommonMock>().GetXconnIdForAbrVod());
-}
-
-HDI_STATUS HDIDisablePcrRecoveryXt(DEVICE_NO demux_device)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIDisablePcrRecoveryXt(demux_device));
 }
 
 STATUS SetConsumerPids (DEVICE_NO device_no, XCONNECTION xconnection, UBYTE num_components, ESDESC *es_desc)
@@ -294,11 +498,6 @@ SERVICE_CONTROL_STATUS ServiceControlState(CORE_CONNECTION *pcc)
     return(GetInstance<Core_4_0CommonMock>().ServiceControlState(pcc));
 }
 
-UBYTE OSGetTaskID (void)
-{
-    return(GetInstance<Core_4_0CommonMock>().OSGetTaskID());
-}
-
 STATUS TimerSetTimerEx(ULONG *timer_id, ULONG delay, OS_EVENT *pevent,
                       UBYTE dest_id, UBYTE source_id, ULONG msg_ev )
 {
@@ -323,11 +522,6 @@ XCONNID GetXconnIdForStreamFromVerticalDevice(void)
 STATUS ExtractPcrPid(USHORT service_id, USHORT *pcr_pid, XCONNECTION xconnection)
 {
     return(GetInstance<Core_4_0CommonMock>().ExtractPcrPid(service_id, pcr_pid, xconnection));
-}
-
-HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
-{
-    return(GetInstance<Core_4_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device));
 }
 
 void UpdateNWFilePlaybackCodecChangeFlag(XCONNECTION xconnection, BOOLEAN flag)
@@ -399,11 +593,6 @@ STATUS RESGetConsumerClass(CORE_DEVICE_TYPE cons_type, CONSUMER_CLASS **cons_cla
     return (GetInstance<Core_4_0CommonMock>().RESGetConsumerClass(cons_type, cons_class));
 }
 
-HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDISetAudioRouting(routing_mode));
-}
-
 BOOLEAN isAlternateLanguageMatched(ULONG preflang, ULONG isolang)
 {
     return (GetInstance<Core_4_0CommonMock>().isAlternateLanguageMatched(preflang,isolang));
@@ -417,11 +606,6 @@ BOOLEAN GetDolbyDigitalDecoderSupport(void)
 DOLBYDIGITAL_OPMODE GetDolbyDigitalOperationalMode (void)
 {
     return (GetInstance<Core_4_0CommonMock>().GetDolbyDigitalOperationalMode());
-}
-
-HDI_STATUS HDISetDolbyDigitalOpMode(DOLBY_OP_MODE mode)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDISetDolbyDigitalOpMode(mode));
 }
 
 void GetIEC958OutputPref(IEC958_OUTPUT_PREF* iec958Pref)
@@ -444,11 +628,6 @@ STATUS XCGetDefaultContextPcc(CORE_CONNECTION **pccon)
     return (GetInstance<Core_4_0CommonMock>().XCGetDefaultContextPcc(pccon));
 }
 
-HDI_STATUS HDISHIM_SetDigitalAudioOutputPreference(DEVICE_NO decoder,DIGITAL_AUDIO_OUTPUT output_device ,DIGITAL_AUDIO_USER_PREFERNCE output_preference)
-{
-    return GetInstance<Core_4_0CommonMock>().HDISHIM_SetDigitalAudioOutputPreference(decoder,output_device,output_preference);
-}
-
 BOOLEAN IsAllMediaDevicesClosed(void)
 {
     return (GetInstance<Core_4_0CommonMock>().IsAllMediaDevicesClosed());
@@ -457,26 +636,6 @@ BOOLEAN IsAllMediaDevicesClosed(void)
 XCONNECTION XCGetAudioDecoderXconnection(void)
 {
     return (GetInstance<Core_4_0CommonMock>().XCGetAudioDecoderXconnection());
-}
-
-HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDIStopAudioXt(decoder));
-}
-
-HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDIStartAudioXt(decoder));
-}
-
-HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
-}
-
-HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
-{
-    return (GetInstance<Core_4_0CommonMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
 }
 
 void DisablePid(MODULE *self)
@@ -2714,11 +2873,6 @@ STATUS APIOfsGetNoOfObjects(UBYTE *ofs_url, UBYTE *obj_path,
 STATUS CLIENT_GetTPListAppInfo(void *app_info)
 {
     return (GetInstance<Core_4_0CommonMock>().CLIENT_GetTPListAppInfo(app_info));
-}
-
-void XAIT_storeXAITXml(UBYTE *file_data, ULONG file_length)
-{
-    GetInstance<Core_4_0CommonMock>().XAIT_storeXAITXml(file_data, file_length);
 }
 
 /* CORE_ bridge functions for casm (ca_core.h) */

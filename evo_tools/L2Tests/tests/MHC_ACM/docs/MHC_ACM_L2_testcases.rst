@@ -109,4 +109,4 @@ Build using the standard L2 commands from ``evo_tools/L2Tests/``:
    cmake --build build_MHC_ACM -- VERBOSE=1
    ./build_MHC_ACM/tests/MHC_ACM/Evo_MHC_ACM_Test
 
-Key compile-time defines: ``-DFEATURE_APPSTORE``, ``-DMW_PROCESS``, ``-DFEATURE_CMAF``, ``-DFEATURE_CMAF_2_0``, ``-DFEATURE_NGBH_SUPPORT``, ``-DFEATURE_APPSTORE_HTTPDOWNLOAD``, ``-DAPI=40``.
+Key compile-time defines: ``-DFEATURE_APPSTORE``, ``-DMW_PROCESS``, ``-DFEATURE_CMAF``, ``-DFEATURE_CMAF_2_0``, ``-DFEATURE_APPSTORE_HTTPDOWNLOAD``, ``-DAPI=40``.
