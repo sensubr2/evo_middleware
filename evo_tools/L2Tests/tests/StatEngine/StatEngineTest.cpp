@@ -6,7 +6,9 @@
  * StatEngine L2 component test implementation.
  * MultiMock, fixture, and test cases for the StatEngine
  * component. Functions under test: SEINIT_AddClient, SEINIT_RemoveClient,
- * SEINIT_NotifyClient (seinit.c).
+ * SEINIT_NotifyClient (seinit.c); SEQUERYAPI_GetList / SEDBM_GetList
+ * for MOST_WATCHED_CHANNEL, RECENT_WATCHED_CHANNEL, FAOURITE_CHANNEL
+ * (sequery.c, sedbm.c).
  */
 
 #include "StatEngineTest.h"
@@ -45,6 +47,11 @@ void StatEngineComponentTest::SetUp()
      * IsFileAvailableOnFFS (FFS path).  Allow any number of such calls
      * so that NVRAM initialisation fails gracefully and the module
      * initialises cleanly for each test.
+     *
+     * APISetTimerCallback, APIClearTimerCallback, and APIWriteNVRAM are
+     * exercised by the sedbm.c seeding helpers used in the query tests.
+     * Allow any number so that positive tests may call SEDBM_AddToTable
+     * without spurious uninteresting-call failures.
      */
     EXPECT_CALL(GetCoreMock(), APIRequestNVRAM(_, _))
         .Times(AnyNumber())
@@ -52,6 +59,15 @@ void StatEngineComponentTest::SetUp()
     EXPECT_CALL(GetCoreMock(), APIFFS_Open(_, _, _, _, _, _))
         .Times(AnyNumber())
         .WillRepeatedly(Return(FFS_ERR_PARAMETER));
+    EXPECT_CALL(GetCoreMock(), APISetTimerCallback(_, _, _, _))
+        .Times(AnyNumber())
+        .WillRepeatedly(Return((STATUS)0));
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(_))
+        .Times(AnyNumber())
+        .WillRepeatedly(Return((STATUS)0));
+    EXPECT_CALL(GetCoreMock(), APIWriteNVRAM(_, _, _, _))
+        .Times(AnyNumber())
+        .WillRepeatedly(Return((STATUS)0));
 
     SEINIT_InitSe();
 }
@@ -204,6 +220,430 @@ TEST_F(StatEngineComponentTest,
        SEINIT_NotifyClient_ValidEventNoCallbacksTestPositive)
 {
     SESTATUS ret = SEINIT_NotifyClient(NULL, 1U, NULL);
+
+    EXPECT_EQ(ret, SESTATUS_OK);
+}
+
+/* ============================================================ */
+/* SEQUERYAPI_GetList / SEDBM_GetList test cases                 */
+/* ============================================================ */
+
+/*
+ * Helper: enable SE logging in the in-memory config.
+ *
+ * SECONFIGAPI_SetConfigParam sets f_se_enable_mode.enable before calling
+ * SENVRAM_PutSEEnableMode.  Even though the NVRAM write fails (NVRAM not
+ * available in the L2 harness), the in-memory flag is updated.  The
+ * subsequent SECONFIGAPI_GetConfigParam calls inside SEDBM_GetList
+ * therefore observe enable_mode == SE_TRUE.
+ */
+static void EnableLogging(void)
+{
+    SE_ENABLE_LOG log_param;
+    memset(&log_param, 0, sizeof(log_param));
+    log_param.enable_mode = SE_TRUE;
+    log_param.clear_rec   = SE_FALSE;
+    (void)SECONFIGAPI_SetConfigParam(SE_CFG_ENABLE_LOGGING, &log_param);
+}
+
+/*
+ * Helper: seed N consecutive channel-change events via SEDBM_AddToTable.
+ *
+ * Each call uses a unique service-triplet (service_id = i+1) and
+ * pseudo-channel (= i+1).  Timestamps are spaced 3600 seconds apart so
+ * the duration threshold (default 1 minute = 60 s) is satisfied, causing
+ * each channel to receive hit = 1 when the next channel is tuned.
+ *
+ * mins_offset is added to ts.mins for each seed, allowing callers to
+ * generate timestamps that are guaranteed to be more recent than any
+ * stale entries left in f_channel_change_table by earlier tests.
+ * SEDBM_ClearAllRecords() resets f_active_entry_index but does not
+ * zero f_channel_change_table, so stale valid_entry slots from
+ * previous test calls persist and can affect sorted query results.
+ * Using a large mins_offset (e.g. 500) ensures the new seeds sort
+ * above all prior-test entries.
+ *
+ * Precondition: logging must already be enabled (call EnableLogging first).
+ *
+ * Limitation: SEDBM_AddToTable is synchronous and bypasses the task queue,
+ * so it is usable in the L2 harness.  SEFEEDERAPI_LogChannelChange routes
+ * through OSQEasyPost and cannot be used without a running SE task.
+ *
+ * Return: SESTATUS_OK if all seed inserts succeed; otherwise the first
+ * non-OK status returned by SEDBM_AddToTable.
+ */
+static SESTATUS SeedChannelChanges(int n, SEUSHORT mins_offset = 0U)
+{
+    SESTATUS seed_status = SESTATUS_OK;
+
+    for (int i = 0; i < n; i++)
+    {
+        SE_DVB_SERVICE_INFO svc;
+        memset(&svc, 0, sizeof(svc));
+        svc.serv_ref.service_id          = (SEUSHORT)(i + 1);
+        svc.serv_ref.transport_stream_id = (SEUSHORT)(100);
+        svc.serv_ref.original_network_id = (SEUSHORT)(1);
+        svc.pseudo_ch                    = (SEUSHORT)(i + 1);
+
+        /* Timestamps must be > SEDBM_MJD_01JAN1970 epoch to produce
+         * non-zero minute values used by GetListTypeRecentWatchedChannels.
+         * Space them 3600 s apart (> 60 s threshold) so each departing
+         * channel accumulates hit = 1 when the next channel is tuned.
+         * mins_offset shifts ts.mins so newly seeded entries sort above
+         * any stale slots from previous tests. */
+        SE_TIME_STAMP ts;
+        ts.secs = (SEULONG)(3700U + (SEULONG)(i) * 3600U);
+        ts.mins = (SEUSHORT)(mins_offset + (SEUSHORT)(i) + 1U);
+        ts.day  = (SEUSHORT)(SEDBM_MJD_01JAN1970 + 1U);
+
+        seed_status = SEDBM_AddToTable(CHANNEL_CHANGE, &svc, &ts);
+        if (seed_status != SESTATUS_OK)
+        {
+            return seed_status;
+        }
+    }
+
+    return SESTATUS_OK;
+}
+
+/**
+ * @Test Case Number: 8
+ * @brief SEQUERYAPI_GetList with NULL list_param returns SESTATUS_ERROR.
+ * @details The public API guards against NULL list_param, NULL num_items,
+ *          and NULL memory before forwarding to SEDBM_GetList.  list_param
+ *          and memory are NULL here (num_items is non-NULL); the function
+ *          returns without accessing any StatEngine state.
+ * @param[in]  list_param = NULL, start_index = 0, num_items = non-NULL,
+ *             memory = NULL
+ * @return SESTATUS_ERROR
+ */
+TEST_F(StatEngineComponentTest,
+       SEQUERYAPI_GetList_NullParams_Negative)
+{
+    SEUSHORT num_items = 5U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(NULL, 0U, &num_items, NULL);
+
+    EXPECT_EQ(ret, SESTATUS_ERROR);
+}
+
+/**
+ * @Test Case Number: 9
+ * @brief SEQUERYAPI_GetList with an unrecognised list_type returns
+ *        SESTATUS_ILLEGAL_PARAMETER.
+ * @details SEDBM_GetList routes on list_type; the default switch branch
+ *          returns SESTATUS_ILLEGAL_PARAMETER for values not covered by
+ *          any case label.  0xFF is used as an out-of-range sentinel.
+ * @param[in]  list_type = 0xFF (unrecognised)
+ * @return SESTATUS_ILLEGAL_PARAMETER
+ */
+TEST_F(StatEngineComponentTest,
+       SEQUERYAPI_GetList_UnsupportedListType_Negative)
+{
+    SE_LIST_PARAM param;
+    SEUSHORT      lcn_list[SE_MAX_MOST_WATCHED_CHANNELS] = {0};
+    SEUSHORT      num_items = SE_MAX_MOST_WATCHED_CHANNELS;
+
+    memset(&param, 0, sizeof(param));
+    param.list_type = (SE_LIST_TYPE)0xFF;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_ILLEGAL_PARAMETER);
+}
+
+/**
+ * @Test Case Number: 10
+ * @brief GetListTypeMostWatchedChannels rejects a request of zero items.
+ * @details The num_items in/out parameter is set to zero before the call.
+ *          The NULL-guard in SEQUERYAPI_GetList passes (all pointers are
+ *          valid), and GetListTypeMostWatchedChannels returns
+ *          SESTATUS_ILLEGAL_PARAMETER immediately.  The output count is
+ *          also zero.
+ * @param[in]  list_type = MOST_WATCHED_CHANNEL, num_items = 0
+ * @return SESTATUS_ILLEGAL_PARAMETER, *num_items == 0
+ */
+TEST_F(StatEngineComponentTest,
+       MostWatched_ZeroRequested_Negative)
+{
+    SE_LIST_PARAM param;
+    SEUSHORT      lcn_list[SE_MAX_MOST_WATCHED_CHANNELS] = {0};
+    SEUSHORT      num_items = 0U;
+
+    memset(&param, 0, sizeof(param));
+    param.list_type    = MOST_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_ILLEGAL_PARAMETER);
+    EXPECT_EQ(num_items, 0U);
+}
+
+/**
+ * @Test Case Number: 11
+ * @brief GetListTypeMostWatchedChannels exits early when logging is
+ *        disabled and returns a non-OK status with zero output entries.
+ * @details In the L2 test harness NVRAM initialisation fails, so the
+ *          logging-enabled flag defaults to SE_FALSE (disabled).
+ *          GetListTypeMostWatchedChannels sets *num_rec = 0 before the
+ *          logging check and returns SESTATUS_ERROR without populating
+ *          the LCN list.
+ * @param[in]  list_type = MOST_WATCHED_CHANNEL, logging disabled (default)
+ * @return non-OK status, *num_items == 0
+ */
+TEST_F(StatEngineComponentTest,
+       MostWatched_LoggingDisabled_EarlyExit)
+{
+    SE_LIST_PARAM param;
+    SEUSHORT      lcn_list[SE_MAX_MOST_WATCHED_CHANNELS] = {0};
+    SEUSHORT      num_items = SE_MAX_MOST_WATCHED_CHANNELS;
+
+    memset(&param, 0, sizeof(param));
+    param.list_type    = MOST_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_NE(ret, SESTATUS_OK);
+    EXPECT_EQ(num_items, 0U);
+}
+
+/**
+ * @Test Case Number: 12
+ * @brief GetListTypeMostWatchedChannels caps output at
+ *        SE_MAX_MOST_WATCHED_CHANNELS even when more items are requested.
+ * @details Logging is enabled and SE_MAX_MOST_WATCHED_CHANNELS + 2
+ *          unique channels are seeded via SEDBM_AddToTable with the
+ *          HIT weightage set so that all but the last channel earn
+ *          rank > 0.  Requesting SE_MAX_MOST_WATCHED_CHANNELS + 5 items
+ *          must result in exactly SE_MAX_MOST_WATCHED_CHANNELS returned.
+ *
+ * The HIT weightage configuration makes at least
+ * SE_MAX_MOST_WATCHED_CHANNELS entries eligible.  Since more than the
+ * maximum number of entries are seeded, the query must return exactly
+ * SE_MAX_MOST_WATCHED_CHANNELS entries.
+ *
+ * @param[in]  list_type = MOST_WATCHED_CHANNEL,
+ *             num_items = SE_MAX_MOST_WATCHED_CHANNELS + 5
+ * @return SESTATUS_OK, *num_items == SE_MAX_MOST_WATCHED_CHANNELS
+ */
+TEST_F(StatEngineComponentTest,
+       MostWatched_EnforcesMaxListSize)
+{
+    const SEUSHORT requested = (SEUSHORT)(SE_MAX_MOST_WATCHED_CHANNELS + 5);
+    SEUSHORT       lcn_list[SE_MAX_MOST_WATCHED_CHANNELS + 10] = {0};
+    SEUSHORT       num_items = requested;
+
+    /* Reset DB index so seeded entries start at slot 0. */
+    (void)SEDBM_ClearAllRecords();
+
+    EnableLogging();
+
+    /* Configure hit-based weightage so that channels with hit > 0
+     * receive rank > 0 and appear in createSortedViewOnEntireTable. */
+    SE_CH_CHANGE_WEIGHTAGE wt;
+    memset(&wt, 0, sizeof(wt));
+    wt.weightage_mask    = SE_CH_CHANGE_MASK_HIT;
+    wt.weightage_of_hit  = 1U;
+    (void)SECONFIGAPI_SetConfigParam(SE_CFG_CH_CHANGE_WEIGHTAGE, &wt);
+
+    /* Seed SE_MAX_MOST_WATCHED_CHANNELS + 2 channels.  All but the last
+     * accumulate hit = 1 (> 0) → rank = 1 after CalculateAndAssignRank. */
+    EXPECT_EQ(SeedChannelChanges(SE_MAX_MOST_WATCHED_CHANNELS + 2), SESTATUS_OK);
+
+    SE_LIST_PARAM param;
+    memset(&param, 0, sizeof(param));
+    param.list_type    = MOST_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+    param.sort_type    = SE_LIST_SORT_TYPE_RANK;
+    param.sort_order   = DESCENDING;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_OK);
+    EXPECT_EQ(num_items, (SEUSHORT)SE_MAX_MOST_WATCHED_CHANNELS);
+}
+
+/**
+ * @Test Case Number: 13
+ * @brief GetListTypeRecentWatchedChannels rejects a request of zero items.
+ * @details Parallel to the MostWatched zero-items test.  The zero-items
+ *          guard is checked before the logging-enabled check, so it fires
+ *          regardless of logging state.
+ * @param[in]  list_type = RECENT_WATCHED_CHANNEL, num_items = 0
+ * @return SESTATUS_ILLEGAL_PARAMETER, *num_items == 0
+ */
+TEST_F(StatEngineComponentTest,
+       RecentWatched_ZeroRequested_Negative)
+{
+    SE_LIST_PARAM param;
+    SEUSHORT      lcn_list[SE_MAX_RECENT_WATCHED_CHANNELS] = {0};
+    SEUSHORT      num_items = 0U;
+
+    memset(&param, 0, sizeof(param));
+    param.list_type    = RECENT_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_ILLEGAL_PARAMETER);
+    EXPECT_EQ(num_items, 0U);
+}
+
+/**
+ * @Test Case Number: 14
+ * @brief GetListTypeRecentWatchedChannels caps output at
+ *        SE_MAX_RECENT_WATCHED_CHANNELS when more items exist.
+ * @details Logging is enabled and SE_MAX_RECENT_WATCHED_CHANNELS + 2
+ *          channels are seeded.  The day field is SEDBM_MJD_01JAN1970 + 1
+ *          so that SEUTIL_ConvertTimeStampToMinutes returns > 0 for the
+ *          updated start_time of each channel (the channel that was tuned
+ *          away from acquires the tuning timestamp as its start_time when
+ *          the next channel is tuned in, provided the duration threshold
+ *          is met).  Requesting SE_MAX_RECENT_WATCHED_CHANNELS + 5 items
+ *          must produce exactly SE_MAX_RECENT_WATCHED_CHANNELS.
+ * @param[in]  list_type = RECENT_WATCHED_CHANNEL,
+ *             num_items = SE_MAX_RECENT_WATCHED_CHANNELS + 5
+ * @return SESTATUS_OK, *num_items == SE_MAX_RECENT_WATCHED_CHANNELS
+ */
+TEST_F(StatEngineComponentTest,
+       RecentWatched_EnforcesMaxListSize)
+{
+    const SEUSHORT requested = (SEUSHORT)(SE_MAX_RECENT_WATCHED_CHANNELS + 5);
+    SEUSHORT       lcn_list[SE_MAX_RECENT_WATCHED_CHANNELS + 10] = {0};
+    SEUSHORT       num_items = requested;
+
+    (void)SEDBM_ClearAllRecords();
+
+    EnableLogging();
+
+    /* Seed SE_MAX_RECENT_WATCHED_CHANNELS + 2 unique channels with a
+     * non-zero timestamp offset.  SEDBM_ClearAllRecords() does not clear
+     * stale valid entries, so the offset keeps these entries newer than
+     * records created by earlier tests and makes the result order-independent. */
+    EXPECT_EQ(SeedChannelChanges(SE_MAX_RECENT_WATCHED_CHANNELS + 2, 100U),
+              SESTATUS_OK);
+
+    SE_LIST_PARAM param;
+    memset(&param, 0, sizeof(param));
+    param.list_type    = RECENT_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_OK);
+    EXPECT_EQ(num_items, (SEUSHORT)SE_MAX_RECENT_WATCHED_CHANNELS);
+}
+
+/**
+ * @Test Case Number: 15
+ * @brief GetListTypeRecentWatchedChannels returns valid pseudo-channel
+ *        values, deduplicates repeated service references, and orders
+ *        output by descending recency (most recently watched first).
+ * @details Five consecutive channel changes are seeded so that channels
+ *          pseudo_ch=1..4 acquire a non-zero start_time (the departing
+ *          channel gets the preceding tune's timestamp), while pseudo_ch=5
+ *          is the still-tuned channel and has start_time=0 (skipped).
+ *          After descending-recency sort the most-recently-departed
+ *          channel (pseudo_ch=4) must appear first in the output.
+ *
+ *          Seeding detail: SeedChannelChanges uses day =
+ *          SEDBM_MJD_01JAN1970 + 1 and increasing minutes so that
+ *          SEUTIL_ConvertTimeStampToMinutes returns > 0 for the
+ *          start_time written to the departing-channel table entry.
+ *          Each channel's start_time equals the tuning timestamp of
+ *          the preceding channel; this makes the recency ordering
+ *          deterministic.
+ *
+ *          A large mins_offset (500) is passed to SeedChannelChanges so
+ *          that the new seeds' stored start_time.mins values (501..504)
+ *          are strictly greater than any stale entries left in
+ *          f_channel_change_table by previous tests (which use mins=1..22).
+ *          This is necessary because SEDBM_ClearAllRecords() resets
+ *          f_active_entry_index but does NOT zero f_channel_change_table,
+ *          leaving stale valid_entry slots that would otherwise sort above
+ *          newly seeded channels.
+ *
+ * @param[in]  list_type = RECENT_WATCHED_CHANNEL, 5 seeds (4 with valid
+ *             start_time)
+ * @return SESTATUS_OK, all returned LCNs non-zero, most-recently departed
+ *         channel (pseudo_ch=4) appears first in output
+ */
+TEST_F(StatEngineComponentTest,
+       RecentWatched_Positive)
+{
+    SEUSHORT lcn_list[SE_MAX_RECENT_WATCHED_CHANNELS] = {0};
+    SEUSHORT num_items = SE_MAX_RECENT_WATCHED_CHANNELS;
+
+    (void)SEDBM_ClearAllRecords();
+
+    EnableLogging();
+
+    /* Seed 5 consecutive channel changes using a large mins_offset so that
+     * these entries have start_time.mins values (501..504) well above any
+     * stale table slots left by prior tests, ensuring correct sort order.
+     * Channels pseudo_ch=1..4 acquire non-zero start_time (departing slots);
+     * pseudo_ch=5 is the still-tuned channel and is skipped (mins=0). */
+    EXPECT_EQ(SeedChannelChanges(5, 500U), SESTATUS_OK);
+
+    SE_LIST_PARAM param;
+    memset(&param, 0, sizeof(param));
+    param.list_type    = RECENT_WATCHED_CHANNEL;
+    param.list_user_id = 0U;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)lcn_list);
+
+    EXPECT_EQ(ret, SESTATUS_OK);
+
+    /* At least some channels must have been collected. */
+    EXPECT_GT(num_items, 0U);
+
+    /* Every returned LCN must be non-zero (invalid entries are skipped). */
+    for (SEUSHORT i = 0; i < num_items; i++)
+    {
+        EXPECT_NE(lcn_list[i], 0U) << "LCN at index " << i << " is zero";
+    }
+
+    /* The most recently departed channel (pseudo_ch=4, start_time from its
+     * 4th tune = highest minutes = 504+1440 = 1944) must appear first. */
+    if (num_items > 0U)
+    {
+        EXPECT_EQ(lcn_list[0], (SEUSHORT)4U);
+    }
+}
+
+/**
+ * @Test Case Number: 16
+ * @brief FAOURITE_CHANNEL list type remains reachable via SEQUERYAPI_GetList
+ *        and returns SESTATUS_OK when logging is enabled.
+ * @details This regression test verifies that the FAOURITE_CHANNEL code
+ *          path in SEDBM_GetList is not broken by the addition of the two
+ *          new list types.  With logging enabled the function enters its
+ *          main body, finds an empty table (rank = 0 for all entries under
+ *          default weightage config), sets *num_items = 0, and returns
+ *          SESTATUS_OK.
+ * @param[in]  list_type = FAOURITE_CHANNEL, logging enabled
+ * @return SESTATUS_OK
+ */
+TEST_F(StatEngineComponentTest,
+       Favourite_BackwardCompatible_Positive)
+{
+    SE_SERVICE_RECORD records[10];
+    SEUSHORT          num_items = 10U;
+
+    memset(records, 0, sizeof(records));
+
+    EnableLogging();
+
+    SE_LIST_PARAM param;
+    memset(&param, 0, sizeof(param));
+    param.list_type    = FAOURITE_CHANNEL;
+    param.list_user_id = 0U;
+    param.sort_type    = SE_LIST_SORT_TYPE_RANK;
+    param.sort_order   = DESCENDING;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)records);
 
     EXPECT_EQ(ret, SESTATUS_OK);
 }

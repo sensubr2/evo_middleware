@@ -3,9 +3,13 @@
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
- * Component Under Test: engine/StatEngine/code/seservices/src/seinit.c
+ * Component Under Test: engine/StatEngine/code/seservices/src/seinit.c,
+ *                       engine/StatEngine/code/seservices/src/sedbm.c,
+ *                       engine/StatEngine/code/seservices/src/sequery.c
  * Functions Under Test: SEINIT_AddClient, SEINIT_RemoveClient,
- *                       SEINIT_NotifyClient
+ *                       SEINIT_NotifyClient, SEQUERYAPI_GetList,
+ *                       SEDBM_GetList (GetListTypeMostWatchedChannels,
+ *                       GetListTypeRecentWatchedChannels)
  *
  * L2 Framework:
  *   All StatEngine source files are compiled directly (secore.c,
@@ -41,6 +45,10 @@ extern "C" {
 #include "apitype.h"
 #include "setypes.h"
 #include "seinit.h"
+#include "sequery.h"
+#include "sedbm.h"
+#include "seconfig.h"
+#include "config.h"
 
 #ifdef __cplusplus
 }

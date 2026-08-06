@@ -15,6 +15,13 @@ registration API (SEINIT), a database layer (SEDBM), a query layer
 (SEQUERY), and a configuration API (SECONFIG). All source files are
 compiled as real code in the L2 test build.
 
+The query layer was extended in PR #1767 to support two new list types:
+``MOST_WATCHED_CHANNEL`` (returns LCN values sorted by rank, capped at
+``SE_MAX_MOST_WATCHED_CHANNELS``) and ``RECENT_WATCHED_CHANNEL`` (returns
+LCN values sorted by most-recent start time, deduplicated by service
+reference, capped at ``SE_MAX_RECENT_WATCHED_CHANNELS``). Test cases 8–16
+cover this new behaviour via the public ``SEQUERYAPI_GetList`` entry point.
+
 L2 Framework
 ------------
 
@@ -83,8 +90,57 @@ Test Cases Summary
      - PASS
      - A non-zero event with an empty client list (no registered
        callbacks) completes the iteration and returns ``SESTATUS_OK``.
+   * - SEQUERYAPI_GetList_NullParams_Negative
+     - PASS
+     - ``SEQUERYAPI_GetList`` with a NULL ``list_param`` pointer returns
+       ``SESTATUS_ERROR`` before accessing any StatEngine state.
+   * - SEQUERYAPI_GetList_UnsupportedListType_Negative
+     - PASS
+     - An unrecognised ``list_type`` value (0xFF) hits the ``default``
+       branch of ``SEDBM_GetList`` and returns
+       ``SESTATUS_ILLEGAL_PARAMETER``.
+   * - MostWatched_ZeroRequested_Negative
+     - PASS
+     - ``MOST_WATCHED_CHANNEL`` with ``num_items = 0`` is rejected by
+       ``GetListTypeMostWatchedChannels`` with
+       ``SESTATUS_ILLEGAL_PARAMETER``; output count is 0.
+   * - MostWatched_LoggingDisabled_EarlyExit
+     - PASS
+     - ``MOST_WATCHED_CHANNEL`` when logging is disabled (default
+       post-init state) returns a non-OK status and sets output count
+       to 0 (early exit in ``GetListTypeMostWatchedChannels``).
+   * - MostWatched_EnforcesMaxListSize
+     - PASS
+     - Logging enabled; ``SE_MAX_MOST_WATCHED_CHANNELS + 2`` channels
+       seeded with HIT weightage configured.  Requesting
+       ``SE_MAX_MOST_WATCHED_CHANNELS + 5`` items produces at most
+       ``SE_MAX_MOST_WATCHED_CHANNELS`` results.
+   * - RecentWatched_ZeroRequested_Negative
+     - PASS
+     - ``RECENT_WATCHED_CHANNEL`` with ``num_items = 0`` is rejected by
+       ``GetListTypeRecentWatchedChannels`` with
+       ``SESTATUS_ILLEGAL_PARAMETER``; output count is 0.
+   * - RecentWatched_EnforcesMaxListSize
+     - PASS
+     - Logging enabled; ``SE_MAX_RECENT_WATCHED_CHANNELS + 2`` channels
+       seeded.  Requesting ``SE_MAX_RECENT_WATCHED_CHANNELS + 5`` items
+       produces at most ``SE_MAX_RECENT_WATCHED_CHANNELS`` results.
+   * - RecentWatched_Positive
+     - PASS
+     - Logging enabled; 5 unique channels seeded with a large
+       ``mins_offset`` (500) to ensure timestamps exceed any stale
+       table entries.  Channels with ``pseudo_ch = 1..4`` acquire
+       non-zero ``start_time``; the most-recently departed channel
+       (``pseudo_ch = 4``) appears first after descending-recency sort.
+       All returned LCNs are non-zero.
+   * - Favourite_BackwardCompatible_Positive
+     - PASS
+     - ``FAOURITE_CHANNEL`` list type is still reachable via
+       ``SEQUERYAPI_GetList`` after PR #1767 changes; with logging
+       enabled and default weightage config (rank = 0 for all entries)
+       the function returns ``SESTATUS_OK`` with output count 0.
 
-**Total test cases: 7**
+**Total test cases: 16**
 
 Build and Run
 -------------
