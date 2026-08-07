@@ -28,8 +28,9 @@
  *        through dvbsim.c, storage.c, ENGAPISystemGetSTBOpertingMode
  *        through system.c, etc.) are compiled as real code from src.mk.
  *        External APIs mocked: APISetTimerCallback, APIClearTimerCallback,
- *        APIMalloc, APIFree, APIGetSTBOperatingMode, CLIENT_*, STORAGE_API_*,
- *        APIGetNITLinkageDescriptor.
+ *        APIMalloc, APIFree, APIGetSTBOperatingMode, CLIENT_GetLinkageTypePerFeature,
+ *        CLIENT_GetPrimaryBroadcasterNetworkId, CLIENT_GetFPMonitorCAOSDExemptionList,
+ *        STORAGE_API_*, APIGetNITLinkageDescriptor.
  */
 
 #ifndef FPMONITOR_TEST_H

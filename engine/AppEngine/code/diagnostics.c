@@ -106,9 +106,7 @@
 #include "epgads.h"
 #include "imagecaching.h"
 #include "clientdef.h"
-#ifdef ENABLE_FP_MONITORING
-#include "fpmonitor.h"
-#endif
+
 
 /* SafeC includes */
 #ifdef SAFEC_LIB_SUPPORT
@@ -143,6 +141,10 @@
 #ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
 #include "preintottapputil.h"
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
+
+#ifdef ENABLE_FP_MONITORING
+#include "fpmonitor.h"
+#endif
 
 #ifdef ENABLE_VG_SESSION_SUPPORT
 #include "vgc_api.h"

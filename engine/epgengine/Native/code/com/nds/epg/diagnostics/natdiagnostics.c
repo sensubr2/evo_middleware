@@ -2425,4 +2425,3 @@ NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo(
     return returnValue;
 }
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
-

@@ -82,8 +82,13 @@ typedef struct _FP_MONITOR_STATUS_INFO
     UBYTE              auto_tune_time;               /* auto tune time (TOT) in seconds */
     FP_MONITOR_STATE   fp_monitor_state;             /* Current state in FP monitoring state machine */
     ULONG              last_sanction_ansi_time;      /* ANSI time of last sanction */
+    BOOLEAN            is_new_desc;                  /* TRUE if descriptor parameters changed, FALSE otherwise */
 } FP_MONITOR_STATUS_INFO;
 
+/* -------------------------------------------------------------------------
+ * FP Monitor Diagnostics Information Structure
+ * Used by diagnostics APIs to report FP monitoring status
+ * ------------------------------------------------------------------------- */
 typedef struct _FP_MONITOR_DIAGNOSTICS_INFO
 {
     BOOLEAN  fp_monitor_control;

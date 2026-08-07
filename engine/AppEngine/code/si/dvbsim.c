@@ -6438,4 +6438,3 @@ static void HandlePeriodicRebootDescData(void)
 }
 #endif /* FEATURE_PERIODIC_REBOOT */
 
-

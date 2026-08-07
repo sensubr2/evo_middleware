@@ -15073,4 +15073,3 @@ STATUS VIDEOGUARD_GetLowBalanceType(_in_ LOWBALNCE_THRESHOLD_TYPE *threshold_typ
     EPGE_EXIT_DBG(("VIDEOGUARD_GetLowBalanceType"));
     return status;
 }
-

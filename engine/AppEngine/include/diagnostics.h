@@ -40,6 +40,11 @@
 #define _in_out_
 #endif
 
+#if defined(ENABLE_FP_MONITORING) || defined(FEATURE_FP_MONITORING)
+#include "fpmonitor.h"
+#endif
+
+
 #define MAX_CA_DIAG_CHARACTERS		(25)
 #define MAX_CA_DIAG_STRING_LENGTH	(512)
 #define VERSION_ID_STRING_LENGTH	(32)
@@ -940,7 +945,6 @@ STATUS
 #endif
 
 #if defined(ENABLE_FP_MONITORING) || defined(FEATURE_FP_MONITORING)
-#include "fpmonitor.h"
 
 /*************************************************************************/
 /* Function:     ENGAPIDiagnosticsGetFPMonitorDiagInfo                   */

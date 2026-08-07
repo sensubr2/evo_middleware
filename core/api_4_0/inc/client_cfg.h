@@ -1924,6 +1924,8 @@ extern CLIENTDLL_API STATUS CLIENT_GetTPListAppInfo(
 extern CLIENTDLL_API STATUS CLIENT_GetHdmiCecConfig(
     _out_ HDMI_CEC_CONFIG *cec_config);
 
+extern CLIENTDLL_API STATUS CLIENT_GetFPMonitorCAOSDExemptionList(
+    _out_ ULONG **ca_msg_num_list, _out_ UBYTE *list_size);
 
 #ifdef FEATURE_APPSTORE
 /* Test helper functions for resetting PAIT cache state */

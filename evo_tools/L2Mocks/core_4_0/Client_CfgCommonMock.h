@@ -388,6 +388,7 @@ public:
     MOCK_METHOD(STATUS, CLIENT_GetDefaultLNBConnectionConfig, (void* connection_config), ());
     MOCK_METHOD(STATUS, CLIENT_GetClosedCaptionConfigParams, (void *cc_params), ());
     MOCK_METHOD(BOOLEAN, CLIENT_isCCInsertionOnVBIEnabled, (), ());
+    MOCK_METHOD(STATUS, CLIENT_GetFPMonitorCAOSDExemptionList, (ULONG **ca_msg_num_list, UBYTE *list_size), ());
     MOCK_METHOD(BOOLEAN, CLIENT_IsADAcquisitionRequiredOnBootUp, (), ());
     MOCK_METHOD(UBYTE, CLIENT_GetFrontPanelDisplaySetting, (), ());
     MOCK_METHOD(ULONG, CLIENT_GetUserInactiveTime, (), ());

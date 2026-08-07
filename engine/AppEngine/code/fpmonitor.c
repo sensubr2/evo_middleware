@@ -59,13 +59,13 @@
 #include "psclite_nvram.h"
 #include "storage_api.h"
 #include "client_cfg.h"
+
 #include "transportstream.h"
 
 #include "dvbsim.h"
 #include "parental.h"
 #include "videoguard.h"
 #include "streamstate.h"
-
 #include "appenglog.h"
 #include "fpmonitor.h"
 
@@ -101,6 +101,13 @@
 
 /* Milliseconds per minute - used for timer delay calculation */
 #define FP_MSECS_PER_MINUTE         (60000UL)
+
+/* NIT descriptor buffer offsets */
+#define FP_DESC_SIZE_OFFSET           (0U)
+#define FP_DESC_FEATURE_OFFSET        (1U)
+#define FP_DESC_MTR_OFFSET            (2U)
+#define FP_DESC_TT_OFFSET             (3U)
+#define FP_DESC_TOT_OFFSET            (4U)
 
 /* Macro to set current FP monitor state */
 #define SET_FP_MONITOR_STATE(_STATE) f_fp_monitor_info.fp_monitor_state = _STATE;
@@ -144,7 +151,8 @@ static STATUS  HandleOvertFPReceived(void);
 static void    HandleStandbyMode(_in_ OPERATING_MODES operating_mode);
 static void    HandleNewPMTUpdate(void);
 static void    HandleCAViewingProblem(ULONG msg_num);
-
+static BOOLEAN IsCAMsgNumInExemptionList(ULONG msg_num);
+static BOOLEAN IsFPMonitorDescChanged(UBYTE* desc_buffer, USHORT length);
 /* =========================================================================
  * Public API implementations
  * ========================================================================= */
@@ -647,6 +655,58 @@ static void FPMonitorThresholdTimerCallback(_in_ TAG user_data)
 }
 
 /******************************************************************************
+ *  Function    : IsFPMonitorDescChanged
+ *
+ *  Description : Checks if FP descriptor parameters have changed by comparing
+ *                new buffer values with currently stored values. Returns TRUE
+ *                only if monitor control, MTR, or TT values have changed.
+ *                Auto tune time (TOT) changes are tracked but don't trigger
+ *                timer restart.
+ *
+ *  Parameters  : desc_buffer - pointer to descriptor buffer
+ *                length      - buffer length
+ *
+ *  Returns     : TRUE if descriptor changed (control/MTR/TT), FALSE otherwise
+ ******************************************************************************/
+
+static BOOLEAN IsFPMonitorDescChanged(UBYTE* desc_buffer, USHORT length)
+{
+	BOOLEAN is_desc_data_changed = FALSE;
+	UBYTE desc_size = 0;
+
+	if((NULL != desc_buffer) && (0 != length))
+	{
+		desc_size = desc_buffer[FP_DESC_SIZE_OFFSET];
+
+		/* Always check if monitor control (enable/disable) has changed */
+		if (desc_size > FP_DESC_FEATURE_OFFSET)
+		{
+			if (desc_buffer[FP_DESC_FEATURE_OFFSET] != f_fp_monitor_info.fp_monitor_control)
+			{
+				is_desc_data_changed = TRUE;
+			}
+			/* Only compare timing values if feature is enabled in BOTH old and new descriptors */
+			/* This avoids comparing against stale/uninitialized values when feature was disabled */
+			else if ((desc_buffer[FP_DESC_FEATURE_OFFSET] != 0U) && f_fp_monitor_info.fp_monitor_control)
+			{
+				/* Both old and new are enabled - compare timing parameters */
+				/* Only MTR and TT changes trigger timer restart; TOT is updated but doesn't restart */
+				if ((desc_size > FP_DESC_MTR_OFFSET) && (desc_buffer[FP_DESC_MTR_OFFSET] != f_fp_monitor_info.min_overt_fp_reception_time))
+				{
+					is_desc_data_changed = TRUE;
+				}
+				else if ((desc_size > FP_DESC_TT_OFFSET) && (desc_buffer[FP_DESC_TT_OFFSET] != f_fp_monitor_info.threshold_time))
+				{
+					is_desc_data_changed = TRUE;		
+				}
+			}
+		}
+	}
+
+	return is_desc_data_changed;
+}
+
+/******************************************************************************
  *  Function    : ParseFPMonitorNitLinkageDescriptor
  *
  *  Description : Retrieves and parses the Anti-Piracy stream check private
@@ -676,7 +736,6 @@ static STATUS ParseFPMonitorNitLinkageDescriptor(void)
     UBYTE                   buffer[FP_PARAMS_MAX_BUFFER_SIZE]   = {0};
     USHORT                  length                              = FP_PARAMS_MAX_BUFFER_SIZE;
     LOCATOR                 serv_locator                        = {0};
-    UBYTE                   buf_index                           = 0U;
     UBYTE                   size                                = 0U;
     UBYTE                   fp_mon_for_ap_nit_linkage_type      = 0U;
     TABLE_TYPE_LINKAGE_DESC table_type                          = TABLE_TYPE_NIT;
@@ -704,23 +763,40 @@ static STATUS ParseFPMonitorNitLinkageDescriptor(void)
             break;
         }
 
-        buf_index = 0U;
-        size  = buffer[buf_index++]; /* buffer[0]: total size including size byte */
-        /* Each field is 1 byte. 'Size' & 'Feature enabler' are mandatory fields. */
-        if (size < FP_PARAMS_MIN_BUFFER_SIZE)
+        /* buffer[FP_DESC_SIZE_OFFSET]: total size including size byte */
+        size = buffer[FP_DESC_SIZE_OFFSET];
+        
+        /* Validate buffer size: only 2 (disabled short) or 5 (enabled/disabled full) allowed per spec */
+        if ((size != FP_PARAMS_MIN_BUFFER_SIZE && size != FP_PARAMS_MAX_BUFFER_SIZE) || (length < size))
         {
-            EPGE_DBG(("ParseFPMonitorNitLinkageDescriptor: buffer size invalid (%u)", size));
+            EPGE_DBG(("ParseFPMonitorNitLinkageDescriptor: Invalid buffer size=%u, must be 2 or 5, length=%u", 
+                      size, length));
             ret_status = ERROR;
             break;
         }
 
-        /* buffer[1]: feature enabler - 0=Disable, 1=Enable */
-        f_fp_monitor_info.fp_monitor_control = (buffer[buf_index++] != 0U);
+        /* Check if descriptor parameters have changed (for timer control decisions) */
+        /* Note: Buffer is always parsed and values updated regardless of change status */
+        f_fp_monitor_info.is_new_desc = IsFPMonitorDescChanged(buffer, length);
+        EPGE_DBG(("ParseFPMonitorNitLinkageDescriptor: is_descriptor_changed=%d", (int)f_fp_monitor_info.is_new_desc));
+
+        /* Parse buffer and update stored values (always done regardless of is_new_desc) */
+        /* buffer[FP_DESC_FEATURE_OFFSET]: feature enabler - 0=Disable, 1=Enable (strict validation) */
+        if (buffer[FP_DESC_FEATURE_OFFSET] > 1U)
+        {
+            /* Invalid feature enabler value - must be 0 or 1 per specification */
+            EPGE_DBG(("ParseFPMonitorNitLinkageDescriptor: Invalid feature enabler value (%u), must be 0 or 1",
+                      buffer[FP_DESC_FEATURE_OFFSET]));
+            ret_status = ERROR;
+            break;
+        }
+
+        f_fp_monitor_info.fp_monitor_control = (buffer[FP_DESC_FEATURE_OFFSET] == 1U);
 
         /* Feature enabled: validate that all mandatory timing fields are present and copy data */
-        /* buffer[2]: min overt FP reception time (MTR - Minimum Time before Reporting) in minutes */
-        /* buffer[3]: sanction threshold time (TT - Threshold Time) in minutes */
-        /* buffer[4]: auto tune timeout (TOT - Tune Out Time) in seconds */
+        /* buffer[FP_DESC_MTR_OFFSET]: min overt FP reception time (MTR - Minimum Time before Reporting) in minutes */
+        /* buffer[FP_DESC_TT_OFFSET]: sanction threshold time (TT - Threshold Time) in minutes */
+        /* buffer[FP_DESC_TOT_OFFSET]: auto tune timeout (TOT - Tune Out Time) in seconds */
         if ((IS_FP_MONITOR_ENABLED()) && (size != FP_PARAMS_MAX_BUFFER_SIZE))
         {
             EPGE_DBG(("ParseFPMonitorNitLinkageDescriptor: feature enabled but buffer too short (%u), feature disabled", size));
@@ -731,9 +807,9 @@ static STATUS ParseFPMonitorNitLinkageDescriptor(void)
         /* Copy additional data only if feature is enabled */
         if (IS_FP_MONITOR_ENABLED())
         {
-            f_fp_monitor_info.min_overt_fp_reception_time = buffer[buf_index++];
-            f_fp_monitor_info.threshold_time              = buffer[buf_index++];
-            f_fp_monitor_info.auto_tune_time              = buffer[buf_index];
+            f_fp_monitor_info.min_overt_fp_reception_time = buffer[FP_DESC_MTR_OFFSET];
+            f_fp_monitor_info.threshold_time              = buffer[FP_DESC_TT_OFFSET];
+            f_fp_monitor_info.auto_tune_time              = buffer[FP_DESC_TOT_OFFSET];
 
             /* Validate MTR (5-255 mins) values are within valid range */
             if (f_fp_monitor_info.min_overt_fp_reception_time < FP_MONITOR_MTR_TIME_MIN_VALUE)
@@ -761,9 +837,13 @@ static STATUS ParseFPMonitorNitLinkageDescriptor(void)
         }
         else
         {
-            /* Feature disabled - just parse and exit */
+            /* Feature disabled - clear timing fields to avoid stale values */
+            f_fp_monitor_info.min_overt_fp_reception_time = 0U;
+            f_fp_monitor_info.threshold_time              = 0U;
+            f_fp_monitor_info.auto_tune_time              = 0U;
+            SET_FP_MONITOR_STATE(FP_MONITOR_STATE_NIT_FEATURE_DISABLED);
             EPGE_DBG(("ParseFPMoniorNitLinkageDescriptor: FP monitoring disabled by NIT"));
-            ret_status = ERROR;
+            ret_status = OK;
             break;
         }
 
@@ -810,43 +890,51 @@ static STATUS HandleNewNitReceived(void)
 
     if (status == OK)
     {
-        /* Handle FP monitoring for bootup and run time */
-        if(IS_FP_MONITOR_ENABLED())
+        /* Handle FP monitoring for bootup and run time - only restart/stop timers if descriptor changed */
+        if (f_fp_monitor_info.is_new_desc)
         {
-            status = ENGAPISystemGetSTBOpertingMode(&stb_mode);
-            EPGE_DBG(("HandleNewNitReceived: stb_mode [%d]", stb_mode));
-            if((OK == status) && (stb_mode == NORMAL_MODE)
-                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_FTA)
-                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_STANDBY)
-                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM)
-                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_THIRD_PARTY_FTA)
-                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_SANCTION_APPLIED)
-                )
+            EPGE_DBG(("HandleNewNitReceived: Descriptor changed - processing timer update"));
+            if(IS_FP_MONITOR_ENABLED())
             {
-                EPGE_DBG(("HandleNewNitReceived: starting timers"));
-                status = FPMONITOR_RestartTimer();
+                status = ENGAPISystemGetSTBOpertingMode(&stb_mode);
+                EPGE_DBG(("HandleNewNitReceived: stb_mode [%d]", stb_mode));
+                if(OK == status) 
+                {
+                    if((stb_mode == NORMAL_MODE)
+                        && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_FTA)
+                        && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_STANDBY)
+                        && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM)
+                        && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_THIRD_PARTY_FTA)
+                        && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_SANCTION_APPLIED))
+                    {
+                        EPGE_DBG(("HandleNewNitReceived: starting timers"));
+                        status = FPMONITOR_RestartTimer();
+                    }
+                    else if (stb_mode == STANDBY_MODE)
+                    {
+                        EPGE_DBG(("HandleNewNitReceived: STB not in Normal mode,so not starting timers"));
+                        SET_FP_MONITOR_STATE(FP_MONITOR_STATE_STOPPED_FOR_STANDBY);
+                    }
+                    else
+                    {
+                        EPGE_DBG(("HandleNewNitReceived: Monitoring stopped due to exempt conditions or sanction state so not starting timers"));
+                    }
+                }
+                else
+                {
+                    EPGE_DBG(("HandleNewNitReceived: Failed to get STB operating mode"));
+                }
             }
-            else if (stb_mode == STANDBY_MODE)
+            else if(!IS_FP_MONITOR_ENABLED())
             {
-                EPGE_DBG(("HandleNewNitReceived: STB not in Normal mode,so not starting timers"));
-                SET_FP_MONITOR_STATE(FP_MONITOR_STATE_STOPPED_FOR_STANDBY);
+                EPGE_DBG(("HandleNewNitReceived: FP monitoring disabled - stopping timers"));
+                /* no need to update the state here, it is taken care inside NIT parsing */
+                FPMONITOR_StopTimer();
             }
-            else
-            {
-                EPGE_DBG(("HandleNewNitReceived: Monitoring stopped due to exempt conditions or sanction state so not starting timers"));
-            }
-        }
-        else if(!IS_FP_MONITOR_ENABLED())
-        {
-            EPGE_DBG(("HandleNewNitReceived: FP monitoring disabled - stopping timers"));
-            /* no need to update the state here, it is taken care inside NIT parsing */
-            FPMONITOR_StopTimer();
         }
         else
         {
-            /* Do nothing because FP monitoring paused OR sanction applied */
-            EPGE_DBG(("HandleNewNitReceived: Do nothing because FP monitoring paused OR sanction applied"));
-            status = OK;
+            EPGE_DBG(("HandleNewNitReceived: Descriptor unchanged - no timer action needed"));
         }
     }
     else
@@ -1060,12 +1148,11 @@ static void HandleNewPMTUpdate(void)
 
 static void HandleSignalLockStatus(USHORT context_id, TUNING_STATUS tuning_status)
 {
-    CONTEXT_ID     primary_ctx_id             = CONTEXT_ID_INVALID;
+    CONTEXT_ID primary_ctx_id  = CONTEXT_ID_INVALID;
 
     if (IS_FP_MONITOR_ENABLED() && (OK == ENGAPIContextGetPrimaryContextID(&primary_ctx_id))
             && (primary_ctx_id == context_id))
     {
-
         EPGE_DBG(("HandleSignalLockStatus : context_id [%d] Locked Status [%d] ",context_id, tuning_status));
 
         // SIGNAL_REGAINED is to be logged only when preceded with SIGNAL_FAILURE.
@@ -1098,15 +1185,9 @@ static void HandleSignalLockStatus(USHORT context_id, TUNING_STATUS tuning_statu
  *
  *  Description : Handles CA viewing problem events for FP monitoring. 
  *                Checks if the CA message indicates a critical viewing problem
- *                that requires stopping FP monitoring timers. The following
- *                CA messages trigger timer stop:
- *                - APP_CA_MSG_INSERT_CARD (1): Card not present
- *                - APP_CA_MSG_CARD_INVALID (2): Invalid card inserted
- *                - APP_CA_MSG_SERVICE_BLOCKED (4): Service is blocked
- *                - APP_CA_MSG_CARD_NOT_AUTHORISED (6): Card not authorized
- *                - APP_CA_MSG_SECURITY_PROBLEM (11): Security issue detected
- *                - APP_CA_MSG_WRONG_VIEWING_CARD (14): Wrong viewing card
- *                - APP_CA_MSG_WRONG_CARD_TYPE (25): Wrong card type
+ *                that requires stopping FP monitoring timers. The CA messages
+ *                that trigger timer stop are configured in client.h via
+ *                CLIENT_FPMONITOR_CA_OSD_EXEMPTION_LIST macro.
  *
  *  Parameters  : _in_ msg_num - CA message number
  *
@@ -1132,37 +1213,68 @@ static void HandleCAViewingProblem(ULONG msg_num)
         }
 
         /* Check if CA message indicates a critical viewing problem */
-        switch (msg_num)
+        if (msg_num == APP_CA_MSG_CLEAR)
         {
-            case APP_CA_MSG_CLEAR:
-                /* CLEAR message received - start timers if not running and no other exempt conditions */
-                if ((GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_FTA)
-                    && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_THIRD_PARTY_FTA)
-                    && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_NO_SIGNAL)
-                    && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_STANDBY)
-                    && (GET_FP_MONITOR_STATE() == FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM)
-                    )
-                {
-                    EPGE_DBG(("HandleCAViewingProblem: CLEAR message - starting timers"));
-                    FPMONITOR_StartTimer();
-                }
-                break;
-
-            case APP_CA_MSG_INSERT_CARD:
-            case APP_CA_MSG_CARD_INVALID:
-            case APP_CA_MSG_SERVICE_BLOCKED:
-            case APP_CA_MSG_CARD_NOT_AUTHORISED:
-            case APP_CA_MSG_SECURITY_PROBLEM:
-            case APP_CA_MSG_WRONG_VIEWING_CARD:
-            case APP_CA_MSG_WRONG_CARD_TYPE:
-                EPGE_DBG(("HandleCAViewingProblem: Stopping FP monitoring timers due to CA msg_num=%lu", msg_num));
-                FPMONITOR_StopTimer();
-                SET_FP_MONITOR_STATE(FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM);
-                break;
-
-            default:
-                EPGE_DBG(("HandleViewingProblem: msg_num=%lu - no action required", msg_num));
-                break;
+            /* CLEAR message received - start timers if not running and no other exempt conditions */
+            if ((GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_FTA)
+                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_THIRD_PARTY_FTA)
+                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_NO_SIGNAL)
+                && (GET_FP_MONITOR_STATE() != FP_MONITOR_STATE_STOPPED_FOR_STANDBY)
+                && (GET_FP_MONITOR_STATE() == FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM)
+                )
+            {
+                EPGE_DBG(("HandleCAViewingProblem: CLEAR message - starting timers"));
+                FPMONITOR_StartTimer();
+            }
+        }
+        else if (IsCAMsgNumInExemptionList(msg_num))
+        {
+            /* CA message is in the configured stop list - stop FP monitoring timers */
+            EPGE_DBG(("HandleCAViewingProblem: Stopping FP monitoring timers due to CA msg_num=%lu", msg_num));
+            FPMONITOR_StopTimer();
+            SET_FP_MONITOR_STATE(FP_MONITOR_STATE_STOPPED_FOR_CA_PROBLEM);
+        }
+        else
+        {
+            EPGE_DBG(("HandleCAViewingProblem: msg_num=%lu - no action required", msg_num));
         }
     } while (FALSE);
+}
+
+/******************************************************************************
+ *  Function    : IsCAMsgNumInExemptionList
+ *
+ *  Description : Checks if the given CA message number is in the configured
+ *                exemption list from CLIENT_FPMONITOR_CA_OSD_EXEMPTION_LIST.
+ *
+ *  Parameters  : _in_ msg_num - CA message number to check
+ *
+ *  Returns     : TRUE if message is in exemption list, FALSE otherwise
+ ******************************************************************************/
+
+static BOOLEAN IsCAMsgNumInExemptionList(ULONG msg_num)
+{
+    ULONG *ca_msg_list = NULL;
+    UBYTE list_size = 0;
+    UBYTE i = 0;
+    STATUS status = ERROR;
+
+    status = CLIENT_GetFPMonitorCAOSDExemptionList(&ca_msg_list, &list_size);
+    
+    if (status != OK || ca_msg_list == NULL)
+    {
+        EPGE_DBG(("IsCAMsgNumInExemptionList: Failed to get CA message list"));
+        return FALSE;
+    }
+
+    for (i = 0; i < list_size; i++)
+    {
+        if (ca_msg_list[i] == msg_num)
+        {
+            EPGE_DBG(("IsCAMsgNumInExemptionList: msg_num=%lu found in exemption list at index=%u", msg_num, i));
+            return TRUE;
+        }
+    }
+
+    return FALSE;
 }

@@ -6667,4 +6667,3 @@ static void EnableBouquetId (void)
     EPGE_DBG(("EnableBouquetId:VIDEOGUARD_EnableBouquetID status = %d", status));
 }
 #endif
-

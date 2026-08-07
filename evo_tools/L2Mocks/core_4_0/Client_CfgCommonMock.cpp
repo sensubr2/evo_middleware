@@ -2073,6 +2073,11 @@ STATUS CLIENT_GetLinkageTypePerFeature(TABLE_TYPE_LINKAGE_DESC table_type, LINKA
     return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetLinkageTypePerFeature(table_type, linkage_data, linkage_type));
 }
 
+STATUS CLIENT_GetFPMonitorCAOSDExemptionList(ULONG **ca_msg_num_list, UBYTE *list_size)
+{
+    return (GetInstance<core_4_0Client_cfgMock>().CLIENT_GetFPMonitorCAOSDExemptionList(ca_msg_num_list, list_size));
+}
+
 int32_t Client_GetLoaderVersionForWiFiMeshRoamingSuport(void)
 {
     return (GetInstance<core_4_0Client_cfgMock>().Client_GetLoaderVersionForWiFiMeshRoamingSuport());

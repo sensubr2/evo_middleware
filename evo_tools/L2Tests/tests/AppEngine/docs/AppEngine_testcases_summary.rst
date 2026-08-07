@@ -587,8 +587,8 @@ Test Suite Overview
 
 The test suite for ``fpmonitorTest.cpp`` verifies the AppEngine FP Monitor component integration paths through real component code from ``fpmonitor.c`` and ``appbase.c`` (TIMERUTIL). External dependencies (Core_4_0, Client_Cfg, storage_util) are mocked.
 
-- **Positive Testing (24 tests):** Timer operations, NIT bootup/runtime restart, OVERT_FP timer restart, STANDBY enter/exit, signal lost/restored, CA problem handling, CA CLEAR unconditional start, handler registration, sanction clearing, timer callback flows, complete sanction flow, PMT_UPDATE handling
-- **Negative Testing (16 tests):** Monitoring disabled paths, NULL payload errors, invalid event types, edge cases for standby/signal/CA/overt FP events, NIT parsing failures, zero threshold time edge case
+- **Positive Testing (26 tests):** Timer operations, NIT bootup/runtime restart, changed descriptor handling, OVERT_FP timer restart, STANDBY enter/exit, signal lost/restored, CA problem handling, CA stop-list reconfiguration, CA CLEAR unconditional start, handler registration, sanction clearing, timer callback flows, complete sanction flow, PMT_UPDATE handling
+- **Negative Testing (21 tests):** Monitoring disabled paths, NULL payload errors, invalid event types, edge cases for standby/signal/CA/overt FP events, descriptor disable transitions, malformed NIT parsing failures, and zero threshold time edge case
 - **Component Integration:** FPMONITOR_HandleEvent → event dispatcher → HandleNewNitReceived/HandleOvertFPReceived/HandleStandbyMode/HandleSignalLockStatus/HandleCAViewingProblem/HandleNewPMTUpdate
 - **Event-Based Architecture:** All operations driven through FPMONITOR_HandleEvent with FP_MONITOR_EVENT_PAYLOAD union; event types: NIT_RECEIVED, OVERT_FP_RECEIVED, STANDBY, SIGNAL_STATUS, CA_PROBLEM, PMT_UPDATE, NONE, MAX
 - **Timer Architecture:** TIMERUTIL_StartTimer/StopTimer (real appbase.c code) → APISetTimerCallback/APIClearTimerCallback (mocked)
@@ -752,56 +752,86 @@ Test Case Details
     - Varies per scenario
 
   * - 30
+    - FPMONITOR_HandleEvent_NITReceivedRuntimeUnchangedDescriptor_NoTimerActionTestPositive
+    - Positive test: Runtime NIT_RECEIVED with identical descriptor data does not restart or stop timers because descriptor-change detection suppresses timer actions.
+    - Returns OK; no timer action
+
+  * - 31
+    - FPMONITOR_HandleEvent_NITReceivedRuntimeChangedEnabledDescriptor_RestartsTimerTestPositive
+    - Positive test: Runtime NIT_RECEIVED with a different valid 5-byte enabled descriptor restarts monitoring with updated values.
+    - Returns OK; timer restarted
+
+  * - 32
+    - FPMONITOR_HandleEvent_NITReceivedRuntimeChangedShortDisabledDescriptor_StopsTimerTestNegative
+    - Negative test: Runtime NIT_RECEIVED with short disabled descriptor ``0x02 0x00`` disables monitoring and stops the active timer.
+    - Returns OK; timer stopped
+
+  * - 33
+    - FPMONITOR_HandleEvent_NITReceivedRuntimeChangedFullDisabledDescriptor_StopsTimerTestNegative
+    - Negative test: Runtime NIT_RECEIVED with full-length disabled descriptor ``0x05 0x00 0x0F 0x05 0x0A`` disables monitoring and stops the active timer.
+    - Returns OK; timer stopped
+
+  * - 34
+    - FPMONITOR_HandleEvent_NITReceivedInvalidDescriptorSizes_StopTimerTestNegative
+    - Negative test: Malformed NIT payload sizes (for example ``0x04,0x00`` or declared-size mismatch data) are rejected and stop the active timer.
+    - Returns ERROR; timer stopped
+
+  * - 35
     - FPMONITOR_HandleEvent_StandbyNegativeScenarios_HandledCorrectlyTestNegative
     - Negative test: STANDBY no-op scenarios - monitoring disabled, timer stopped, resume to NORMAL_MODE.
     - void; no operations
 
-  * - 31
+  * - 36
     - FPMONITOR_HandleEvent_SignalStatusNegativeScenarios_HandledCorrectlyTestNegative
     - Negative test: SIGNAL_STATUS no-op scenarios - monitoring disabled, timer stopped, signal restored no immediate restart.
     - void; no operations
 
-  * - 32
+  * - 37
     - FPMONITOR_HandleEvent_SignalRestoredTimerRunning_RestartsTimerTestPositive
-    - Negative test: Signal restored does NOT restart timer directly (waits for PMT_UPDATE). Validates design constraint.
+    - Positive test: Signal restored does NOT restart timer directly (waits for PMT_UPDATE). Validates design constraint.
     - void; no restart
 
-  * - 33
+  * - 38
     - FPMONITOR_HandleEvent_CAProblemNegativeScenarios_HandledCorrectlyTestNegative
     - Negative test: CA_PROBLEM no-op scenarios - monitoring disabled, timer stopped, CLEAR when disabled.
     - void; no operations
 
-  * - 34
+  * - 39
     - FPMONITOR_HandleEvent_CAClearMessage_RestartsTimerTestPositive
     - Positive test: CA CLEAR message after CA problem. Timer restarted.
     - void; timer restarted
 
-  * - 35
+  * - 40
+    - FPMONITOR_HandleEvent_CAProblemStopListChanges_AppliedPerNotificationTestPositive
+    - Positive test: Updated CA OSD stop-list data from ``CLIENT_GetFPMonitorCAOSDExemptionList`` is honored on subsequent CA notifications, so removed numbers stop affecting FP monitor and newly configured numbers do.
+    - Returns OK; stop behaviour follows latest list
+
+  * - 41
     - FPMONITOR_HandleEvent_NullPayloadForRequiredEvents_ReturnsErrorTestNegative
     - Negative test: NULL payload for events requiring payload (STANDBY, SIGNAL_STATUS, CA_PROBLEM).
     - Returns ERROR
 
-  * - 36
+  * - 42
     - FPMONITOR_HandleEvent_PMTUpdateMonitoringDisabled_NoOpTestNegative
     - Negative test: FP_MONITOR_EVENT_PMT_UPDATE with monitoring disabled. Returns OK without any timer operations.
     - Returns OK; no timer operations
 
-  * - 37
+  * - 43
     - FPMonitorMTRTimerCallback_Invoked_StartsTTTimerTestPositive
     - Positive test: MTR timer callback invocation starts Threshold Timer (TT). Tests complete timer transition: MTR expires → TT starts. Simulates timer expiry by invoking real callback via timer_proc. APIMalloc does real malloc() to capture timer node pointer.
     - TT timer started via APISetTimerCallback
 
-  * - 38
+  * - 44
     - FPMonitorTTTimerCallback_Invoked_InvokesSanctionHandlerTestPositive
     - Positive test: Complete sanction flow - MTR expires → TT starts → TT expires → NotifySanctionEvent invokes registered sanction OSD handler. Tests full timer cascade to sanction notification via real callbacks with real malloc() for timer nodes.
     - Sanction handler invoked with auto_tune_time parameter
 
-  * - 39
+  * - 45
     - CompleteSanctionFlow_MTRToTTToNotification_SuccessTestPositive
     - Positive test: End-to-end sanction flow validation. Enable monitoring → Start MTR → MTR expires → TT starts → TT expires → Sanction notification. Validates complete timer cascade and state transitions through all phases.
     - Sanction state reached after TT expiry
 
-  * - 40
+  * - 46
     - FPMonitorMTRCallback_ZeroThresholdTime_AppliesSanctionImmediatelyTestNegative
     - Negative test: Edge case with threshold_time=0 in NIT configuration. MTR callback does NOT start TT timer but applies sanction immediately via NotifySanctionEvent. Tests TT timer bypass scenario.
     - No TT timer started; sanction applied immediately
@@ -809,23 +839,23 @@ Test Case Details
 Summary
 =======
 
-Total fpmonitor Test Cases: **40**
+Total fpmonitor Test Cases: **46**
 
 Test Breakdown:
   - FPMONITOR_StartTimer tests: **2** (1 positive, 1 negative)
   - FPMONITOR_StopTimer tests: **2** (1 positive, 1 negative)
   - FPMONITOR_RestartTimer tests: **2** (1 positive, 1 negative)
-  - FP_MONITOR_EVENT_NIT_RECEIVED tests: **3** (1 positive, 2 negative)
+  - FP_MONITOR_EVENT_NIT_RECEIVED tests: **8** (3 positive, 5 negative)
   - FP_MONITOR_EVENT_OVERT_FP_RECEIVED tests: **3** (1 positive, 2 negative)
   - FP_MONITOR_EVENT_STANDBY tests: **3** (2 positive, 1 negative)
   - FP_MONITOR_EVENT_SIGNAL_STATUS tests: **3** (1 positive, 2 negative)
-  - FP_MONITOR_EVENT_CA_PROBLEM tests: **5** (2 positive, 3 negative)
+  - FP_MONITOR_EVENT_CA_PROBLEM tests: **6** (3 positive, 3 negative)
   - FP_MONITOR_EVENT_PMT_UPDATE tests: **1** (1 negative)
   - ENGAPIRegisterFPMonitorSanctionOSDHandler tests: **2** (1 positive, 1 negative)
   - ENGAPIFPMonitorClearSanctionState tests: **2** (1 positive, 1 negative)
   - Event validation tests: **2** (2 negative)
   - Comprehensive negative scenarios: **4** (4 negative)
-  - Additional CA/Signal tests: **2** (1 positive, 1 negative)
+  - Additional CA/Signal tests: **3** (2 positive, 1 negative)
   - Timer callback flow tests: **4** (3 positive, 1 negative)
 
 All tests follow L2 best practices with:
@@ -841,7 +871,7 @@ All tests follow L2 best practices with:
   - FPMONITOR_HandleEvent(OVERT_FP_RECEIVED) → HandleOvertFPReceived → timer state check → FPMONITOR_RestartTimer
   - FPMONITOR_HandleEvent(STANDBY) → HandleStandbyMode → STANDBY_MODE: FPMONITOR_StopTimer / NORMAL_MODE: logged
   - FPMONITOR_HandleEvent(SIGNAL_STATUS) → HandleSignalLockStatus → TUNING_STATUS_NOT_LOCKED: FPMONITOR_StopTimer / TUNING_STATUS_LOCKED: logged (PMT_UPDATE handles restart)
-  - FPMONITOR_HandleEvent(CA_PROBLEM) → HandleCAViewingProblem → IsExemptCAViewingProblem (real) → exempt: FPMONITOR_StopTimer / CLEAR: FPMONITOR_StartTimer unconditionally
+  - FPMONITOR_HandleEvent(CA_PROBLEM) → HandleCAViewingProblem → IsExemptCAViewingProblem (real) / IsCAMsgNumInFPMonitorStopList → exempt or configured stop-list hit: FPMONITOR_StopTimer / CLEAR: FPMONITOR_StartTimer when recovering from CA-problem state
   - FPMONITOR_HandleEvent(PMT_UPDATE) → HandleNewPMTUpdate → STREAMSTATE_GetCurrentDecoderServiceLocator (real) → IsHomeNetworkService (real) → VIDEOGUARD_IsCurrentServiceScrambled (real) → Third-party/FTA: FPMONITOR_StopTimer / Home network + Scrambled: FPMONITOR_StartTimer
   - FPMONITOR_StartTimer → TIMERUTIL_StartTimer (real appbase.c) → APIMalloc (mocked) → APISetTimerCallback (mocked)
   - FPMONITOR_StopTimer → TIMERUTIL_StopTimer (real) → APIClearTimerCallback (mocked) → APIFree (mocked)

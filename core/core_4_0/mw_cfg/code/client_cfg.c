@@ -22069,3 +22069,43 @@ STATUS CLIENT_GetHdmiCecConfig(_out_ HDMI_CEC_CONFIG *cec_config)
     return status;
 }
 #endif /* ENABLE_HDMI_CEC_SUPPORT */
+
+
+/******************************************************************************
+ *  Function Name : CLIENT_GetFPMonitorCAOSDExemptionList
+ *  Description   : Get the FP monitor CA message number list that should stop
+ *                  FP monitoring timers.
+ *                  Ex:- CLIENT_FPMONITOR_CA_OSD_EXEMPTION_LIST
+ *                       {1, 2, 4, 6, 11, 14, 25}
+ *
+ *  Parameters    : _out_ ULONG **ca_msg_num_list - pointer to array of CA msg numbers
+ *                  _out_ UBYTE *list_size - size of the list (calculated using sizeof)
+ *  Returns       : OK on success, ERROR if parameters NULL
+******************************************************************************/
+STATUS CLIENT_GetFPMonitorCAOSDExemptionList(_out_ ULONG **ca_msg_num_list,
+    _out_ UBYTE *list_size)
+{
+    STATUS status = ERROR;
+
+#ifdef CLIENT_FPMONITOR_CA_OSD_EXEMPTION_LIST
+    /* Static array to hold CA message numbers */
+    static const ULONG fp_ca_msg_nums[] = CLIENT_FPMONITOR_CA_OSD_EXEMPTION_LIST;
+
+#else
+    /* Default CA message numbers that should stop FP monitoring timers
+       APP_CA_MSG_INSERT_CARD (1), APP_CA_MSG_CARD_INVALID (2),
+       APP_CA_MSG_SERVICE_BLOCKED (4), APP_CA_MSG_CARD_NOT_AUTHORISED (6),
+       APP_CA_MSG_SECURITY_PROBLEM (11), APP_CA_MSG_WRONG_VIEWING_CARD (14),
+       APP_CA_MSG_WRONG_CARD_TYPE (25) */
+    static const ULONG fp_ca_msg_nums[] = {1, 2, 4, 6, 11, 14, 25};
+#endif
+
+    if ((ca_msg_num_list != NULL) && (list_size != NULL))
+    {
+        *list_size = sizeof(fp_ca_msg_nums) / sizeof(fp_ca_msg_nums[0]);
+        *ca_msg_num_list = (ULONG *)fp_ca_msg_nums;
+        status = OK;
+    }
+
+    return status;
+}

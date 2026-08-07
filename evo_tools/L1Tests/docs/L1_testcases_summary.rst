@@ -208,8 +208,8 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 23
      - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
    * - client_cfgTest.cpp
-      - 30
-      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC default retrieval with NULL checks, CLIENT_GetTPListAppInfo positive/negative paths, and CLIENT_GetLinkageTypePerFeature (FP monitoring NIT linkage type retrieval with adaptive test based on CLIENT_FP_MONITOR_NIT_LINKAGE macro, NULL-pointer negative, and invalid table type negative scenarios).
+      - 33
+      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC default retrieval with NULL checks, CLIENT_GetTPListAppInfo positive/negative paths, CLIENT_GetLinkageTypePerFeature (FP monitoring NIT linkage type retrieval with adaptive test based on CLIENT_FP_MONITOR_NIT_LINKAGE macro, NULL-pointer negative, and invalid table type negative scenarios), and CLIENT_GetFPMonitorStopCAMsgNumList (valid params returning list and size, NULL list pointer returning ERROR, and NULL size pointer returning ERROR).
 
    * - eitsc_nqTest.cpp
      - 70
@@ -224,7 +224,7 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 6
      - This test suite validates the shared programme grid common utilities, including CDB_PG_GenerateRowId (valid bit-field packing with int64_t key, all-zero boundary case, large service_ref_index=1024 validating the 11-bit field enabled by CDB_EXTENDED_SERVICES_SUPPORT) and CDB_PG_DiscardSubtableEvents (success with DBENGINE_API_BindInt64 for service index bounds plus DBENGINE_API_BindInt for remaining parameters, error propagation when DB step fails, and graceful continuation when DBENGINE_API_BindInt64 fails for FIRST_ELEMENT returning OK because Step succeeds), covering positive and negative scenarios.
 
-**Total Core_4_0 Component Test Cases: 327**
+**Total Core_4_0 Component Test Cases: 330**
 
 .. _data_provider_component_l1_testcases_summary:
 

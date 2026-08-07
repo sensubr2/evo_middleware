@@ -44,6 +44,11 @@
  *          FPMONITOR_RestartTimer -> StopTimer + StartTimer
  *          HandleEvent(OVERT_FP_RECEIVED) -> restarts timer if already running
  *             (no IsExemptConditionMet check - only checks timer state)
+ *          HandleEvent(CA_PROBLEM) -> HandleCAViewingProblem (real)
+ *            -> CLIENT_GetFPMonitorCAOSDExemptionList (mocked - returns CA msg list)
+ *            -> IsCAMsgNumInExemptionList (real - checks if msg in list)
+ *            -> If in exemption list: StopTimer, state=STOPPED_FOR_CA_PROBLEM
+ *            -> If APP_CA_MSG_CLEAR and state=STOPPED_FOR_CA_PROBLEM: StartTimer
  *          ENGAPIRegisterFPMonitorSanctionOSDHandler -> callback store
  *          ENGAPIFPMonitorClearSanctionState -> clears sanction and restarts
  *
@@ -66,6 +71,8 @@
 
 static const UBYTE g_enabled_nit[]  = { 0x05U, 0x01U, 0x0FU, 0x05U, 0x0AU };
 static const UBYTE g_disabled_nit[] = { 0x02U, 0x00U };
+static const UBYTE g_disabled_full_nit[] = { 0x05U, 0x00U, 0x0FU, 0x05U, 0x0AU };
+static const UBYTE g_changed_enabled_nit[] = { 0x05U, 0x01U, 0x14U, 0x06U, 0x0FU };
 
 /* -------------------------------------------------------------------
  * AppEngineFPMonitorMocks implementation
@@ -133,6 +140,7 @@ void AppEngineFPMonitorTest::SetUp()
     ON_CALL(GetInstance<Core_4_0CommonMock>(),
             APIClearTimerCallback(testing::_))
         .WillByDefault(testing::Return(OK));
+
 }
 
 void AppEngineFPMonitorTest::TearDown()
@@ -180,6 +188,27 @@ void AppEngineFPMonitorTest::SetUpFPMonitorMocks(
                 {
                     *linkage_type = 0xFFU;  /* Default value for other linkage types */
                 }
+            }
+            return OK;
+        });
+
+    /* CLIENT_GetFPMonitorCAOSDExemptionList returns list of CA messages that stop FP monitoring */
+    static ULONG ca_exemption_list[] = {
+        APP_CA_MSG_INSERT_CARD,
+        APP_CA_MSG_CARD_INVALID,
+        APP_CA_MSG_SERVICE_BLOCKED,
+        APP_CA_MSG_CARD_NOT_AUTHORISED,
+        APP_CA_MSG_SECURITY_PROBLEM,
+        APP_CA_MSG_WRONG_VIEWING_CARD,
+        APP_CA_MSG_WRONG_CARD_TYPE
+    };
+    ON_CALL(GetInstance<core_4_0Client_cfgMock>(),
+            CLIENT_GetFPMonitorCAOSDExemptionList(testing::_, testing::_))
+        .WillByDefault([](ULONG **ca_msg_list, UBYTE *list_size) -> STATUS {
+            if (ca_msg_list != NULL && list_size != NULL)
+            {
+                *ca_msg_list = ca_exemption_list;
+                *list_size = sizeof(ca_exemption_list) / sizeof(ca_exemption_list[0]);
             }
             return OK;
         });
@@ -526,12 +555,11 @@ TEST_F(AppEngineFPMonitorTest,
 
 /**
  * @Test Case Number: 8
- * @brief Negative - NIT_RECEIVED with disabled monitoring returns ERROR.
+ * @brief Negative - NIT_RECEIVED with disabled monitoring returns OK.
  * @details Verify that FPMONITOR_HandleEvent with FP_MONITOR_EVENT_NIT_RECEIVED
- *          and disabled NIT buffer (control=0) returns ERROR and does not start any timer.
- *          The implementation treats disabled monitoring as a parse failure.
+ *          and disabled NIT buffer (control=0) returns OK and does not start any timer.
  * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED, disabled NIT
- * @return     : STATUS ERROR, no APISetTimerCallback calls
+ * @return     : STATUS OK, no APISetTimerCallback calls
  **/
 TEST_F(AppEngineFPMonitorTest,
     FPMONITOR_HandleEvent_NITReceivedDisabled_NoTimerTestNegative)
@@ -546,7 +574,7 @@ TEST_F(AppEngineFPMonitorTest,
         .Times(0);
 
     status = FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload);
-    EXPECT_EQ(status, ERROR);
+    EXPECT_EQ(status, OK);
     
     /* Clear expectations to avoid interference with TearDown */
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
@@ -554,15 +582,17 @@ TEST_F(AppEngineFPMonitorTest,
 
 /**
  * @Test Case Number: 9
- * @brief Positive - NIT_RECEIVED runtime with running timer restarts timer.
- * @details Verify that receiving new NIT at runtime while timer is running
- *          restarts the timer with new configuration.
+ * @brief Positive - NIT_RECEIVED runtime with changed descriptor restarts timer.
+ * @details Verify that receiving a changed NIT descriptor at runtime while timer is running
+ *          restarts the timer with new configuration. Uses g_changed_enabled_nit to trigger
+ *          descriptor-change detection via IsFPMonitorDescChanged().
  *          Integration path:
- *            Initial NIT (id=1) -> Runtime NIT -> HandleNewNitReceived ->
- *            Timer running state (MTR_TIMER_RUNNING) -> FPMONITOR_RestartTimer ->
- *            StopTimer + StartTimer (clear id=1, set id=2)
+ *            Initial NIT (MTR=15, TT=5, TOT=10) → timer started (id=1) →
+ *            Changed NIT (MTR=20, TT=6, TOT=15) → HandleNewNitReceived →
+ *            Descriptor changed detected → FPMONITOR_RestartTimer →
+ *            StopTimer (clear id=1) + StartTimer (set id=2)
  *          Note: Test verifies timer restart via mocks, not actual timer completion.
- * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED at runtime, timer running
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED at runtime with changed descriptor, timer running
  * @return     : STATUS OK, timer restarted
  **/
 TEST_F(AppEngineFPMonitorTest,
@@ -579,7 +609,9 @@ TEST_F(AppEngineFPMonitorTest,
     /* Explicitly start timer to ensure it's running */
     (void)FPMONITOR_StartTimer();
 
-    /* Runtime NIT - should restart timer */
+    /* Runtime NIT with changed descriptor - should restart timer */
+    SetUpFPMonitorMocks(g_changed_enabled_nit, sizeof(g_changed_enabled_nit));
+    
     EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
         .Times(1)
         .WillOnce(testing::Return(OK));
@@ -886,11 +918,12 @@ TEST_F(AppEngineFPMonitorTest,
  * Integration path:
  *   FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, payload)
  *     -> HandleCAViewingProblem(msg_num) [real code]
- *       -> IsExemptCAViewingProblem(msg_num) [real code]
- *       -> If exempt CA problem (INSERT_CARD, CARD_INVALID, etc): FPMONITOR_StopTimer()
- *       -> If CLEAR message: FPMONITOR_StartTimer() (no exempt condition check)
- *     Note: CA CLEAR message unconditionally starts timer to resume monitoring
- *           after viewing problem is resolved.
+ *       -> CLIENT_GetFPMonitorCAOSDExemptionList (mocked - returns exemption list)
+ *       -> IsCAMsgNumInExemptionList(msg_num) [real code]
+ *       -> If msg_num in exemption list: FPMONITOR_StopTimer() + state=STOPPED_FOR_CA_PROBLEM
+ *       -> If APP_CA_MSG_CLEAR and state=STOPPED_FOR_CA_PROBLEM: FPMONITOR_StartTimer()
+ *     Note: CA CLEAR message only starts timer if currently stopped for CA problem,
+ *           not if stopped for other reasons (FTA, signal loss, standby, etc.)
  * =========================================================================*/
 
 /**
@@ -900,7 +933,8 @@ TEST_F(AppEngineFPMonitorTest,
  *          and APP_CA_MSG_INSERT_CARD (card not inserted) stops running timers.
  *          Integration path:
  *            Timer running (id=1) -> HandleEvent(CA_PROBLEM, INSERT_CARD) ->
- *            HandleCAViewingProblem -> IsExemptCAViewingProblem returns TRUE ->
+ *            HandleCAViewingProblem -> CLIENT_GetFPMonitorCAOSDExemptionList (mocked) ->
+ *            IsCAMsgNumInExemptionList(INSERT_CARD) returns TRUE ->
  *            FPMONITOR_StopTimer -> APIClearTimerCallback(1)
  * @param[in]  : FP_MONITOR_EVENT_CA_PROBLEM with APP_CA_MSG_INSERT_CARD
  * @return     : STATUS OK, timer stopped
@@ -1036,7 +1070,8 @@ TEST_F(AppEngineFPMonitorTest,
  * @details Verify that FPMONITOR_HandleEvent correctly handles various
  *          exempt CA message types (CARD_INVALID, SERVICE_BLOCKED, etc.).
  *          Integration path:
- *            For each exempt CA message: IsExemptCAViewingProblem returns TRUE
+ *            For each exempt CA message: CLIENT_GetFPMonitorCAOSDExemptionList (mocked) ->
+ *            IsCAMsgNumInExemptionList returns TRUE -> FPMONITOR_StopTimer()
  * @param[in]  : FP_MONITOR_EVENT_CA_PROBLEM with various exempt CA messages
  * @return     : STATUS OK for all exempt CA messages
  **/
@@ -1216,9 +1251,9 @@ TEST_F(AppEngineFPMonitorTest,
  * @brief Negative - NIT_RECEIVED negative scenarios.
  * @details Verify FPMONITOR_HandleEvent NIT_RECEIVED handling for:
  *          1. STB in STANDBY_MODE - no timer start, returns OK
- *          2. Disabled monitoring (control=0) - no timer start, returns ERROR
+ *          2. Disabled monitoring (control=0) - no timer start, returns OK
  *          3. Parsing failure at runtime - stops timer and returns ERROR
- *          4. Runtime disabled monitoring (control=0) - stops timer, returns ERROR
+ *          4. Runtime disabled monitoring (control=0) - stops timer, returns OK
  *          Integration paths validated via mock expectations.
  *          Note: Tests verify timer operations via mocks, not actual timer completion.
  * @param[in]  : Various FP_MONITOR_EVENT_NIT_RECEIVED scenarios
@@ -1253,14 +1288,14 @@ TEST_F(AppEngineFPMonitorTest,
             });
     }
 
-    /* Scenario 2: Disabled monitoring - returns ERROR, no timer start */
+    /* Scenario 2: Disabled monitoring - returns OK, no timer start */
     {
         SetUpFPMonitorMocks(g_disabled_nit, sizeof(g_disabled_nit));
         EXPECT_CALL(GetCoreMock(),
                     APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
             .Times(0);
         status = FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload);
-        EXPECT_EQ(status, ERROR);  /* Disabled NIT returns ERROR */
+        EXPECT_EQ(status, OK);  /* Disabled NIT returns OK */
         testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
     }
 
@@ -1282,7 +1317,7 @@ TEST_F(AppEngineFPMonitorTest,
         testing::Mock::VerifyAndClearExpectations(&GetClientCfgMock());
     }
 
-    /* Scenario 4: Runtime disabled monitoring - stops timer, returns ERROR */
+    /* Scenario 4: Runtime disabled monitoring - stops timer, returns OK */
     {
         SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
         (void)FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload);
@@ -1292,7 +1327,7 @@ TEST_F(AppEngineFPMonitorTest,
             .Times(1)
             .WillOnce(testing::Return(OK));
         status = FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload);
-        EXPECT_EQ(status, ERROR);  /* Disabled NIT returns ERROR */
+        EXPECT_EQ(status, OK);  /* Disabled NIT returns OK */
         testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
     }
     
@@ -1303,6 +1338,158 @@ TEST_F(AppEngineFPMonitorTest,
 
 /**
  * @Test Case Number: 30
+ * @brief Positive - runtime NIT with unchanged descriptor does not restart timers.
+ * @details Verify that when the same NIT descriptor is received again at runtime,
+ *          HandleNewNitReceived performs no timer action because descriptor-change
+ *          detection suppresses restart/stop work for unchanged data.
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED with identical enabled NIT buffer twice
+ * @return     : STATUS OK; no timer action on second event
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_NITReceivedRuntimeUnchangedDescriptor_NoTimerActionTestPositive)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_)).Times(0);
+    EXPECT_CALL(GetCoreMock(),
+                APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+}
+
+/**
+ * @Test Case Number: 31
+ * @brief Positive - runtime NIT with changed enabled descriptor restarts timers.
+ * @details Verify that receiving a different valid enabled FP-monitor descriptor at
+ *          runtime restarts monitoring using the updated values.
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED with changed 5-byte enabled descriptor
+ * @return     : STATUS OK; existing timer stopped and restarted
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_NITReceivedRuntimeChangedEnabledDescriptor_RestartsTimerTestPositive)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetCoreMock(),
+                APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoDefault());
+
+    SetUpFPMonitorMocks(g_changed_enabled_nit, sizeof(g_changed_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+}
+
+/**
+ * @Test Case Number: 32
+ * @brief Negative - runtime NIT with 2-byte disabled descriptor stops timers.
+ * @details Verify that a changed short disabled descriptor is treated as feature disable:
+ *          the running timer is stopped and HandleEvent returns OK.
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED with 0x02 0x00 descriptor
+ * @return     : STATUS OK; timer stopped once
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_NITReceivedRuntimeChangedShortDisabledDescriptor_StopsTimerTestNegative)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    SetUpFPMonitorMocks(g_disabled_nit, sizeof(g_disabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+}
+
+/**
+ * @Test Case Number: 33
+ * @brief Negative - runtime NIT with 5-byte disabled descriptor stops timers.
+ * @details Verify that a changed full-length disabled descriptor also disables FP monitoring
+ *          and stops the running timer with OK status.
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED with 0x05 0x00 0x0F 0x05 0x0A descriptor
+ * @return     : STATUS OK; timer stopped once
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_NITReceivedRuntimeChangedFullDisabledDescriptor_StopsTimerTestNegative)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(OK));
+
+    SetUpFPMonitorMocks(g_disabled_full_nit, sizeof(g_disabled_full_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+}
+
+/**
+ * @Test Case Number: 34
+ * @brief Negative - malformed NIT descriptor sizes stop timers and reject update.
+ * @details Verify malformed payloads such as 0x04,0x00 and a declared size smaller than the
+ *          copied buffer are rejected, with the active timer stopped on each invalid update.
+ * @param[in]  : FP_MONITOR_EVENT_NIT_RECEIVED with invalid descriptor lengths
+ * @return     : STATUS ERROR; timer stopped once per invalid update
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_NITReceivedInvalidDescriptorSizes_StopTimerTestNegative)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+    static const UBYTE invalid_size_four_nit[] = { 0x04U, 0x00U, 0x0FU, 0x05U };
+    static const UBYTE invalid_declared_size_three_nit[] = { 0x03U, 0x01U, 0x15U, 0x0AU, 0x0AU };
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Return(OK));
+
+    /* First invalid descriptor - stops timer and disables monitoring */
+    SetUpFPMonitorMocks(invalid_size_four_nit, sizeof(invalid_size_four_nit));
+    EXPECT_EQ(ERROR, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    /* Re-enable monitoring with valid NIT before testing second invalid descriptor */
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    /* Second invalid descriptor - stops timer and disables monitoring */
+    SetUpFPMonitorMocks(invalid_declared_size_three_nit, sizeof(invalid_declared_size_three_nit));
+    EXPECT_EQ(ERROR, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+}
+
+/**
+ * @Test Case Number: 35
  * @brief Negative - STANDBY event no-op scenarios.
  * @details Verify FPMONITOR_HandleEvent STANDBY handling for:
  *          1. Timer already stopped - no operation
@@ -1345,7 +1532,7 @@ TEST_F(AppEngineFPMonitorTest,
 }
 
 /**
- * @Test Case Number: 31
+ * @Test Case Number: 36
  * @brief Negative - SIGNAL_STATUS negative scenarios.
  * @details Verify FPMONITOR_HandleEvent SIGNAL_STATUS handling for:
  *          1. Signal lost when monitoring disabled - no operation
@@ -1388,7 +1575,7 @@ TEST_F(AppEngineFPMonitorTest,
 }
 
 /**
- * @Test Case Number: 32
+ * @Test Case Number: 37
  * @brief Negative - SIGNAL_STATUS restored does NOT restart timer directly.
  * @details Verify that FPMONITOR_HandleEvent with FP_MONITOR_EVENT_SIGNAL_STATUS
  *          (signal restored) does NOT restart the timer directly. Signal restoration
@@ -1428,7 +1615,7 @@ TEST_F(AppEngineFPMonitorTest,
 }
 
 /**
- * @Test Case Number: 33
+ * @Test Case Number: 38
  * @brief Negative - CA_PROBLEM negative scenarios.
  * @details Verify FPMONITOR_HandleEvent CA_PROBLEM handling for:
  *          1. Monitoring disabled - no operation
@@ -1475,7 +1662,7 @@ TEST_F(AppEngineFPMonitorTest,
 }
 
 /**
- * @Test Case Number: 34
+ * @Test Case Number: 39
  * @brief Positive - CA_PROBLEM CLEAR message restarts timer when CA problem was active.
  * @details Verify that FPMONITOR_HandleEvent with FP_MONITOR_EVENT_CA_PROBLEM
  *          (CLEAR message) after CA problem restarts the timer only when the current
@@ -1520,9 +1707,72 @@ TEST_F(AppEngineFPMonitorTest,
     (void)FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &payload);
 }
 
+/**
+ * @Test Case Number: 40
+ * @brief Positive - CA exemption list changes are applied on subsequent CA notifications.
+ * @details Verify that CA OSD message-number updates from client_cfg are picked up per call:
+ *          an initial list can stop monitoring, a changed list no longer stops for the old
+ *          number, and the newly configured number stops monitoring instead.
+ * @param[in]  : FP_MONITOR_EVENT_CA_PROBLEM with evolving CLIENT_GetFPMonitorCAOSDExemptionList data
+ * @return     : Old list entry stops once, removed entry no-ops, new entry stops once
+ **/
+TEST_F(AppEngineFPMonitorTest,
+    FPMONITOR_HandleEvent_CAProblemStopListChanges_AppliedPerNotificationTestPositive)
+{
+    FP_MONITOR_EVENT_PAYLOAD payload = {};
+    static ULONG initial_exemption_list[] = { 111UL };
+    static ULONG changed_exemption_list[] = { 222UL };
+
+    SetUpFPMonitorMocks(g_enabled_nit, sizeof(g_enabled_nit));
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, &payload));
+    EXPECT_EQ(OK, FPMONITOR_StartTimer());
+
+    {
+        testing::InSequence seq;
+        /* Expect 3 calls total: first CA event (111), third CA event (111), fourth CA event (222)
+         * APP_CA_MSG_CLEAR does NOT call CLIENT_GetFPMonitorCAOSDExemptionList */
+        EXPECT_CALL(GetClientCfgMock(), CLIENT_GetFPMonitorCAOSDExemptionList(testing::_, testing::_))
+            .WillOnce(testing::DoAll(
+                testing::SetArgPointee<0>(initial_exemption_list),
+                testing::SetArgPointee<1>(static_cast<UBYTE>(1U)),
+                testing::Return(OK)))
+            .WillOnce(testing::DoAll(
+                testing::SetArgPointee<0>(changed_exemption_list),
+                testing::SetArgPointee<1>(static_cast<UBYTE>(1U)),
+                testing::Return(OK)))
+            .WillOnce(testing::DoAll(
+                testing::SetArgPointee<0>(changed_exemption_list),
+                testing::SetArgPointee<1>(static_cast<UBYTE>(1U)),
+                testing::Return(OK)));
+    }
+
+    EXPECT_CALL(GetCoreMock(), APIClearTimerCallback(testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Return(OK));
+
+    /* Event 1: msg_num=111 in initial_exemption_list → stops timer */
+    payload.ca_msg_num = 111UL;
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &payload));
+
+    /* Event 2: APP_CA_MSG_CLEAR special handling → starts timer (state is STOPPED_FOR_CA_PROBLEM) */
+    payload.ca_msg_num = APP_CA_MSG_CLEAR;
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &payload));
+
+    /* Event 3: msg_num=111 NOT in changed_exemption_list → no action (timer keeps running) */
+    payload.ca_msg_num = 111UL;
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &payload));
+
+    /* Event 4: msg_num=222 in changed_exemption_list → stops timer */
+    payload.ca_msg_num = 222UL;
+    EXPECT_EQ(OK, FPMONITOR_HandleEvent(FP_MONITOR_EVENT_CA_PROBLEM, &payload));
+
+    testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
+    testing::Mock::VerifyAndClearExpectations(&GetClientCfgMock());
+}
+
 
 /**
- * @Test Case Number: 35
+ * @Test Case Number: 41
  * @brief Negative - HandleEvent with NULL payload returns ERROR for events requiring payload.
  * @details Verify that FPMONITOR_HandleEvent returns ERROR when NULL payload
  *          is provided for events that require payload data:
@@ -1575,7 +1825,7 @@ TEST_F(AppEngineFPMonitorTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 36
+ * @Test Case Number: 42
  * @brief Positive - PMT_UPDATE with monitoring disabled is no-op.
  * @details Verify that FPMONITOR_HandleEvent with FP_MONITOR_EVENT_PMT_UPDATE
  *          returns OK without any operations when monitoring is disabled.
@@ -1630,7 +1880,7 @@ TEST_F(AppEngineFPMonitorTest,
  * =========================================================================*/
 
 /**
- * @Test Case Number: 37
+ * @Test Case Number: 43
  * @brief Positive - MTR timer callback starts TT timer.
  * @details Verify that when MTR timer expires (callback invoked), it starts
  *          the Threshold Timer (TT) with a random delay. Tests the complete
@@ -1691,11 +1941,17 @@ TEST_F(AppEngineFPMonitorTest,
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
 
     /* Cleanup heap allocations */
-    free(mtr_timer_node);
-    free(tt_timer_node);
+    if (mtr_timer_node != nullptr)
+    {
+        free(mtr_timer_node);
+    }
+    if (tt_timer_node != nullptr)
+    {
+        free(tt_timer_node);
+    }
 }
 /**
- * @Test Case Number: 38
+ * @Test Case Number: 44
  * @brief Positive - TT timer callback invokes sanction handler.
  * @details Verify complete sanction flow: MTR expires -> TT starts -> TT expires ->
  *          NotifySanctionEvent invokes registered sanction OSD handler.
@@ -1767,12 +2023,18 @@ TEST_F(AppEngineFPMonitorTest,
     /* Test passes if no crash occurs and callbacks were properly invoked */
 
     /* Cleanup heap allocations */
-    free(mtr_timer_node);
-    free(tt_timer_node);
+    if (mtr_timer_node != nullptr)
+    {
+        free(mtr_timer_node);
+    }
+    if (tt_timer_node != nullptr)
+    {
+        free(tt_timer_node);
+    }
 }
 
 /**
- * @Test Case Number: 39
+ * @Test Case Number: 45
  * @brief Positive - Complete sanction flow from MTR to notification.
  * @details Verify end-to-end sanction flow: Enable monitoring -> Start MTR ->
  *          MTR expires -> TT starts -> TT expires -> Sanction notification.
@@ -1847,7 +2109,7 @@ TEST_F(AppEngineFPMonitorTest,
 }
 
 /**
- * @Test Case Number: 40
+ * @Test Case Number: 46
  * @brief Negative - MTR callback with zero threshold time applies sanction immediately.
  * @details Verify that if threshold_time is 0 in NIT configuration, MTR callback
  *          does NOT start TT timer but applies sanction immediately via NotifySanctionEvent.
