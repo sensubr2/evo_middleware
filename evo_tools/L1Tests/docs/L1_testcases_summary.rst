@@ -89,11 +89,16 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 2
      - This test suite validates ENGAPICSGetSwitchedServiceInfo NULL parameter guards (Coverity CWE-476 fix), covering NULL serv_loc and NULL switched_serv_info input cases.
    * - dvbsimTest.cpp
-     - 20
+     - 25
      - This test suite validates SI table load status management, initialization and
        retrieval, error handling, boundary conditions, interaction with SDBM, filtered
-       category service list retrieval, and DVBSIM_Handler AP_EV_SDBM_NIT_UPDATED
-       processing including FPMONITOR_InitiateFPMonitor call verification.
+       category service list retrieval, DVBSIM_Handler AP_EV_SDBM_NIT_UPDATED
+       processing including FPMONITOR_InitiateFPMonitor call verification, and the
+       static HandleNoSignalDescData() no-signal QR descriptor persistence logic
+       (absent/empty descriptor fallback to CLIENT_GetDefaultNoSignalDescData,
+       malformed descriptor-length-byte rejection, valid broadcast descriptor
+       persistence, and skip-write-when-unchanged optimisation via
+       STORAGE_API_GetNoSignalDescData/STORAGE_API_PutNoSignalDescData).
    * - owrparserTest.cpp
      - 10
      - This test suite targets the OWRParser, covering memory allocation, SE query API interaction, filtering logic, output count management, and resource management.
@@ -113,10 +118,10 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
 
-**Total AppEngine Component Test Cases: 270**
+**Total AppEngine Component Test Cases: 275**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 254 for that build variant (270 - 20 + 4 = 254).
+   The default CI build uses ``dvbsimTest.cpp`` (25 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 254 for that build variant (275 - 25 + 4 = 254).
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -533,7 +538,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **1004**.
+Total test case count is **1009**.
 
 .. note::
-   This includes test cases from all components: AppEngine (270), AppEngineRPC (8), AppEngServer (9), casm (6), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).
+   This includes test cases from all components: AppEngine (275), AppEngineRPC (8), AppEngServer (9), casm (6), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).

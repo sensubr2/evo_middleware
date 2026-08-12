@@ -158,6 +158,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         -DSAFEC_LIB_SUPPORT
         -DFEATURE_HDSUPPORT
         -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
+        -DEPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH=20
         -DFEATURE_OPTIMIZED_SERVICE_LIST
         -DFEATURE_NGBH_SUPPORT
         -DEPGENGINE_CONFIG_STATISTIC_ENGINE

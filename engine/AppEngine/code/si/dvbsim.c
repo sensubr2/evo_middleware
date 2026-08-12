@@ -6287,6 +6287,7 @@ static void HandleNoSignalDescData(void)
     STORAGE_NOSIGNAL_DESC_DATA nosignal_storage_desc_data = {0};
     STORAGE_NOSIGNAL_DESC_DATA nosignal_new_desc_data = {0};
     BOOLEAN is_update_required = TRUE;
+    BOOLEAN new_desc_data_available = FALSE;
     int32_t memdiff = 0;
 
     /* Check linkage type */
@@ -6307,17 +6308,44 @@ static void HandleNoSignalDescData(void)
                 /* Copy first byte, the first byte is total length
                    of the QR code ASCII data */
                 nosignal_new_desc_data.desc_data_length = *(buffer + bytes_to_skip);
-                bytes_to_skip += sizeof(UBYTE);
+                /* Guard against a corrupt/stale length byte: must be non-zero and
+                   fit within desc_data, which is EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH bytes long */
+                if ((nosignal_new_desc_data.desc_data_length > 0) &&
+                    (nosignal_new_desc_data.desc_data_length <= EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH))
+                {
+                    bytes_to_skip += sizeof(UBYTE);
 #ifdef ENABLE_SAFEC_LIB_SUPPORT
-                /* Copy QR code data */
-                memcpy_s((void*)(nosignal_new_desc_data.desc_data),
-                                 (rsize_t)nosignal_new_desc_data.desc_data_length,
-                                 (const void *)(buffer + bytes_to_skip),
-                                 (rsize_t)nosignal_new_desc_data.desc_data_length);
+                    /* Copy QR code data */
+                    memcpy_s((void*)(nosignal_new_desc_data.desc_data),
+                                     (rsize_t)nosignal_new_desc_data.desc_data_length,
+                                     (const void *)(buffer + bytes_to_skip),
+                                     (rsize_t)nosignal_new_desc_data.desc_data_length);
 #else
-                memcpy((void*)nosignal_new_desc_data.desc_data, (void*)(buffer + bytes_to_skip),
-                                               nosignal_new_desc_data.desc_data_length);
+                    memcpy((void*)nosignal_new_desc_data.desc_data, (void*)(buffer + bytes_to_skip),
+                                                   nosignal_new_desc_data.desc_data_length);
 #endif
+                    new_desc_data_available = TRUE;
+                }
+                else
+                {
+                    EPGE_ERROR_DBG(("HandleNoSignalDescData: Invalid descriptor length [%u] for linkage length [%u]",
+                                    nosignal_new_desc_data.desc_data_length, linkage_length));
+                }
+            }
+            else
+            {
+                /* Reset to default when descriptor is absent or empty */
+                status = CLIENT_GetDefaultNoSignalDescData(&(nosignal_new_desc_data.desc_data_length),
+                                                           nosignal_new_desc_data.desc_data);
+                EPGE_DBG(("HandleNoSignalDescData: CLIENT_GetDefaultNoSignalDescData: status = [%d]",status));
+                if (OK == status)
+                {
+                    new_desc_data_available = TRUE;
+                }
+            }
+
+            if (TRUE == new_desc_data_available)
+            {
                 status = STORAGE_API_GetNoSignalDescData(&nosignal_storage_desc_data);
                 EPGE_DBG(("HandleNoSignalDescData: STORAGE_API_GetNoSignalDescData: status = [%d]",status));
                 if (OK == status)
@@ -6437,4 +6465,3 @@ static void HandlePeriodicRebootDescData(void)
     }
 }
 #endif /* FEATURE_PERIODIC_REBOOT */
-

@@ -116,6 +116,11 @@ STATUS ENGAPIStorageGetNetworkId(USHORT *network_id)
     return (GetInstance<AppEngine_dvbsimMock>().ENGAPIStorageGetNetworkId(network_id));
 }
 
+STATUS CLIENT_GetDefaultNoSignalDescData(UBYTE *default_len, UBYTE *default_desc_data)
+{
+    return (GetInstance<AppEngine_dvbsimMock>().CLIENT_GetDefaultNoSignalDescData(default_len, default_desc_data));
+}
+
 STATUS VIDEOGUARD_GetBouquetID(USHORT *bouquet_id)
 {
     return (GetInstance<AppEngine_dvbsimMock>().VIDEOGUARD_GetBouquetID(bouquet_id));

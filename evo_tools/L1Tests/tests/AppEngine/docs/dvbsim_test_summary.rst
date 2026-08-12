@@ -161,17 +161,67 @@ scenarios covered, and expected outcomes.
        not checked in source) and still returns `STATUS_CONTINUE`.
      - `FPMONITOR_HandleEvent(FP_MONITOR_EVENT_NIT_RECEIVED, NULL)` is called once;
        handler returns `STATUS_CONTINUE` regardless of the error.
+   * - 21
+     - ``DVBSIM_Handler_NitUpdated_NoSignalDescAbsent_FallsBackToDefaultAndPersists_TestPositive``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED`. `APIGetNITLinkageDescriptor`
+       returns `ERROR` (NIT 0xBD linkage descriptor not found in any NIT section).
+       Verifies that `CLIENT_GetDefaultNoSignalDescData` is invoked exactly once to
+       obtain default QR ASCII data, and that since the default differs from what
+       `STORAGE_API_GetNoSignalDescData` currently returns, the default data is
+       persisted via `STORAGE_API_PutNoSignalDescData` exactly once.
+     - `CLIENT_GetDefaultNoSignalDescData` called once; `STORAGE_API_PutNoSignalDescData`
+       called once with the default descriptor data; handler returns `STATUS_CONTINUE`.
+   * - 22
+     - ``DVBSIM_Handler_NitUpdated_NoSignalDescEmpty_FallsBackToDefault_TestPositive``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED`. `APIGetNITLinkageDescriptor`
+       returns `OK` but sets `linkage_length` to 0 (descriptor found, empty payload).
+       Verifies the same default-fallback and persist behaviour as the absent-descriptor
+       scenario.
+     - `CLIENT_GetDefaultNoSignalDescData` called once; `STORAGE_API_PutNoSignalDescData`
+       called once with the default descriptor data; handler returns `STATUS_CONTINUE`.
+   * - 23
+     - ``DVBSIM_Handler_NitUpdated_NoSignalDescMalformedLength_NotCopiedNoFallback_TestNegative``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED`. `APIGetNITLinkageDescriptor`
+       returns `OK` with a non-zero, in-range `linkage_length`, but the embedded
+       descriptor-length byte (255) exceeds the overridden
+       `EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH` (20). Verifies the descriptor is
+       rejected as malformed: it is NOT copied, and (per the source's guard, which only
+       falls back to default when status==ERROR or linkage_length==0) neither
+       `CLIENT_GetDefaultNoSignalDescData` nor the NVRAM Get/Put functions are invoked.
+     - `CLIENT_GetDefaultNoSignalDescData`, `STORAGE_API_GetNoSignalDescData`, and
+       `STORAGE_API_PutNoSignalDescData` are all called zero times; handler returns
+       `STATUS_CONTINUE`.
+   * - 24
+     - ``DVBSIM_Handler_NitUpdated_NoSignalDescValid_PersistsBroadcastData_TestPositive``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED`. `APIGetNITLinkageDescriptor`
+       returns `OK` with a well-formed descriptor (in-range length byte followed by that
+       many QR ASCII bytes). Verifies the broadcast data is used directly
+       (`CLIENT_GetDefaultNoSignalDescData` NOT called), and since it differs from the
+       currently stored data, `STORAGE_API_PutNoSignalDescData` is invoked once with the
+       broadcast descriptor data.
+     - `CLIENT_GetDefaultNoSignalDescData` called zero times; `STORAGE_API_PutNoSignalDescData`
+       called once with the broadcast descriptor data; handler returns `STATUS_CONTINUE`.
+   * - 25
+     - ``DVBSIM_Handler_NitUpdated_NoSignalDescUnchanged_PutNotCalled_TestNegative``
+     - Call `DVBSIM_Handler` with `AP_EV_SDBM_NIT_UPDATED`. The broadcast descriptor's
+       length and content are identical to what `STORAGE_API_GetNoSignalDescData`
+       currently returns (verified via a mocked `memcmp_s` match). Verifies that
+       `is_update_required` stays `FALSE` and `STORAGE_API_PutNoSignalDescData` is NOT
+       invoked, avoiding an unnecessary NVRAM write.
+     - `STORAGE_API_PutNoSignalDescData` called zero times; handler returns
+       `STATUS_CONTINUE`.
 
 Summary
 =======
 
-Total DvbSim Test Cases: **20**
+Total DvbSim Test Cases: **25**
 
 Test Breakdown:
   - ENGAPIDvbSimGetSITableLoadStatus parameter validation tests: **2** (2 negative)
   - ENGAPIDvbSimGetSITableLoadStatus table status tests: **14** (14 positive - 7 loaded, 7 not loaded)
   - DVBSIM_GetFilteredCategoryServiceList tests: **2** (2 positive)
   - DVBSIM_Handler NIT_UPDATED integration tests: **2** (1 positive, 1 negative)
+  - HandleNoSignalDescData no-signal QR descriptor persistence tests: **5** (3 positive, 2 negative)
 
 All tests follow L1 best practices with:
   - TestPositive/TestNegative suffix naming convention
@@ -186,15 +236,21 @@ All tests follow L1 best practices with:
   - Filtered category service list retrieval with user criteria handling
   - DVBSIM_Handler event dispatcher for NIT_UPDATED events
   - FP Monitor integration via FPMONITOR_HandleEvent
+  - HandleNoSignalDescData: absent/empty descriptor fallback to default, malformed
+    descriptor-length-byte rejection, valid broadcast descriptor persistence, and
+    skip-write-when-unchanged optimisation
 
 **Integration Points:**
   - SDBM_API_SetSITableLoadStatus (mocked for NIT/BAT)
   - FPMONITOR_HandleEvent (mocked for NIT_UPDATED event handling)
   - SDBM_API_GetCategoryServiceData (mocked for filtered service list)
+  - CLIENT_GetLinkageTypePerFeature, ENGAPIStorageGetNetworkId, APIGetNITLinkageDescriptor,
+    CLIENT_GetDefaultNoSignalDescData, STORAGE_API_GetNoSignalDescData,
+    STORAGE_API_PutNoSignalDescData, and memcmp_s (mocked for no-signal descriptor tests)
 
 **Build Configuration:**
   - Component: AppEngine/si
   - Source file: dvbsim.c
-  - Mock files: dvbsimMock.h/cpp, owrparserMock.h/cpp
+  - Mock files: dvbsimMock.h/cpp, owrparserMock.h/cpp, ciscosafecMock.h/cpp
   - Test fixture: AppEngineDvbsimTest
 

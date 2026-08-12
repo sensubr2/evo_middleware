@@ -26,10 +26,12 @@
 
 #include "dvbsimMock.h"
 #include "owrparserMock.h"
+#include "ciscosafecMock.h"
 
 namespace {
 class AppEngineDvbsimMocks : public ::testing::NiceMock<AppEngine_dvbsimMock>,
-                             public ::testing::NiceMock<AppEngine_OwrParserMock>
+                             public ::testing::NiceMock<AppEngine_OwrParserMock>,
+                             public ::testing::NiceMock<ciscosafecMock>
 {
 public:
     AppEngineDvbsimMocks() {}
@@ -39,7 +41,20 @@ public:
 class AppEngineDvbsimTest : public EvoBaseFixture<AppEngineDvbsimMocks>
 {
     public:
-        void SetUp(){}
+        void SetUp()
+        {
+            /* Catch-all stub for CLIENT_GetLinkageTypePerFeature, covering linkage
+               checks (e.g. the periodic-reboot check invoked right after
+               HandleNoSignalDescData) that are unrelated to the no-signal descriptor
+               handling under test in this suite. Tests that specifically care about
+               the no-signal linkage check add their own, more specific, EXPECT_CALL
+               for LINKAGE_DESC_DATA_NO_SIGNAL, which takes precedence over this
+               default. */
+            EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+                CLIENT_GetLinkageTypePerFeature(_, _, _))
+                .Times(AnyNumber())
+                .WillRepeatedly(Return(ERROR));
+        }
         void TearDown(){}
 
         // Helper function to test ENGAPIDvbSimGetSITableLoadStatus for a given table ID and expected state
@@ -540,5 +555,380 @@ TEST_F(AppEngineDvbsimTest,
                             static_cast<void *>(&payload));
 
     /* Assert: handler return is independent of FPMONITOR result */
+    EXPECT_EQ(STATUS_CONTINUE, result);
+}
+
+/**************************************************************************************************
+* Unit Test functions for the static HandleNoSignalDescData() logic, exercised indirectly through
+* DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED, ...) -> ProcessNewNIT() -> HandleNoSignalDescData().
+*
+* NOTE: For this L1 test target, EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH is overridden to 20
+* (see evo_tools/L1Tests/tests/AppEngine/CMakeLists.txt) so that the "valid, well-formed
+* descriptor" scenario (linkage_length > 0 and <= EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH + 1,
+* with an in-range length byte) can be meaningfully exercised. With the un-overridden nvcfg.h
+* default of 0, that branch could never succeed (STORAGE_NOSIGNAL_DESC_DATA::desc_data would be
+* SAFE_ARRAY_SIZE(0) == 1 byte and the length-byte range check would require desc_data_length
+* to be simultaneously > 0 and <= 0, which is impossible). Overriding to 20 mirrors the existing
+* -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10 pattern already used in this same CMakeLists.txt and
+* does not affect any other test in this target (no other file in this build references
+* EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH).
+**************************************************************************************************/
+
+/**
+* @test Case Number: 21
+* @brief: HandleNoSignalDescData falls back to the default descriptor when the NIT 0xBD
+*         linkage descriptor is absent, and persists the default since it differs from
+*         what is currently stored in NVRAM.
+* @details: Verify that when APIGetNITLinkageDescriptor returns ERROR (descriptor not found
+*           in any NIT section), CLIENT_GetDefaultNoSignalDescData is invoked exactly once to
+*           obtain the default QR ASCII data, and since the default data differs (in length)
+*           from what STORAGE_API_GetNoSignalDescData currently returns, the new default data
+*           is persisted via STORAGE_API_PutNoSignalDescData exactly once.
+* @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
+* @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
+* @return       :  STATUS_CONTINUE
+**/
+TEST_F(AppEngineDvbsimTest,
+    DVBSIM_Handler_NitUpdated_NoSignalDescAbsent_FallsBackToDefaultAndPersists_TestPositive)
+{
+    PL_APP_NEW_NIT_SUB_TABLE payload = {};
+    STATUS result = ERROR;
+    const UBYTE default_len = 5;
+    const UBYTE default_data[] = {'H', 'E', 'L', 'L', 'O'};
+    const UBYTE stored_len = 3;
+    const UBYTE stored_data[] = {'B', 'Y', 'E'};
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetLinkageTypePerFeature(_, LINKAGE_DESC_DATA_NO_SIGNAL, _))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<2>(0), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        ENGAPIStorageGetNetworkId(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(1234), Return(OK)));
+
+    /* Descriptor is absent: 0xBD not found in any NIT section */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetNITLinkageDescriptor(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetDefaultNoSignalDescData(_, _))
+        .Times(1)
+        .WillOnce(Invoke([&](UBYTE *len, UBYTE *data) -> STATUS {
+            *len = default_len;
+            memcpy(data, default_data, default_len);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_GetNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            data->desc_data_length = stored_len;
+            memcpy(data->desc_data, stored_data, stored_len);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_PutNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            EXPECT_EQ(default_len, data->desc_data_length);
+            EXPECT_EQ(0, memcmp(data->desc_data, default_data, default_len));
+            return OK;
+        }));
+
+    result = DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED,
+                            static_cast<void *>(&payload));
+
+    EXPECT_EQ(STATUS_CONTINUE, result);
+}
+
+/**
+* @test Case Number: 22
+* @brief: HandleNoSignalDescData falls back to the default descriptor when the NIT 0xBD
+*         linkage descriptor is present but its payload is empty.
+* @details: Verify that when APIGetNITLinkageDescriptor returns OK but sets linkage_length
+*           to 0 (descriptor found but with no QR ASCII payload), the function treats this
+*           the same as the descriptor being absent: CLIENT_GetDefaultNoSignalDescData is
+*           invoked exactly once, and since the default differs from the stored data, the
+*           default data is persisted via STORAGE_API_PutNoSignalDescData exactly once.
+* @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
+* @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
+* @return       :  STATUS_CONTINUE
+**/
+TEST_F(AppEngineDvbsimTest,
+    DVBSIM_Handler_NitUpdated_NoSignalDescEmpty_FallsBackToDefault_TestPositive)
+{
+    PL_APP_NEW_NIT_SUB_TABLE payload = {};
+    STATUS result = ERROR;
+    const UBYTE default_len = 4;
+    const UBYTE default_data[] = {'Q', 'R', 'C', 'D'};
+    const UBYTE stored_len = 0;
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetLinkageTypePerFeature(_, LINKAGE_DESC_DATA_NO_SIGNAL, _))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<2>(0), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        ENGAPIStorageGetNetworkId(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(1234), Return(OK)));
+
+    /* Descriptor found, but payload length is 0 */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetNITLinkageDescriptor(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](USHORT, UBYTE, UBYTE *, USHORT *length, SERVICE_REF *) -> STATUS {
+            *length = 0;
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetDefaultNoSignalDescData(_, _))
+        .Times(1)
+        .WillOnce(Invoke([&](UBYTE *len, UBYTE *data) -> STATUS {
+            *len = default_len;
+            memcpy(data, default_data, default_len);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_GetNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            data->desc_data_length = stored_len;
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_PutNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            EXPECT_EQ(default_len, data->desc_data_length);
+            EXPECT_EQ(0, memcmp(data->desc_data, default_data, default_len));
+            return OK;
+        }));
+
+    result = DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED,
+                            static_cast<void *>(&payload));
+
+    EXPECT_EQ(STATUS_CONTINUE, result);
+}
+
+/**
+* @test Case Number: 23
+* @brief: HandleNoSignalDescData rejects a malformed descriptor length byte and does NOT
+*         copy the descriptor, nor does it fall back to the default in this scenario.
+* @details: Verify that when APIGetNITLinkageDescriptor returns OK with a non-zero
+*           linkage_length that is within the outer buffer-length bound, but the first byte
+*           of the buffer (the QR ASCII data length) is out of the valid
+*           [1, EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH] range (here it is deliberately set
+*           above the overridden maximum of 20), the descriptor is treated as corrupt: it is
+*           NOT copied into nosignal_new_desc_data, new_desc_data_available is NOT set from this
+*           branch, and (per the source's guard condition, which only falls back to the
+*           default when status==ERROR or linkage_length==0) neither
+*           CLIENT_GetDefaultNoSignalDescData nor STORAGE_API_GetNoSignalDescData /
+*           STORAGE_API_PutNoSignalDescData are invoked at all for this malformed-but-
+*           non-empty payload.
+* @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
+* @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
+* @return       :  STATUS_CONTINUE
+**/
+TEST_F(AppEngineDvbsimTest,
+    DVBSIM_Handler_NitUpdated_NoSignalDescMalformedLength_NotCopiedNoFallback_TestNegative)
+{
+    PL_APP_NEW_NIT_SUB_TABLE payload = {};
+    STATUS result = ERROR;
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetLinkageTypePerFeature(_, LINKAGE_DESC_DATA_NO_SIGNAL, _))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<2>(0), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        ENGAPIStorageGetNetworkId(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(1234), Return(OK)));
+
+    /* Descriptor found, linkage_length is non-zero/in-range, but the embedded length byte
+       (255) is greater than the overridden EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH (20) */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetNITLinkageDescriptor(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](USHORT, UBYTE, UBYTE *buffer, USHORT *length, SERVICE_REF *) -> STATUS {
+            buffer[0] = 255;
+            *length = 5;
+            return OK;
+        }));
+
+    /* Neither the default fallback nor NVRAM Get/Put should be invoked */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetDefaultNoSignalDescData(_, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_GetNoSignalDescData(_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_PutNoSignalDescData(_))
+        .Times(0);
+
+    result = DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED,
+                            static_cast<void *>(&payload));
+
+    EXPECT_EQ(STATUS_CONTINUE, result);
+}
+
+/**
+* @test Case Number: 24
+* @brief: HandleNoSignalDescData persists a valid, well-formed broadcast descriptor when
+*         it differs from what is currently stored in NVRAM.
+* @details: Verify that when APIGetNITLinkageDescriptor returns OK with linkage_length
+*           within [1, EPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH + 1] and an in-range length
+*           byte, the broadcast QR ASCII data is used directly: CLIENT_GetDefaultNoSignalDescData
+*           is NOT called, and since the broadcast data differs from what
+*           STORAGE_API_GetNoSignalDescData currently returns, STORAGE_API_PutNoSignalDescData
+*           is invoked exactly once with the broadcast descriptor data.
+* @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
+* @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
+* @return       :  STATUS_CONTINUE
+**/
+TEST_F(AppEngineDvbsimTest,
+    DVBSIM_Handler_NitUpdated_NoSignalDescValid_PersistsBroadcastData_TestPositive)
+{
+    PL_APP_NEW_NIT_SUB_TABLE payload = {};
+    STATUS result = ERROR;
+    const UBYTE broadcast_len = 6;
+    const UBYTE broadcast_data[] = {'Q', 'R', 'D', 'A', 'T', 'A'};
+    const UBYTE stored_len = 3;
+    const UBYTE stored_data[] = {'O', 'L', 'D'};
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetLinkageTypePerFeature(_, LINKAGE_DESC_DATA_NO_SIGNAL, _))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<2>(0), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        ENGAPIStorageGetNetworkId(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(1234), Return(OK)));
+
+    /* Well-formed descriptor: first byte = length (in range), followed by that many bytes */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetNITLinkageDescriptor(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Invoke([&](USHORT, UBYTE, UBYTE *buffer, USHORT *length, SERVICE_REF *) -> STATUS {
+            buffer[0] = broadcast_len;
+            memcpy(buffer + 1, broadcast_data, broadcast_len);
+            *length = broadcast_len + 1;
+            return OK;
+        }));
+
+    /* Broadcast data was successfully obtained: default fallback must NOT be used */
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetDefaultNoSignalDescData(_, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_GetNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            data->desc_data_length = stored_len;
+            memcpy(data->desc_data, stored_data, stored_len);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_PutNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            EXPECT_EQ(broadcast_len, data->desc_data_length);
+            EXPECT_EQ(0, memcmp(data->desc_data, broadcast_data, broadcast_len));
+            return OK;
+        }));
+
+    result = DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED,
+                            static_cast<void *>(&payload));
+
+    EXPECT_EQ(STATUS_CONTINUE, result);
+}
+
+/**
+* @test Case Number: 25
+* @brief: HandleNoSignalDescData does NOT persist to NVRAM when the newly obtained
+*         descriptor data is identical to what is already stored.
+* @details: Verify that when the broadcast descriptor's length and content are exactly the
+*           same as what STORAGE_API_GetNoSignalDescData currently returns,
+*           is_update_required remains FALSE and STORAGE_API_PutNoSignalDescData is NOT
+*           invoked, avoiding an unnecessary NVRAM write.
+* @param[in]    :  event  = AP_EV_SDBM_NIT_UPDATED
+* @param[in]    :  payload = zero-initialised PL_APP_NEW_NIT_SUB_TABLE
+* @return       :  STATUS_CONTINUE
+**/
+TEST_F(AppEngineDvbsimTest,
+    DVBSIM_Handler_NitUpdated_NoSignalDescUnchanged_PutNotCalled_TestNegative)
+{
+    PL_APP_NEW_NIT_SUB_TABLE payload = {};
+    STATUS result = ERROR;
+    const UBYTE same_len = 4;
+    const UBYTE same_data[] = {'S', 'A', 'M', 'E'};
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetLinkageTypePerFeature(_, LINKAGE_DESC_DATA_NO_SIGNAL, _))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<2>(0), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        ENGAPIStorageGetNetworkId(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(1234), Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        APIGetNITLinkageDescriptor(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Invoke([&](USHORT, UBYTE, UBYTE *buffer, USHORT *length, SERVICE_REF *) -> STATUS {
+            buffer[0] = same_len;
+            memcpy(buffer + 1, same_data, same_len);
+            *length = same_len + 1;
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        CLIENT_GetDefaultNoSignalDescData(_, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_GetNoSignalDescData(_))
+        .Times(1)
+        .WillOnce(Invoke([&](STORAGE_NOSIGNAL_DESC_DATA *data) -> STATUS {
+            data->desc_data_length = same_len;
+            memcpy(data->desc_data, same_data, same_len);
+            return OK;
+        }));
+
+    /* Since desc_data_length matches, the source (built with -DSAFEC_LIB_SUPPORT) compares
+       the QR ASCII payloads via memcmp_s; simulate an exact match (diff == 0) so that
+       is_update_required stays FALSE and STORAGE_API_PutNoSignalDescData is not invoked. */
+    EXPECT_CALL(GetInstance<ciscosafecMock>(),
+        memcmp_s(_, _, _, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](const void *, size_t, const void *, size_t, int *diff) -> int {
+            *diff = 0;
+            return 0; /* EOK */
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_dvbsimMock>(),
+        STORAGE_API_PutNoSignalDescData(_))
+        .Times(0);
+
+    result = DVBSIM_Handler(AP_EV_SDBM_NIT_UPDATED,
+                            static_cast<void *>(&payload));
+
     EXPECT_EQ(STATUS_CONTINUE, result);
 }

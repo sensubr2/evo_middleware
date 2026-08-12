@@ -240,6 +240,7 @@ public:
     MOCK_METHOD(STATUS, ENGAPIOnSimGetServiceInfo, (LOCATOR *serv_loc, DVB_SERVICE_INFO *service_info), ());
     MOCK_METHOD(ULONG, CLIENT_GetBroadcasterNetworkTuneDuration, (), ());
     MOCK_METHOD(STATUS, ENGAPIStorageGetNetworkId, (USHORT *network_id), ());
+    MOCK_METHOD(STATUS, CLIENT_GetDefaultNoSignalDescData, (UBYTE *default_len, UBYTE *default_desc_data), ());
     MOCK_METHOD(STATUS, VIDEOGUARD_GetBouquetID, (USHORT *bouquet_id), ());
     MOCK_METHOD(STATUS, APIRequestEventInfo, (TAG *tag, EVENT_INFO_REQ *event_info_req, EVENT_INFO_RES *event_info_res), ());
     MOCK_METHOD(STATUS, APICancelEventRequest, (ULONG flag, TAG tag), ());
