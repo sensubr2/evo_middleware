@@ -73,6 +73,7 @@ typedef struct
     {
         SE_SERVICE_GENRE_RECORD genre_record;
         SEULONG                 rank;
+        SEUSHORT                genre_sequence;
     }SE_USER_WATCHED_GENRES;
 
 /********************************* Global variable declaration *********************************/
@@ -3545,6 +3546,7 @@ _PRIVATE_ void
         SEUBYTE count = 0;
         SEUBYTE genre = 0;
         SEUBYTE sub_genre = 0;
+        SEUSHORT sequence_value = 0;
 
         /*COPY ALL DATA FROM MATRIX TO 1 D ARRAY for Sorting*/
         for(rows = 0;rows < SE_MAX_MAIN_GENRES; rows++)
@@ -3568,7 +3570,8 @@ _PRIVATE_ void
                     memcpy(&list[genre].genre_record, &f_user_genre_matrix[rows][colms].genre_record, sizeof(SE_SERVICE_GENRE_RECORD));
                     list[genre].genre_record.srv_genres[1] = 0;
                     list[genre].rank += f_user_genre_matrix[rows][colms].rank;
-                    SE_INFO_DBG(("\nSE::genre List index %d rank updated as %d\n",genre ,  list[genre].rank ));
+                    list[genre].genre_sequence = sequence_value++;
+                    SE_INFO_DBG(("\nSE::genre List index %d rank updated as %d, list[genre].genre_sequence = %d \n",genre ,  list[genre].rank ,list[genre].genre_sequence));
 
                     if(sub_genre != 0)
                     {
@@ -3579,7 +3582,8 @@ _PRIVATE_ void
                         list[sub_genre].genre_record.srv_genres[0] = list[sub_genre].genre_record.srv_genres[1];
                         list[sub_genre].genre_record.srv_genres[1] = 0;
                         list[sub_genre].rank += f_user_genre_matrix[rows][colms].rank;
-                        SE_INFO_DBG(("\nSE::subgenre List index %d rank updated as %d\n",sub_genre ,  list[sub_genre].rank ));
+                        list[sub_genre].genre_sequence = sequence_value++;
+                        SE_INFO_DBG(("\nSE::subgenre List index %d rank updated as %d,list[sub_genre].genre_sequence = %d \n",sub_genre ,  list[sub_genre].rank,list[sub_genre].genre_sequence ));
                     }
                 }
             }
@@ -3595,6 +3599,8 @@ _PRIVATE_ void
         SEUSHORT sort_index = 0;
         SEULONG  arg0;
         SEULONG  arg1;
+        SEULONG  arg2 = 0;
+        SEULONG  arg3 = 0;
         SE_USER_WATCHED_GENRES temp = {0};
 
         /*sort the data if there is atleast a single entry*/
@@ -3608,6 +3614,8 @@ _PRIVATE_ void
                     {
                         arg0 = list[sort_index+1].rank;
                         arg1 = list[sort_index].rank;
+                        arg2=  list[sort_index+1].genre_sequence;
+                        arg3 =  list[sort_index].genre_sequence;
                     }
                     else
                     {
@@ -3617,6 +3625,14 @@ _PRIVATE_ void
 
                     if(arg0 > arg1)
                     {
+                        temp                 = list[sort_index];
+                        list[sort_index]     = list[sort_index+1];
+                        list[sort_index+1]   = temp;
+                    }
+                    else if((arg2 < arg3) && (arg0 == arg1))
+                    {
+                        /*In Case when ranks are same,sequence of Genre
+                        should be checked to display data in correct order*/
                         temp                 = list[sort_index];
                         list[sort_index]     = list[sort_index+1];
                         list[sort_index+1]   = temp;
@@ -3819,4 +3835,3 @@ _PUBLIC_ SESTATUS
 
         return sestatus;
     }
-
