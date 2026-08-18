@@ -20,7 +20,8 @@ using namespace testing;
 
 ShimInitMultiMock::ShimInitMultiMock()
     : Core_4_0CommonMock(),
-      ucos_wrapCommonMock() {}
+      ucos_wrapCommonMock(),
+      cdi_proxyCommonMock() {}
 
 ShimInitMultiMock::~ShimInitMultiMock() {}
 
@@ -29,6 +30,11 @@ ShimInitMultiMock::~ShimInitMultiMock() {}
 /* ============================================================ */
 
 ucos_wrapCommonMock& ShimInitComponentTest::GetOSMock()
+{
+    return GetInstance<ShimInitMultiMock>();
+}
+
+cdi_proxyCommonMock& ShimInitComponentTest::GetCDIProxyMock()
 {
     return GetInstance<ShimInitMultiMock>();
 }
@@ -75,6 +81,19 @@ void ShimInitComponentTest::SetUp()
         .WillRepeatedly(Return());
     EXPECT_CALL(GetOSMock(), OSTimeGet())
         .WillRepeatedly(Return(0));
+
+    ON_CALL(GetCDIProxyMock(), iCDIP_open(_, _))
+        .WillByDefault(Return(1));
+    ON_CALL(GetCDIProxyMock(), iCDIP_close(_))
+        .WillByDefault(Return(0));
+    ON_CALL(GetCDIProxyMock(), iCDIP_ioctl_immediate(_, _, _))
+        .WillByDefault(Return(0));
+    ON_CALL(GetCDIProxyMock(), iCDIP_ioctl_wait(_, _, _))
+        .WillByDefault(Return(0));
+    ON_CALL(GetCDIProxyMock(), iCDIP_GetFD(_, _))
+        .WillByDefault(DoAll(SetArgPointee<1>(-1), Return(0)));
+    ON_CALL(GetCDIProxyMock(), iCDIP_ResetEvent(_, _))
+        .WillByDefault(Return(0));
 }
 
 void ShimInitComponentTest::TearDown() {}
@@ -203,19 +222,9 @@ extern "C" {
 /* --- CDI proxy / CDI layer (external to component) --- */
 void CDIP_Init(void) {}
 
-/* --- CDI proxy device API (iCDIP_*) --- */
-int iCDIP_open(const char *pathname, int flags) { (void)pathname; (void)flags; return 1; }
-int iCDIP_close(int h_device) { (void)h_device; return 0; }
-int iCDIP_ioctl_immediate(int h_device, int request, void *data) { (void)h_device; (void)request; (void)data; return 0; }
-int iCDIP_ioctl_wait(int h_device, int request, void *data) { (void)h_device; (void)request; (void)data; return 0; }
-int iCDIP_GetFD(int h_device, int *device_fd) { (void)h_device; if (device_fd) { *device_fd = -1; } return 0; }
-int iCDIP_AddDeviceMonitor(int h_device, int events, void *p_user_data,
-                            const uint32_t priority, fp_DEVICE_EVENT_HANDLER handler)
-{
-    (void)h_device; (void)events; (void)p_user_data; (void)priority; (void)handler; return 0;
-}
-int iCDIP_ActivateMonitor(int h_device) { (void)h_device; return 0; }
-int iCDIP_ResetEvent(int h_device, int event_to_reset) { (void)h_device; (void)event_to_reset; return 0; }
+/* --- CDI proxy device API (iCDIP_*) ---
+ * Resolved by L2Mocks/cdi_proxy/cdi_proxyCommonMock.cpp.
+ */
 
 /* --- DVBCI external library (xdvbci_*) --- */
 int32_t xdvbci_initialise(const int priority) { (void)priority; return 0; }

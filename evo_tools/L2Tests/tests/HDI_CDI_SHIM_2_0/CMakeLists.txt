@@ -62,6 +62,7 @@ cmake_minimum_required(VERSION 3.8)
 
     set(TEST_FILES
         HDI_CDI_SHIM_2_0Test.cpp
+        shim_initTest.cpp
     )
 
     include(src.mk)
@@ -71,6 +72,8 @@ cmake_minimum_required(VERSION 3.8)
     # HDI_CDI_SHIM_2_0CommonMock is NOT included — HDI_CDI_SHIM_2_0 is the
     # component under test.
     set(MOCK_FILES
+        # Mock classes for EXTERNAL dependencies only
+        ${MOCK_FILE_OFFSET}/cdi_proxy/cdi_proxyCommonMock.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
         ${MOCK_FILE_OFFSET}/ucos_wrap/ucos_wrapCommonMock.cpp
         ${MOCK_FILE_OFFSET}/Graphics/GraphicsCommonMock.cpp

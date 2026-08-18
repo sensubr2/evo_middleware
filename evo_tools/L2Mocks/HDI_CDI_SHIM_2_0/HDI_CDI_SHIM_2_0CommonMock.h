@@ -57,25 +57,41 @@ using namespace ::testing;
 class HDI_CDI_SHIM_2_0CommonMock : public EvoModuleMock
 {
 public:
-    virtual ~HDI_CDI_SHIM_2_0CommonMock(){}
+    virtual ~HDI_CDI_SHIM_2_0CommonMock() {}
 
-    /* Mock API for HDI functions */
     MOCK_METHOD(int, HDIActivateFrontPanelLED, (int type, uint8_t status), ());
     MOCK_METHOD(HDI_STATUS, HDIResetSTB, (), ());
     MOCK_METHOD(char*, GetHDI2CDI_ShimRcsId, (), ());
 
-    /* Mock API for HDI audio/PCR functions */
-    MOCK_METHOD(HDI_STATUS, HDISetDigitalAudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source), ());
-    MOCK_METHOD(HDI_STATUS, HDISetIEC958AudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source), ());
-    MOCK_METHOD(HDI_STATUS, HDIDisablePcrRecoveryXt, (DEVICE_NO demux_device), ());
-    MOCK_METHOD(HDI_STATUS, HDIEnablePcrRecoveryXt, (DEVICE_NO demux_device), ());
-    MOCK_METHOD(HDI_STATUS, HDISetAudioRouting, (AUDIO_ROUTING routing_mode), ());
-    MOCK_METHOD(HDI_STATUS, HDIStopAudioXt, (DEVICE_NO decoder), ());
+    /*
+     * PUBLIC HDI C API METHODS (HAL/hdi4/INC/hdiaudio.h)
+     *
+     * These are actual exported HDI functions, not ioctl constants.
+     * Other component tests may depend on mocking these shared HDI APIs.
+     * The SHIM implements these functions and internally routes them via
+     * CDI proxy ioctl calls.
+     */
     MOCK_METHOD(HDI_STATUS, HDIStartAudioXt, (DEVICE_NO decoder), ());
-    MOCK_METHOD(HDI_STATUS, HDIReleaseAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done), ());
-    MOCK_METHOD(HDI_STATUS, HDISetDolbyDigitalOpMode, (DOLBY_OP_MODE mode), ());
-    MOCK_METHOD(HDI_STATUS, HDIReaquireAudioResources, (XCONNECTION xconn, BOOLEAN ms_audio_start_needed), ());
-    MOCK_METHOD(HDI_STATUS, HDISHIM_SetDigitalAudioOutputPreference, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output_device, DIGITAL_AUDIO_USER_PREFERNCE output_preference), ());
+    MOCK_METHOD(HDI_STATUS, HDIStopAudioXt, (DEVICE_NO decoder), ());
+    MOCK_METHOD(HDI_STATUS, HDISetAudioRouting, (AUDIO_ROUTING routing_mode), ());
+    MOCK_METHOD(HDI_STATUS, HDISetIEC958AudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source), ());
+    MOCK_METHOD(HDI_STATUS, HDISetDigitalAudioSourceXt, (DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source), ());
+    MOCK_METHOD(HDI_STATUS, HDIEnablePcrRecoveryXt, (DEVICE_NO demux_device), ());
+
+    /*
+     * ARCHITECTURAL NOTE (2026-08-11):
+     *
+     * IOCTLs are NOT function calls. They are macro constants passed as the
+     * request_type parameter to CDI proxy functions:
+     *
+     *   ShimDebugIoctls(fd, request, ...)
+     *     → iCDIP_ioctl_wait(fd, AUDIO_DECODER_CONFIGURE_EX3, ...)
+     *
+     * To set IOCTL expectations in tests, match on request_type in the CDI proxy
+     * mock. See fixture helpers in shim_initTest.cpp for the correct pattern.
+     *
+     * Reference: evo_middleware/HAL/HDI_CDI_SHIM_2_0/code/debug/src/shim_debug.c:675-701
+     */
 };
 
 #endif // HDI_CDI_SHIM_2_0_MOCK_HEADER

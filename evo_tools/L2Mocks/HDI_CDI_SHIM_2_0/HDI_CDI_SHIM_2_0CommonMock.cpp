@@ -36,67 +36,67 @@ int HDIActivateFrontPanelLED(int type, uint8_t status)
 
 HDI_STATUS HDIResetSTB()
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIResetSTB());
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIResetSTB();
 }
 
 char* GetHDI2CDI_ShimRcsId()
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().GetHDI2CDI_ShimRcsId());
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().GetHDI2CDI_ShimRcsId();
 }
 
-__attribute__((weak)) HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
+/*
+ * PUBLIC HDI C API BRIDGES (HAL/hdi4/INC/hdiaudio.h)
+ *
+ * These bridges allow tests to mock the public HDI audio functions.
+ * The SHIM implements these and routes them to CDI proxy ioctl calls internally.
+ */
+
+HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStartAudioXt(decoder);
 }
 
-__attribute__((weak)) HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
+HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetIEC958AudioSourceXt(decoder, source));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStopAudioXt(decoder);
 }
 
-__attribute__((weak)) HDI_STATUS HDIDisablePcrRecoveryXt(DEVICE_NO demux_device)
+HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIDisablePcrRecoveryXt(demux_device));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetAudioRouting(routing_mode);
 }
 
-__attribute__((weak)) HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
+HDI_STATUS HDISetIEC958AudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_SOURCES source)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetIEC958AudioSourceXt(decoder, source);
 }
 
-__attribute__((weak)) HDI_STATUS HDISetAudioRouting(AUDIO_ROUTING routing_mode)
+HDI_STATUS HDISetDigitalAudioSourceXt(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output, DIGITAL_AUDIO_SOURCES source)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetAudioRouting(routing_mode));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetDigitalAudioSourceXt(decoder, output, source);
 }
 
-__attribute__((weak)) HDI_STATUS HDIStopAudioXt(DEVICE_NO decoder)
+HDI_STATUS HDIEnablePcrRecoveryXt(DEVICE_NO demux_device)
 {
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStopAudioXt(decoder));
-}
-
-__attribute__((weak)) HDI_STATUS HDIStartAudioXt(DEVICE_NO decoder)
-{
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIStartAudioXt(decoder));
-}
-
-__attribute__((weak)) HDI_STATUS HDIReleaseAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_stop_needed, BOOLEAN *is_ms_audio_stop_done)
-{
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIReleaseAudioResources(xconn, ms_audio_stop_needed, is_ms_audio_stop_done));
-}
-
-__attribute__((weak)) HDI_STATUS HDISetDolbyDigitalOpMode(DOLBY_OP_MODE mode)
-{
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISetDolbyDigitalOpMode(mode));
-}
-
-__attribute__((weak)) HDI_STATUS HDIReaquireAudioResources(XCONNECTION xconn, BOOLEAN ms_audio_start_needed)
-{
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIReaquireAudioResources(xconn, ms_audio_start_needed));
-}
-
-__attribute__((weak)) HDI_STATUS HDISHIM_SetDigitalAudioOutputPreference(DEVICE_NO decoder, DIGITAL_AUDIO_OUTPUT output_device, DIGITAL_AUDIO_USER_PREFERNCE output_preference)
-{
-    return (GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDISHIM_SetDigitalAudioOutputPreference(decoder, output_device, output_preference));
+    return GetInstance<HDI_CDI_SHIM_2_0CommonMock>().HDIEnablePcrRecoveryXt(demux_device);
 }
 
 } /* extern "C" */
+
+/* ============================================================
+ * ARCHITECTURAL NOTE (2026-08-17):
+ *
+ * Previously, this file contained 70+ bridge functions for IOCTL
+ * operations, attempting to route them to MOCK_METHODs that didn't exist.
+ *
+ * These have been removed because:
+ * 1. IOCTLs are macro constants, not function calls
+ * 2. They are passed as request_type parameter to iCDIP_ioctl_wait/immediate()
+ * 3. Mocks should intercept at the CDI proxy layer with request matching
+ *
+ * Public HDI C APIs (HDIStartAudioXt, HDIStopAudioXt, etc.) are now properly
+ * mocked in the HDI_CDI_SHIM_2_0CommonMock class for shared component testing.
+ *
+ * See HDI_CDI_SHIM_2_0CommonMock.h and fixture helpers in shim_initTest.cpp
+ * for the correct testing pattern.
+ * ============================================================ */

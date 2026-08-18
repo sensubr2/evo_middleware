@@ -31,6 +31,7 @@
 #include "core_4_0CommonMock.h"
 #include "ucos_wrapCommonMock.h"
 #include "GraphicsCommonMock.h"
+#include "cdi_proxy/cdi_proxyCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -86,7 +87,8 @@ HDI_STATUS HDISetOperatingMode(OPERATING_MODES mode);
  */
 class ShimInitMultiMock : public Core_4_0CommonMock,
                           public ucos_wrapCommonMock,
-                          public GraphicsCommonMock
+                          public GraphicsCommonMock,
+                          public cdi_proxyCommonMock
 {
 public:
     ShimInitMultiMock();
@@ -109,6 +111,7 @@ protected:
      * Get the OS mock object for setting up expectations.
      */
     ucos_wrapCommonMock& GetOSMock();
+    cdi_proxyCommonMock& GetCDIProxyMock();
 };
 
 #endif /* HDI_CDI_SHIM_2_0_TEST_H */
