@@ -61,6 +61,10 @@ cmake_minimum_required(VERSION 3.8)
 
     set(TEST_FILES
         MHC_ACMTest.cpp
+        downloadmanagerTest.cpp
+        appcatalogTest.cpp
+        parsepaitTest.cpp
+        acmpaitdataTest.cpp
     )
 
     include(src.mk)

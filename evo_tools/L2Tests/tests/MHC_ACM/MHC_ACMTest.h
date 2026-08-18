@@ -14,7 +14,8 @@
  * L2 Framework:
  *   All MHC_ACM appstore source files are compiled directly.
  *   External dependencies are provided through the GMock framework:
- *     - Core_4_0CommonMock    : APIAlloc, APIFree, APIMalloc, APIFFS_*, API* functions
+ *     - Core_4_0CommonMock    : APIAlloc, APIFree, APIMalloc,
+ *                               APIFFS_*, API* functions
  *     - core_4_0Client_cfgMock: CLIENT_GetDcssReprogrammingConfiguration
  *     - cmcf_evolutionMock    : SYSTEMUTIL_JSON_* functions used by manifest.c
  *   The MHC_ACMCommonMock is NOT used — MHC_ACM is the component under test.
@@ -51,6 +52,8 @@ extern "C" {
  * extern "C" { } block, so C++ name mangling is suppressed correctly. */
 STATUS GetStoredPAITVersion(UBYTE *version);
 STATUS ProcessPAITXMLVersion(UBYTE *xmlData, UBYTE *version);
+
+#include "acmpaitdata.h"
 
 #ifdef __cplusplus
 }

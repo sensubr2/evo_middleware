@@ -270,6 +270,66 @@ under `evo_tools/L2Mocks/` ensures a clean separation between L1 and L2 test
 infrastructure, avoids accidental cross-contamination between test levels, and makes
 it immediately clear which mock belongs to which testing layer.
 
+#### 1.3.4 MANDATORY Per-Source-File Test Placement Rule
+
+**This rule is CRITICAL and NON-NEGOTIABLE:**
+
+Every L2 test file must correspond 1-to-1 with a single source file under test.
+Functions from `abc.c` must be tested in `abcTest.cpp`.  Grouping tests for
+multiple unrelated source files into a single monolithic test file (e.g.
+`ComponentTest.cpp`) is **forbidden**.
+
+**Process:**
+1. **For every source file listed in `src.mk`**, create (or verify the existence
+   of) a dedicated `<sourcefilename>Test.cpp` file.  A companion
+   `<sourcefilename>Test.h` header is **optional** — components that share a
+   single fixture class (e.g. via a shared `ComponentTest.h`) do not need a
+   per-source-file header.
+2. **Every `TEST_F` for functions defined in `foo.c`** must live in
+   `fooTest.cpp`.  Do **not** scatter those tests into a different file.
+3. A shared fixture header (e.g. `MHC_ACMTest.h`) may be used to provide
+   common `MultiMock`, fixture class, and shared includes for all per-source
+   test files — but it must contain **no `TEST_F` definitions**.
+4. When adding tests for a previously untested source file, create a new
+   `<sourcefilename>Test.cpp` file (and optionally a
+   `<sourcefilename>Test.h`); do **not** append the tests to an existing
+   per-file suite.
+
+**Naming convention:**
+
+| Source file        | Test file            | Header file (optional)   |
+|--------------------|----------------------|--------------------------|
+| `downloadmanager.c`| `downloadmanagerTest.cpp` | `downloadmanagerTest.h` |
+| `appcatalog.c`     | `appcatalogTest.cpp` | shared `MHC_ACMTest.h`   |
+| `parsepait.c`      | `parsepaitTest.cpp`  | shared `MHC_ACMTest.h`   |
+| `acmpaitdata.c`    | `acmpaitdataTest.cpp`| shared `MHC_ACMTest.h`   |
+
+**Example — WRONG:**
+```
+/* ❌ Wrong — parsepait.c and downloadmanager.c functions mixed in one file */
+// MHC_ACMTest.cpp
+TEST_F(MHC_ACMComponentTest, DownloadManager_SetEventHandler_ValidHandlerTestPositive) { ... }
+TEST_F(MHC_ACMComponentTest, GetStoredPAITVersion_NullVersionTestNegative)            { ... }
+```
+
+**Example — CORRECT:**
+```
+/* ✅ Correct — each source file has its own test file */
+// downloadmanagerTest.cpp
+TEST_F(MHC_ACMComponentTest, DownloadManager_SetEventHandler_ValidHandlerTestPositive) { ... }
+
+// parsepaitTest.cpp
+TEST_F(MHC_ACMComponentTest, GetStoredPAITVersion_NullVersionTestNegative) { ... }
+```
+
+**Rationale:**
+One-test-file-per-source-file ensures that test scope is immediately obvious,
+enables focused code-coverage analysis per module, makes it easy to locate
+tests when modifying a source file, and prevents monolithic test files from
+growing unbounded as components expand.
+
+---
+
 ### 1.4 Build Configuration
 
 **For build configuration details, mocking strategy, and component-specific considerations, see:**
@@ -389,6 +449,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 
 **Test:** 
 - **CRITICAL**: Mocking same-component functions (functions in files compiled via src.mk must never be mocked)
+- **CRITICAL**: Placing tests for `foo.c` functions in any file other than `fooTest.cpp` — each source file must have its own dedicated test file
 - Missing src.mk files or incomplete source file list
 - Wrong scope (unit vs component testing)
 - Missing integration paths documentation
@@ -445,6 +506,7 @@ Be constructive, educational, and thorough. Focus on improving component tests a
 - Include ALL component source files in src.mk
 - Initialize NVRAM with 0xFF (not 0x00)
 - **ALWAYS use `evo_tools/L2Mocks/` for L2 mock files** — NEVER use `evo_tools/mocks/` for L2 tests
+- **MANDATORY**: One test file per source file — `foo.c` tests go in `fooTest.cpp` ONLY
 
 **Test Best Practices:**
 - Use `TestPositive` / `TestNegative` suffixes in test names (e.g., `FunctionName_ScenarioTestPositive`, `FunctionName_ScenarioTestNegative`)

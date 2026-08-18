@@ -37,8 +37,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - MHC_ACM
-     - 14
-     - 14
+     - 33
+     - 33
      - 0
      - 100%
      - 🟢 PASS
@@ -187,15 +187,28 @@ This section summarizes the L2 component-level test cases implemented for the MH
      - Test Case Count
      - Test Cases File Summary
    * - MHC_ACMTest.cpp
-     - 14
-     - This L2 test suite validates the MHC_ACM appstore component integration. All appstore source files (appcatalog.c, appinfo.c, manifest.c, downloadmanager.c, dsmccdatasource.c, localdatasource.c, serviceaccesslayer.c, httpdatasource.c, parsepait.c, acmpaitdata.c) are compiled as real code. Tests cover: DownloadManager handler registration (valid handler, NULL handler, component handler), AppCatalog_Create (zero sources, APIMalloc failures, success), AppCatalog_Destroy NULL guard, AppCatalog_SetEventHandler registration, and PAIT parsing/storage (GetStoredPAITVersion guards/failure/success paths and ProcessPAITXMLVersion version extraction).
+     - 0
+     - Shared fixture implementation (MultiMock, SetUp/TearDown). Contains no TEST_F definitions — all test cases live in per-source-file test files.
+   * - downloadmanagerTest.cpp
+     - 4
+     - Tests for ``downloadmanager.c``. Covers ``DownloadManager_SetEventHandler`` (valid handler, NULL handler) and ``DownloadManager_SetComponetHandler`` (valid handler, NULL handler). No external API calls are needed — the functions perform pure state assignment.
+   * - appcatalogTest.cpp
+     - 16
+     - Tests for ``appcatalog.c``. Covers ``AppCatalog_Create`` (zero sources, APIMalloc failures, success), ``AppCatalog_Destroy`` NULL guard, ``AppCatalog_SetEventHandler`` registration, ``AppCatalog_GetPaitTransponderNames`` (NULL buffer, zero size, NULL count ptr, zero count, LoadPaitAppNode failure), ``AppCatalog_GetPaitDefaultTuningData`` (NULL buffer, zero count, LoadPaitAppNode failure), and ``AppCatalog_GetPaitDefaultEntryPointIndex`` (NULL param, LoadPaitAppNode failure).
+   * - parsepaitTest.cpp
+     - 5
+     - Tests for ``parsepait.c``. Covers ``GetStoredPAITVersion`` (NULL version guard, APIMalloc failure, APIFFS_Open failure, full success path) and ``ProcessPAITXMLVersion`` (valid version extraction via iengine XML stubs).
+   * - acmpaitdataTest.cpp
+     - 8
+     - Tests for ``acmpaitdata.c``. Covers ``MhcAcmApiPaitGetDefaultTuningData`` (NULL buffer, zero count, LoadPaitAppNode failure), ``MhcAcmApiPaitGetDefaultEntryPointName`` (NULL buffer, zero count, APIMalloc failure), and ``MhcAcmApiPaitGetDefaultEntryPointIndex`` (NULL param, LoadPaitAppNode failure).
 
-**Total MHC_ACM Component Test Cases: 14**
+**Total MHC_ACM Component Test Cases: 33**
 **Detailed Documentation:**
 
 For detailed test case information, build configuration, test execution results, and coverage analysis, see:
 
 - Detailed Test Cases: ``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``
+- Per-source-file test suites: ``downloadmanagerTest.cpp``, ``appcatalogTest.cpp``, ``parsepaitTest.cpp``, ``acmpaitdataTest.cpp``
 
 .. _hdi_cdi_shim_2_0_component_l2_testcases_summary:
 
