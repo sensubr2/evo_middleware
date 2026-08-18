@@ -184,6 +184,10 @@
       </or>
     </condition>
 
+    <condition property="STATENGINE_WATCHED_CHANNEL_SUPPORTED">
+      <isset property="TATAPLAY_TARGET" />
+    </condition>
+
     <condition property="PVR_TARGETS">
       <or>
       <equals arg1="${buildenvironment.TARGET}" arg2="tsppb2" casesensitive="false" trim="true" />
@@ -295,6 +299,7 @@
     <env key="FEATURE_HDMI_CEC_SUPPORT" value="${buildenvironment.JAVA_FEATURE_HDMI_CEC_SUPPORT}" />
     <env key="GLOBAL_SEARCH_ON_TATAPLAY" value="${GLOBAL_SEARCH_ON_TATAPLAY}" />
     <env key="FEATURE_APPSTORE" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
+    <env key="STATENGINE_WATCHED_CHANNEL_SUPPORTED" value="${STATENGINE_WATCHED_CHANNEL_SUPPORTED}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
     </exec>
@@ -353,6 +358,7 @@
       <include name="**/testcases/Resolution/**" if="FEATURE_HD_OSD_ON" />
       <include name="**/testcases/ServiceFilterAndSort/**" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" />
       <include name="**/testcases/favouriteService/**" />
+      <include name="**/testcases/StatEngineWatchedChannel/**" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED" />
       <include name="**/testcases/AspectRatio/**" />
       <include name="**/testcases/Diagnostics/**" />
       <include name="**/testcases/ServiceGenre/**" />

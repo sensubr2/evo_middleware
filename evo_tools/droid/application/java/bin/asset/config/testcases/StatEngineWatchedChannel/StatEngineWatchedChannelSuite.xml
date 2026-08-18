@@ -1,0 +1,6 @@
+<suite name="StatEngineWatchedChannelSuite" desc="StatEngine watched channel integration suite">
+
+	<param name="TUNE_SETTLE_MS" desc="Channel tune settle delay in milliseconds" type="int" value="1000" />
+	<param name="WAIT_BETWEEN_TUNES_MINUTES" desc="Wait time between first and second tune in minutes" type="int" value="6" />
+
+</suite>

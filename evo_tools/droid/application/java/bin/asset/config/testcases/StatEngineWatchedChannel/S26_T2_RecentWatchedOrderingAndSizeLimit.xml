@@ -1,0 +1,7 @@
+<testcase name="TestCase1" desc="Validate ACT_TS_HD_CLR_SERVICE is present in recent watched list after two-step tuning precondition">
+
+	<sequence name="recent watched presence validation" enable="true" desc="Checks that ACT_TS_HD_CLR_SERVICE is present in recent watched list">
+		<param name="REQUEST_SIZE" desc="Requested channel count for recent watched query" type="int" value="10" />
+	</sequence>
+
+</testcase>

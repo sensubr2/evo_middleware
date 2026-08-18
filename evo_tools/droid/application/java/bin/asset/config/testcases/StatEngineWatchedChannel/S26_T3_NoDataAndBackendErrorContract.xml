@@ -1,0 +1,10 @@
+<testcase name="TestCase1" desc="No-data and backend-error contract validation for watched channel API">
+
+	<sequence name="no-data and backend-error contract" enable="true" desc="Validate safe contract and stability without clearing persisted NVRAM data">
+		<param name="REQUEST_SIZE" desc="Requested channel count for contract checks" type="int" value="5" />
+		<param name="STABILITY_LOOPS" desc="Repeated call loops to catch crash/leak-like instability" type="int" value="20" />
+		<!-- Keep false for automated runs because previous NVRAM data may be used by other feature tests. Set true only for manual no-data validation. -->
+		<param name="REQUIRE_NULL_OR_EMPTY" desc="true enforces null-or-empty contract for both list types; false accepts persisted data" type="string" value="false" />
+	</sequence>
+
+</testcase>

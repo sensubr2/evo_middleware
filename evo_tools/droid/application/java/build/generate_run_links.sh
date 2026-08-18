@@ -58,6 +58,9 @@ filter_xml_testcases() {
                         if [ "$cond2" = "TATAPLAY_TARGET" ]; then
                             cond_value="$TATAPLAY_TARGET"
                         fi
+                        if [ "$cond2" = "STATENGINE_WATCHED_CHANNEL_SUPPORTED" ]; then
+                            cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
+                        fi
 
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
@@ -358,6 +361,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$GLOBAL_SEARCH_ON_TATAPLAY"
                 elif [ "$cond2" = "FEATURE_APPSTORE" ]; then
                     cond_value="$FEATURE_APPSTORE"
+                elif [ "$cond2" = "STATENGINE_WATCHED_CHANNEL_SUPPORTED" ]; then
+                    cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false

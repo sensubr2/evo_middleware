@@ -1,0 +1,9 @@
+<!-- StatEngine Watched Channel TestCases: PR/commit smoke -->
+<project name="EPG Engine">
+	<suite name="StatEngineWatchedChannel" desc="StatEngine watched channel smoke tests for PR/commit" enable="true">
+		<testcase name="S26_T0_StatEngineChannelListIntegrationHarness" enable="true" desc="Java API reachability harness for watched channel lists" />
+		<testcase name="S26_T1_MostWatchedOrderingAndSizeLimit" enable="false" desc="Verify ACT_TS_HD_CLR_SERVICE presence in most watched list" />
+		<testcase name="S26_T2_RecentWatchedOrderingAndSizeLimit" enable="false" desc="Verify ACT_TS_HD_CLR_SERVICE is first in recent watched list" />
+		<testcase name="S26_T3_NoDataAndBackendErrorContract" enable="true" desc="No-data and backend-error contract validation" />
+	</suite>
+</project>

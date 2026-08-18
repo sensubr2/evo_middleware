@@ -1,0 +1,7 @@
+<testcase name="TestCase1" desc="Validate ACT_TS_HD_CLR_SERVICE presence in most watched list after two-step tuning precondition">
+
+	<sequence name="most watched presence validation" enable="true" desc="Checks that ACT_TS_HD_CLR_SERVICE is present in the requested most watched list">
+		<param name="REQUEST_SIZE" desc="Requested channel count for most watched query" type="int" value="20" />
+	</sequence>
+
+</testcase>

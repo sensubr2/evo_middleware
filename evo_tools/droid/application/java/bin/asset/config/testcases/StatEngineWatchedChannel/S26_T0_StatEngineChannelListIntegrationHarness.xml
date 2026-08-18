@@ -1,0 +1,8 @@
+<testcase name="TestCase1" desc="Java API reachability harness for watched channel lists, including invalid-size validation">
+
+	<sequence name="statengine watched channel integration harness" enable="true" desc="Validate Java boundary behavior for valid requests, invalid-size requests, and unsupported-type requests">
+		<param name="REQUEST_SIZE" desc="Requested channel count for valid-path checks" type="int" value="3" />
+		<param name="UNSUPPORTED_TYPE" desc="Unsupported request type for invalid-type exception validation" type="int" value="9999" />
+	</sequence>
+
+</testcase>

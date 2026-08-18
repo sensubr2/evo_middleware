@@ -32,6 +32,10 @@
 
   <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All"/>
 
+  <link name="config/TestRuns/StatEngineWatchedChannel_PRCommit.xml" desc="StatEngine watched channel PR/commit smoke tests" enable="true" run="Commit" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED"/>
+
+  <link name="config/TestRuns/StatEngineWatchedChannel_Daily.xml" desc="StatEngine watched channel long/functional validation" enable="true" run="Daily" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED"/>
+
   <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="Daily" if="FEATURE_HD_OSD_ON"/>
 
   <link name="config/TestRuns/AspectRatio.xml"  desc="AspectRatio test cases" enable="true" run="All"/>
