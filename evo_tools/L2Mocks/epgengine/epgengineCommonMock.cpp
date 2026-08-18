@@ -63,47 +63,23 @@ STATUS NATLOCATOR_SerialiseLocatorFromEngineLocator(NatEnv *env, jobject jObjLoc
     return GetInstance<epgengineCommonMock>().NATLOCATOR_SerialiseLocatorFromEngineLocator(env, jObjLocator, loc);
 }
 
-/* Mock Function Implementations - JNI Java/C array and string utilities */
+/* JavaByteArrayFromCDataArray, JavaByteArrayFromCByteArray,
+ * JavaShortArrayFromCUByteArray, JavaByteArrayToCUBYTEArray,
+ * JavaIntArrayFromCShortArray, JavaStringFromCByteArray,
+ * JavaStringFromCDataArray, and JavaStringToCUBYTEArray are
+ * intentionally NOT mocked/defined here. They are real epgengine
+ * component functions defined in natutil.c (in-scope, not an external
+ * dependency), which is now compiled as real code for the L2 tests
+ * (see src.mk / natutil_stub.h). Mocking them here would violate the
+ * L2 rule against mocking same-component code (PR #1784 review). */
 
-jbyteArray JavaByteArrayFromCDataArray(NatEnv *env, UBYTE *in_array, ULONG len)
-{
-    return GetInstance<epgengineCommonMock>().JavaByteArrayFromCDataArray(env, in_array, len);
-}
-
-jbyteArray JavaByteArrayFromCByteArray(NatEnv *env, UBYTE *in_array)
-{
-    return GetInstance<epgengineCommonMock>().JavaByteArrayFromCByteArray(env, in_array);
-}
-
-jshortArray JavaShortArrayFromCUByteArray(NatEnv *env, UBYTE *in_array, USHORT len)
-{
-    return GetInstance<epgengineCommonMock>().JavaShortArrayFromCUByteArray(env, in_array, len);
-}
-
-void JavaByteArrayToCUBYTEArray(NatEnv *env, jbyteArray javaByteArray, UBYTE *cPtr, USHORT max_len)
-{
-    GetInstance<epgengineCommonMock>().JavaByteArrayToCUBYTEArray(env, javaByteArray, cPtr, max_len);
-}
-
-jintArray JavaIntArrayFromCShortArray(NatEnv *env, USHORT *in_array, USHORT len)
-{
-    return GetInstance<epgengineCommonMock>().JavaIntArrayFromCShortArray(env, in_array, len);
-}
-
-jstring JavaStringFromCByteArray(NatEnv *env, UBYTE *in_array)
-{
-    return GetInstance<epgengineCommonMock>().JavaStringFromCByteArray(env, in_array);
-}
-
-jstring JavaStringFromCDataArray(NatEnv *env, UBYTE *in_array, ULONG len)
-{
-    return GetInstance<epgengineCommonMock>().JavaStringFromCDataArray(env, in_array, len);
-}
-
-void JavaStringToCUBYTEArray(NatEnv *env, jstring javaString, UBYTE *cPtr, USHORT max_len)
-{
-    GetInstance<epgengineCommonMock>().JavaStringToCUBYTEArray(env, javaString, cPtr, max_len);
-}
+/* APIMalloc/APIFree are intentionally NOT defined here. They are
+ * defined (non-weak) in core_4_0CommonMock.cpp, which is now linked
+ * together with this file by Evo_epgengine_Test as well as
+ * Evo_AppEngine_Test (see tests/epgengine/CMakeLists.txt MOCK_FILES),
+ * so both test targets resolve APIMalloc/APIFree to that single
+ * definition at link time -- avoiding the "multiple definition" error
+ * without needing a weak-attribute workaround. */
 
 /* Delivery-descriptor serialisation bridges (used by natdiagnostics.c) */
 STATUS SerialiseSatelliteDelivery(NatEnv *env, jobject jobj, SATELLITE_DELIVERY *p_sat)

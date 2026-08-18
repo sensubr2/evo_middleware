@@ -75,8 +75,13 @@ cmake_minimum_required(VERSION 3.8)
         # bridge functions called by the compiled source files.
         # epgengineCommonMock provides NATLOCATOR_* and Java* JNI utility
         # bridge functions from epgengine source files NOT compiled in src.mk.
+        # core_4_0CommonMock provides APIMalloc/APIFree (needed by
+        # mostvieweduserdata.c) -- epgengineCommonMock.cpp no longer
+        # defines these itself, to avoid a "multiple definition" conflict
+        # with core_4_0CommonMock.cpp in Evo_AppEngine_Test.
         ${MOCK_FILE_OFFSET}/AppEngine/AppEngineCommonMock.cpp
         ${MOCK_FILE_OFFSET}/epgengine/epgengineCommonMock.cpp
+        ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
     )
 
     include(FetchContent)
@@ -101,6 +106,18 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/natdiagnostics_stub.h"
+    )
+
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/mostvieweduserdata.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/natmostvieweduserdata_stub.h"
+    )
+
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/natutil.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/natutil_stub.h"
     )
 
     target_link_libraries(${This} PUBLIC

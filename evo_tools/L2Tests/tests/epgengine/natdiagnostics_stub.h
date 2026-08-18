@@ -246,6 +246,22 @@ typedef enum {
     TUNING_STATUS_TUNER_NON_EXISTENT        = 9
 } TUNING_STATUS;
 
+/* OPERATING_MODES / SIGNAL_LOCK_INFO (from transportstream.h) — required
+ * before fpmonitor.h is processed: diagnostics.h -> fpmonitor.h uses these
+ * types in FP_MONITOR_EVENT_PAYLOAD (union), even though this translation
+ * unit does not itself set FEATURE_FP_MONITORING. */
+typedef enum {
+    NORMAL_MODE = 0,
+    STANDBY_MODE,
+    SHUTDOWN_MODE,
+    PASSIVE_STANDBY_MODE
+} OPERATING_MODES;
+
+typedef struct {
+    TUNING_STATUS tuning_status;
+    USHORT        context_id;
+} SIGNAL_LOCK_INFO;
+
 /* RF_STRENGTH_CAPABILITY (from apisvm.h, used in diagnostics.h) */
 typedef struct {
     USHORT signal_strength_min;
@@ -395,6 +411,9 @@ extern STATUS SerialiseTerrestrialDelivery(NatEnv *env, jobject jobj,
                                            TERRESTRIAL_DELIVERY *p_ter);
 extern STATUS SerialiseTerrestrial2Delivery(NatEnv *env, jobject jobj,
                                             T2_TERRESTRIAL_DELIVERY *p_t2);
+
+/* NVRAM corruption info accessor (bridged by core_4_0CommonMock/epgengineCommonMock) */
+extern STATUS ENGAPIStorageGetNvramCorruptionInfo(NVRAM_CORRUPTION_INFO *p_corruption_info);
 
 #ifdef __cplusplus
 }

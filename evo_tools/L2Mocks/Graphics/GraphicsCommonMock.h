@@ -1,9 +1,11 @@
 #ifndef __GRAPHICS_COMMON_MOCK_H__
 #define __GRAPHICS_COMMON_MOCK_H__
 
+#include <cstdint>
 #include <gmock/gmock.h>
 #include <gtest/gtest.h>
 #include "EvoMockBase.h"
+
 
 /* Graphics API headers */
 extern "C" {
@@ -26,6 +28,18 @@ extern "C" {
 #include "davinci_canvascache.h"
 
 }
+
+/* apiscrmn.h (pulled in transitively above) does "#define FAIL 1", which
+ * silently clobbers gtest's "#define FAIL() GTEST_FAIL()" macro (already
+ * included above) since it is the later definition in this translation
+ * unit. Restore gtest's FAIL() so the ASSERT and EXPECT machinery and any
+ * direct FAIL() calls in test files including this mock header behave
+ * as gtest expects. */
+
+#ifdef FAIL
+#undef FAIL
+#endif
+#define FAIL() GTEST_FAIL()
 
 /*
  * GraphicsCommonMock class

@@ -68,6 +68,15 @@ HDI_STATUS HDISetOperatingMode(OPERATING_MODES mode);
 }
 #endif
 
+/* One of the production headers above (e.g. via apiscrmn.h, pulled in
+ * transitively) does "#define FAIL 1", clobbering gtest's
+ * "#define FAIL() GTEST_FAIL()" macro. Restore it so the ASSERT and EXPECT
+ * machinery and any direct FAIL() calls in this test file work correctly. */
+#ifdef FAIL
+#undef FAIL
+#endif
+#define FAIL() GTEST_FAIL()
+
 /*
  * MultiMock — inherits core_4_0, ucos_wrap, and Graphics mocks for external
  * dependency coverage.

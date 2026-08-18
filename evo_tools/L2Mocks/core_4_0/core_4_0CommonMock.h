@@ -798,7 +798,13 @@ public:
     MOCK_METHOD(char*, GetReceiverSwVersion, (), ());
     MOCK_METHOD(char*, GetMHCoreGraphicsInfrRcsId, (), ());
     MOCK_METHOD(char*, GetMHCoreXtvserRcsId, (), ());
+    /* GetMHCoreEPGEngineRcsId is provided by the real epgengver.c in the
+     * epgengine L2 target (PR #1784) -- excluded there via
+     * -DEPGENGINE_PROVIDES_REAL_VERSION_GETTERS to avoid a "multiple
+     * definition" linker error. Other targets still get it from this mock. */
+#ifndef EPGENGINE_PROVIDES_REAL_VERSION_GETTERS
     MOCK_METHOD(char*, GetMHCoreEPGEngineRcsId, (), ());
+#endif
     MOCK_METHOD(char*, GetMhcAcmRcsId, (), ());
     
     /* Mock APIs for PF Event Enquiry */

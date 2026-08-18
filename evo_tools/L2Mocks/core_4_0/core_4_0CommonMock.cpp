@@ -2697,10 +2697,16 @@ char* GetMHCoreXtvserRcsId()
     return (GetInstance<Core_4_0CommonMock>().GetMHCoreXtvserRcsId());
 }
 
+/* GetMHCoreEPGEngineRcsId is provided by the real epgengver.c in the
+ * epgengine L2 target (PR #1784) -- excluded here via
+ * -DEPGENGINE_PROVIDES_REAL_VERSION_GETTERS to avoid a "multiple
+ * definition" linker error. */
+#ifndef EPGENGINE_PROVIDES_REAL_VERSION_GETTERS
 char* GetMHCoreEPGEngineRcsId()
 {
     return (GetInstance<Core_4_0CommonMock>().GetMHCoreEPGEngineRcsId());
 }
+#endif
 
 char* GetMhcAcmRcsId()
 {

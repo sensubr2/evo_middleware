@@ -80,15 +80,23 @@ public:
     MOCK_METHOD(STATUS, NATLOCATOR_DeSerialiseLocatorToEngineLocator, (NatEnv *env, jobject jObjLocator, LOCATOR *loc), ());
     MOCK_METHOD(STATUS, NATLOCATOR_SerialiseLocatorFromEngineLocator, (NatEnv *env, jobject jObjLocator, LOCATOR *loc), ());
 
-    /* Mock APIs for JNI Java/C array and string utilities (used by epgengine natvideoguard.c) */
-    MOCK_METHOD(jbyteArray, JavaByteArrayFromCDataArray, (NatEnv *env, UBYTE *in_array, ULONG len), ());
-    MOCK_METHOD(jbyteArray, JavaByteArrayFromCByteArray, (NatEnv *env, UBYTE *in_array), ());
-    MOCK_METHOD(jshortArray, JavaShortArrayFromCUByteArray, (NatEnv *env, UBYTE *in_array, USHORT len), ());
-    MOCK_METHOD(void,       JavaByteArrayToCUBYTEArray, (NatEnv *env, jbyteArray javaByteArray, UBYTE *cPtr, USHORT max_len), ());
-    MOCK_METHOD(jintArray,  JavaIntArrayFromCShortArray, (NatEnv *env, USHORT *in_array, USHORT len), ());
-    MOCK_METHOD(jstring,    JavaStringFromCByteArray, (NatEnv *env, UBYTE *in_array), ());
-    MOCK_METHOD(jstring,    JavaStringFromCDataArray, (NatEnv *env, UBYTE *in_array, ULONG len), ());
-    MOCK_METHOD(void,       JavaStringToCUBYTEArray, (NatEnv *env, jstring javaString, UBYTE *cPtr, USHORT max_len), ());
+    /* JavaByteArrayFromCDataArray, JavaByteArrayFromCByteArray,
+     * JavaShortArrayFromCUByteArray, JavaByteArrayToCUBYTEArray,
+     * JavaIntArrayFromCShortArray, JavaStringFromCByteArray,
+     * JavaStringFromCDataArray, and JavaStringToCUBYTEArray are
+     * intentionally NOT mocked here anymore. They are real epgengine
+     * component functions defined in natutil.c (in-scope, not an
+     * external dependency), which is compiled as real code for the L2
+     * tests (see src.mk / natutil_stub.h). Mocking them here would
+     * violate the L2 rule against mocking same-component code
+     * (PR #1784 review). */
+
+    /* APIMalloc/APIFree (used by mostvieweduserdata.c) are intentionally
+     * NOT mocked here. epgengineMultiMock (see epgengineTest.h) also
+     * inherits Core_4_0CommonMock, which provides these via
+     * core_4_0CommonMock.cpp's bridge functions -- both Evo_epgengine_Test
+     * and Evo_AppEngine_Test now resolve APIMalloc/APIFree to that single
+     * definition at link time (see PR #1784 review). */
 
     /* Mock APIs for delivery-descriptor serialisation (used by natdiagnostics.c) */
     MOCK_METHOD(STATUS, SerialiseSatelliteDelivery,

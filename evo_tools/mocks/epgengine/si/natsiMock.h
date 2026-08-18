@@ -169,6 +169,21 @@ public:
     MOCK_METHOD(STATUS, ENGAPIDvbSimGetSITableLoadStatus, (_in_ SITableID table_id, _out_ BOOLEAN *loaded), ());
     MOCK_METHOD(STATUS, NATLOCATOR_DeSerialiseLocatorToEngineLocator, (_in_ NatEnv *env, _in_ jobject jLocator, _out_ LOCATOR *locator), ());
     MOCK_METHOD(STATUS, ENGAPIDvbSimGetLinkageService, (_in_  UBYTE table_type, _in_ UBYTE linkage_type, _out_ UBYTE* buffer, _out_ USHORT* length, _out_ LOCATOR* service_locator), ());
+    /* WARNING: JavaByteArrayFromCDataArray, APIMalloc, APIFree, and
+     * JavaIntArrayFromCShortArray below are declared here as
+     * MOCK_METHOD, but natsi.cpp does NOT define the corresponding
+     * extern "C" bridge functions for them -- natmostvieweduserdata.cpp
+     * (linked together in Evo_epgengine_Test) defines these same 4
+     * global C functions, and natsi.cpp intentionally relies on that
+     * definition at link time instead of redefining them (same
+     * convention already used by natvideoguard.cpp for these same 4
+     * functions). EXPECT_CALL on these 4 functions via
+     * GetInstance<epgEngine_natsiMock>() will NEVER be satisfied -- the
+     * real calls always route to
+     * GetInstance<epgEngine_natmostvieweduserdataMock>() instead. Do not
+     * add new tests relying on these 4 mocks for natsi.c verification;
+     * the proper fix requires splitting Evo_epgengine_Test into separate
+     * executables per module. */
     MOCK_METHOD(jbyteArray, JavaByteArrayFromCDataArray, (NatEnv *env, UBYTE *in_array, ULONG len), ());
     MOCK_METHOD(STATUS, NATLOCATOR_SerialiseLocatorFromEngineLocator, (_in_ NatEnv *env, _in_ jobject jLocator, _in_ LOCATOR *locator), ());
     MOCK_METHOD(STATUS, ENGAPIDvbSimGetServiceLocatorFromPseudoChannelNumber, (_in_ SERVICE_CHANNEL_NUM channel_num, _in_ SOURCE_TYPE source_type, _in_ BOOLEAN find_nearest, _out_ LOCATOR *locator), ());

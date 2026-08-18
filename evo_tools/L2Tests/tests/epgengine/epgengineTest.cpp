@@ -54,7 +54,7 @@ using namespace ::testing;
 /* ============================================================ */
 
 epgengineMultiMock::epgengineMultiMock()
-    : AppEngineCommonMock(), epgengineCommonMock()
+    : AppEngineCommonMock(), epgengineCommonMock(), Core_4_0CommonMock()
 {
 }
 
@@ -76,6 +76,11 @@ epgengineCommonMock& epgengineComponentTest::GetEpgEngineMock()
     return GetInstance<epgengineMultiMock>();
 }
 
+Core_4_0CommonMock& epgengineComponentTest::GetCoreMock()
+{
+    return GetInstance<epgengineMultiMock>();
+}
+
 void epgengineComponentTest::SetUp()
 {
     /* No module-level globals to reset for nathdmicec.c, natvideoguard.c,
@@ -90,30 +95,10 @@ void epgengineComponentTest::TearDown()
 
 extern "C" {
 
-void *APIMalloc(size_t size)
-{
-    return malloc(size);
-}
-
-void APIFree(void *p)
-{
-    free(p);
-}
-
-STATUS APIStrLen(const UBYTE *string, USHORT *length)
-{
-    if (length == NULL)
-    {
-        return ERROR;
-    }
-    if (string == NULL)
-    {
-        *length = 0;
-        return ERROR;
-    }
-    *length = (USHORT)strlen((const char *)string);
-    return OK;
-}
+/* APIStrLen is provided by Core_4_0CommonMock (via inheritance in
+ * epgengineMultiMock) as of PR #1784 -- previously stubbed here directly,
+ * which caused a "multiple definition" linker error against
+ * core_4_0CommonMock.cpp. */
 
 jstring allocateJavaStringFromDVBString(NatEnv *env, unsigned char *DVB_string)
 {
@@ -283,29 +268,14 @@ unsigned char *RawJavaStringToCoreString(NatEnv *env, jstring javaString)
     return NULL;
 }
 
-void JavaStringToDVBCUBYTEArray(NatEnv *env, jstring javaString, unsigned char *dvbArray, unsigned short maxLen)
-{
-    (void)env;
-    (void)javaString;
-    (void)dvbArray;
-    (void)maxLen;
-}
-
-void JavaDVBStringToDVBCUBYTEArray(NatEnv *env, jstring javaString, unsigned char *dvbArray, unsigned short maxLen)
-{
-    (void)env;
-    (void)javaString;
-    (void)dvbArray;
-    (void)maxLen;
-}
-
-jstring JavaStringToUTF8ByteArray(NatEnv *env, unsigned char *utf8String, unsigned int length)
-{
-    (void)env;
-    (void)utf8String;
-    (void)length;
-    return (jstring)0;
-}
+/* JavaStringToDVBCUBYTEArray, JavaDVBStringToDVBCUBYTEArray,
+ * JavaStringToUTF8ByteArray, and JavaIntArrayFromCLongArray are
+ * intentionally NOT stubbed here anymore -- they are real epgengine
+ * component functions defined in natutil.c (in-scope, not an external
+ * dependency), which is now compiled as real code for these L2 tests
+ * (see src.mk / natutil_stub.h). Stubbing them here would cause
+ * "multiple definition" linker errors against natutil.c's real
+ * definitions (PR #1784 review). */
 
 /* NATLOCATOR additional functions not in epgengineCommonMock */
 STATUS NATLOCATOR_JNILocatorFromEngine(NatEnv *env, JNI_LOCATOR *jni_loc, LOCATOR *loc)
@@ -322,15 +292,6 @@ STATUS NATLOCATOR_SerialiseLocator(NatEnv *env, jobject jObjLocator, JNI_LOCATOR
     (void)jObjLocator;
     (void)jni_loc;
     return ERROR;
-}
-
-/* JavaIntArrayFromCLongArray — referenced by natfavourites.c / natblocked.c */
-jintArray JavaIntArrayFromCLongArray(NatEnv *env, unsigned long *array, int length)
-{
-    (void)env;
-    (void)array;
-    (void)length;
-    return (jintArray)0;
 }
 
 } /* extern "C" */
@@ -946,4 +907,368 @@ TEST_F(epgengineComponentTest,
         reinterpret_cast<NatEnv *>(1), 0, static_cast<jobject>(0x100));
 
     EXPECT_EQ(result, JNI_OK);
+}
+
+/**
+ * @Test Case Number: 29
+ * @brief: natGetChannelList: APIMalloc failure returns NULL.
+ * @details: When APIMalloc returns NULL, function returns NULL without
+ *           calling StatEngine or freeing memory.
+ * @param[in] env = NULL, request type = 0, size = 5
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_APIMallocFails_TestNegative)
+{
+    EXPECT_CALL(GetCoreMock(), APIMalloc(::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)NULL));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        ::testing::_, ::testing::_, ::testing::_))
+        .Times(0);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 0, 5);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 30
+ * @brief: natGetChannelList: StatEngine failure returns NULL.
+ * @details: APIMalloc succeeds but StatEngine returns ERROR. Memory must
+ *           be freed and function returns NULL.
+ * @param[in] env = NULL, request type = 0, size = 5
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_StatEngineQueryFails_TestNegative)
+{
+    USHORT buffer[5] = {0};
+
+    EXPECT_CALL(GetCoreMock(), APIMalloc(5 * sizeof(USHORT)))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)buffer));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        (int)0, ::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(ERROR));
+
+    /* JavaIntArrayFromCShortArray is real epgengine code (natutil.c) as
+     * of PR #1784 -- it is unreachable in this scenario (StatEngine
+     * failed before the conversion step), so no expectation is needed. */
+
+    EXPECT_CALL(GetCoreMock(), APIFree(buffer))
+        .Times(1);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 0, 5);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 31
+ * @brief: natGetChannelList: Zero channels returns NULL.
+ * @details: Query succeeds but count is 0. JNI conversion must not run,
+ *           memory freed, and function returns NULL.
+ * @param[in] env = NULL, request type = 0, size = 5
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_ZeroChannelsReturned_TestNegative)
+{
+    USHORT buffer[5] = {0};
+
+    EXPECT_CALL(GetCoreMock(), APIMalloc(5 * sizeof(USHORT)))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)buffer));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        (int)0, ::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](int type, USHORT *count, USHORT *channelList) -> STATUS {
+                *count = 0;
+                return OK;
+            }));
+
+    /* JavaIntArrayFromCShortArray is real epgengine code (natutil.c) as
+     * of PR #1784 -- it is unreachable in this scenario (zero channels
+     * skips the conversion step), so no expectation is needed. */
+
+    EXPECT_CALL(GetCoreMock(), APIFree(buffer))
+        .Times(1);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 0, 5);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 32
+ * @brief: natGetChannelList: MOST_WATCHED success path.
+ * @details: All calls succeed: APIMalloc allocates, StatEngine returns 3
+ *           LCNs with OK. JavaIntArrayFromCShortArray is real epgengine
+ *           code (natutil.c) as of PR #1784, not mocked; it always
+ *           returns 0 in this L2 suite because there is no real JVM
+ *           behind the NAT_ALLOCATE_INTARRAY macro here, so the bridge
+ *           function returns NULL. Memory is still freed.
+ * @param[in] env = NULL, request type = 0, size = 5
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_MostWatchedSuccess_TestPositive)
+{
+    USHORT buffer[5] = {0};
+
+    EXPECT_CALL(GetCoreMock(), APIMalloc(5 * sizeof(USHORT)))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)buffer));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        (int)0, ::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](int type, USHORT *count, USHORT *channelList) -> STATUS {
+                channelList[0] = 101;
+                channelList[1] = 102;
+                channelList[2] = 103;
+                *count = 3;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetCoreMock(), APIFree(buffer))
+        .Times(1);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 0, 5);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 33
+ * @brief: natGetChannelList: RECENT_WATCHED success path.
+ * @details: Verifies request type forwarding. JavaIntArrayFromCShortArray
+ *           is real epgengine code (natutil.c) as of PR #1784, not
+ *           mocked; it always returns 0 in this L2 suite since there is
+ *           no real JVM behind the NAT_ALLOCATE_INTARRAY macro here.
+ * @param[in] env = NULL, request type = 1, size = 3
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_RecentWatchedSuccess_TestPositive)
+{
+    USHORT buffer[3] = {0};
+
+    EXPECT_CALL(GetCoreMock(), APIMalloc(3 * sizeof(USHORT)))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)buffer));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        (int)1, ::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](int type, USHORT *count, USHORT *channelList) -> STATUS {
+                channelList[0] = 201;
+                channelList[1] = 202;
+                *count = 2;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetCoreMock(), APIFree(buffer))
+        .Times(1);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 1, 3);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 34
+ * @brief: natGetChannelList: Java array creation returns NULL.
+ * @details: Upstream calls succeed but JavaIntArrayFromCShortArray (real
+ *           epgengine code, natutil.c, as of PR #1784) returns NULL
+ *           because there is no real JVM behind NAT_ALLOCATE_INTARRAY
+ *           in this L2 suite. Memory must still be freed.
+ * @param[in] env = NULL, request type = 0, size = 5
+ * @return NULL jintArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetChannelList_JavaArrayCreationFails_TestNegative)
+{
+    USHORT buffer[5] = {0};
+
+    EXPECT_CALL(GetCoreMock(), APIMalloc(5 * sizeof(USHORT)))
+        .Times(1)
+        .WillOnce(::testing::Return((void *)buffer));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStatisticsEngineGetChannelLcnList(
+        (int)0, ::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](int type, USHORT *count, USHORT *channelList) -> STATUS {
+                channelList[0] = 100;
+                *count = 1;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetCoreMock(), APIFree(buffer))
+        .Times(1);
+
+    jintArray result = Java_com_nds_core_MostViewedUserData_natGetChannelList(
+        NULL, (jclass)0, 0, 5);
+
+    EXPECT_EQ((jintArray)0, result);
+}
+
+/**
+ * @Test Case Number: 35
+ * @brief: natGetMostViewedInfo: CLIENT_GetEPGNvramBufferGenreIndexInfo fails.
+ * @details: Client config retrieval fails, so storage read and JNI conversion
+ *           must not run. Function returns 0.
+ * @param[in] env = NULL, request type = 0
+ * @return 0 jbyteArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetMostViewedInfo_ClientConfigFails_TestNegative)
+{
+    EXPECT_CALL(GetAppEngineMock(), CLIENT_GetEPGNvramBufferGenreIndexInfo(
+        ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(ERROR));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStorageGetEpgBuffer(
+        ::testing::_, ::testing::_, ::testing::_))
+        .Times(0);
+
+    /* JavaByteArrayFromCDataArray unreachable in this scenario;
+     * no expectation needed since CLIENT config already failed. */
+
+    jbyteArray result =
+        Java_com_nds_core_MostViewedUserData_natGetMostViewedInfo(
+            NULL, (jclass)0, 0);
+
+    EXPECT_EQ((jbyteArray)0, result);
+}
+
+/**
+ * @Test Case Number: 36
+ * @brief: natGetMostViewedInfo: Invalid buffer offset returns 0.
+ * @details: Offset >= EPGE_NV_MAX_EPG_BUFFER_SIZE is rejected without
+ *           calling storage read or JNI conversion.
+ * @param[in] env = NULL, request type = 0
+ * @return 0 jbyteArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetMostViewedInfo_InvalidBufferOffset_TestNegative)
+{
+    EXPECT_CALL(GetAppEngineMock(), CLIENT_GetEPGNvramBufferGenreIndexInfo(
+        ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](void *info) -> STATUS {
+                EPG_NVRAM_BUFFER_INFO *buf_info =
+                    (EPG_NVRAM_BUFFER_INFO *)info;
+                buf_info->nvram_buffer_offset = EPGE_NV_MAX_EPG_BUFFER_SIZE;
+                buf_info->number_of_bytes = 2;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStorageGetEpgBuffer(
+        ::testing::_, ::testing::_, ::testing::_))
+        .Times(0);
+
+    jbyteArray result =
+        Java_com_nds_core_MostViewedUserData_natGetMostViewedInfo(
+            NULL, (jclass)0, 0);
+
+    EXPECT_EQ((jbyteArray)0, result);
+}
+
+/**
+ * @Test Case Number: 37
+ * @brief: natGetMostViewedInfo: Storage read failure.
+ * @details: Client info succeeds but storage read fails. JNI conversion
+ *           must not run and function returns 0.
+ * @param[in] env = NULL, request type = 0
+ * @return 0 jbyteArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetMostViewedInfo_StorageGetFails_TestNegative)
+{
+    EXPECT_CALL(GetAppEngineMock(), CLIENT_GetEPGNvramBufferGenreIndexInfo(
+        ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](void *info) -> STATUS {
+                EPG_NVRAM_BUFFER_INFO *buf_info =
+                    (EPG_NVRAM_BUFFER_INFO *)info;
+                buf_info->nvram_buffer_offset = 0;
+                buf_info->number_of_bytes = 4;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStorageGetEpgBuffer(
+        ::testing::_, 0, 4))
+        .Times(1)
+        .WillOnce(::testing::Return(ERROR));
+
+    /* JavaByteArrayFromCDataArray is real epgengine code (natutil.c) as
+     * of PR #1784 -- it is unreachable in this scenario (storage read
+     * failed before the conversion step), so no expectation is needed. */
+
+    jbyteArray result =
+        Java_com_nds_core_MostViewedUserData_natGetMostViewedInfo(
+            NULL, (jclass)0, 0);
+
+    EXPECT_EQ((jbyteArray)0, result);
+}
+
+/**
+ * @Test Case Number: 38
+ * @brief: natGetMostViewedInfo: Success path with EPG buffer read.
+ * @details: Client config retrieves offset/length, storage reads buffer
+ *           with genre info. JavaByteArrayFromCDataArray is real
+ *           epgengine code (natutil.c) as of PR #1784, not mocked; it
+ *           always returns 0 in this L2 suite because there is no real
+ *           JVM behind the NAT_ALLOCATE_BYTEARRAY macro here.
+ * @param[in] env = NULL, request type = 2
+ * @return NULL jbyteArray
+ */
+TEST_F(epgengineComponentTest,
+       MOSTVIEWED_natGetMostViewedInfo_SuccessPath_TestPositive)
+{
+    EXPECT_CALL(GetAppEngineMock(), CLIENT_GetEPGNvramBufferGenreIndexInfo(
+        ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](void *info) -> STATUS {
+                EPG_NVRAM_BUFFER_INFO *buf_info =
+                    (EPG_NVRAM_BUFFER_INFO *)info;
+                buf_info->nvram_buffer_offset = 0;
+                buf_info->number_of_bytes = 10;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetAppEngineMock(), ENGAPIStorageGetEpgBuffer(
+        ::testing::_, 0, 10))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [](UBYTE *buffer, USHORT offset, USHORT length) -> STATUS {
+                memset(buffer, 0, length);
+                buffer[2] = 0x35;
+                return OK;
+            }));
+
+    jbyteArray result =
+        Java_com_nds_core_MostViewedUserData_natGetMostViewedInfo(
+            NULL, (jclass)0, 2);
+
+    EXPECT_EQ((jbyteArray)0, result);
 }

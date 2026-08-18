@@ -1350,4 +1350,34 @@ STATUS ENGAPIAppBaseStrLen(const UBYTE *string, USHORT *length)
     return GetInstance<AppEngineCommonMock>().ENGAPIAppBaseStrLen(string, length);
 }
 
+/* ============================================================ */
+/* Statistics Engine & Storage APIs for mostvieweduserdata       */
+/*                                                                */
+/* NOTE: JavaIntArrayFromCShortArray and JavaByteArrayFromCDataArray
+ * are NOT implemented here -- they already exist in
+ * epgengineCommonMock.cpp.
+ *
+ * APIMalloc/APIFree are NOT implemented here -- core_4_0CommonMock.cpp
+ * already defines them globally. Adding them here would cause
+ * multiple-definition linker errors in test targets that link both
+ * AppEngineCommonMock.cpp and core_4_0CommonMock.cpp (e.g. Evo_MHC_ACM_Test).
+ * APIMalloc/APIFree for mostvieweduserdata tests are provided by
+ * epgengineCommonMock.cpp instead, which is only linked by Evo_epgengine_Test.
+ * ============================================================ */
+
+STATUS ENGAPIStatisticsEngineGetChannelLcnList(int type, USHORT *count, USHORT *channelList)
+{
+    return GetInstance<AppEngineCommonMock>().ENGAPIStatisticsEngineGetChannelLcnList(type, count, channelList);
+}
+
+STATUS CLIENT_GetEPGNvramBufferGenreIndexInfo(void *info)
+{
+    return GetInstance<AppEngineCommonMock>().CLIENT_GetEPGNvramBufferGenreIndexInfo(info);
+}
+
+STATUS ENGAPIStorageGetEpgBuffer(UBYTE *buffer, USHORT offset, USHORT length)
+{
+    return GetInstance<AppEngineCommonMock>().ENGAPIStorageGetEpgBuffer(buffer, offset, length);
+}
+
 }

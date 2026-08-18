@@ -69,10 +69,25 @@ STATUS ENGAPIDvbSimGetLinkageService(_in_  UBYTE table_type, _in_ UBYTE linkage_
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbSimGetLinkageService(table_type, linkage_type, buffer, length, service_locator));
 }
-jbyteArray JavaByteArrayFromCDataArray(NatEnv *env, UBYTE *in_array, ULONG len)
-{
-    return (GetInstance<epgEngine_natsiMock>().JavaByteArrayFromCDataArray(env, in_array, len));
-}
+/* JavaByteArrayFromCDataArray, APIMalloc, APIFree, and
+ * JavaIntArrayFromCShortArray are intentionally NOT defined in this
+ * file. natmostvieweduserdata.cpp (linked into the same
+ * Evo_epgengine_Test executable) already defines these same 4 global
+ * C functions, and natsiTest.cpp never verifies them via EXPECT_CALL
+ * on epgEngine_natsiMock (it only exercises
+ * ENGAPIDvbSimGetSITableLoadStatus), so this file relies on
+ * natmostvieweduserdata.cpp's definitions at link time -- matching
+ * the same convention natvideoguard.cpp uses for these same 4
+ * functions (declared extern, never redefined, since another linked
+ * TU already supplies them). The extern declarations below are the
+ * exact same signatures this file used to define -- they are safe
+ * re-declarations (not new/conflicting prototypes), matching whatever
+ * real header already declares them via natsiMock.h's includes. */
+extern jbyteArray JavaByteArrayFromCDataArray(NatEnv *env, UBYTE *in_array, ULONG len);
+extern void      *APIMalloc(size_t size);
+extern void       APIFree(void *ptr);
+extern jintArray  JavaIntArrayFromCShortArray(NatEnv *env, USHORT *in_array, USHORT len);
+
 STATUS NATLOCATOR_SerialiseLocatorFromEngineLocator(_in_ NatEnv *env, _in_ jobject jLocator, _in_ LOCATOR *loc)
 {
     return (GetInstance<epgEngine_natsiMock>().NATLOCATOR_SerialiseLocatorFromEngineLocator(env, jLocator, loc));
@@ -189,10 +204,6 @@ STATUS ENGAPIDvbSimGetServiceListUpdateStatus(_out_ SERVICE_LIST_UPDATE_INFO *sr
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbSimGetServiceListUpdateStatus(srv_list_update, source));
 }
-void* APIMalloc(_in_ size_t size)
-{
-    (GetInstance<epgEngine_natsiMock>().APIMalloc(size));
-}
 STATUS ENGAPIDvbEimGetEPGInfoBits(_in_ LOCATOR *event_locator, _in_ UBYTE num_bytes, _out_ UBYTE* epg_info)
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbEimGetEPGInfoBits(event_locator, num_bytes, epg_info));
@@ -217,10 +228,6 @@ STATUS ENGAPIDvbEimSendGridSIQueryRequest(_in_ GRID_SI_QUERY_REQUEST_FILTER *req
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbEimSendGridSIQueryRequest(request_filter, query_resp));
 }
-void APIFree(_in_ void *ptr)
-{
-    (GetInstance<epgEngine_natsiMock>().APIFree(ptr));
-}
 STATUS ENGAPIDvbSimGetStreamCompType(_in_ LOCATOR *serv_locator, _out_ UBYTE *stream_content,_out_ UBYTE *component_type)
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbSimGetStreamCompType(serv_locator, stream_content, component_type));
@@ -228,10 +235,6 @@ STATUS ENGAPIDvbSimGetStreamCompType(_in_ LOCATOR *serv_locator, _out_ UBYTE *st
 STATUS ENGAPIDvbEimCreateGridSiDataListCache(_in_ ULONG tag, _out_ DVB_EVENT_LIST *dvb_event_list, _in_out_ USHORT *retrive_services)
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPIDvbEimCreateGridSiDataListCache(tag, dvb_event_list, retrive_services));
-}
-jintArray JavaIntArrayFromCShortArray(NatEnv *env, USHORT *in_array, USHORT len)
-{
-    return (GetInstance<epgEngine_natsiMock>().JavaIntArrayFromCShortArray(env, in_array, len));
 }
 STATUS ENGAPIDvbEimDestroyGridSiDataListCache(_in_ ULONG tag)
 {

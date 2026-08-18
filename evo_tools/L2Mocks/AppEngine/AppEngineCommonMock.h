@@ -363,6 +363,23 @@ public:
     /* --- SwitchBack APIs --- */
     MOCK_METHOD(STATUS,  ENGAPISwitchBackSetParams, (CONTEXT_ID context_id, LOCATOR *so_loc, void *switch_back_attr), ());
     MOCK_METHOD(STATUS,  ENGAPISwitchBackGetService, (CONTEXT_ID context_id, LOCATOR *so_loc), ());
+
+    /*
+     * Mock Method Declarations - Statistics Engine & Storage APIs for
+     * mostvieweduserdata.c (natGetChannelList / natGetMostViewedInfo).
+     *
+     * NOTE: JavaIntArrayFromCShortArray and JavaByteArrayFromCDataArray
+     * are NOT declared here -- they already exist in epgengineCommonMock.
+     * APIMalloc/APIFree are also NOT declared here -- they already exist
+     * in core_4_0CommonMock (linked by other test targets) and in
+     * epgengineCommonMock for the epgengine test target specifically.
+     * Declaring them here would cause multiple-definition linker errors
+     * in test targets that link both AppEngineCommonMock.cpp and
+     * core_4_0CommonMock.cpp.
+     */
+    MOCK_METHOD(STATUS,    ENGAPIStatisticsEngineGetChannelLcnList, (int type, USHORT *count, USHORT *channelList), ());
+    MOCK_METHOD(STATUS,    CLIENT_GetEPGNvramBufferGenreIndexInfo, (void *info), ());
+    MOCK_METHOD(STATUS,    ENGAPIStorageGetEpgBuffer, (UBYTE *buffer, USHORT offset, USHORT length), ());
 };
 
 #endif // APPENGINE_COMMON_MOCK_H

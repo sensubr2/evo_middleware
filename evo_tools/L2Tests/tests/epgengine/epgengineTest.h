@@ -100,6 +100,15 @@
 #include "epgengineCommonMock.h"
 
 /*
+ * core_4_0CommonMock.h is included so that epgengineMultiMock can also
+ * provide APIMalloc/APIFree via Core_4_0CommonMock (see PR #1784 review:
+ * epgengineCommonMock.cpp no longer defines these itself, to avoid a
+ * "multiple definition" conflict with core_4_0CommonMock.cpp in
+ * Evo_AppEngine_Test; both test targets now resolve APIMalloc/APIFree to
+ * core_4_0CommonMock.cpp's single definition at link time). */
+#include "core_4_0CommonMock.h"
+
+/*
  * epgengine source files use C linkage — declare all types and function
  * prototypes inside an extern "C" block to prevent C++ name mangling.
  */
@@ -172,6 +181,35 @@ NATEXPORT jboolean NATCALL NATVIDEOGUARD_natIsThirdPartyFTASubscriptionEnabled(
 NATEXPORT jint     NATCALL NATVIDEOGUARD_natGetCurrentCAStatus(
     NatEnv *env, jclass thisClass, jobject jObjCAStatusData);
 
+/*
+ * Prototype declarations for mostvieweduserdata.c public functions under test.
+ * These JNI bridge functions query the statistics engine (most-watched channels)
+ * and NVRAM storage (EPG genre info).
+ */
+NATEXPORT jintArray NATCALL Java_com_nds_core_MostViewedUserData_natGetChannelList(
+    NatEnv *env, jclass thisClass, jint jRequestType, jint jSize);
+NATEXPORT jbyteArray NATCALL Java_com_nds_core_MostViewedUserData_natGetMostViewedInfo(
+    NatEnv *env, jclass thisClass, jint jRequestType);
+
+/*
+ * EPG_NVRAM_BUFFER_INFO — minimal struct definition matching the real
+ * production type used by CLIENT_GetEPGNvramBufferGenreIndexInfo.  Only
+ * needed here so epgengineTest.cpp can cast the generic void* argument
+ * passed to the mocked CLIENT_GetEPGNvramBufferGenreIndexInfo callback
+ * (see natmostvieweduserdata_stub.h, which defines the same struct for
+ * mostvieweduserdata.c's own compilation -- duplicated here, rather than
+ * including that whole stub header, to avoid its header-blocking
+ * #define guards affecting the other real headers included above).
+ */
+#ifndef EPGE_NV_MAX_EPG_BUFFER_SIZE
+#define EPGE_NV_MAX_EPG_BUFFER_SIZE 20
+#endif
+
+typedef struct {
+    USHORT nvram_buffer_offset;
+    USHORT number_of_bytes;
+} EPG_NVRAM_BUFFER_INFO;
+
 #ifdef __cplusplus
 }
 #endif
@@ -192,7 +230,8 @@ NATEXPORT jint     NATCALL NATVIDEOGUARD_natGetCurrentCAStatus(
  * epgengine source files compiled via src.mk are NOT mocked here.
  */
 class epgengineMultiMock : public AppEngineCommonMock,
-                           public epgengineCommonMock
+                           public epgengineCommonMock,
+                           public Core_4_0CommonMock
 {
 public:
     epgengineMultiMock();
@@ -224,6 +263,14 @@ public:
      * mock methods.
      */
     epgengineCommonMock& GetEpgEngineMock();
+
+    /*
+     * Returns the Core_4_0CommonMock interface of the single MultiMock
+     * instance for setting up EXPECT_CALL on APIMalloc/APIFree (used by
+     * mostvieweduserdata.c). These resolve to core_4_0CommonMock.cpp's
+     * bridge functions at link time (see PR #1784 review).
+     */
+    Core_4_0CommonMock& GetCoreMock();
 };
 
 #endif /* EPGENGINE_TEST_H */

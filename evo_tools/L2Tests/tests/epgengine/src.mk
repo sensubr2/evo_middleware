@@ -29,6 +29,16 @@ set( SOURCE_FILES
     # Diagnostics JNI bridge — XTV diagnostics and CA/driver/hardware diagnostics
     ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
 
+    # Most Viewed User Data JNI bridge — channel statistics (natGetChannelList)
+    # and EPG NVRAM genre info (natGetMostViewedInfo)
+    ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/mostvieweduserdata.c
+
+    # Java/JNI array & string utilities — JavaIntArrayFromCShortArray and
+    # the other Java*/JNI helper functions are in-scope epgengine component
+    # code (not external dependencies), so they are compiled as real code
+    # here rather than mocked (see PR #1784 review).
+    ${SRC_FILE_OFFSET}/epgengine/Native/code/natutil.c
+
 )
 
 ###################

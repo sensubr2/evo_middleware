@@ -115,6 +115,8 @@ cmake_minimum_required(VERSION 3.8)
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/hd/
         ${INC_FILE_OFFSET}/evo_middleware/engine/epgengine/Native/code/com/nds/epg/system/
         ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc/
+		${INC_FILE_OFFSET}/evo_middleware/HAL/navigator/inc
+        ${INC_FILE_OFFSET}/evo_middleware/core/MHC_PARAMBAG/inc/
         # natvideoguard.c own dependency paths (fpmonitor.h/videoguard.h/appbase.h
         # live under AppEngine/include which is already on the path above).
         ${MOCK_FILE_OFFSET}/epgengine/si/
@@ -122,6 +124,7 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/
         ${MOCK_FILE_OFFSET}/epgengine/diagnostics/
         ${MOCK_FILE_OFFSET}/epgengine/videoguard/
+        ${MOCK_FILE_OFFSET}/epgengine/mostvieweduserdata/
         ${MOCK_FILE_OFFSET})
 
     set(TEST_FILES
@@ -129,21 +132,24 @@ cmake_minimum_required(VERSION 3.8)
         hdmicec/nathdmicecTest.cpp
         qrcode/natqrcodeTest.cpp
         diagnostics/natdiagnosticsTest.cpp
-        videoguard/natvideoguardTest.cpp)
+        videoguard/natvideoguardTest.cpp
+        mostvieweduserdata/natmostvieweduserdataTest.cpp)
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/hdmicec/nathdmicec.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/qrcode/natqrcode.c
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
-        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c)
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/mostvieweduserdata.c)
 
     set(MOCK_FILES
         ${MOCK_FILE_OFFSET}/epgengine/si/natsi.cpp
         ${MOCK_FILE_OFFSET}/epgengine/hdmicec/nathdmicec.cpp
         ${MOCK_FILE_OFFSET}/epgengine/qrcode/natqrcode.cpp
         ${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics.cpp
-        ${MOCK_FILE_OFFSET}/epgengine/videoguard/natvideoguard.cpp)
+        ${MOCK_FILE_OFFSET}/epgengine/videoguard/natvideoguard.cpp
+        ${MOCK_FILE_OFFSET}/epgengine/mostvieweduserdata/natmostvieweduserdata.cpp)
 
     include(FetchContent)
 
@@ -195,6 +201,18 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/videoguard/natvideoguard_stub.h"
+    )
+
+    # Force include natmostvieweduserdata_stub.h for the mostvieweduserdata
+    # source file. The stub blocks its heavy header dependency chain
+    # (apitype.h, apisvm.h, appbase.h, videoguard.h, storage_api.h, ...)
+    # via their include guards and provides the minimal type/macro
+    # definitions needed to compile natGetChannelList and
+    # natGetMostViewedInfo, the two functions exercised by the L1 tests.
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/core/mostvieweduserdata.c
+        PROPERTIES
+        COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/mostvieweduserdata/natmostvieweduserdata_stub.h"
     )
 
     target_link_libraries(${This} PUBLIC
