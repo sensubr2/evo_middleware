@@ -48,6 +48,7 @@ extern "C" {
 #include "sequery.h"
 #include "sedbm.h"
 #include "seconfig.h"
+#include "hp.h"
 #include "config.h"
 
 #ifdef __cplusplus

@@ -28,6 +28,9 @@ The test suite for `owrparser` primarily targets the `OWRPARSER_GetMostViewedGen
     *   Ensuring the output `genre_count` is correctly updated based on the number of items found.
     *   Respecting the input `genre_count` as a limit for the number of items to return.
     *   Handling cases where the number of items returned by `SEQUERYAPI_GetList` is less than the requested `genre_count`.
+*   **Ordering Behavior (CR837 / EVOLUTION-388):**
+    *   Preserving category sequence from `MOST_VIEWED_SERVICE_GENRE` for equal-rank entries when `include_filter_genre_value` is `FALSE`.
+    *   Preserving sub-genre sequence from `MOST_VIEWED_SERVICE_GENRE_HIERARCHY` for equal-rank entries when `include_filter_genre_value` is `TRUE`.
 *   **Resource Management:**
     *   Properly freeing allocated memory (`APIFree`) in both success and failure scenarios.
 
@@ -65,15 +68,22 @@ The following table provides a detailed breakdown of the test cases, their objec
      - `include_filter_genre_value` is `FALSE`. `SEQUERYAPI_GetList` returns items.
      - Function returns `OK`. `mvg_list_buffer` is populated with unique main genres (`srv_genres[0]`) that do not match the input `genre_value_filter`. Output `genre_count` reflects the number of unique non-matching main genres found. `APIFree` is called.
    * - 6
+     - ``OWRPARSER_GetMostViewedGenre_IncludeFilterFalse_PreservesEqualRankGenreSequenceTestPositive``
+     - `include_filter_genre_value` is `FALSE`. `SEQUERYAPI_GetList` returns `MOST_VIEWED_SERVICE_GENRE` records with equal rank in watch order: `{20,0}` then `{10,0}`.
+     - Function returns `OK`. `mvg_list_buffer` preserves returned order as `{20, 10}` with `genre_count` set to 2. `APIFree` is called.
+   * - 7
+     - ``OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_PreservesEqualRankSubGenreSequenceTestPositive``
+     - `include_filter_genre_value` is `TRUE`. `SEQUERYAPI_GetList` returns `MOST_VIEWED_SERVICE_GENRE_HIERARCHY` records with equal rank in watch order for genre `20`: `{20,40}` then `{20,30}`.
+     - Function returns `OK`. `mvg_list_buffer` preserves returned order as `{40, 30}` with `genre_count` set to 2. `APIFree` is called.
+   * - 8
      - ``OWRPARSER_GetMostViewedGenre_InputGenreCountLimitsOutputTestPositive``
      - `SEQUERYAPI_GetList` returns more matching items than the input `genre_count_in_out` allows.
      - Function returns `OK`. The number of genres written to `mvg_list_buffer` is limited by the initial `genre_count_in_out`. Output `genre_count` is updated to this limit. `APIFree` is called.
-   * - 7
+   * - 9
      - ``OWRPARSER_GetMostViewedGenre_SeListNumItemsLimitsOutputTestPositive``
      - Input `genre_count_in_out` is larger than the number of matching items returned by `SEQUERYAPI_GetList`.
      - Function returns `OK`. The number of genres written to `mvg_list_buffer` is limited by the actual number of matching items found by `SEQUERYAPI_GetList`. Output `genre_count` reflects this actual count. `APIFree` is called.
-   * - 8
+   * - 10
      - ``OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_NoMatchingMainGenresTestPositive``
      - `include_filter_genre_value` is `TRUE`. `SEQUERYAPI_GetList` returns items, but none of their main genres match the input `genre_value_filter`.
      - Function returns `OK`. `mvg_list_buffer` is not populated. Output `genre_count` is 0. `APIFree` is called.
-

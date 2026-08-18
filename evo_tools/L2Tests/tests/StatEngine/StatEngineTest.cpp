@@ -16,6 +16,104 @@
 
 using namespace testing;
 
+namespace
+{
+
+struct RegisteredGenreService
+{
+    SE_BOOLEAN valid;
+    SE_DVB_SERVICE_INFO info;
+};
+
+static RegisteredGenreService g_registered_genre_services[8] = {};
+
+static void ResetRegisteredGenreServices(void)
+{
+    memset(g_registered_genre_services, 0, sizeof(g_registered_genre_services));
+}
+
+static void RegisterGenreService(USHORT service_id, USHORT pseudo_ch, UBYTE genre)
+{
+    for (size_t index = 0; index < (sizeof(g_registered_genre_services) / sizeof(g_registered_genre_services[0])); ++index)
+    {
+        if(g_registered_genre_services[index].valid == SE_FALSE)
+        {
+            SE_DVB_SERVICE_INFO& info = g_registered_genre_services[index].info;
+            memset(&info, 0, sizeof(info));
+            info.pseudo_ch = pseudo_ch;
+            info.serv_ref.service_id = service_id;
+            info.serv_ref.transport_stream_id = 100U;
+            info.serv_ref.original_network_id = 1U;
+            info.service_genre[0] = genre;
+            info.num_of_genres = 1U;
+            g_registered_genre_services[index].valid = SE_TRUE;
+            return;
+        }
+    }
+}
+
+static SESTATUS LookupGenreServiceInfo(const SE_SERVICE_REF *svc_ref, SE_DVB_SERVICE_INFO *svc_info)
+{
+    if((svc_ref == NULL) || (svc_info == NULL))
+    {
+        return SESTATUS_ERROR;
+    }
+
+    for (size_t index = 0; index < (sizeof(g_registered_genre_services) / sizeof(g_registered_genre_services[0])); ++index)
+    {
+        if((g_registered_genre_services[index].valid == SE_TRUE) &&
+           (g_registered_genre_services[index].info.serv_ref.service_id == svc_ref->service_id) &&
+           (g_registered_genre_services[index].info.serv_ref.transport_stream_id == svc_ref->transport_stream_id) &&
+           (g_registered_genre_services[index].info.serv_ref.original_network_id == svc_ref->original_network_id))
+        {
+            *svc_info = g_registered_genre_services[index].info;
+            return SESTATUS_OK;
+        }
+    }
+
+    return SESTATUS_ERROR;
+}
+
+static SESTATUS ConfigureIndependentGenres(std::initializer_list<SEUBYTE> genres)
+{
+    SE_CFG_ALL_GENRE_COMBOS all_genres;
+    memset(&all_genres, 0, sizeof(all_genres));
+
+    for (SEUBYTE genre : genres)
+    {
+        all_genres.all_genres[all_genres.size].genre = genre;
+        all_genres.all_genres[all_genres.size].no_of_subgenres = 0U;
+        all_genres.size++;
+    }
+
+    return SECONFIGAPI_SetConfigParam(SE_CFG_ALL_GENRE_COMBINATIONS, &all_genres);
+}
+
+static SESTATUS SeedGenreChannelChange(USHORT service_id, USHORT pseudo_ch, UBYTE genre, USHORT sequence_index)
+{
+    SE_DVB_SERVICE_INFO svc;
+    SE_TIME_STAMP ts;
+    const SEULONG total_seconds = (SEULONG)SEDBM_SECOND_PER_DAY + 100U +
+                                  (SEULONG)((sequence_index - 1U) * 3600U);
+    const SEULONG day_relative_seconds = total_seconds % SEDBM_SECOND_PER_DAY;
+
+    memset(&svc, 0, sizeof(svc));
+    svc.pseudo_ch = pseudo_ch;
+    svc.serv_ref.service_id = service_id;
+    svc.serv_ref.transport_stream_id = 100U;
+    svc.serv_ref.original_network_id = 1U;
+    svc.service_genre[0] = genre;
+    svc.num_of_genres = 1U;
+
+    ts.day  = (SEUSHORT)(SEDBM_MJD_01JAN1970 + (total_seconds / SEDBM_SECOND_PER_DAY));
+    ts.secs = day_relative_seconds;
+    ts.mins = (SEUSHORT)(day_relative_seconds / 60U);
+
+    return SEDBM_AddToTable(CHANNEL_CHANGE, &svc, &ts);
+}
+
+} // namespace
+
 /* ============================================================ */
 /* MultiMock implementation                                      */
 /* ============================================================ */
@@ -69,6 +167,7 @@ void StatEngineComponentTest::SetUp()
         .Times(AnyNumber())
         .WillRepeatedly(Return((STATUS)0));
 
+    ResetRegisteredGenreServices();
     SEINIT_InitSe();
 }
 
@@ -646,4 +745,67 @@ TEST_F(StatEngineComponentTest,
     SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)records);
 
     EXPECT_EQ(ret, SESTATUS_OK);
+}
+
+/**
+ * @Test Case Number: 17
+ * @brief GetListTypeMostViewedGenre keeps equal-rank genres in watched
+ *        sequence order for MOST_VIEWED_SERVICE_GENRE.
+ * @details Logging is enabled, hit-only weightage is configured, and three
+ *          channel changes are seeded in the order genre 20 -> genre 10 ->
+ *          filler genre 30. The first two watched genres both end with rank 1
+ *          when the following channel change closes their watch session.
+ *          After the PR #1795 tie-break fix, the flattened genre result must
+ *          preserve the watch sequence (20 before 10) rather than falling back
+ *          to genre numeric order.
+ * @param[in]  list_type = MOST_VIEWED_SERVICE_GENRE,
+ *             sort_type = SE_LIST_SORT_TYPE_RANK,
+ *             sort_order = DESCENDING
+ * @return SESTATUS_OK, two genres returned in watched sequence order
+ */
+TEST_F(StatEngineComponentTest,
+       SEQUERYAPI_GetList_MostViewedServiceGenre_EqualRankSequenceTieBreak_Positive)
+{
+    SE_SERVICE_GENRE_RECORD records[4] = {};
+    SEUSHORT                num_items = 4U;
+
+    (void)SEDBM_ClearAllRecords();
+
+    EnableLogging();
+
+    SE_CH_CHANGE_WEIGHTAGE wt;
+    memset(&wt, 0, sizeof(wt));
+    wt.weightage_mask   = SE_CH_CHANGE_MASK_HIT;
+    wt.weightage_of_hit = 1U;
+    ASSERT_EQ(SECONFIGAPI_SetConfigParam(SE_CFG_CH_CHANGE_WEIGHTAGE, &wt), SESTATUS_OK);
+
+    ASSERT_EQ(ConfigureIndependentGenres({20U, 10U, 30U}), SESTATUS_OK);
+    ASSERT_EQ(SEHPAPI_RegisterSvcQueryFunc(LookupGenreServiceInfo), SESTATUS_OK);
+
+    RegisterGenreService(1U, 1U, 20U);
+    RegisterGenreService(2U, 2U, 10U);
+    RegisterGenreService(3U, 3U, 30U);
+
+    ASSERT_EQ(SeedGenreChannelChange(1U, 1U, 20U, 1U), SESTATUS_OK);
+    ASSERT_EQ(SeedGenreChannelChange(2U, 2U, 10U, 2U), SESTATUS_OK);
+    ASSERT_EQ(SeedGenreChannelChange(3U, 3U, 30U, 3U), SESTATUS_OK);
+    ASSERT_EQ(SEDBM_HandleSDTAcquisitionComplete(), SESTATUS_OK);
+    EXPECT_CALL(GetCoreMock(), APIFree(_)).Times(AnyNumber());
+
+    SE_LIST_PARAM param;
+    memset(&param, 0, sizeof(param));
+    param.list_type    = MOST_VIEWED_SERVICE_GENRE;
+    param.list_user_id = 0U;
+    param.sort_type    = SE_LIST_SORT_TYPE_RANK;
+    param.sort_order   = DESCENDING;
+    param.filter       = NON_RADIO_CHANNELS;
+
+    SESTATUS ret = SEQUERYAPI_GetList(&param, 0U, &num_items, (void *)records);
+
+    EXPECT_EQ(ret, SESTATUS_OK);
+    ASSERT_EQ(num_items, 2U);
+    EXPECT_EQ(records[0].srv_genres[0], 20U);
+    EXPECT_EQ(records[0].srv_genres[1], 0U);
+    EXPECT_EQ(records[1].srv_genres[0], 10U);
+    EXPECT_EQ(records[1].srv_genres[1], 0U);
 }

@@ -21,6 +21,10 @@ The query layer was extended in PR #1767 to support two new list types:
 LCN values sorted by most-recent start time, deduplicated by service
 reference, capped at ``SE_MAX_RECENT_WATCHED_CHANNELS``). Test cases 8–16
 cover this new behaviour via the public ``SEQUERYAPI_GetList`` entry point.
+PR #1795 further refined ``MOST_VIEWED_SERVICE_GENRE`` so equal-rank genres
+keep the original watched sequence instead of falling back to genre value
+ordering. Test case 17 covers this regression through the same public query
+API.
 
 L2 Framework
 ------------
@@ -139,8 +143,15 @@ Test Cases Summary
        ``SEQUERYAPI_GetList`` after PR #1767 changes; with logging
        enabled and default weightage config (rank = 0 for all entries)
        the function returns ``SESTATUS_OK`` with output count 0.
+   * - SEQUERYAPI_GetList_MostViewedServiceGenre_EqualRankSequenceTieBreak_Positive
+     - PASS
+     - Logging enabled; hit-only weightage and independent genres 20, 10,
+       and 30 are configured. Three channel changes are seeded in watched
+       order 20 → 10 → 30 so genres 20 and 10 both end with equal rank 1.
+       ``MOST_VIEWED_SERVICE_GENRE`` must return genre 20 before genre 10,
+       preserving watch sequence for equal ranks.
 
-**Total test cases: 16**
+**Total test cases: 17**
 
 Build and Run
 -------------

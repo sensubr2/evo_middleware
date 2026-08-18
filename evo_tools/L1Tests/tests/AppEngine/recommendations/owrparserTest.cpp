@@ -319,6 +319,130 @@ TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_IncludeFilterFalse_U
 
 /**
 * @Test Case Number: 6
+* @brief: Test OWRPARSER_GetMostViewedGenre preserves returned category order
+*         for equal-rank genres.
+* @details: SEQUERYAPI_GetList returns MOST_VIEWED_SERVICE_GENRE items in the
+*           sequence produced by StatEngine for equal-rank genres. The parser
+*           must preserve that order instead of reordering by genre value.
+* @param[in]    : genre_value_filter = 30, include_filter_genre_value = FALSE
+* @param[inout] : genre_count = 2, mvg_genre_list (buffer)
+* @return       : Expected status OK. genre_count_in_out = 2.
+**/
+TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_IncludeFilterFalse_PreservesEqualRankGenreSequenceTestPositive)
+{
+   UBYTE genre_value_filter = 30;
+   UBYTE include_filter = FALSE;
+   UBYTE mvg_list_buffer[2] = {0};
+   UBYTE genre_count_in_out = sizeof(mvg_list_buffer);
+   STATUS expected_status = OK;
+   STATUS actual_status = ERROR;
+   USHORT num_se_items = 0;
+
+   std::vector<std::pair<UBYTE, UBYTE>> se_data = {
+       {20, 0}, // First equal-rank genre returned by StatEngine
+       {10, 0}  // Second equal-rank genre has lower value but must stay second
+   };
+
+   num_se_items = static_cast<USHORT>(se_data.size());
+
+   PopulateSeGenreListData(m_mock_se_genre_list_buffer, num_se_items, se_data);
+
+   EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIMalloc(MOCK_BUFFER_SIZE))
+       .Times(1)
+       .WillOnce(Return(m_mock_se_genre_list_buffer));
+   EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), APPBASE_MemSet(m_mock_se_genre_list_buffer, 0, MOCK_BUFFER_SIZE))
+       .Times(1)
+       .WillOnce(Return(OK));
+
+   EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SEQUERYAPI_GetList(
+           testing::Pointee(testing::AllOf(
+               testing::Field(&SE_LIST_PARAM::list_type, MOST_VIEWED_SERVICE_GENRE),
+               testing::Field(&SE_LIST_PARAM::sort_order, DESCENDING),
+               testing::Field(&SE_LIST_PARAM::sort_type, SE_LIST_SORT_TYPE_RANK),
+               testing::Field(&SE_LIST_PARAM::filter, NON_RADIO_CHANNELS))),
+           0,
+           testing::_,
+           m_mock_se_genre_list_buffer))
+       .Times(1)
+       .WillOnce(testing::DoAll(
+           testing::SetArgPointee<2>(num_se_items),
+           Return(OK)));
+
+   EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIFree(m_mock_se_genre_list_buffer))
+       .Times(1);
+
+   actual_status = OWRPARSER_GetMostViewedGenre(genre_value_filter, include_filter, &genre_count_in_out, mvg_list_buffer);
+
+   EXPECT_EQ(actual_status, expected_status);
+   EXPECT_EQ(genre_count_in_out, 2);
+   EXPECT_EQ(mvg_list_buffer[0], 20);
+   EXPECT_EQ(mvg_list_buffer[1], 10);
+}
+
+/**
+* @Test Case Number: 7
+* @brief: Test OWRPARSER_GetMostViewedGenre preserves returned sub-genre order
+*         for equal-rank hierarchy items.
+* @details: SEQUERYAPI_GetList returns MOST_VIEWED_SERVICE_GENRE_HIERARCHY items
+*           in StatEngine watch order for equal-rank entries. The parser must
+*           preserve that sub-genre order without re-sorting by sub-genre value.
+* @param[in]    : genre_value_filter = 20, include_filter_genre_value = TRUE
+* @param[inout] : genre_count = 2, mvg_genre_list (buffer)
+* @return       : Expected status OK. genre_count_in_out = 2.
+**/
+TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_IncludeFilterTrue_PreservesEqualRankSubGenreSequenceTestPositive)
+{
+    UBYTE genre_value_filter = 20;
+    UBYTE include_filter = TRUE;
+    UBYTE mvg_list_buffer[2] = {0};
+    UBYTE genre_count_in_out = sizeof(mvg_list_buffer);
+    STATUS expected_status = OK;
+    STATUS actual_status = ERROR;
+    USHORT num_se_items = 0;
+
+    std::vector<std::pair<UBYTE, UBYTE>> se_data = {
+        {20, 40}, // First equal-rank hierarchy item in watch order
+        {20, 30}  // Second equal-rank hierarchy item must remain second
+    };
+
+    num_se_items = static_cast<USHORT>(se_data.size());
+
+    PopulateSeGenreListData(m_mock_se_genre_list_buffer, num_se_items, se_data);
+
+    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIMalloc(MOCK_BUFFER_SIZE))
+        .Times(1)
+        .WillOnce(Return(m_mock_se_genre_list_buffer));
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), APPBASE_MemSet(m_mock_se_genre_list_buffer, 0, MOCK_BUFFER_SIZE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(), SEQUERYAPI_GetList(
+            testing::Pointee(testing::AllOf(
+                testing::Field(&SE_LIST_PARAM::list_type, MOST_VIEWED_SERVICE_GENRE_HIERARCHY),
+                testing::Field(&SE_LIST_PARAM::sort_order, DESCENDING),
+                testing::Field(&SE_LIST_PARAM::sort_type, SE_LIST_SORT_TYPE_RANK),
+                testing::Field(&SE_LIST_PARAM::filter, NON_RADIO_CHANNELS))),
+            0,
+            testing::_,
+            m_mock_se_genre_list_buffer))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>(num_se_items),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_commercialiconMock>(), APIFree(m_mock_se_genre_list_buffer))
+        .Times(1);
+
+    actual_status = OWRPARSER_GetMostViewedGenre(genre_value_filter, include_filter, &genre_count_in_out, mvg_list_buffer);
+
+    EXPECT_EQ(actual_status, expected_status);
+    EXPECT_EQ(genre_count_in_out, 2);
+    EXPECT_EQ(mvg_list_buffer[0], 40);
+    EXPECT_EQ(mvg_list_buffer[1], 30);
+}
+
+/**
+* @Test Case Number: 8
 * @brief: Test OWRPARSER_GetMostViewedGenre where input genre_count limits the output
 * @details: SEQUERYAPI_GetList returns many matching items, but the input genre_count_in_out is small,
 *           limiting the number of genres written to mvg_list_buffer.
@@ -370,7 +494,7 @@ TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_InputGenreCountLimit
 }
 
 /**
-* @Test Case Number: 7
+* @Test Case Number: 9
 * @brief: Test OWRPARSER_GetMostViewedGenre where num_items from SEQUERYAPI_GetList limits the output
 * @details: Input genre_count_in_out is large, but SEQUERYAPI_GetList returns fewer items.
 * @param[in]    : genre_value_filter = 20, include_filter_genre_value = TRUE
@@ -419,7 +543,7 @@ TEST_F(AppEngineOwrParserTest, OWRPARSER_GetMostViewedGenre_SeListNumItemsLimits
 }
 
 /**
-* @Test Case Number: 8
+* @Test Case Number: 10
 * @brief: Test OWRPARSER_GetMostViewedGenre with include_filter_genre_value = TRUE, but no items match genre_value_filter
 * @details: SEQUERYAPI_GetList returns items, but none of them match the main genre_value_filter.
 * @param[in]    : genre_value_filter = 20, include_filter_genre_value = TRUE
