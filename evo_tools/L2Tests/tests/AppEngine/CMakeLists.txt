@@ -142,7 +142,8 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
         diagnosticsTest.cpp
         mhcclientTest.cpp
         channelsegmentationTest.cpp
-        csprofileTest.cpp)
+        csprofileTest.cpp
+        stateengineinitTest.cpp)
 
     include(src.mk)
 	
@@ -194,6 +195,7 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
         ${MOCK_FILE_OFFSET}/sdbm/sdbmCommonMock.cpp
         ${MOCK_FILE_OFFSET}/DynamicLite/DynamicLiteCommonMock.cpp
         ${MOCK_FILE_OFFSET}/MHC_STATISTICS_ENGINE/MHC_STATISTICS_ENGINECommonMock.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../../mocks/AppEngine/statengineinit_stubs.c
         ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecCommonMock.cpp
        )
 
@@ -208,6 +210,10 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
     ${SOURCE_FILES}
     ${MOCK_FILES}
     ${TEST_FILES})
+    
+    set_source_files_properties(
+        ${CMAKE_CURRENT_SOURCE_DIR}/../../../mocks/AppEngine/statengineinit_stubs.c
+        PROPERTIES COMPILE_DEFINITIONS APPENGINE_STATENGINEINIT_USE_L2_MOCKS)
 
     target_link_libraries(${This} PUBLIC
     gtest_main

@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 270
+      - 289
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -117,11 +117,14 @@ This section summarizes the test cases implemented in the AppEngine component.
    * - mhcclientTest.cpp
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
+   * - statengineinitTest.cpp
+     - 14
+     - This test suite validates ENGAPIStatisticsEngineGetChannelLcnList, covering NULL pointer guards, zero-count rejection, unknown list-type rejection, successful retrieval for MOST_WATCHED and RECENT_WATCHED list types, error propagation from SEQUERYAPI_GetList (SESTATUS_ERROR and SESTATUS_TABLE_EMPTY), count-capping at SE_MAX_MOST_WATCHED_CHANNELS (20) and SE_MAX_RECENT_WATCHED_CHANNELS (10), SE_LIST_PARAM field verification, and active user-ID propagation into SE_LIST_PARAM.list_user_id.
 
-**Total AppEngine Component Test Cases: 275**
+**Total AppEngine Component Test Cases: 289**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (25 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 254 for that build variant (275 - 25 + 4 = 254).
+   The default CI build uses ``dvbsimTest.cpp`` (25 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 268 for that build variant (289 - 25 + 4 = 268).
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -538,7 +541,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **1009**.
+Total test case count is **1023**.
 
 .. note::
-   This includes test cases from all components: AppEngine (275), AppEngineRPC (8), AppEngServer (9), casm (6), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).
+   This includes test cases from all components: AppEngine (289), AppEngineRPC (8), AppEngServer (9), casm (6), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).

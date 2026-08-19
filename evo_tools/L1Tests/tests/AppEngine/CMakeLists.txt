@@ -236,6 +236,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         channelsegmentation/channelsegmentationTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
+        statengineinitTest.cpp
         ${DVB_SIM_TEST})
 
     set(SOURCE_FILES
@@ -250,6 +251,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/channelsegmentation.c
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/statengineinit.c
         ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES
@@ -263,6 +265,8 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/statengineinit.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/statengineinit_stubs.c
         ${MOCK_FILE_OFFSET}/AppEngine/si/dvbsim.cpp
         ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 

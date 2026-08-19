@@ -215,6 +215,7 @@ set( SOURCE_FILES
     ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/recommendations.c
     ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrdatabase.c
     ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
+    ${SRC_FILE_OFFSET}/AppEngine/code/statengineinit.c
     )
 
 ###################

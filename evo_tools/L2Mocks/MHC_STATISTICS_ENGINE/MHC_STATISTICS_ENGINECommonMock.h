@@ -40,6 +40,8 @@ extern "C" {
 #include "seevent.h"
 #include "setypes.h"
 #include "sequery.h"
+#include "sedbm.h"
+#include "seconfig.h"
 
 #ifdef __cplusplus
 }
@@ -58,6 +60,9 @@ public:
 
     /* Mock APIs for Query Operations */
     MOCK_METHOD(SESTATUS, SEQUERYAPI_GetList, (SE_LIST_PARAM *list_param, SEUSHORT start_index, SEUSHORT *num_items, void *memory), ());
+
+    /* Mock APIs for Config Operations */
+    MOCK_METHOD(SESTATUS, SECONFIGAPI_GetConfigParam, (SE_CFG_TYPE cfg_type, void *param), ());
 };
 
 #endif /* MHC_STATISTICS_ENGINE_MOCK_HEADER */

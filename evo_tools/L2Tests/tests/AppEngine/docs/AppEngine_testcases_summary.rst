@@ -886,6 +886,63 @@ All tests follow L2 best practices with:
   - AppEngine-internal functions (fpmonitor.c, appbase.c TIMERUTIL, dvbsim.c, storage.c, system.c) run as real code
   - Timer callback testing uses real malloc() to capture TIMER_NODE pointers for direct callback invocation
 
+----
+
+Test Case Documentation for stateengineinitTest.cpp
+-----------------------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases
+implemented in the ``stateengineinitTest.cpp`` file.  The test cases validate
+the integration paths within the AppEngine Statistics Engine init module for
+the ``ENGAPIStatisticsEngineGetChannelLcnList`` public API and the static
+helper ``PopulateSEListParamFromChannelType`` (tested indirectly).
+
+The test cases cover:
+
+- NULL pointer validation (count, lcn_list)
+- Zero count guard
+- Unsupported list_type rejection
+- Successful MOST_WATCHED and RECENT_WATCHED channel list retrieval
+- Error propagation from SEQUERYAPI_GetList (SESTATUS_ERROR,
+  SESTATUS_TABLE_EMPTY)
+- Max-count capping (SE_MAX_MOST_WATCHED_CHANNELS=20,
+  SE_MAX_RECENT_WATCHED_CHANNELS=10)
+- SE_LIST_PARAM field verification for both list types
+- list_user_id propagation from SECONFIGAPI_GetConfigParam
+- Empty-result success (SESTATUS_OK with num_items=0)
+
+Test Suite Overview
+============
+The test suite for ``stateengineinitTest.cpp`` verifies the AppEngine Statistics
+Engine init component integration paths.
+
+- **Negative Testing (6 tests):** NULL count, NULL lcn_list, zero count,
+  unsupported list_type, SESTATUS_ERROR from GetList, SESTATUS_TABLE_EMPTY
+  from GetList
+- **Positive Testing (8 tests):** MOST_WATCHED success, RECENT_WATCHED
+  success, MOST_WATCHED count capping, RECENT_WATCHED count capping,
+  MOST_WATCHED SE_LIST_PARAM field verification, RECENT_WATCHED SE_LIST_PARAM
+  field verification, user_id propagation, empty-result success
+- **Component Integration:** ENGAPIStatisticsEngineGetChannelLcnList →
+  PopulateSEListParamFromChannelType → SECONFIGAPI_GetConfigParam →
+  SEQUERYAPI_GetList
+- **Multi-Mock Architecture:** AppEngineStatEngineInitMultiMock
+  (Core_4_0CommonMock + MHC_STATISTICS_ENGINECommonMock)
+- **Parameter Validation:** NULL pointer and zero-count guards at API boundary
+- **Return Value Consistency:** ERROR on all failure paths; OK on success
+
+Test Case Details
+=================
+
+The following table provides a detailed breakdown of the test cases.
+
+.. list-table::
+  :widths: 5 30 40 25
+  :header-rows: 1
+
+  * - Sr. No.
+    - Test Case Name
+=======
 ChannelSegmentation Component Tests (channelsegmentationTest.cpp)
 -----------------------------------------------------------------
 
@@ -916,6 +973,105 @@ Test cases cover:
     - Expected Result
 
   * - 1
+    - ENGAPIStatisticsEngineGetChannelLcnList_NullCountTestNegative
+    - Negative test: count pointer is NULL. NULL guard fires before any SE
+      API call. No SECONFIGAPI_GetConfigParam or SEQUERYAPI_GetList calls.
+    - Returns ERROR; no SE API calls
+
+  * - 2
+    - ENGAPIStatisticsEngineGetChannelLcnList_NullLcnListTestNegative
+    - Negative test: lcn_list pointer is NULL. NULL guard fires before any
+      SE API call. No SECONFIGAPI_GetConfigParam or SEQUERYAPI_GetList calls.
+    - Returns ERROR; no SE API calls
+
+  * - 3
+    - ENGAPIStatisticsEngineGetChannelLcnList_ZeroCountTestNegative
+    - Negative test: *count == 0 on entry. capped_max = 0; *count reset to 0;
+      zero-count guard fires before PopulateSEListParamFromChannelType.
+      No SE API calls.
+    - Returns ERROR; no SE API calls
+
+  * - 4
+    - ENGAPIStatisticsEngineGetChannelLcnList_UnsupportedListTypeTestNegative
+    - Negative test: list_type = (SE_CHANNEL_LIST_TYPE)99 (unknown).
+      SECONFIGAPI_GetConfigParam called once (user-id fetch before switch).
+      PopulateSEListParamFromChannelType returns ERROR.
+      SEQUERYAPI_GetList must NOT be called.
+    - Returns ERROR; SECONFIGAPI_GetConfigParam called once; GetList not called
+
+  * - 5
+    - ENGAPIStatisticsEngineGetChannelLcnList_MostWatchedGetListOKTestPositive
+    - Positive test: Full integration path for MOST_WATCHED.
+      SECONFIGAPI_GetConfigParam sets user_id=1.
+      SEQUERYAPI_GetList returns SESTATUS_OK with num_items=5.
+      *count is updated to 5.
+    - Returns OK; *count=5
+
+  * - 6
+    - ENGAPIStatisticsEngineGetChannelLcnList_RecentWatchedGetListOKTestPositive
+    - Positive test: Full integration path for RECENT_WATCHED.
+      SECONFIGAPI_GetConfigParam sets user_id=2.
+      SEQUERYAPI_GetList returns SESTATUS_OK with num_items=3.
+      *count is updated to 3.
+    - Returns OK; *count=3
+
+  * - 7
+    - ENGAPIStatisticsEngineGetChannelLcnList_GetListReturnsErrorTestNegative
+    - Negative test: SEQUERYAPI_GetList returns SESTATUS_ERROR.
+      Error propagation from SE backend to API return value.
+      *count remains 0.
+    - Returns ERROR; *count=0
+
+  * - 8
+    - ENGAPIStatisticsEngineGetChannelLcnList_GetListTableEmptyTestNegative
+    - Negative test: SEQUERYAPI_GetList returns SESTATUS_TABLE_EMPTY (3).
+      Any SESTATUS other than SESTATUS_OK maps to ERROR per design.
+    - Returns ERROR
+
+  * - 9
+    - ENGAPIStatisticsEngineGetChannelLcnList_MostWatchedCountCappedTestPositive
+    - Positive test: *count=25 > SE_MAX_MOST_WATCHED_CHANNELS (20).
+      Cap is applied in PopulateSEListParamFromChannelType.
+      SEQUERYAPI_GetList sees num_items=20 on entry; returns 20 items.
+      *count updated to 20.
+    - Returns OK; num_items to GetList is 20; *count=20
+
+  * - 10
+    - ENGAPIStatisticsEngineGetChannelLcnList_RecentWatchedCountCappedTestPositive
+    - Positive test: *count=15 > SE_MAX_RECENT_WATCHED_CHANNELS (10).
+      Cap applied in PopulateSEListParamFromChannelType.
+      SEQUERYAPI_GetList sees num_items=10 on entry; returns 10 items.
+      *count updated to 10.
+    - Returns OK; num_items to GetList is 10; *count=10
+
+  * - 11
+    - ENGAPIStatisticsEngineGetChannelLcnList_MostWatchedParamVerifyTestPositive
+    - Positive test: Verify SE_LIST_PARAM fields for MOST_WATCHED type.
+      SE_LIST_PARAM captured via SaveArg on SEQUERYAPI_GetList.
+      list_type=MOST_WATCHED_CHANNEL, sort_type=SE_LIST_SORT_TYPE_RANK,
+      sort_order=DESCENDING, filter=NON_RADIO_CHANNELS.
+    - Returns OK; all SE_LIST_PARAM fields correct
+
+  * - 12
+    - ENGAPIStatisticsEngineGetChannelLcnList_RecentWatchedParamVerifyTestPositive
+    - Positive test: Verify SE_LIST_PARAM fields for RECENT_WATCHED type.
+      SE_LIST_PARAM captured via SaveArg.
+      list_type=RECENT_WATCHED_CHANNEL, sort_type=SE_LIST_SORT_TYPE_TIME,
+      sort_order=DESCENDING, filter=NON_RADIO_CHANNELS.
+    - Returns OK; list_type==RECENT_WATCHED_CHANNEL; sort_type==TIME
+
+  * - 13
+    - ENGAPIStatisticsEngineGetChannelLcnList_UserIdSetFromConfigParamTestPositive
+    - Positive test: list_user_id in SE_LIST_PARAM is set from the value
+      written by SECONFIGAPI_GetConfigParam (user_id=7).
+      SE_LIST_PARAM captured via SaveArg; list_user_id verified.
+    - Returns OK; SE_LIST_PARAM.list_user_id==7
+
+  * - 14
+    - ENGAPIStatisticsEngineGetChannelLcnList_GetListOKZeroItemsTestPositive
+    - Positive test: SEQUERYAPI_GetList returns SESTATUS_OK with num_items=0
+      (empty but successful result). Function returns OK with *count=0.
+    - Returns OK; *count=0
     - CSCAMPAIGN_GenerateSegmentedServiceList_FileOpenFailTestNegative
     - APIOfsObjectOpen returns NOT_OK; CSUTIL_GetCampaignFileData fails.
       Function exits without accessing campaign data structures.
@@ -1078,6 +1234,51 @@ Test Cases
 
 Summary
 =======
+
+Total stateengineinit Test Cases: **14**
+
+Test Breakdown:
+  - NULL/invalid parameter tests: **4** (4 negative)
+  - SEQUERYAPI_GetList result handling tests: **4** (2 positive, 2 negative)
+  - Max-count capping tests: **2** (2 positive)
+  - SE_LIST_PARAM field verification tests: **3** (3 positive)
+  - User ID propagation test: **1** (1 positive)
+
+All tests follow L2 best practices with:
+  - TestPositive/TestNegative suffix naming convention
+  - EXPECT_CALL with exact .Times() counts per test
+  - EXPECT_EQ assertions with specific expected values
+  - SE_LIST_PARAM captured via SaveArg for field-level verification
+  - lambda Invoke to inject return values (user_id, num_items)
+
+**Integration Paths Tested:**
+  - ENGAPIStatisticsEngineGetChannelLcnList → NULL count guard → ERROR
+  - ENGAPIStatisticsEngineGetChannelLcnList → NULL lcn_list guard → ERROR
+  - ENGAPIStatisticsEngineGetChannelLcnList → zero-count guard → ERROR
+  - ENGAPIStatisticsEngineGetChannelLcnList →
+    PopulateSEListParamFromChannelType (unknown type) → ERROR
+  - ENGAPIStatisticsEngineGetChannelLcnList →
+    PopulateSEListParamFromChannelType (MOST_WATCHED) →
+    SECONFIGAPI_GetConfigParam → SEQUERYAPI_GetList (OK) → *count updated → OK
+  - ENGAPIStatisticsEngineGetChannelLcnList →
+    PopulateSEListParamFromChannelType (RECENT_WATCHED) →
+    SECONFIGAPI_GetConfigParam → SEQUERYAPI_GetList (OK) → *count updated → OK
+  - ENGAPIStatisticsEngineGetChannelLcnList → SEQUERYAPI_GetList
+    (SESTATUS_ERROR) → ERROR
+  - ENGAPIStatisticsEngineGetChannelLcnList → SEQUERYAPI_GetList
+    (SESTATUS_TABLE_EMPTY) → ERROR
+  - Count capping: max_count > SE_MAX_MOST_WATCHED_CHANNELS → capped at 20
+  - Count capping: max_count > SE_MAX_RECENT_WATCHED_CHANNELS → capped at 10
+  - SE_LIST_PARAM population: MOST_WATCHED → MOST_WATCHED_CHANNEL / RANK /
+    DESCENDING / NON_RADIO_CHANNELS
+  - SE_LIST_PARAM population: RECENT_WATCHED → RECENT_WATCHED_CHANNEL / TIME
+  - list_user_id propagation from SECONFIGAPI_GetConfigParam
+
+**Mock Infrastructure:**
+  - AppEngineStatEngineInitMultiMock (Core_4_0CommonMock +
+    MHC_STATISTICS_ENGINECommonMock)
+  - Per-test EXPECT_CALL configuration with exact Times() counts
+  - statengineinit.c compiled as real code from src.mk (not mocked)
 
 Total channelsegmentation L2 Test Cases: **9**
 

@@ -34,4 +34,10 @@ SESTATUS SEQUERYAPI_GetList(SE_LIST_PARAM *list_param, SEUSHORT start_index, SEU
     return (GetInstance<MHC_STATISTICS_ENGINECommonMock>().SEQUERYAPI_GetList(list_param, start_index, num_items, memory));
 }
 
+/* Mock Function Implementation - Config Operations */
+SESTATUS SECONFIGAPI_GetConfigParam(SE_CFG_TYPE cfg_type, void *param)
+{
+    return (GetInstance<MHC_STATISTICS_ENGINECommonMock>().SECONFIGAPI_GetConfigParam(cfg_type, param));
+}
+
 }
