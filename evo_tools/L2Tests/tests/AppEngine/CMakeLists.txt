@@ -36,7 +36,7 @@ cmake_minimum_required(VERSION 3.8)
    set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
    set(CPOSITON_MAKE_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
-   set(SRC_FILE_OFFSET ../../../../../../evo_middleware/engine)
+   set(SRC_FILE_OFFSET ../../../../../evo_middleware/engine)
    set(INC_FILE_OFFSET ../../../../..)
    set(MOCK_FILE_OFFSET ../../../L2Mocks)
    set(EMPTY_HEADERS_INC_OFFSET ../../headers)
@@ -140,6 +140,7 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
         pmmTest.cpp
         autostandbyTest.cpp
         diagnosticsTest.cpp
+        systemTest.cpp
         mhcclientTest.cpp
         channelsegmentationTest.cpp
         csprofileTest.cpp

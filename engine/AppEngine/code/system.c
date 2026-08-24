@@ -2913,6 +2913,10 @@ static STATUS HDMI_EventHandler(_in_ ULONG event, _in_ void *payload, _in_ BOOLE
     BOOLEAN                      is_enable_hdmi_service = TRUE;
     BOOLEAN                      notify_epg = TRUE;
     BOOLEAN                      is_setup_done = FALSE;
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+    STORAGE_NVRAM_HDMI_CEC_SETTINGS  cec_settings  = {0};
+    OPERATING_MODES                  stb_mode      = NORMAL_MODE;
+#endif
 
 
     EPGE_ENTRY_DBG(("HDMI_EventHandler"));
@@ -2991,12 +2995,26 @@ static STATUS HDMI_EventHandler(_in_ ULONG event, _in_ void *payload, _in_ BOOLE
                         }
                     }
                 }
-                else
+                else if(event_to_post == HDMI_DVI_HOTPLUG_DISCONNECTED)
                 {
+#ifdef FEATURE_HDMI_CEC_SUPPORT
+                    if ((OK == (status = ENGAPIStorageGetHDMICECSettings(&cec_settings))
+                        && cec_settings.cec_enable == TRUE)
+                        && (OK == (status = ENGAPISystemGetSTBOpertingMode(&stb_mode))
+                        && stb_mode == STANDBY_MODE)
+                     )
+                    {
+                        notify_epg = FALSE;
+                    }
+#endif
 #ifdef FEATURE_HDMI_ENABLER
                     VIDEOGUARD_UpdateHDMIHotPlugStatus(FALSE);
 #endif /* FEATURE_HDMI_ENABLER */
                     status = ENGAPIHIDEFSetEnable(HDMI_AV_PORT,FALSE);
+                }
+                else
+                {
+                    /* Do Nothing */
                 }
             }
         }

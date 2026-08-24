@@ -1326,3 +1326,40 @@ All tests follow L2 best practices with:
   - AppEngineCsProfileL2Mocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)
   - Per-test EXPECT_CALL setup with exact Times() counts (Times(0) to assert no spurious calls)
   - AppEngine-internal functions (csprofile.c, videoguard.c, appbase.c) run as real code
+
+----
+
+Test Case Documentation for systemTest.cpp
+------------------------------------------
+
+This document provides a detailed summary of the L2 component-level test cases
+implemented in the ``systemTest.cpp`` file. The test cases validate the HDMI
+hotplug disconnect handling path in ``system.c``.
+
+The test cases cover:
+
+- Disconnect event while HDMI CEC is enabled and the box is in standby
+- Disconnect event while HDMI CEC is enabled and the box remains in normal mode
+- Disconnect event while HDMI CEC is disabled
+- Disconnect event when HDMI CEC settings retrieval fails
+- Disconnect event when STB operating-mode retrieval fails
+
+Test Suite Overview
+===================
+
+The test suite for ``systemTest.cpp`` verifies the AppEngine system HDMI event
+integration path.
+
+- **Negative Testing (1 test):** standby + CEC enabled suppresses EPG notification
+- **Positive Testing (4 tests):** normal-mode, CEC-disabled, and both failure-path
+  disconnect scenarios still notify EPG of disconnect
+- **Component Integration:** ``SYSTEM_HDMIEventHandler`` → ``HDMI_EventHandler``
+  → ``ENGAPIStorageGetHDMICECSettings`` / ``ENGAPISystemGetSTBOpertingMode`` /
+  ``ENGAPIHIDEFSetEnable``
+- **Multi-Mock Architecture:** ``AppEngineSystemMultiMock``
+  (``Core_4_0CommonMock`` + ``storage_utilCommonMock`` + ``AppEngineCommonMock``)
+
+Summary
+=======
+
+Total system HDMI Test Cases: **5**
