@@ -180,6 +180,7 @@
       <equals arg1="${buildenvironment.TARGET}" arg2="asptb4_v" casesensitive="false" trim="true" />
       <equals arg1="${buildenvironment.TARGET}" arg2="asptb2_v" casesensitive="false" trim="true" />
       <equals arg1="${buildenvironment.TARGET}" arg2="asptb3_v" casesensitive="false" trim="true" />
+      <equals arg1="${buildenvironment.TARGET}" arg2="asptb3_v_iris" casesensitive="false" trim="true" />
       <equals arg1="${buildenvironment.TARGET}" arg2="asphb1_v" casesensitive="false" trim="true" />
       </or>
     </condition>

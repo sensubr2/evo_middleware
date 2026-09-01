@@ -47,6 +47,10 @@
 #define IRIS_STORAGE_MOUNT_PATH "/mnt/flash/"
 #endif /* COMPONENT_TEST_ENABLED */
 
+#ifndef IRIS_MPL_EXT_FS_INVALID_HANDLE
+#define IRIS_MPL_EXT_FS_INVALID_HANDLE ((void*)(-1))
+#endif
+
 /* ========================================================================= */
 /*                       GLOBAL AND STATIC VARIABLES                         */
 /* ========================================================================= */

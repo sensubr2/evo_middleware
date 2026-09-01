@@ -1,0 +1,4 @@
+[SWTSP]
+INITIAL_BUFFERING_PERIOD=0      # ms unit, In PCR baseline, initial buffering not needed.
+[IRIS_MPL_LIVE]
+IRIS_SERVICE_DISABLE_AS_DEFAULT = TRUE

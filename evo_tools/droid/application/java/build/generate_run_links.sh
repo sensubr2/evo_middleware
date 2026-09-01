@@ -87,7 +87,7 @@ filter_xml_testcases() {
 }
 
 # Determine if target is vSTB (ends with _v)
-if [[ "${TARGET,,}" == *_v ]]; then
+if [[ "${TARGET,,}" == *_v || "${TARGET,,}" == *_v_iris ]]; then
     # For vSTB: set enable="false" for hwOnly="true" testcases and remove hwOnly attribute
     if [ -f "$AUDIO_XML" ]; then
         awk '{

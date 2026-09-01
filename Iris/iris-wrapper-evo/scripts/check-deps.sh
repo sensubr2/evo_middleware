@@ -92,7 +92,14 @@ function check_artifact() {
 
     print_step_header "Checking artifact  ${DEST_DIR_NAME} ${IRIS_LIB_TAG} ${RELEASE_TYPE}"
 
-    TARBALL_URL="${ARTIFACTORY04_URL}/${SNAPSHOT_NAME}/${DEST_DIR_NAME}/${RELEASE_TYPE}/${CUSTOMER}/${TARGET}/${IRIS_LIB_TAG}/"
+    print_step_header "VSTB_PROFILE = $VSTB_PROFILE"
+
+    if [ "$VSTB_PROFILE" = "on" ]; then
+        TARBALL_URL="${ARTIFACTORY04_URL}/${SNAPSHOT_NAME}/${DEST_DIR_NAME}/${RELEASE_TYPE}/vSTB/LINUX_VSTB_X86_32BIT/${IRIS_LIB_TAG}/"
+    else
+        TARBALL_URL="${ARTIFACTORY04_URL}/${SNAPSHOT_NAME}/${DEST_DIR_NAME}/${RELEASE_TYPE}/${CUSTOMER}/${TARGET}/${IRIS_LIB_TAG}/"
+    fi
+        
     REL_TAG="${RELEASE_TYPE}/${CUSTOMER}/${TARGET}/${IRIS_LIB_TAG}"
 
     print_step_header "$TARBALL_URL"
