@@ -30,6 +30,7 @@ jobs:
           - { name: vSTB_ZapHD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_DvrliteType1.5HD_Humax, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_DvrliteType1.5HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
+          - { name: vSTB_DvrliteType1.5HD_Tch_Iris, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v_iris, extra_params: "MAKE=/usr/bin/make", build_only: true }
           - { name: vSTB_DvrliteType2HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_PVRHD_Pace, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_PVRHD_Tch, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
@@ -90,6 +91,7 @@ jobs:
 
       - name: Test ${{ matrix.name }}
         working-directory: ${{ matrix.name }}
+        if: matrix.build_only != true
         run: |
           set +e   # allow non-zero exit codes, we will handle them manually
           
@@ -133,6 +135,7 @@ jobs:
         
       - name: Upload Test Report
         working-directory: ${{ matrix.name }}
+        if: matrix.build_only != true
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/${{ matrix.name }}"
           sudo -u evogen mkdir -p "$FILE_PATH"
@@ -305,6 +308,17 @@ jobs:
             failure_details="Cancelled"
           fi 
 
+          if [[ "${{ matrix.build_only }}" == "true" ]]; then
+            test_status="⊘ Build Only"
+            test_total="-"
+            test_pass="-"
+            test_fail="-"
+            test_duration="0"
+            if [[ "$JOB_STATUS" == "success" ]]; then
+              failure_details="N/A"
+            fi
+          fi
+
           # Extract just the emoji from build_result for cleaner display
           case "$build_result" in
             "✅ Passed")
@@ -419,13 +433,17 @@ jobs:
                 # Mark as not run with Total=0, Failed=0 (gray circle will be shown)
                 combined_test="⚪ 0% (00:00)"
                 sudo -u evogen bash -c "echo \"$project,$type,$name,\\\"$combined_build\\\",\\\"$combined_test\\\",0,0,0.00%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
+              # Include build-only rows - tests intentionally not run
+              elif [[ "$test_status" == "⊘ Build Only" ]]; then
+                combined_test="⊘ Build Only"
+                sudo -u evogen bash -c "echo \"$project,$type,$name,\\\"$combined_build\\\",\\\"$combined_test\\\",0,0,0.00%,\\\"$clean_details\\\"\" >> \"$FILE_PATH/csv_summaries/${{ matrix.name }}_summary.csv\""
               fi
             done < "$FILE_PATH/result_${{ matrix.name }}.csv"
           fi
 
       - name: Parse DAILY_RUN_Link.xml and generate table
         working-directory: ${{ matrix.name }}
-        if: always()
+        if: always() && matrix.build_only != true
         run: |
           FILE_PATH="$NFS_PATH/${{ github.run_id }}/summaries/TestSuiteDetails"
           sudo -u evogen mkdir -p "$FILE_PATH"
