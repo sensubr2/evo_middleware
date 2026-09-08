@@ -23,8 +23,8 @@
  *@brief This file contains the Test case implementation for EvoPlatform.c file.
  * It has UNIT test cases for PLATFORM_setSTBHouseholdId, PLATFORM_getCommercialIconInfo,
  * PLATFORM_registerForVwsEventNotifications, PLATFORM_acquireAudioResources, PLATFORM_releaseAudioResources,
- * PLATFORM_registerForNotifications, PLATFORM_clearBroadcasterNetworkTuneTimer and
- * PLATFORM_controlCEScheduleReboot functions.
+ * PLATFORM_registerForNotifications, PLATFORM_clearBroadcasterNetworkTuneTimer,
+ * PLATFORM_controlCEScheduleReboot and PLATFORM_getRenewalCode functions.
  */
 
 #include <gtest/gtest.h>
@@ -879,4 +879,42 @@ TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_controlCEScheduleReboot_InvalidActionTes
               PLATFORM_controlCEScheduleReboot((ePlatformCEScheduleReboot)CE_SCHEDULE_REBOOT_INVALID));
 }
 #endif /* FEATURE_AUTO_STANDBY_REBOOT */
+
+/**************************************************************************************************
+ * Unit Test functions for PLATFORM_getRenewalCode in EvoPlatform.c.
+ * PLATFORM_getRenewalCode:
+ *           Requests the SBS subscription renewal code via the videoguard engine API.
+ *           @return ePlatformSystem_Status
+ **************************************************************************************************/
+/**
+ * @Test Case Number: 37
+ * @brief : PLATFORM_getRenewalCode function validation.
+ *          Test when ENGAPIVideoguardRequestSubscriptionRenewalCode returns OK.
+ * @param[in]    : None
+ * @return       : ePlatformSystem_OK
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_getRenewalCode_SuccessTestPositive) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIVideoguardRequestSubscriptionRenewalCode())
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_EQ(ePlatformSystem_OK, PLATFORM_getRenewalCode());
+}
+
+/**
+ * @Test Case Number: 38
+ * @brief : PLATFORM_getRenewalCode function validation.
+ *          Test when ENGAPIVideoguardRequestSubscriptionRenewalCode returns ERROR.
+ * @param[in]    : None
+ * @return       : ePlatformSystem_Error
+ */
+TEST_F(Qt_GlueEvoPlatformTest, PLATFORM_getRenewalCode_FailureTestNegative) {
+    EXPECT_CALL(GetInstance<qt_glueEvoPlatformMock>(),
+         ENGAPIVideoguardRequestSubscriptionRenewalCode())
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_EQ(ePlatformSystem_Error, PLATFORM_getRenewalCode());
+}
 

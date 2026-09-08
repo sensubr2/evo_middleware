@@ -162,6 +162,10 @@ STATUS ENGAPIVideoguardReadCARegionBlockEx(UBYTE region_id, UBYTE *data, UBYTE r
 {
     return GetInstance<qt_glueEvoPlatformMock>().ENGAPIVideoguardReadCARegionBlockEx(region_id, data, region_size);
 }
+STATUS ENGAPIVideoguardRequestSubscriptionRenewalCode()
+{
+    return GetInstance<qt_glueEvoPlatformMock>().ENGAPIVideoguardRequestSubscriptionRenewalCode();
+}
 void ENGAPIDvbSimClearBroadcasterNetworkTuneTimer()
 {
     GetInstance<qt_glueEvoPlatformMock>().ENGAPIDvbSimClearBroadcasterNetworkTuneTimer();

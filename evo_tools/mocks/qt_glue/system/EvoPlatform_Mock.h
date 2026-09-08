@@ -86,6 +86,9 @@ extern "C" {
 #include "safe_lib_errno.h"
 #include "safec_str_lib.h"
 
+
+ePlatformSystem_Status PLATFORM_getRenewalCode(void);
+
 /* Define a macro for the actual file name */
 #define COMMERCIAL_ICON_FILE_PATH "/mnt/flash/icon/commercialIcon.png"
 
@@ -137,6 +140,7 @@ public:
     MOCK_METHOD(STATUS, ENGAPISystemUIAnimCreate, (), ());
     MOCK_METHOD(STATUS, ENGAPISystemGetCommercialIconInfo, (SYSTEM_COMMERCIAL_ICON_INFO *commercial_icon_info), ());
     MOCK_METHOD(STATUS, ENGAPIVideoguardReadCARegionBlockEx, (UBYTE region_id, UBYTE *data, UBYTE region_size), ());
+    MOCK_METHOD(STATUS, ENGAPIVideoguardRequestSubscriptionRenewalCode, (), ());
     MOCK_METHOD(void, ENGAPIDvbSimClearBroadcasterNetworkTuneTimer, (), ());
 #ifdef FEATURE_AUTO_STANDBY_REBOOT
     MOCK_METHOD(STATUS, ENGAPIPMMControlCEScheduleReboot, (CE_SCHEDULE_REBOOT reboot_action), ());

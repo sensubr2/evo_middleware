@@ -53,7 +53,9 @@
 * <cite>PLATFORM_acquireAudioResources</cite>: Acquires audio resources for the platform.
 * <cite>PLATFORM_releaseAudioResources</cite>: Releases audio resources for the platform.
 * <cite>PLATFORM_registerForNotifications</cite>: Registers or unregisters for battery status notifications in the system.
-* <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite>: Clears the broadcaster network tune timer.</p>
+* <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite>: Clears the broadcaster network tune timer.
+* <cite>PLATFORM_controlCEScheduleReboot</cite>: Controls the CE schedule reboot action (available when <code class="docutils literal notranslate"><span class="pre">FEATURE_AUTO_STANDBY_REBOOT</span></code> is enabled).
+* <cite>PLATFORM_getRenewalCode</cite>: Requests the SBS subscription renewal code via the videoguard engine API.</p>
 <p>This includes:
 *   <strong>Positive Scenarios:</strong> Testing the functions’ ability to handle valid inputs and return success.
 *   <strong>Negative Scenarios:</strong> Validating the functions’ behavior when invalid inputs are provided or errors occur.
@@ -237,6 +239,36 @@
 <td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_clearBroadcasterNetworkTuneTimer_MultipleCallsTest</span></code></p></td>
 <td><p>Verify that <cite>PLATFORM_clearBroadcasterNetworkTuneTimer</cite> can be called multiple times successfully.</p></td>
 <td><p>Function executes successfully for all calls</p></td>
+</tr>
+<tr class="row-even"><td><p>33</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_controlCEScheduleReboot_NowSuccessTestPositive</span></code> <em>(FEATURE_AUTO_STANDBY_REBOOT)</em></p></td>
+<td><p>Verify that <cite>PLATFORM_controlCEScheduleReboot</cite> returns <cite>ePlatformSystem_OK</cite> when <cite>ENGAPIPMMControlCEScheduleReboot</cite> returns <cite>OK</cite> for <cite>CE_SCHEDULE_REBOOT_NOW</cite>.</p></td>
+<td><p><cite>ePlatformSystem_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>34</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_controlCEScheduleReboot_PostponeSuccessTestPositive</span></code> <em>(FEATURE_AUTO_STANDBY_REBOOT)</em></p></td>
+<td><p>Verify that <cite>PLATFORM_controlCEScheduleReboot</cite> returns <cite>ePlatformSystem_OK</cite> when <cite>ENGAPIPMMControlCEScheduleReboot</cite> returns <cite>OK</cite> for <cite>CE_SCHEDULE_REBOOT_POSTPONE</cite>.</p></td>
+<td><p><cite>ePlatformSystem_OK</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>35</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_controlCEScheduleReboot_FailureTestNegative</span></code> <em>(FEATURE_AUTO_STANDBY_REBOOT)</em></p></td>
+<td><p>Verify that <cite>PLATFORM_controlCEScheduleReboot</cite> returns <cite>ePlatformSystem_Error</cite> when <cite>ENGAPIPMMControlCEScheduleReboot</cite> returns <cite>ERROR</cite> for <cite>CE_SCHEDULE_REBOOT_NOW</cite>.</p></td>
+<td><p><cite>ePlatformSystem_Error</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>36</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_controlCEScheduleReboot_InvalidActionTestNegative</span></code> <em>(FEATURE_AUTO_STANDBY_REBOOT)</em></p></td>
+<td><p>Verify that <cite>PLATFORM_controlCEScheduleReboot</cite> returns <cite>ePlatformSystem_Error</cite> when <cite>CE_SCHEDULE_REBOOT_INVALID</cite> is passed as the reboot action.</p></td>
+<td><p><cite>ePlatformSystem_Error</cite></p></td>
+</tr>
+<tr class="row-even"><td><p>37</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_getRenewalCode_SuccessTestPositive</span></code></p></td>
+<td><p>Verify that <cite>PLATFORM_getRenewalCode</cite> returns <cite>ePlatformSystem_OK</cite> when <cite>ENGAPIVideoguardRequestSubscriptionRenewalCode</cite> returns <cite>OK</cite>.</p></td>
+<td><p><cite>ePlatformSystem_OK</cite></p></td>
+</tr>
+<tr class="row-odd"><td><p>38</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">PLATFORM_getRenewalCode_FailureTestNegative</span></code></p></td>
+<td><p>Verify that <cite>PLATFORM_getRenewalCode</cite> returns <cite>ePlatformSystem_Error</cite> when <cite>ENGAPIVideoguardRequestSubscriptionRenewalCode</cite> returns <cite>ERROR</cite>.</p></td>
+<td><p><cite>ePlatformSystem_Error</cite></p></td>
 </tr>
 </tbody>
 </table>

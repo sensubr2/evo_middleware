@@ -22,6 +22,7 @@ The test suite for `EvoPlatform` focuses on verifying the correct operation of t
 * `PLATFORM_registerForNotifications`: Registers or unregisters for battery status notifications in the system.
 * `PLATFORM_clearBroadcasterNetworkTuneTimer`: Clears the broadcaster network tune timer.
 * `PLATFORM_controlCEScheduleReboot`: Controls the CE schedule reboot action (available when ``FEATURE_AUTO_STANDBY_REBOOT`` is enabled).
+* `PLATFORM_getRenewalCode`: Requests the SBS subscription renewal code via the videoguard engine API.
 
 This includes:
 *   **Positive Scenarios:** Testing the functions' ability to handle valid inputs and return success.
@@ -185,4 +186,12 @@ The following table provides a detailed breakdown of the test cases, their objec
    * - 36
      - ``PLATFORM_controlCEScheduleReboot_InvalidActionTestNegative`` *(FEATURE_AUTO_STANDBY_REBOOT)*
      - Verify that `PLATFORM_controlCEScheduleReboot` returns `ePlatformSystem_Error` when `CE_SCHEDULE_REBOOT_INVALID` is passed as the reboot action.
+     - `ePlatformSystem_Error`
+   * - 37
+     - ``PLATFORM_getRenewalCode_SuccessTestPositive``
+     - Verify that `PLATFORM_getRenewalCode` returns `ePlatformSystem_OK` when `ENGAPIVideoguardRequestSubscriptionRenewalCode` returns `OK`.
+     - `ePlatformSystem_OK`
+   * - 38
+     - ``PLATFORM_getRenewalCode_FailureTestNegative``
+     - Verify that `PLATFORM_getRenewalCode` returns `ePlatformSystem_Error` when `ENGAPIVideoguardRequestSubscriptionRenewalCode` returns `ERROR`.
      - `ePlatformSystem_Error`
