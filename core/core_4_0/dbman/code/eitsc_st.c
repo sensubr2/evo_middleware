@@ -236,6 +236,13 @@ static UBYTE EitscGetDaysFromTableId(UBYTE table_id)
             days = (UBYTE)DAYS_4_7;
             break;
         default:
+            /*
+            * when FAST LOAD EIT collection is enabled, only global subtables are assigned with proper table id and all service subtables are left floating.
+            * so when this function is called from ResetSectionAcquired during language change as part of DisableAllEITService, this returns days=0xFF,
+            * which causes array boundary crosses and related crashes. so setting it to DAYS_0_3 in default case, as tata always uses EIT_DAYS_PER_CYCLE=4 across different platform.
+            * As on today no project set to EIT_DAYS_PER_CYCLE=8, suppose if any project set EIT_DAYS_PER_CYCLE=8 days, then this fix needs to be enhanced further accordingly.
+            */
+            days = (UBYTE)DAYS_0_3;
             break;
     }
 

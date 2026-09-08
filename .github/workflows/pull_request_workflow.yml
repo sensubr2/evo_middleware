@@ -199,6 +199,7 @@ jobs:
     uses: ./.github/workflows/pr_checks.yml
     with:
       pr_title: ${{ github.event.pull_request.title }}
+      pr_number: ${{ github.event.pull_request.number }}
       base_ref: ${{ github.base_ref }}
       is_draft: ${{ github.event.pull_request.draft }}
     secrets: inherit

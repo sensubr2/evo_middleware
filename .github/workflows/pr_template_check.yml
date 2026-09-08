@@ -7,19 +7,44 @@ on:
         description: 'The title of the pull request'
         required: true
         type: string
+      pr_number:
+        description: 'The number of the pull request'
+        required: false
+        type: number
 
 jobs:
   check-pr-template:
     runs-on: EngIT
 
     steps:
+      - name: Resolve current Pull Request Title
+        id: pr-title
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          PR_TITLE="${{ inputs.pr_title }}"
+
+          if [ -n "${{ inputs.pr_number }}" ]; then
+            CURRENT_PR_TITLE=$(curl -fsSL \
+              -H "Authorization: token ${GITHUB_TOKEN}" \
+              -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/${{ github.repository }}/pulls/${{ inputs.pr_number }}" | \
+              python3 -c 'import json, sys; print(json.load(sys.stdin).get("title", ""))' || true)
+
+            if [ -n "$CURRENT_PR_TITLE" ]; then
+              PR_TITLE="$CURRENT_PR_TITLE"
+            fi
+          fi
+
+          echo "pr_title=${PR_TITLE}" >> "$GITHUB_OUTPUT"
+
       - name: Check for JIRA ID in Pull Request Title
         run: |
-          echo "PR_TITLE: ${{ inputs.pr_title }}"
+          echo "PR_TITLE: ${{ steps.pr-title.outputs.pr_title }}"
           # Define the regex pattern to match ticket IDs or conventional commit prefixes
           JIRA_PATTERN="\\[(STBSW|CR|IPDTH|EVOFOUTATASKY|EVOLUTION)-[0-9]+\\]|EVOLUTION-[0-9]+|test:|feat:|fix:|workflow:|agent:|codeQL:|docs:|chore:|l1:|l2:|l3:|story:"
           # Check the PR title for the JIRA ID pattern
-          if ! echo "${{ inputs.pr_title }}" | grep -qE "$JIRA_PATTERN"; then
+          if ! echo "${{ steps.pr-title.outputs.pr_title }}" | grep -qE "$JIRA_PATTERN"; then
             echo "JIRA ID is missing or incorrect. It must be in the format [STBSW-123], [CR-123], [EVOFOUTATASKY-123], [IPDTH-123], [EVOLUTION-123], EVOLUTION-123, or a conventional commit type (e.g., 'feat:', 'fix:', 'test:', 'workflow:', 'agent:', 'codeQL:', 'docs:', 'chore:', 'l1:', 'l2:', 'l3:', 'story:')."
             exit 1
           fi

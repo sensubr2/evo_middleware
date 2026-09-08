@@ -7,6 +7,10 @@ on:
         description: 'The title of the pull request'
         required: true
         type: string
+      pr_number:
+        description: 'The number of the pull request'
+        required: true
+        type: number
       base_ref:
         description: 'The base branch of the pull request'
         required: true
@@ -22,6 +26,7 @@ jobs:
     uses: ./.github/workflows/pr_template_check.yml
     with:
       pr_title: ${{ inputs.pr_title }}
+      pr_number: ${{ inputs.pr_number }}
     secrets: inherit
 
   workflow-yaml-validation:
