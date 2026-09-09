@@ -118,7 +118,7 @@ static STATUS AcquireCSCampaign(void);
 static STATUS CSHandleAcquisitionInit(_in_ ULONG  event, _in_ void *payload);
 static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload);
 static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload);
-static BOOLEAN CopyFileToFFS(_in_ UBYTE * file_name);
+static STATUS CopyFileToFFS(_in_ UBYTE * file_name);
 static STATUS DeleteAcquiredFile(_in_ UBYTE *file_name, _in_ STORAGE_FILE_SYSTEM_TYPE storage_type);
 static void GetVersion(_in_ UBYTE *data, _out_ USHORT *version);
 
@@ -185,7 +185,7 @@ static void GetVersion(_in_ UBYTE *data, _out_ USHORT *version)
     }
 }
 
-static BOOLEAN CopyFileToFFS(_in_ UBYTE *file_name)
+static STATUS CopyFileToFFS(_in_ UBYTE *file_name)
 {
     STATUS            status = OK;
     UBYTE             ram_file_path[CS_MAX_FILE_PATH_SIZE] = {0};
@@ -195,9 +195,14 @@ static BOOLEAN CopyFileToFFS(_in_ UBYTE *file_name)
     ULONG             objtag = 0;
     USHORT            new_version = 0, old_version = 0;
     BOOLEAN           new_data = FALSE;
-    BOOLEAN           copied = FALSE;
     ULONG             ram_data_size = 0;
     ULONG             ffs_data_size = 0;
+
+    if (NULL == file_name)
+    {
+        EPGE_ERROR_DBG(("CopyFileToFFS: file_name is NULL"));
+        return FALSE;
+    }
 
     EPGE_DBG(("CopyFileToFFS file_name = %s",file_name));
 
@@ -243,10 +248,6 @@ static BOOLEAN CopyFileToFFS(_in_ UBYTE *file_name)
                 status = APPBASE_OFSWrite(objtag, ram_data_buffer, ram_data_size);
             	status |= APPBASE_OFSClose(objtag);
             }
-            if (OK == status)
-            {
-                copied = TRUE;
-            }
             EPGE_DBG(("CopyFileToFFS :filename %s Copied to FFS, status = %d",ffs_file_path,status));
         }
         else
@@ -263,14 +264,20 @@ static BOOLEAN CopyFileToFFS(_in_ UBYTE *file_name)
     {
         APPBASE_Free((void **)&ffs_data_buffer);
     }
-    EPGE_DBG(("CopyFileToFFS : status[%u], copied = [%d]",status, copied));
-    return copied;
+    EPGE_DBG(("CopyFileToFFS : status = %d",status));
+    return status;
 }
 
 static STATUS DeleteAcquiredFile(_in_ UBYTE *file_name, _in_ STORAGE_FILE_SYSTEM_TYPE storage_type)
 {
     STATUS    status = ERROR;
     UBYTE     cs_file[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    if (NULL == file_name)
+    {
+        EPGE_ERROR_DBG(("DeleteAcquiredFile: file_name is NULL"));
+        return ERROR;
+    }
 
     CSUTIL_CreateFileStoragePath(storage_type, file_name, cs_file);
     status = APPBASE_OFSDelete(cs_file);
@@ -339,7 +346,9 @@ static STATUS AcquireCSProfile(void)
     {
         memset_s(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
         EPGE_DBG(("AcquireCSProfile module_name = %s",mhc_module_info.module_name));
-        strcpy((char*) f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,(char*)mhc_module_info.module_name);
+        strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,
+            sizeof(f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name),
+            (char*)mhc_module_info.module_name);
         f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.version = mhc_module_info.version;
         EPGE_DBG(("AcquireCSProfile version = %d",mhc_module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE,
@@ -364,9 +373,11 @@ static STATUS AcquireCSCampaign(void)
                         &total_module_info_count, &mhc_module_info);
     if (status == OK)
     {
-        memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_INFO), 0, sizeof(AQUISITION_INFO));
+        memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
         EPGE_DBG(("AcquireCSCampaign module_name =%s\t",mhc_module_info.module_name));
-        strcpy((char*)f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,(char*)mhc_module_info.module_name);
+        strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,
+            sizeof(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name),
+            (char*)mhc_module_info.module_name);
         f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.version = mhc_module_info.version;
         EPGE_DBG(("AcquireCSCampaign version =%d\t",mhc_module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN,
@@ -414,8 +425,8 @@ static STATUS CSHandleAcquisitionInit(_in_ ULONG  event, _in_ void *payload)
 
 static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
 {
-    STATUS    status = OK;
-    BOOLEAN copied = FALSE;
+    STATUS    status = ERROR;
+
     APPENG_MHC_MODULE_PAYLOAD *module_payload = (APPENG_MHC_MODULE_PAYLOAD*)payload;
 
     EPGE_DBG(("CSHandleMHCModuleAcquire"));
@@ -447,16 +458,24 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
             EPGE_DBG(("CSHandleMHCModuleAcquire request_status = %d",module_payload->request_status));
             if (module_payload->request_status == TRUE)
             {
-                copied = CopyFileToFFS(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name);
-
-                /*Delete the file from RAM*/
-                status = DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,STORAGE_FILE_SYSTEM_RAM);
-                memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE)); 
-                status = MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, module_payload->handle);
-                if(TRUE == copied)
+                status = CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_RAM);
+                if (status == OK)
                 {
-                    CSCAMPAIGN_GenerateSegmentedServiceList();
+                    status = CopyFileToFFS(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name);
+                    if (status != OK)
+                    {
+                        EPGE_DBG(("CSHandleMHCModuleAcquire CopyFileToFFS failed, status = %d", status));
+                    }
                 }
+                else
+                {
+                    EPGE_DBG(("CSHandleMHCModuleAcquire campaign parse failed, status = %d", status));
+                }
+
+                /* Always clean up the RAM copy regardless of parse/copy outcome */
+                DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name, STORAGE_FILE_SYSTEM_RAM);
+                memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
+                status |= MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, module_payload->handle);
             }
             else
             {

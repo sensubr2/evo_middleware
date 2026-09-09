@@ -1,3 +1,4 @@
+
 /*
  * Copyright (c) Synamedia Limited 2025
  *
@@ -24,13 +25,15 @@
   it has UNIT test cases for CSPROFILE_GenerateProfileIdList.
  */
 
+#include "cscampaignMock.h"
 #include "csprofileMock.h"
 #include "periodicrebootMock.h"
 
 namespace {
 class AppEngineCsProfileMocks
     : public ::testing::NiceMock<AppEngine_csprofileMock>,
-      public ::testing::NiceMock<AppEngine_periodicRebootMock>
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>,
+      public ::testing::NiceMock<AppEngine_cscampaignMock>
 {
 public:
     AppEngineCsProfileMocks() {}
@@ -40,8 +43,14 @@ public:
 class AppEngineCsProfileTest : public EvoBaseFixture<AppEngineCsProfileMocks>
 {
 public:
-    void SetUp(){}
-    void TearDown(){}
+    void SetUp() override
+    {
+        ON_CALL(GetInstance<AppEngine_cscampaignMock>(),
+            CSUTIL_HasBytes(testing::_, testing::_, testing::_))
+            .WillByDefault(testing::Return(TRUE));
+    }
+
+    void TearDown() override {}
 };
 }
 

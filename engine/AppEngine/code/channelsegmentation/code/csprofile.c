@@ -202,6 +202,7 @@ static UBYTE f_ap_profile_id_counter = 0;
 
 /*Flag to generate applicable profiles on first time on acquisition of profile file*/
 static BOOLEAN f_refresh_ap_list = TRUE;
+static ULONG f_profile_binary_data_size = 0;
 
 /***************************static function declarations ***********************/
 static void PopulateApplicableProfiles(void);
@@ -231,7 +232,6 @@ static STATUS PopulateAPTimeoutProc(_in_ TIMEUTIL_TIMER *Timer);
 static void StoreProfileInfo(void);
 static void ParseProfileAndFetchSTBData(void);
 static STATUS ParseProfileFile(_in_ UBYTE *profile_binary_data);
-
 
 /***********************Interface implemenation ***************************/
 
@@ -436,7 +436,7 @@ STATUS CSPROFILE_GetProfileFileInfo(_out_ USHORT *version,
     UBYTE profile_file[] = PROFILE_BINARY_FILE;
 
     EPGE_ENTRY_DBG(("CSPROFILE_GetProfileFileInfo"));
-    if (NULL != version && NULL != file_name)
+    if ((NULL != version) && (NULL != file_name))
     {
         *version = 0xFFFF;
         EPGE_DBG(("CSPROFILE_GetProfileFileInfo: num_profiles = %d",f_applicable_profile_ids.num_profiles));
@@ -487,12 +487,14 @@ static void ParseProfileAndFetchSTBData(void)
     {
         status = CSUTIL_GetProfileFileData(&profile_binary_data, &ffs_data_size);
         EPGE_DBG(("ParseProfileAndFetchSTBData: ffs_data_size = %d",ffs_data_size));
-        if ((OK != status) || (ffs_data_size == 0))
+        if ((OK != status) || (ffs_data_size == 0) || (NULL == profile_binary_data))
         {
-            EPGE_DBG(("ParseProfileAndFetchSTBData: profile data not available, status=%d ffs_data_size=%lu",status,ffs_data_size));
+            EPGE_DBG(("ParseProfileAndFetchSTBData: profile data not available, status=%d data_size=%lu",status,ffs_data_size));
+            f_profile_update_status = CS_PROFILE_STATUS_NONE;
             f_cs_profile_data_status = CS_PROFILE_DATA_STATUS_NOT_AVAILABLE;
             break;
         }
+        f_profile_binary_data_size = ffs_data_size;
 
         f_profile_update_status = CS_PROFILE_STATUS_PARSING;
 
@@ -539,6 +541,16 @@ static STATUS ParseProfileFile(UBYTE *profile_binary_data)
     PRINT_START_TIMESTAMP(__func__);
 
     do {
+        if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, 0, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + ONE_BYTE + ONE_BYTE)))
+        {
+            status = NOT_OK;
+            EPGE_ERROR_DBG(("ParseProfileFile: invalid profile header size, received[%lu], required[%u]", f_profile_binary_data_size,
+                (ONE_BYTE + TWO_BYTES + FOUR_BYTES + ONE_BYTE + ONE_BYTE)));
+            f_profile_update_status = CS_PROFILE_STATUS_PARSING_FAILED;
+            f_cs_profile_data_status = CS_PROFILE_DATA_STATUS_NOT_AVAILABLE;
+            break;
+        }
+
         ParseProfileHeader(profile_binary_data, &offset, &header_data);
         EPGE_DBG(("ParseProfileFile record_type = 0x%x, schema = %d, version = %d",
         header_data.record_type, header_data.schema, header_data.version));
@@ -562,6 +574,12 @@ static STATUS ParseProfileFile(UBYTE *profile_binary_data)
         }
         memset_s(&f_master_profile_data, sizeof(CS_PROFILE_DATA), 0, sizeof(CS_PROFILE_DATA));
         f_master_profile_data.profile_version = header_data.version;
+        if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, offset, ONE_BYTE))
+        {
+            status = NOT_OK;
+            EPGE_ERROR_DBG(("ParseProfileFile: insufficient bytes for profile count at offset=%lu, size=%lu", offset, f_profile_binary_data_size));
+            break;
+        }
         f_master_profile_data.num_profiles = profile_binary_data[offset];
         offset++;
 
@@ -590,6 +608,21 @@ static STATUS ParseProfileFile(UBYTE *profile_binary_data)
                 f_master_profile_data.num_profiles = profile_cnt + 1; /*include failing entry so FreeProfileDataMem can release its partial sub-arrays*/
                 FreeProfileDataMem();
                 break;
+            }
+        }
+        if (OK == status)
+        {
+            if (offset != f_profile_binary_data_size)
+            {
+                EPGE_ERROR_DBG(("ParseProfileFile: unexpected trailing profile data: offset = %lu, file_size = %lu, profile_count = %u",
+                    offset, f_profile_binary_data_size, f_master_profile_data.num_profiles));
+                status = NOT_OK;
+                FreeProfileDataMem();
+            }
+            else
+            {
+                EPGE_DBG(("ParseProfileFile: profile file parsed successfully: offset = %lu, file_size = %lu, profile_count = %u",
+                    offset, f_profile_binary_data_size, f_master_profile_data.num_profiles));
             }
         }
         if (OK != status)
@@ -732,6 +765,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     EPGE_DBG(("CompareAttributes num_bouquet_ids = %d",attribute->num_bouquet_ids));
                     if (attribute->num_bouquet_ids != 0)
                     {
+                        if (NULL == attribute->bouquet_id)
+                        {
+                            matched = FALSE;
+                            break;
+                        }
                         for (loop_cnt = 0; loop_cnt < attribute->num_bouquet_ids; loop_cnt++)
                         {
                             if (attribute->bouquet_id[loop_cnt] == stb_attributes->bouquet_id)
@@ -753,6 +791,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     EPGE_DBG(("CompareAttributes num_zip_codes = %d",attribute->num_zip_codes));
                     if (attribute->num_zip_codes != 0)
                     {
+                        if (NULL == attribute->zip_code)
+                        {
+                            matched = FALSE;
+                            break;
+                        }
                         for (loop_cnt = 0; loop_cnt < attribute->num_zip_codes; loop_cnt++)
                         {
                             /*Ignore first two bytes of zip code, as we should not consider 
@@ -871,6 +914,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     Ex: caServiceId : [20012,-20013] -> caServiceID 20012 is authorized OR caServiceID 20013 is not authorized*/
                     if (attribute->num_ca_service_Ids > 0)
                     {
+                        if (NULL == attribute->ca_service_ids)
+                        {
+                            matched = FALSE;
+                            break;
+                        }
                         ca_service_id_found = FALSE;
                         EPGE_DBG(("CompareAttributes num_ca_service_Ids = %d",attribute->num_ca_service_Ids));
                         for (loop_cnt = 0; (loop_cnt < attribute->num_ca_service_Ids); loop_cnt++)
@@ -941,6 +989,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     Ex: caServiceId : [20012,-20013] -> caServiceID 20012 is authorized AND caServiceID 20013 is not authorized*/
                     if (attribute->num_ca_service_Id_and > 0)
                     {
+                        if (NULL == attribute->ca_service_id_and)
+                        {
+                            matched = FALSE;
+                            break;
+                        }
                         ca_service_id_found = FALSE;
                         EPGE_DBG(("CompareAttributes num_ca_service_Id_and = %d",attribute->num_ca_service_Id_and));
                         for (loop_cnt = 0; (loop_cnt < attribute->num_ca_service_Id_and); loop_cnt++)
@@ -1009,6 +1062,11 @@ static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute, _in_
                     EPGE_DBG(("CompareAttributes num_platform_type = %d",attribute->num_platform_type));
                     if (attribute->num_platform_type > 0)
                     {
+                        if (NULL == attribute->platform_type)
+                        {
+                            matched = FALSE;
+                            break;
+                        }
                         status = APPBASE_Itoa(stb_attributes->stb_identity, stb_platform, 16);
                         if (OK == status)
                         {
@@ -1085,6 +1143,12 @@ static void ParseProfileHeader(_in_ const UBYTE *profile_binary_data, _in_out_ U
 {
     PROFILE_HEADER_FIELD field = PROFILE_HEADER_FIELD_RECORD_TYPE;
 
+    if ((NULL == profile_binary_data) || (NULL == offset) || (NULL == header))
+    {
+		EPGE_ERROR_DBG(("ParseProfiletAttributes:Either profile_binary_data/offset/header is NULL"));
+        return;
+    }
+
     for (;field <= PROFILE_HEADER_FIELD_SCHEMA; field++)
     {
         switch(field)
@@ -1139,6 +1203,17 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
     UBYTE num_personal_bit_data = 0;
     UBYTE bit_number_attribute_cnt = 0;
 
+    if ((NULL == profile_binary_data) || (NULL == offset) || (NULL == profile_attribute_data))
+    {
+		EPGE_ERROR_DBG(("ParseProfiletAttributes:Either profile_binary_data/offset/ profile_attribute_data is NULL"));
+        return NOT_OK;
+    }
+    if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, TWO_BYTES))
+    {
+        EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for attribute header at offset=%lu, size=%lu, required=%u",
+            local_offset, f_profile_binary_data_size, TWO_BYTES));
+        return NOT_OK;
+    }
     EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
     num_attributes = profile_binary_data[local_offset];
     local_offset++;
@@ -1157,10 +1232,25 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
     EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
     for (attributes_indx = 0; (attributes_indx < num_attributes) && (OK == status); attributes_indx++)
     {
+        if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+        {
+            EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for attribute tag at offset=%lu, size=%lu, required=%u",
+                local_offset, f_profile_binary_data_size, ONE_BYTE));
+            status = NOT_OK;
+            break;
+        }
+
         switch(profile_binary_data[local_offset++])
         {
             case CS_PROFILE_ATTRIBUTE_PROFILE_ID:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for profile id at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 profile_attribute_data->profile_id = profile_binary_data[local_offset];
                 local_offset++;
@@ -1171,6 +1261,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_BOUQUET_ID:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for bouquet count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 item_cnt = profile_binary_data[local_offset];
                 profile_attribute_data->num_bouquet_ids = item_cnt;
@@ -1183,9 +1280,20 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                     {
                         for (cnt =0; cnt < item_cnt; cnt++)
                         {
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, TWO_BYTES))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for bouquet id at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, TWO_BYTES));
+                                status = NOT_OK;
+                                break;
+                            }
                             APPBASE_GetShortFromByteArray((UBYTE *)&profile_binary_data[local_offset], (USHORT *)&profile_attribute_data->bouquet_id[cnt]);
                             EPGE_DBG(("ParseProfiletAttributes: cnt = %d, bouquet_id = 0x%x",cnt, profile_attribute_data->bouquet_id[cnt]));
                             local_offset+=TWO_BYTES;
+                        }
+                        if (OK != status)
+                        {
+                            APPBASE_Free((void **)&profile_attribute_data->bouquet_id);
                         }
                     }
                     profile_attribute_data->attributes[attributes_indx] = CS_PROFILE_ATTRIBUTE_BOUQUET_ID;
@@ -1196,6 +1304,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for zip code count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 item_cnt = profile_binary_data[local_offset];
                 profile_attribute_data->num_zip_codes = item_cnt;
@@ -1209,6 +1324,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                     {
                         for (cnt = 0; cnt < item_cnt; cnt++)
                         {
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for zip string length at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, ONE_BYTE));
+                                status = NOT_OK;
+                                break;
+                            }
                             string_len = profile_binary_data[local_offset];
                             if (string_len != MAX_ZIPCODE_LENGTH)
                             {
@@ -1217,6 +1339,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                                 break;
                             }
                             local_offset++; /*skip string_len, as zip code is of fixed size MAX_ZIPCODE_LENGTH*/
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, MAX_ZIPCODE_LENGTH))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for zip string payload at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, MAX_ZIPCODE_LENGTH));
+                                status = NOT_OK;
+                                break;
+                            }
                             /* copy zip code string */
                             memcpy_s(profile_attribute_data->zip_code[cnt], MAX_ZIPCODE_LENGTH,
                                 (const void *)&profile_binary_data[local_offset], MAX_ZIPCODE_LENGTH);
@@ -1225,6 +1354,10 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                                 profile_attribute_data->zip_code[cnt][0], profile_attribute_data->zip_code[cnt][1],
                                 profile_attribute_data->zip_code[cnt][2],profile_attribute_data->zip_code[cnt][3],
                                 profile_attribute_data->zip_code[cnt][4], profile_attribute_data->zip_code[cnt][5]));
+                        }
+                        if (OK != status)
+                        {
+                            APPBASE_Free((void **)&profile_attribute_data->zip_code);
                         }
                         profile_attribute_data->attributes[attributes_indx] = CS_PROFILE_ATTRIBUTE_ZIP_CODE;
                     }
@@ -1235,6 +1368,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for CA service count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes: CS_PROFILE_ATTRIBUTE_CASERVICE_ID start local_offset = %d",local_offset));
                 item_cnt = profile_binary_data[local_offset];
                 profile_attribute_data->num_ca_service_Ids= item_cnt;
@@ -1249,6 +1389,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                     {
                         for (cnt = 0; cnt < item_cnt; cnt++)
                         {
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, (ONE_BYTE + TWO_BYTES)))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for CA service record at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, (ONE_BYTE + TWO_BYTES)));
+                                status = NOT_OK;
+                                break;
+                            }
                             profile_attribute_data->ca_service_ids[cnt].sign = profile_binary_data[local_offset];
                             local_offset++;
                             APPBASE_GetShortFromByteArray((UBYTE *)&profile_binary_data[local_offset], &profile_attribute_data->ca_service_ids[cnt].ca_service_id);
@@ -1256,6 +1403,10 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                                 profile_attribute_data->ca_service_ids[cnt].sign,
                                 profile_attribute_data->ca_service_ids[cnt].ca_service_id));
                             local_offset+=TWO_BYTES;
+                        }
+                        if (OK != status)
+                        {
+                            APPBASE_Free((void **)&profile_attribute_data->ca_service_ids);
                         }
                     }
                     profile_attribute_data->attributes[attributes_indx] = CS_PROFILE_ATTRIBUTE_CASERVICE_ID;
@@ -1266,6 +1417,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for CA service AND count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes: CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND start local_offset = %d",local_offset));
                 item_cnt = profile_binary_data[local_offset];
                 profile_attribute_data->num_ca_service_Id_and= item_cnt;
@@ -1280,6 +1438,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                     {
                         for (cnt = 0; cnt < item_cnt; cnt++)
                         {
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, (ONE_BYTE + TWO_BYTES)))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for CA service AND record at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, (ONE_BYTE + TWO_BYTES)));
+                                status = NOT_OK;
+                                break;
+                            }
                             profile_attribute_data->ca_service_id_and[cnt].sign = profile_binary_data[local_offset];
                             local_offset++;
                             APPBASE_GetShortFromByteArray((UBYTE *)&profile_binary_data[local_offset], &profile_attribute_data->ca_service_id_and[cnt].ca_service_id);
@@ -1287,6 +1452,10 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                                 profile_attribute_data->ca_service_id_and[cnt].sign,
                                 profile_attribute_data->ca_service_id_and[cnt].ca_service_id));
                             local_offset+=TWO_BYTES;
+                        }
+                        if (OK != status)
+                        {
+                            APPBASE_Free((void **)&profile_attribute_data->ca_service_id_and);
                         }
                     }
                     profile_attribute_data->attributes[attributes_indx] = CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND;
@@ -1297,6 +1466,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for platform type count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 item_cnt = profile_binary_data[local_offset];
                 profile_attribute_data->num_platform_type = item_cnt;
@@ -1310,11 +1486,25 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                     {
                         for (cnt = 0; cnt < item_cnt; cnt++)
                         {
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for platform type string length at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, ONE_BYTE));
+                                status = NOT_OK;
+                                break;
+                            }
                             string_len = profile_binary_data[local_offset];
                             local_offset++; 
                             if (string_len != MAX_PLATFORM_TYPE_LENGTH)
                             {
                                 EPGE_DBG(("ParseProfiletAttributes: platform type len issue"));
+                                status = NOT_OK;
+                                break;
+                            }
+                            if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, MAX_PLATFORM_TYPE_LENGTH))
+                            {
+                                EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for platform type payload at offset=%lu, size=%lu, required=%u",
+                                    local_offset, f_profile_binary_data_size, MAX_PLATFORM_TYPE_LENGTH));
                                 status = NOT_OK;
                                 break;
                             }
@@ -1326,6 +1516,10 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                                 profile_attribute_data->platform_type[cnt][0], profile_attribute_data->platform_type[cnt][1],
                                 profile_attribute_data->platform_type[cnt][2],profile_attribute_data->platform_type[cnt][3]));
                         }
+                        if (OK != status)
+                        {
+                            APPBASE_Free((void **)&profile_attribute_data->platform_type);
+                        }
                     }
                     profile_attribute_data->attributes[attributes_indx] = CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE;
                 }
@@ -1335,6 +1529,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
 
             case CS_PROFILE_ATTRIBUTE_OTHER:
             {
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for other attribute at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 other_attr = profile_binary_data[local_offset];
                 EPGE_DBG(("ParseProfiletAttributes other_attr = 0x%x",other_attr));
@@ -1357,6 +1558,13 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
             {
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
                 attribute_type = profile_binary_data[local_offset - 1]; /* get attribute_type, local_offset was incread in switch */
+                if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, ONE_BYTE))
+                {
+                    EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for bit-number attribute count at offset=%lu, size=%lu, required=%u",
+                        local_offset, f_profile_binary_data_size, ONE_BYTE));
+                    status = NOT_OK;
+                    break;
+                }
                 if (NULL == profile_attribute_data->personal_bit_data.bit_numbers)
                 {
                     EPGE_DBG(("ParseProfiletAttributes: bit_numbers is NULL, this should not happen binary data improper"));
@@ -1375,17 +1583,35 @@ static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in
                 local_offset++;
                 EPGE_DBG(("ParseProfiletAttributes: attribute_type = %d, num_item = %d, num_personal_bit_data = %d",
                     attribute_type,num_item, num_personal_bit_data));
-
+                if ((num_personal_bit_data + num_item) > profile_attribute_data->personal_bit_data.num_personal_bit)
+                {
+                    EPGE_DBG(("ParseProfiletAttributes personal bit overflow risk: attribute_type=%u num_item=%u cumulative=%u allocated=%u",
+                        attribute_type, num_item, (UBYTE)(num_personal_bit_data + num_item),
+                            profile_attribute_data->personal_bit_data.num_personal_bit));
+                    status = NOT_OK;
+                    break;
+                }
                 profile_attribute_data->personal_bit_data.pb_list_data[bit_number_attribute_cnt].attribute_type = attribute_type;
                 profile_attribute_data->personal_bit_data.pb_list_data[bit_number_attribute_cnt].number_of_items = num_item;
                 bit_number_attribute_cnt++;
                 for(cnt = 0; cnt < num_item; cnt++,num_personal_bit_data++)
                 {
+                    if (FALSE == CSUTIL_HasBytes(f_profile_binary_data_size, local_offset, TWO_BYTES))
+                    {
+                        EPGE_ERROR_DBG(("ParseProfiletAttributes: insufficient bytes for personal-bit value at offset=%lu, size=%lu, required=%u",
+                            local_offset, f_profile_binary_data_size, TWO_BYTES));
+                        status = NOT_OK;
+                        break;
+                    }
                     APPBASE_GetShortFromByteArray((UBYTE *)&profile_binary_data[local_offset], 
                         &profile_attribute_data->personal_bit_data.bit_numbers[num_personal_bit_data]);
                     local_offset+=TWO_BYTES;
                     EPGE_DBG(("ParseProfiletAttributes: personal_bit = 0x%x",
                         profile_attribute_data->personal_bit_data.bit_numbers[num_personal_bit_data]));
+                }
+                if (OK != status)
+                {
+                    break;
                 }
                 profile_attribute_data->attributes[attributes_indx] = attribute_type;
                 EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, local_offset));
@@ -1541,7 +1767,7 @@ static STATUS GetCAPersonalBitStatus(_in_ UBYTE region_block_index ,
 
     status = VIDEOGUARD_GetCARegionData(region_block_index, &region_data_block);
 
-    if (OK == status)
+    if ((OK == status) && (NULL != region_data_block))
     {
         // Get the byte from the region data block
         byte = region_data_block[byte_index];
@@ -1595,6 +1821,15 @@ static STATUS GetAreaAndRelativeBitFromAbsoluteBit(_in_ USHORT abs_num,
 {
     STATUS status = OK;
     USHORT masked_num = abs_num & 0x7FFF; // Mask the sign bit
+
+    if ((NULL == area) || (NULL == rel_bit))
+    {
+        EPGE_ERROR_DBG(("GetAreaAndRelativeBitFromAbsoluteBit: Invalid input parameters"));
+        return NOT_OK;
+    }
+
+    *area = CARD_PERSONAL_AREA_A;
+    *rel_bit = 0;
 
     if (masked_num >= 144 && masked_num <= 255)
     {
@@ -1757,4 +1992,5 @@ static void StoreProfileInfo(void)
     }
     EPGE_DBG(("StoreProfileInfo: update = %d, status = %d",update, status));
 }
+
 

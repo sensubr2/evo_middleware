@@ -142,7 +142,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
     /* Act */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Assert: function returns void; reaching here without crash is the pass
      * criterion. The Times(1) expectation above enforces that the file-open
@@ -314,7 +314,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
     /* Act: function must complete without crash */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Assert: reaching here without crash confirms graceful early-exit on file open failure */
 }
@@ -423,7 +423,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillByDefault(testing::Invoke([](void *p) { free(p); }));
 
     /* Act */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Assert: reaching here without crash or sanitizer error confirms that
      * the guard ``if (campaigns_cnt > 0)`` prevented USHORT underflow when
@@ -474,7 +474,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillRepeatedly(testing::Return((STATUS)NOT_OK));
 
     /* Act Step 1: campaign file unavailable → num_campaigns remains 0 */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Act Step 2: num_campaigns == 0 → retries file read → fails again */
     status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
@@ -529,7 +529,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Return((STATUS)NOT_OK));
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Step 2: inject a readable file so CSUTIL_GetCampaignFileData succeeds */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
@@ -662,7 +662,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)OK));
 
     /* Function must complete without crash or sanitizer error */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* No campaigns stored: the parse error was caught cleanly */
     EXPECT_EQ(CSCAMPAIGN_IsEnhancedSegmentedservice(0x0001), (BOOLEAN)FALSE);
@@ -987,7 +987,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)OK));
 
     /* Function must complete without crash; QuickSort is skipped for 1 service */
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Campaign should be stored: parse succeeded */
     EXPECT_EQ(CSCAMPAIGN_IsEnhancedSegmentedservice(0x0064), (BOOLEAN)TRUE);
@@ -1062,7 +1062,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Return((STATUS)NOT_OK));
-    CSCAMPAIGN_GenerateSegmentedServiceList();
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
     /* Call with service_id, profile list, and campaign output; should return cleanly */
     BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign(

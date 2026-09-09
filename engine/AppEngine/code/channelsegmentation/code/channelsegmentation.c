@@ -233,7 +233,7 @@ void CS_HandleTableUpdate(_in_ USHORT table_id)
         if (OK == status && TRUE == is_loaded)
         {
             CSPROFILE_LoadApplicableProfileList();
-            CSCAMPAIGN_GenerateSegmentedServiceList();
+            CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
             f_bootup_cs_generate_list = FALSE;
         }
     }
@@ -270,6 +270,12 @@ static STATUS StartTuneBackTimer(_in_ ULONG timer_end_time, _in_ LOCATOR *origin
 {
     STATUS status = NOT_OK;
     ULONG current_time = 0;
+
+    if (NULL == original_serv_loc)
+    {
+        EPGE_DBG(("StartTuneBackTimer: original_serv_loc is NULL"));
+        return NOT_OK;
+    }
 
     status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_time);
     if (OK == status)
@@ -334,6 +340,11 @@ static STATUS GetUserProfiles(_out_ UBYTE *num_profiles, _out_ UBYTE *user_profi
     STATUS status = NOT_OK;
     CS_PROFILE_ID_LIST profiles = {0, {0}};
 
+    if ((NULL == num_profiles) || (NULL == user_profiles))
+    {
+        EPGE_ERROR_DBG(("GetUserProfiles: invalid output parameter"));
+        return NOT_OK;
+    }
     status = CSPROFILE_GetApplicableProfiles(&profiles);
     if (OK == status)
     {
@@ -348,6 +359,6 @@ static STATUS GetUserProfiles(_out_ UBYTE *num_profiles, _out_ UBYTE *user_profi
     {
         *num_profiles = 0;
     }
-    return OK;
+    return status;
 }
 

@@ -431,7 +431,7 @@ STATUS MHCCLIENT_GetModuleInfo(_in_ ULONG client_id,
                 strcpy((char *)mhc_module_info[module_index].module_name,
                             (char *)module_info[module_index].name);
             }
-            status = OK;
+            status = OK;
         }
         else
         {

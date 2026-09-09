@@ -1817,9 +1817,7 @@ static STATUS AcquireCaServiceData(void)
           
    }
  
-  
     EPGE_EXIT_DBG(("AcquireCaServiceData status is %d",status));
     return status;
 }
-
 

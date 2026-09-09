@@ -68,6 +68,16 @@
 
 /******************AppEngine module internal interfaces **********************/
 
+BOOLEAN CSUTIL_HasBytes(_in_ ULONG data_size, _in_ ULONG offset, _in_ ULONG bytes_needed)
+{
+    if (bytes_needed > data_size)
+    {
+        return FALSE;
+    }
+
+    return (offset <= (data_size - bytes_needed));
+}
+
 STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
 {
     STATUS status = NOT_OK;
@@ -84,6 +94,23 @@ STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_dat
 
     return status;
 }
+
+STATUS CSUTIL_GetCampaignFileDataFromRAM(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
+{
+    STATUS status = NOT_OK;
+    UBYTE file_path[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    if ((NULL == binary_data) || (NULL == ffs_data_size))
+    {
+        EPGE_DBG(("CSUTIL_GetCampaignFileDataFromRAM: invalid output parameter"));
+        return NOT_OK;
+    }
+
+    CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM, (UBYTE *)CAMPAIGN_BINARY_FILE, file_path);
+    status = CSUTIL_GetFileData(file_path, binary_data, ffs_data_size);
+    return status;
+}
+
 STATUS CSUTIL_GetCampaignFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
 {
     STATUS status = NOT_OK;
@@ -117,13 +144,17 @@ void CSUTIL_CreateFileStoragePath(_in_ STORAGE_FILE_SYSTEM_TYPE storage_type,
     if(storage_type == STORAGE_FILE_SYSTEM_RAM)
     {
 #ifdef FEATURE_TMPFS_SUPPORT
-        sprintf ((char *)src_file_path, "%s%s%s", APPENG_MHC_TMPFS_SCHEMA,
-            APPENG_MHC_DEFAULT_TMPFS_PATH, file_name);
+        snprintf((char *)src_file_path, CS_MAX_FILE_PATH_SIZE, "%s%s%s",
+            APPENG_MHC_TMPFS_SCHEMA, APPENG_MHC_DEFAULT_TMPFS_PATH, file_name);
 #endif /* FEATURE_TMPFS_SUPPORT */
     }
     else if(storage_type == STORAGE_FILE_SYSTEM_FFS)
     {
-        sprintf((char *)src_file_path, "%s%s", CA_FFS_SCHEMA, file_name);
+        snprintf((char *)src_file_path, CS_MAX_FILE_PATH_SIZE, "%s%s", CA_FFS_SCHEMA, file_name);
+    }
+    else
+    {
+        EPGE_DBG(("CSUTIL_CreateFileStoragePath: unsupported storage type = %d", storage_type));
     }
     EPGE_DBG(("CSUTIL_CreateFileStoragePath: src_file_path = %s",src_file_path));
     EPGE_ENTRY_DBG(("CSUTIL_CreateFileStoragePath"));
@@ -132,7 +163,8 @@ void CSUTIL_CreateFileStoragePath(_in_ STORAGE_FILE_SYSTEM_TYPE storage_type,
 STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
     _out_ ULONG *file_data_size)
 {
-    STATUS    status = OK;
+    STATUS    status = NOT_OK;
+    STATUS    close_status = OK;
     ULONG     objtag = 0;
     ULONG     file_size = 0;
 
@@ -143,6 +175,10 @@ STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
         EPGE_DBG(("CSUTIL_GetFileData: invalid input parameter"));
         return NOT_OK;
     }
+
+    *file_data = NULL;
+    *file_data_size = 0;
+
     status = APPBASE_OFSOpen(file_path, &objtag, &file_size, (UBYTE*)"r");
     if ((OK == status) && (file_size > 0))
     {
@@ -172,8 +208,22 @@ STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data,
         {
             EPGE_DBG(("CSUTIL_GetFileData  APPBASE_Malloc Failed size[%u]",file_size));
         }
-        status |= APPBASE_OFSClose(objtag);
-        EPGE_DBG(("CSUTIL_GetFileData: APPBASE_OFSClose status[%d] file_size is %d",status,file_size));
+        close_status = APPBASE_OFSClose(objtag);
+        EPGE_DBG(("CSUTIL_GetFileData: APPBASE_OFSClose status[%d] file_size is %d",close_status,file_size));
+        if ((OK == status) && (OK != close_status))
+        {
+            status = close_status;
+        }
+        if ((OK != status) && (NULL != *file_data))
+        {
+            APPBASE_Free((void **)file_data);
+            *file_data_size = 0;
+        }
+    }
+    else if (OK == status)
+    {
+        EPGE_DBG(("CSUTIL_GetFileData: empty file"));
+        status = NOT_OK;
     }
 
     EPGE_DBG(("CSUTIL_GetFileData: status = %d",status));

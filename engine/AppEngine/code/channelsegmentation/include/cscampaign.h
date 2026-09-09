@@ -45,6 +45,12 @@ typedef enum _CAMPAIGN_DATA_FIELDS
     CAMPAIGN_DATA_FIELDS_AUDIO = 0x05
 }CAMPAIGN_DATA_FIELDS;
 
+typedef enum  _STORAGE_TYPE
+{
+    STORAGE_TYPE_FFS,
+    STORAGE_TYPE_RAM
+} STORAGE_TYPE;
+
 /********************* structures *****************************/
 typedef struct _PROFILE_ID
 {
@@ -83,10 +89,10 @@ typedef struct _SERVICE_CAMPAIGN_SCRIPTS
 /* Description:function to parse campaign file and get enhananced     */
 /*             segmented service list                                 */
 /*                                                                    */
-/* Parameters: void                                                   */
-/* Return    : void                                              */
+/* Parameters: _in_ storage_type                                      */
+/* Return    : STATUS                                              */
 /**********************************************************************/
-void CSCAMPAIGN_GenerateSegmentedServiceList(void);
+STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type);
 
 
 /**********************************************************************/

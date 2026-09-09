@@ -3334,6 +3334,7 @@ STATUS DVBSIM_GetLocatorByDVBServiceId(_in_ USHORT service_id,
     EPGE_DBG((" DVBSIM_GetLocatorByDVBServiceId status = %d",status));
 
     EPGE_EXIT_DBG(("DVBSIM_GetLocatorByDVBServiceId"));
+    return status;
 }
 
 BOOLEAN DVBSIM_IsDCSSLNBReprogramScanInProgress(void)

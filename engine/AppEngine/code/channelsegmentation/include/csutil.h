@@ -36,6 +36,10 @@ STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_dat
 
 STATUS CSUTIL_GetCampaignFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size);
 
+STATUS CSUTIL_GetCampaignFileDataFromRAM(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size);
+
+BOOLEAN CSUTIL_HasBytes(_in_ ULONG data_size, _in_ ULONG offset, _in_ ULONG bytes_needed);
+
 #ifdef CS_DBUG_PRINT_TIMESTAMP
 #define PRINT_START_TIMESTAMP(caller) printStartTimestamp(caller)
 #define PRINT_END_TIMESTAMP(caller) printEndTimestamp(caller)
