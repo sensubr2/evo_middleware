@@ -180,11 +180,12 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
     ULONG current_utc_time = 0;
     CAMPAIGN_HEADER header_data = {0};
     SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data  = NULL;
-    SEGMENTATION_CAMPAIGN_DATA current_campaign_data = f_campaign_data;
-    SEGMENTATION_CAMPAIGN_DATA next_campaign_data = {0};
-    ENHANCED_SEGMENTED_SERVICES current_enhanced_seg_srvs_list = f_enhanced_seg_srvs_list;
-    ENHANCED_SEGMENTED_SERVICES next_enhanced_seg_srvs_list = {0};
+    SEGMENTATION_CAMPAIGN_DATA campaign_data = {0};
+    ENHANCED_SEGMENTED_SERVICES enhanced_seg_srvs_list = {0};
     ULONG  ffs_data_size = 0;
+
+    memset_s(&campaign_data, sizeof(campaign_data), 0x00, sizeof(campaign_data));
+    memset_s(&enhanced_seg_srvs_list, sizeof(enhanced_seg_srvs_list), 0x00, sizeof(enhanced_seg_srvs_list));
 
     EPGE_ENTRY_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList"));
     
@@ -229,14 +230,17 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
         }
 
         /*If already parsed data is available then compare version field*/
-        if(current_campaign_data.num_campaigns && (current_campaign_data.header.version == header_data.version))
+        if(campaign_data.num_campaigns && (campaign_data.header.version == header_data.version))
         {
             status = NOT_OK;
             EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: Same version, not parsing "));
             break;
         }
 
-        next_campaign_data.header = header_data; /* copy the header_data structure as it is */
+        campaign_data.header.record_type = header_data.record_type;
+        campaign_data.header.version = header_data.version;
+        campaign_data.header.expiration_date = header_data.expiration_date;
+        campaign_data.header.schema = header_data.schema;
         if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, offset, TWO_BYTES))
         {
             EPGE_ERROR_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient bytes for campaign count at offset=%lu, size=%lu, required=%u",
@@ -245,38 +249,38 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
             EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient data for campaign count"));
             break;
         }
-        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[offset], &next_campaign_data.num_campaigns);
+        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[offset], &campaign_data.num_campaigns);
         offset+=TWO_BYTES;
-        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: num_campaigns = %d",next_campaign_data.num_campaigns));
-        next_campaign_data.service_campaign_data = NULL;
-        if (next_campaign_data.num_campaigns == 0)
+        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: num_campaigns = %d",campaign_data.num_campaigns));
+        campaign_data.service_campaign_data = NULL;
+        if (campaign_data.num_campaigns == 0)
         {
             EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: empty campaign list; validate EOF before commit"));
             status = NOT_OK;
             break;
         }
 
-        if (next_campaign_data.num_campaigns > 0)
+        if (campaign_data.num_campaigns > 0)
         {
-            status = APPBASE_Malloc((next_campaign_data.num_campaigns * sizeof(SERVICE_CAMPAIGN_SCRIPTS)),
-                            ((void **) &next_campaign_data.service_campaign_data));
+            status = APPBASE_Malloc((campaign_data.num_campaigns * sizeof(SERVICE_CAMPAIGN_SCRIPTS)),
+                            ((void **) &campaign_data.service_campaign_data));
             if (OK != status)
             {
                 EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList APPBASE_Malloc failed"));
-                next_campaign_data.num_campaigns = 0; /*reset to zero*/
+                campaign_data.num_campaigns = 0; /*reset to zero*/
             }
             else
             {
-                service_campaign_data = next_campaign_data.service_campaign_data; // for easy access
-                for (campaigns_cnt = 0; campaigns_cnt < next_campaign_data.num_campaigns && (OK == status); campaigns_cnt++)
+                service_campaign_data = campaign_data.service_campaign_data; // for easy access
+                for (campaigns_cnt = 0; campaigns_cnt < campaign_data.num_campaigns && (OK == status); campaigns_cnt++)
                 {
-                    status = ParseCampaignData(campaign_binary_data, &offset, &service_campaign_data[campaigns_cnt], &next_enhanced_seg_srvs_list);
+                    status = ParseCampaignData(campaign_binary_data, &offset, &service_campaign_data[campaigns_cnt], &enhanced_seg_srvs_list);
                     if (OK != status)
                     {
                         /* Free completed campaigns and partial allocations in the failing entry. */
                         FreeServiceCampaignData(service_campaign_data, campaigns_cnt + 1);
-                        next_campaign_data.service_campaign_data = NULL; /*reset pointer after free*/
-                        next_campaign_data.num_campaigns = 0; /*reset to zero*/
+                        campaign_data.service_campaign_data = NULL; /*reset pointer after free*/
+                        campaign_data.num_campaigns = 0; /*reset to zero*/
                         break;
                     }
                 }
@@ -285,9 +289,9 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
         /*As part of ParseCampaignData f_enhanced_seg_srvs_list is generated,
         Now sort the enhanced_seg_srvs. Binary search work with sorted data only 
         ignore sorting when 0 or 1 item present */
-        if ((OK == status) && (next_enhanced_seg_srvs_list.num_enhanced_seg_srvs > 1))
+        if ((OK == status) && (enhanced_seg_srvs_list.num_enhanced_seg_srvs > 1))
         {
-            QuickSort(next_enhanced_seg_srvs_list.enhanced_seg_srvs, 0, next_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
+            QuickSort(enhanced_seg_srvs_list.enhanced_seg_srvs, 0, enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
         }
 
         if (OK == status)
@@ -295,34 +299,31 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
             if (offset != f_campaign_binary_data_size)
             {
                 EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: unexpected trailing campaign data: offset = %lu, file_size = %lu, campaign_count = %u",
-                    offset, f_campaign_binary_data_size, next_campaign_data.num_campaigns));
+                    offset, f_campaign_binary_data_size, campaign_data.num_campaigns));
                 status = NOT_OK;
-                if (NULL != next_campaign_data.service_campaign_data)
+                if (NULL != campaign_data.service_campaign_data)
                 {
-                    FreeServiceCampaignData(next_campaign_data.service_campaign_data, next_campaign_data.num_campaigns);
-                    next_campaign_data.service_campaign_data = NULL;
+                    FreeServiceCampaignData(campaign_data.service_campaign_data, campaign_data.num_campaigns);
+                    campaign_data.service_campaign_data = NULL;
                 }
-                next_campaign_data.num_campaigns = 0;
+                campaign_data.num_campaigns = 0;
             }
             else
             {
                 EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: campaign file parsed successfully: offset = %lu, file_size = %lu, campaign_count = %u",
-                    offset, f_campaign_binary_data_size, next_campaign_data.num_campaigns));
+                    offset, f_campaign_binary_data_size, campaign_data.num_campaigns));
             }
         }
 
         if (OK == status)
         {
-            if (NULL != current_campaign_data.service_campaign_data)
+            if (NULL != f_campaign_data.service_campaign_data)
             {
-                FreeServiceCampaignData(current_campaign_data.service_campaign_data, current_campaign_data.num_campaigns);
+                FreeServiceCampaignData(f_campaign_data.service_campaign_data, f_campaign_data.num_campaigns);
             }
-            f_campaign_data = next_campaign_data;
-            f_enhanced_seg_srvs_list = next_enhanced_seg_srvs_list;
-        }
-        else
-        {
-            f_enhanced_seg_srvs_list = current_enhanced_seg_srvs_list;
+            memcpy_s(&f_campaign_data, sizeof(f_campaign_data), &campaign_data, sizeof(campaign_data));
+            memcpy_s(&f_enhanced_seg_srvs_list, sizeof(f_enhanced_seg_srvs_list), &enhanced_seg_srvs_list,
+                sizeof(enhanced_seg_srvs_list));
         }
     }while (FALSE);
     
