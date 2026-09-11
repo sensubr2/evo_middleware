@@ -921,7 +921,7 @@ static void AppendTransponderListInfoToDiagBuffer(UBYTE *diaginfo_buffer, USHORT
 				{
 					/* APP line with version and size in KB */
 					*copied_size += snprintf((char *)(diaginfo_buffer + current_len), bytes_remaining,
-						"APP_%d:-EPG Transponder  List Ver:-%d.%d  Size:-%lu\n",
+						"APP_%d:-EPG Transponder  List Ver:-%d.%d  Size:-%lu bytes\n",
 						count + 1, tplist_version_info.app_major_version,
 						tplist_version_info.app_minor_version,
 						pait_file_size);
