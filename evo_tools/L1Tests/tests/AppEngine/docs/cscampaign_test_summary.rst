@@ -1,59 +1,42 @@
 CSCampaign Unit Test Cases Documentation
-=========================================
+========================================
 
-This document provides detailed documentation for the unit test cases
-implemented in ``cscampaignTest.cpp``.  It includes descriptions of the
-test scenarios, use cases, and the expected results for each test case.
+This document provides detailed documentation for the unit test cases implemented in ``cscampaignTest.cpp``. It includes descriptions of the test scenarios, use cases, and the expected results for each test case.
 
 Component Under Test
 --------------------
 
-*   **Component:** Channel Segmentation Campaign (CSCampaign)
+*   **Component:** Channel Segmentation Campaign Parser (CSCampaign)
 *   **Source File:** ``cscampaign.c``
 *   **Test File:** ``cscampaignTest.cpp``
 
 Test Suite Overview
 -------------------
 
-The test suite for ``cscampaign`` targets three public functions:
+The test suite for `cscampaign` targets the public interfaces of the channel segmentation campaign parser. These interfaces are responsible for reading and parsing the campaign binary file, caching the parsed campaign data, exposing enhanced segmented service lookups, and resolving the switched service campaign that applies to a given segmented service for a set of user profiles. The tests aim to ensure the robustness and correctness of these interfaces by covering:
 
-*   ``CSCAMPAIGN_GenerateSegmentedServiceList`` – parses a campaign binary
-    file and populates global campaign data structures.
-*   ``CSCAMPAIGN_IsEnhancedSegmentedservice`` – looks up a service ID in
-    the populated enhanced-segmented-services list.
-*   ``CSCAMPAIGN_GetCampaignFileInfo`` – returns the campaign file version
-    and file name.
+The current checked-in suite comprises 26 test cases in total.
 
-The tests focus on the code modified by EVOLUTION-484:
-
-*   **NULL pointer reset after FreeServiceCampaignData** (line 252 in
-    ``cscampaign.c``): ``f_campaign_data.service_campaign_data`` is set to
-    ``NULL`` immediately after ``FreeServiceCampaignData`` to prevent a
-    double-free when ``CSCAMPAIGN_GenerateSegmentedServiceList`` is called
-    again.
-*   **MAX_ENHANCED_SEGMENTED_SERVICES guard** – ``DeserializeEnhancedSegSrvs``
-    early-returns ``NOT_OK`` when the count exceeds the compile-time maximum,
-    preventing a buffer overflow.
-
-Test areas covered:
-
-*   **File read errors:** ``CSUTIL_GetCampaignFileData`` returns ``NOT_OK``.
-*   **Invalid header / schema:** Campaign binary has an unexpected record
-    type or schema byte.
-*   **Version unchanged:** Function exits early when the parsed version
-    matches the cached version, avoiding a redundant re-parse.
-*   **NULL pointer fix (EVOLUTION-484):** Two campaigns; the second triggers
-    ``FreeServiceCampaignData`` for the first, verifying the NULL-reset
-    prevents double-free on a subsequent call.
-*   **Lookup: service found / not found** (``CSCAMPAIGN_IsEnhancedSegmentedservice``).
-*   **File info – data available / file unavailable**
-    (``CSCAMPAIGN_GetCampaignFileInfo``).
+*   **Campaign File Information Retrieval (`CSCAMPAIGN_GetCampaignFileInfo`):**
+    *   NULL output pointer validation for both the version and file-name parameters.
+    *   Reporting the file name when the campaign file is present in FFS but no parsed data is cached (version reported as unknown, 0xFFFF).
+    *   The "NA" fallback when neither cached data nor an FFS file is available.
+*   **Enhanced Segmented Service Lookup (`CSCAMPAIGN_IsEnhancedSegmentedservice`):**
+    *   Lookup against an empty cached list returns FALSE.
+*   **Switched Service Campaign Resolution (`CSCAMPAIGN_GetSwitchedServiceCampaign`):**
+    *   NULL input validation for the profile id list and the switched-campaign output.
+    *   Empty-cache handling when no campaign data is cached (early-exit before the UTC time check).
+    *   Expired-campaign handling when a matching campaign is cached but its window has elapsed (time check exercised, returns FALSE).
+    *   Positive resolution when an active, matching campaign is cached (correct switched service returned).
+*   **Segmented Service List Generation (`CSCAMPAIGN_GenerateSegmentedServiceList`):**
+    *   Early-exit when the campaign file read fails.
+    *   Early-exit when the campaign file read returns a NULL data buffer.
+    *   Early-exit when the campaign data size is zero, ensuring the returned buffer is released.
 
 Test Case Details
 -----------------
 
-The following table provides a detailed breakdown of the test cases, their
-objectives, scenarios covered, and expected outcomes.
+The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
 
 .. list-table::
    :widths: 5 50 55 40
@@ -64,131 +47,108 @@ objectives, scenarios covered, and expected outcomes.
      - Scenarios covered
      - Expected Result
    * - 1
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_GetFileDataFailTestNegative``
-     - ``CSUTIL_GetCampaignFileData`` returns ``NOT_OK`` (file not found).
-     - Function exits without crashing; no further API calls made.
+     - ``CSCAMPAIGN_GetCampaignFileInfo_NullVersion_TestNegative``
+     - The version output pointer is NULL.
+     - Function returns `NOT_OK`; `CSUTIL_GetCampaignFileData` not called.
    * - 2
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderTestNegative``
-     - Campaign binary has record type ``0x00`` (not ``0xFB``), causing the
-       ``APPLICABLE_CAMPAIGN`` guard to fail.
-     - Function exits with ``NOT_OK``; no campaign data stored.
+     - ``CSCAMPAIGN_GetCampaignFileInfo_NullFileName_TestNegative``
+     - The file_name output pointer is NULL.
+     - Function returns `NOT_OK`; `CSUTIL_GetCampaignFileData` not called.
    * - 3
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_SameVersionTestNegative``
-     - Valid header, but parsed version matches the already-cached version
-       (``f_campaign_data.num_campaigns > 0`` and versions equal).
-     - Function exits early with ``NOT_OK``; campaign data unchanged.
+     - ``CSCAMPAIGN_GetCampaignFileInfo_FilePresentInFFS_TestPositive``
+     - No parsed data cached; `CSUTIL_GetCampaignFileData` returns `OK` with a non-NULL FFS buffer.
+     - Function returns `OK`; version reported as unknown (0xFFFF); file name populated; returned FFS buffer freed via `APPBASE_Free` (no leak).
    * - 4
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCampaignsTestNegative``
-     - Valid header and schema; ``num_campaigns`` field in binary is 0.
-     - Function exits without allocating memory or storing campaign data.
+     - ``CSCAMPAIGN_GetCampaignFileInfo_FileNotAvailable_TestNegative``
+     - No parsed data cached; `CSUTIL_GetCampaignFileData` returns `NOT_OK` (no FFS file).
+     - Function returns `OK`; version reported as unknown (0xFFFF); file name set to "NA".
    * - 5
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_NullPtrResetAfterFreeTestPositive``
-     - Two campaigns. First call: campaign 0 partially succeeds, campaign 1
-       ``APPBASE_Malloc`` fails, ``FreeServiceCampaignData`` is invoked for
-       campaign 0. Second call: identical binary; verifies
-       ``f_campaign_data.service_campaign_data`` was reset to ``NULL`` (PR
-       fix) so no double-free occurs.
-     - Both calls complete without crashes; verifies the EVOLUTION-484 NULL
-       pointer reset.
+     - ``CSCAMPAIGN_IsEnhancedSegmentedservice_EmptyList_TestNegative``
+     - The cached enhanced segmented service list is empty.
+     - Function returns `FALSE` for the requested service id.
    * - 6
-     - ``CSCAMPAIGN_IsEnhancedSegmentedservice_ServiceFoundTestPositive``
-     - ``f_enhanced_seg_srvs_list`` is pre-populated with one service ID.
-       ``CSCAMPAIGN_IsEnhancedSegmentedservice`` is called with that ID.
-     - Returns ``TRUE``.
+     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NullProfileList_TestNegative``
+     - The profile id list pointer is NULL.
+     - Function returns `FALSE`; `ENGAPIAppBaseGetCurrentUTCTimeAsLong` not called.
    * - 7
-     - ``CSCAMPAIGN_GetCampaignFileInfo_DataAvailableTestPositive``
-     - ``f_campaign_data.num_campaigns > 0`` (data cached from a prior parse);
-       ``CSCAMPAIGN_GetCampaignFileInfo`` called with valid output pointers.
-     - Returns ``OK``; ``*version`` reflects cached header version; file name
-       is the standard campaign binary path.
+     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NullOutput_TestNegative``
+     - The switched_campaign output pointer is NULL.
+     - Function returns `FALSE`; `ENGAPIAppBaseGetCurrentUTCTimeAsLong` not called.
    * - 8
-     - ``CSCAMPAIGN_GetCampaignFileInfo_FileUnavailableTestNegative``
-     - ``f_campaign_data.num_campaigns == 0`` and
-       ``CSUTIL_GetCampaignFileData`` returns ``NOT_OK``; called with valid
-       output pointers.
-     - Returns ``OK``; ``*version`` is ``0xFFFF``; file name is ``"NA"``.
+     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NoCachedCampaignData_TestNegative``
+     - Valid parameters are supplied, but no campaign data is cached (empty cache, ``service_campaign_data == NULL``).
+     - Function returns `FALSE` through the early-exit path; `ENGAPIAppBaseGetCurrentUTCTimeAsLong` not called (`Times(0)`).
    * - 9
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_EnhancedSegSrvOverflowTestNegative``
-     - Binary contains 2 campaigns. Campaign 0 has 64 enhanced service IDs
-       (fills ``f_enhanced_seg_srvs_list`` to ``MAX_ENHANCED_SEGMENTED_SERVICES``).
-       Campaign 1 has 1 service, which triggers the overflow guard when
-       ``DeserializeEnhancedSegSrvs`` checks
-       ``num_enhanced_seg_srvs >= MAX_ENHANCED_SEGMENTED_SERVICES``.
-     - ``ParseCampaignData`` returns ``NOT_OK`` for campaign 1; the outer loop
-       clears campaign and list counters; no out-of-bounds write occurs.
-       Validates the array-overflow guard introduced in commit c7d1288e.
+     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_CampaignPresentButExpired_TestNegative``
+     - A matching campaign is cached but its active window has expired; UTC time is forced past the campaign end.
+     - Function returns `FALSE`; the campaign-active UTC time check is exercised (`ENGAPIAppBaseGetCurrentUTCTimeAsLong` called).
    * - 10
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_ZeroEnhancedSrvsQuickSortGuardTestPositive``
-     - Binary contains 1 campaign with 0 enhanced services.
-       ``ParseCampaignData`` succeeds; ``f_enhanced_seg_srvs_list.num_enhanced_seg_srvs``
-       remains 0 after parsing.  The ``if (num_enhanced_seg_srvs > 0)`` guard
-       prevents the ``QuickSort`` call from computing ``0 - 1`` (USHORT underflow
-       → 0xFFFF passed as ``SHORT high``).
-     - Function completes without crash or sanitizer error; no out-of-bounds
-       access occurs.  Validates the Coverity CWE-190 fix.
+     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_ActiveMatchingCampaign_TestPositive``
+     - An active, matching campaign is cached for the requested segmented service and profile; UTC time falls within the active window.
+     - Function returns `TRUE`; the correct switched service campaign is returned.
    * - 11
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_ParseCampaignDataFailsFirstCampaignTestNegative``
-     - Binary contains 1 campaign; ``APPBASE_Malloc`` for ``enhanced_seg_srvs``
-       fails on the very first campaign (``campaigns_cnt == 0``), so the
-       ``if (campaigns_cnt > 0)`` underflow guard keeps the counter at 0.
-       ``FreeServiceCampaignData`` is called with 0 campaigns (frees the
-       array pointer only).
-     - Function completes without crash; ``f_campaign_data.num_campaigns``
-       reset to 0; no USHORT underflow.  Validates the Coverity CWE-190 fix
-       for the ``campaigns_cnt`` decrement guard.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_GetFileDataError_TestNegative``
+     - `CSUTIL_GetCampaignFileData` returns `NOT_OK`.
+     - Function exits without parsing; `APPBASE_Free` not called.
    * - 12
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldTypeTestNegative``
-     - Binary contains 1 campaign with 1 enhanced service and 1 service
-       campaign.  The service campaign's single field has an unknown type
-       byte (``0xFF``), which triggers the ``default: status = NOT_OK``
-       case added in Fix 2.
-     - ``DeserializeServiceCampaignData`` returns ``NOT_OK``; the outer
-       loop clears the campaign data.  Confirms Fix 2 prevents silent
-       offset mis-alignment on unknown field types.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_NullFileData_TestNegative``
+     - `CSUTIL_GetCampaignFileData` returns `OK` with a NULL data buffer.
+     - Function exits without parsing; `APPBASE_Free` not called.
    * - 13
-     - ``CSCAMPAIGN_GetCampaignFileInfo_FfsPresentFreesBufferTestPositive``
-     - No campaign data is cached (``num_campaigns == 0``);
-       ``CSUTIL_GetCampaignFileData`` succeeds, returning a 32-byte buffer.
-       Fix 3 added ``APPBASE_Free((void**)&binary_data)`` after the
-       ``strcpy_s`` call in this branch.
-     - ``APPBASE_Free`` is called exactly once for ``binary_data``; no
-       memory leak.  Returns ``OK`` with ``version == 0xFFFF``.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_ZeroDataSize_TestNegative``
+     - `CSUTIL_GetCampaignFileData` returns `OK` with a non-NULL buffer but zero data size.
+     - Function exits without parsing; returned buffer released via `APPBASE_Free`.
    * - 14
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NullProfileIdListTestNegative``
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign`` called with ``NULL``
-       ``profile_id_list``.  The first operand ``(NULL != profile_id_list)``
-       is ``FALSE``; logical-AND short-circuits remaining checks including
-       ``IsCampaignActive``.
-     - Returns ``FALSE`` immediately; ``ENGAPIAppBaseGetCurrentUTCTimeAsLong``
-       is not called (verified via ``Times(0)`` expectation).
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderRecordType_TestNegative``
+     - Campaign binary contains an invalid `record_type` byte (not ``0xFB``). `APPLICABLE_CAMPAIGN` check fails immediately after `ParseCampaignHeader`.
+     - `ParseCampaignHeader` returns `NOT_OK`; no memory allocated; binary freed.
    * - 15
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NullSwitchedCampaignTestNegative``
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign`` called with ``NULL``
-       ``switched_campaign``.  After the first operand evaluates to ``TRUE``,
-       ``(NULL != switched_campaign)`` is ``FALSE`` and short-circuits.
-     - Returns ``FALSE`` immediately; ``ENGAPIAppBaseGetCurrentUTCTimeAsLong``
-       is not called.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderSchema_TestNegative``
+     - Campaign binary has a valid `record_type` but an invalid `schema` byte (not ``0x01``). `APPLICABLE_CAMPAIGN` check fails.
+     - `ParseCampaignHeader` returns `NOT_OK`; no memory allocated; binary freed.
    * - 16
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign_NullServiceCampaignDataTestNegative``
-     - ``CSCAMPAIGN_GetSwitchedServiceCampaign`` called with valid
-       ``profile_id_list`` and ``switched_campaign`` when
-       ``f_campaign_data.service_campaign_data`` is ``NULL`` (no campaign
-       parsed).  The new guard added in commit 1914cc030,
-       ``(NULL != f_campaign_data.service_campaign_data)``, short-circuits
-       before ``IsCampaignActive()`` is invoked.
-     - Returns ``FALSE`` immediately without calling
-       ``ENGAPIAppBaseGetCurrentUTCTimeAsLong``.  Validates the new NULL
-       guard prevents dereferencing an uninitialised pointer.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCampaigns_TestPositive``
+     - Campaign binary header is valid but `num_campaigns == 0`. No campaign iteration occurs.
+     - Module cache populated with `num_campaigns = 0`; `APPBASE_Malloc` not called for campaign data; binary freed.
    * - 17
-     - ``CSCAMPAIGN_GenerateSegmentedServiceList_SingleEnhancedSegSrvNoSortTestPositive``
-     - Binary contains 1 campaign with exactly 1 enhanced service and 0
-       service campaigns.  After a successful parse,
-       ``f_enhanced_seg_srvs_list.num_enhanced_seg_srvs == 1``.  The
-       tightened sort guard ``(num_enhanced_seg_srvs > 1)`` evaluates to
-       ``FALSE`` so ``QuickSort`` is NOT called.  A subsequent call to
-       ``CSCAMPAIGN_IsEnhancedSegmentedservice`` with the same service ID
-       confirms the list is correctly populated despite skipping the sort.
-     - Function completes without crash; ``CSCAMPAIGN_IsEnhancedSegmentedservice(0x0101)``
-       returns ``TRUE``; ``CSCAMPAIGN_IsEnhancedSegmentedservice(0x0202)``
-       returns ``FALSE``.  Validates the commit 1914cc030 fix (``> 0`` →
-       ``> 1``) for the single-element QuickSort guard.
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_MallocForCampaignDataFails_TestNegative``
+     - Campaign header is valid, `num_campaigns > 0`, but `APPBASE_Malloc` fails for the campaign data array.
+     - Allocation failure handled; `FreeServiceCampaignData` not called for unallocated data; binary freed.
+   * - 18
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_SingleCampaignParsed_TestPositive``
+     - Full happy-path parse: valid header, one campaign with one enhanced segmented service ID, one service campaign with zero fields.
+     - `num_campaigns == 1` cached; `APPBASE_Malloc` called for campaign data; only the input binary is freed during parse, while the parsed campaign allocations remain cached until fixture teardown.
+   * - 19
+     - ``CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_TestPositive``
+     - `CSCAMPAIGN_GenerateSegmentedServiceList` successfully parses a campaign binary (populates the cache), then `CSCAMPAIGN_GetCampaignFileInfo` is called.
+     - `CSCAMPAIGN_GetCampaignFileInfo` returns `OK` and reports the correct cached version without re-reading from FFS.
+   * - 20
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_FilePresentInFFS_FreesBinaryBuffer_Test``
+     - `CSUTIL_GetCampaignFileData` returns a campaign binary; `CSCAMPAIGN_GenerateSegmentedServiceList` parses it and frees the FFS buffer.
+     - Enhanced service 100 cached (`CSCAMPAIGN_IsEnhancedSegmentedservice` returns TRUE); `APPBASE_Free` is called on the returned binary; no leak path exists.
+   * - 21
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_EnhancedServiceListAtCapacity_TestBoundary``
+     - Campaign binary declares an enhanced segmented service list filled to array capacity (64 service IDs, 100..163). Exercises the loop at/near the array bound.
+     - All in-capacity IDs are cached (`CSCAMPAIGN_IsEnhancedSegmentedservice` returns TRUE for the first, middle, and last IDs); an out-of-range ID (164) returns FALSE; no off-by-one over/underflow.
+   * - 22
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldId_0x06_TestNegative``
+     - Complete campaign binary whose single service-campaign field carries an unknown field id (0x06). The mock sets `num_campaigns`/per-campaign counts to non-zero so execution reaches the deserialize path. Note: the deserializers are not passed `ffs_data_size`, so there is no offset/length bounds validation; this payload exercises the unknown-field-id default path rather than genuine truncation detection.
+     - The unknown field id hits the `DeserializeServiceCampaignData` switch default and returns NOT_OK; the parser unwinds safely (cached campaign count reset to 0 and the allocation freed) without reading beyond the provided fields.
+   * - 23
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldId_TestNegative``
+     - Companion to the 0x06 case above: the single service-campaign field carries a far-out-of-range unknown field id (0xFF) instead of the adjacent-to-valid 0x06, confirming the `DeserializeServiceCampaignData` switch default rejects any unrecognised id (not just one specific value). The mock sets counts non-zero so the deserialize path is reached.
+     - Parser handles the unrecognized field ID gracefully: the switch default returns NOT_OK and the cache is cleaned up (count reset to 0, allocation freed).
+   * - 24
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_MalformedPayloadVariant_TestNegative``
+     - Malformed campaign payload variant with a different field shape than the single-unknown-field cases (rows 22-23): a valid SERVICE_ID field followed by an unknown field id (0xFF), so a genuine field is parsed before the malformed one is rejected. The mock sets counts non-zero so the deserialize path is reached. As with those cases, there is no `ffs_data_size` bounds validation; this exercises mid-record unknown-field rejection, not truncation detection.
+     - The valid field is parsed and the subsequent unknown field id hits the switch default (NOT_OK); the parser handles the mid-record failure safely and exits without crash.
+   * - 25
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_TrailingCampaignDataDetected_TestNegative``
+     - Structurally valid single-campaign payload with one extra trailing byte appended after the last parsed field.
+     - The post-parse guard detects ``offset != f_campaign_binary_data_size``, returns NOT_OK, skips global cache commit (`memcpy_s` not called), and cleanup leaves no cached campaigns.
+   * - 26
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_NoTrailingCampaignData_ExactOffset_TestPositive``
+     - Matching minimal valid single-campaign payload with no trailing bytes.
+     - Parse completes with exact offset match, returns OK, commits parsed data to cache, and enhanced segmented service 100 is discoverable.
+
+**Total Test Cases: 26**

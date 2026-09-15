@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -26,7 +26,15 @@
 
 #include "csprofileMock.h"
 
+extern "C" void CSPROFILE_HandleCardStatus_Impl(UBYTE card_status);
+
 /* Mock Function Implementation */
+void CSPROFILE_HandleCardStatus(UBYTE card_status)
+{
+    GetInstance<AppEngine_csprofileMock>().CSPROFILE_HandleCardStatus(card_status);
+    CSPROFILE_HandleCardStatus_Impl(card_status);
+}
+
 STATUS CSUTIL_GetProfileFileData(UBYTE **profile_binary_data, ULONG *ffs_data_size)
 {
     return (GetInstance<AppEngine_csprofileMock>().CSUTIL_GetProfileFileData(profile_binary_data, ffs_data_size));

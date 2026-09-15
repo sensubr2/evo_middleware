@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -18,30 +18,24 @@
  * ============================
  *
  * @Author - GitHub Copilot
- * @Created date - 24-07-2025
+ * @Created date - 27-07-2026
  *
- * @brief This file contains Mock Function Implementations for GTest L1 test
- *        cases for cscampaign.c. It uses the Unique AppEngine_cscampaignMock
- *        class object to handle C to CPP call transition for functions specific
- *        to the cscampaign module.
+ * @brief This file contains the Mock Functions Implementation for GTest for
+    cscampaign.c file. It uses the Unique AppEngine_cscampaignMock class object
+    to handle C to CPP call transition.
  */
 
 #include "cscampaignMock.h"
 
-/* Mock Function Implementations */
+/* Mock Function Implementation */
 STATUS CSUTIL_GetCampaignFileData(UBYTE **binary_data, ULONG *ffs_data_size)
 {
     return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileData(binary_data, ffs_data_size));
 }
 
-void APPBASE_GetLongFromByteArray(UBYTE *array, ULONG *value)
+void APPBASE_GetLongFromByteArray(UBYTE *data, ULONG *value)
 {
-    GetInstance<AppEngine_cscampaignMock>().APPBASE_GetLongFromByteArray(array, value);
-}
-
-void CSACQUISITION_AcquisitionStart(void)
-{
-    GetInstance<AppEngine_cscampaignMock>().CSACQUISITION_AcquisitionStart();
+    GetInstance<AppEngine_cscampaignMock>().APPBASE_GetLongFromByteArray(data, value);
 }
 
 BOOLEAN CSUTIL_HasBytes(ULONG ffs_data_size, ULONG offset, ULONG num_bytes)

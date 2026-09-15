@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -18,21 +18,41 @@
  * ============================
  *
  * @Author - GitHub Copilot
- * @Created date - 24-07-2025
+ * @Created date - 27-07-2026
  *
- * @brief This file contains the Test case implementation for
- *        AppEngine/code/channelsegmentation/cscampaign.c.
- *        It has UNIT test cases for:
- *          CSCAMPAIGN_GenerateSegmentedServiceList
- *          CSCAMPAIGN_IsEnhancedSegmentedservice
- *          CSCAMPAIGN_GetCampaignFileInfo
+ * @brief This file contains the Test case implementation for the
+    AppEngine/code/channelsegmentation/code/cscampaign.c file. It has UNIT test
+    cases for the public interfaces of the channel segmentation campaign parser:
+    CSCAMPAIGN_GetCampaignFileInfo, CSCAMPAIGN_IsEnhancedSegmentedservice,
+    CSCAMPAIGN_GetSwitchedServiceCampaign and CSCAMPAIGN_GenerateSegmentedServiceList.
  */
 
 #include "cscampaignMock.h"
 #include "csprofileMock.h"
 #include "periodicrebootMock.h"
 
+/*
+ * Big-endian 16-bit reader matching the production APPBASE_GetShortFromByteArray
+ * byte order (value = (data[0] << 8) | data[1]). Used as the mock action for the
+ * parser-safety tests so that the crafted campaign binary itself drives every
+ * short field (num_campaigns, enhanced service id, num_serv_campaigns, ...),
+ * ensuring execution reaches the deserialize functions instead of exiting early
+ * on a defaulted num_campaigns == 0.
+ */
+static void CsCampaignReadBigEndianShort(UBYTE *data, USHORT *value)
+{
+    *value = (USHORT)(((USHORT)data[0] << 8) | (USHORT)data[1]);
+}
+
 namespace {
+
+/*
+ * Combined mock class for the cscampaign tests.
+ *  - AppEngine_cscampaignMock     : CSUTIL_GetCampaignFileData / APPBASE_GetLongFromByteArray
+ *  - AppEngine_csprofileMock      : APPBASE_Malloc / APPBASE_Free / APPBASE_GetShortFromByteArray
+ *  - AppEngine_periodicRebootMock : ENGAPIAppBaseGetCurrentUTCTimeAsLong (and the SafeC helpers
+ *                                   via its ciscosafecMock base)
+ */
 class AppEngineCsCampaignMocks
     : public ::testing::NiceMock<AppEngine_cscampaignMock>,
       public ::testing::NiceMock<AppEngine_csprofileMock>,
@@ -46,154 +66,600 @@ public:
 class AppEngineCsCampaignTest : public EvoBaseFixture<AppEngineCsCampaignMocks>
 {
 public:
-    void SetUp() override
+    void SetUp()
     {
+        CSCAMPAIGN_ResetForTest();
         ON_CALL(GetInstance<AppEngine_cscampaignMock>(),
             CSUTIL_HasBytes(testing::_, testing::_, testing::_))
-            .WillByDefault(testing::Return(TRUE));
+            .WillByDefault(testing::Return(TRUE));        
     }
 
-    void TearDown() override {}
+    void TearDown()
+    {
+        /* Verify and clear each base mock subobject individually; with multiple
+         * inheritance the combined-type pointer has the same address as the first
+         * base only, so calling VerifyAndClearExpectations on the combined type
+         * would miss expectations registered on the other bases. */
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_cscampaignMock>());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
+        /* After clearing expectations, install a real free action so that
+         * CSCAMPAIGN_ResetForTest() → FreeServiceCampaignData() actually
+         * releases cached allocations instead of silently leaking them via
+         * the NiceMock no-op default. */
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .WillByDefault(testing::Invoke([](void **ptr) -> STATUS {
+                if (ptr != NULL && *ptr != NULL)
+                {
+                    free(*ptr);
+                    *ptr = NULL;
+                }
+                return OK;
+            }));
+        CSCAMPAIGN_ResetForTest();
+    }
+
 };
-}
 
-/*************************************************************************************
- * Unit Test functions for CSCAMPAIGN_GenerateSegmentedServiceList
- *
- * CSCAMPAIGN_GenerateSegmentedServiceList:
- *   Reads campaign binary file, parses the header and campaign data, and builds
- *   the enhanced segmented service list used for channel segmentation.
- ************************************************************************************/
+/**************************************************************************************************
+* Unit Test functions for CSCAMPAIGN_GetCampaignFileInfo
+*
+* CSCAMPAIGN_GetCampaignFileInfo:
+*       Returns the campaign file version and file name. When parsed campaign data is available
+*       the cached version is returned; otherwise the FFS file presence is checked.
+**************************************************************************************************/
 
 /**
- * @Test Case Number: 1
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when CSUTIL_GetCampaignFileData fails
- * @details: Verify that when CSUTIL_GetCampaignFileData returns NOT_OK, the function
- *           exits without attempting to parse data.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_GetCampaignFileDataErrorTestNegative)
+* @Test Case Number: 1
+* @brief: Test CSCAMPAIGN_GetCampaignFileInfo with NULL version pointer
+* @details: Verify that when the version output pointer is NULL the function
+*           returns NOT_OK and performs no further processing.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_NullVersion_TestNegative)
 {
+    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+
+    /* CSUTIL_GetCampaignFileData must not be called on the NULL parameter path */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Return(NOT_OK));
-
-    /* APPBASE_GetShortFromByteArray should not be called when data retrieval fails */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
         .Times(0);
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    STATUS status = CSCAMPAIGN_GetCampaignFileInfo(NULL, file_name);
+
+    EXPECT_EQ(NOT_OK, status);
 }
 
 /**
- * @Test Case Number: 2
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when data pointer is NULL
- * @details: Verify that when CSUTIL_GetCampaignFileData returns OK but the data pointer
- *           is NULL, the function exits gracefully.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_NullDataPointerTestNegative)
+* @Test Case Number: 2
+* @brief: Test CSCAMPAIGN_GetCampaignFileInfo with NULL file_name pointer
+* @details: Verify that when the file_name output pointer is NULL the function
+*           returns NOT_OK and performs no further processing.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_NullFileName_TestNegative)
 {
-    UBYTE *campaign_data_ptr = NULL;
-    ULONG ffs_data_size = 0;
+    USHORT version = 0;
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(0);
+
+    STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, NULL);
+
+    EXPECT_EQ(NOT_OK, status);
+}
+
+/**
+* @Test Case Number: 3
+* @brief: Test CSCAMPAIGN_GetCampaignFileInfo when a campaign file is present in FFS
+* @details: With no parsed campaign data cached, the function queries the campaign
+*           file from FFS. When CSUTIL_GetCampaignFileData succeeds and returns a
+*           non-NULL binary buffer, the file name is populated, the version is reported
+*           as unknown (0xFFFF) and the returned buffer is released via APPBASE_Free
+*           (validates the leak-fix branch at cscampaign.c:458).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_FilePresentInFFS_TestPositive)
+{
+    USHORT version = 0;
+    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+
+    /* Provide a real heap-allocated FFS buffer so the APPBASE_Free leak-fix branch
+     * frees an actual pointer (not NULL). */
+    ULONG ffs_data_size = 8;
+    UBYTE *bin_ptr = (UBYTE *)malloc(ffs_data_size);
+    ASSERT_NE(nullptr, bin_ptr);
+    memset(bin_ptr, 0, ffs_data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
+            testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(ffs_data_size),
             testing::Return(OK)));
 
-    /* APPBASE_GetShortFromByteArray should not be called when data is null */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(0);
-
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-}
-
-/**
- * @Test Case Number: 3
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with invalid campaign header
- * @details: Verify that when the campaign data has an invalid record_type (not 0xFB),
- *           the function detects the invalid header and exits gracefully.
- *           Binary data layout:
- *             [0]    = 0x00  (record_type - invalid, expected 0xFB)
- *             [1-2]  = version (mocked)
- *             [3-6]  = creation_date (skipped)
- *             [7-10] = expiration_date (mocked)
- *             [11]   = 0x01 (schema - valid)
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderTestNegative)
-{
-    /* Binary data with invalid record_type (0x00 instead of 0xFB) */
-    UBYTE campaign_binary_data[15] = {
-        0x00,                         /* record_type - INVALID */
-        0x00, 0x01,                   /* version bytes */
-        0x00, 0x00, 0x00, 0x00,       /* creation_date (skipped) */
-        0x00, 0x00, 0x00, 0x00,       /* expiration_date */
-        0x01,                         /* schema - valid */
-        0x00, 0x01,                   /* num_campaigns */
-        0x00                          /* padding */
-    };
-    ULONG ffs_data_size = sizeof(campaign_binary_data);
-    UBYTE *campaign_data_ptr = NULL;
-
-    campaign_data_ptr = (UBYTE *)malloc(ffs_data_size);
-    memcpy(campaign_data_ptr, campaign_binary_data, ffs_data_size);
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
-            testing::Return(OK)));
-
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0001))); /* version */
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        APPBASE_GetLongFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
-
-    /* Ensure local parser structs are deterministically zero-initialized. */
+    /* strcpy_s is mocked; install a real-copy action so file_name is actually populated */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-        memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int value, rsize_t count) {
-            memset(dest, value, count);
+        strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](char *dest, size_t dmax, const char *src) -> int {
+            if (dest != NULL && src != NULL && dmax > 0)
+            {
+                size_t len = strlen(src);
+                if (len < dmax)
+                {
+                    memcpy(dest, src, len + 1);
+                }
+            }
             return 0;
         }));
 
-    /* Invalid header exits before commit path, so memcpy_s is not called. */
+    /* The returned FFS binary must be freed exactly once (leak-fix branch). */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
+
+    EXPECT_EQ(OK, status);
+    /* No parsed data cached, so the version remains unknown */
+    EXPECT_EQ((USHORT)0xFFFF, version);
+    EXPECT_STREQ(CAMPAIGN_BINARY_FILE, (const char *)file_name);
+}
+
+/**
+* @Test Case Number: 4
+* @brief: Test CSCAMPAIGN_GetCampaignFileInfo when no campaign file is available
+* @details: With no parsed campaign data cached and no campaign file present in FFS,
+*           the function returns OK, reports the version as unknown (0xFFFF) and marks
+*           the file name as "NA".
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_FileNotAvailable_TestNegative)
+{
+    USHORT version = 0;
+    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(NOT_OK));
+
+    /* strcpy_s is mocked; install a real-copy action so file_name is actually populated */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](char *dest, size_t dmax, const char *src) -> int {
+            if (dest != NULL && src != NULL && dmax > 0)
+            {
+                size_t len = strlen(src);
+                if (len < dmax)
+                {
+                    memcpy(dest, src, len + 1);
+                }
+            }
+            return 0;
+        }));
+
+    STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
+
+    EXPECT_EQ(OK, status);
+    EXPECT_EQ((USHORT)0xFFFF, version);
+    EXPECT_STREQ("NA", (const char *)file_name);
+}
+
+/**************************************************************************************************
+* Unit Test functions for CSCAMPAIGN_IsEnhancedSegmentedservice
+*
+* CSCAMPAIGN_IsEnhancedSegmentedservice:
+*       Performs a binary search over the cached list of enhanced segmented services and returns
+*       TRUE when the supplied service id is a signalled enhanced segmented service.
+**************************************************************************************************/
+
+/**
+* @Test Case Number: 5
+* @brief: Test CSCAMPAIGN_IsEnhancedSegmentedservice with an empty service list
+* @details: Verify that when no enhanced segmented services are cached, the lookup
+*           returns FALSE for any service id.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_IsEnhancedSegmentedservice_EmptyList_TestNegative)
+{
+    BOOLEAN result = CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)0x1234);
+
+    EXPECT_EQ((BOOLEAN)FALSE, result);
+}
+
+/**************************************************************************************************
+* Unit Test functions for CSCAMPAIGN_GetSwitchedServiceCampaign
+*
+* CSCAMPAIGN_GetSwitchedServiceCampaign:
+*       Looks up the switched service campaign that applies to a segmented service for the given
+*       set of user profiles. Returns FALSE when the inputs are invalid or no campaign is active.
+**************************************************************************************************/
+
+/**
+* @Test Case Number: 6
+* @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign with NULL profile list
+* @details: Verify that when the profile id list pointer is NULL the function returns
+*           FALSE without querying the current UTC time.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_NullProfileList_TestNegative)
+{
+    SERVICE_CAMPAIGNS switched_campaign = {0};
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(0);
+
+    BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign((USHORT)0x0064, NULL, &switched_campaign);
+
+    EXPECT_EQ((BOOLEAN)FALSE, result);
+}
+
+/**
+* @Test Case Number: 7
+* @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign with NULL switched_campaign output
+* @details: Verify that when the switched_campaign output pointer is NULL the function
+*           returns FALSE without querying the current UTC time.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_NullOutput_TestNegative)
+{
+    CS_PROFILE_ID_LIST profile_id_list = {0, {0}};
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(0);
+
+    BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign((USHORT)0x0064, &profile_id_list, NULL);
+
+    EXPECT_EQ((BOOLEAN)FALSE, result);
+}
+
+/**
+* @Test Case Number: 8
+* @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign when no campaign data is cached
+* @details: With valid (non-NULL) parameters but an empty campaign cache
+*           (f_campaign_data.service_campaign_data == NULL), the guard at
+*           cscampaign.c:338-340 short-circuits on the NULL cache before
+*           IsCampaignActive() is evaluated, so the current UTC time is never
+*           queried and the function returns FALSE. This exercises the
+*           empty-cache path (distinct from the "campaign present but expired"
+*           path covered by TC8b).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_NoCachedCampaignData_TestNegative)
+{
+    CS_PROFILE_ID_LIST profile_id_list = {1, {5}};
+    SERVICE_CAMPAIGNS switched_campaign = {0};
+
+    /* Empty cache: the && chain short-circuits on service_campaign_data == NULL
+       before IsCampaignActive()/the UTC time query is reached. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(0);
+
+    BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign((USHORT)0x0064, &profile_id_list, &switched_campaign);
+
+    EXPECT_EQ((BOOLEAN)FALSE, result);
+}
+
+/**
+* @Test Case Number: 8b
+* @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign when a campaign is cached but expired
+* @details: Seed a populated campaign cache whose header expiration_date is in the
+*           past relative to the mocked current UTC time. With non-NULL inputs and
+*           non-NULL cached data the && chain passes to IsCampaignActive(), which
+*           queries the current UTC time and finds current_time >= expiration_date,
+*           so the campaign is inactive and the function returns FALSE. This
+*           genuinely exercises the time-check/expiry path (the UTC time getter is
+*           invoked exactly once inside IsCampaignActive()).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_CampaignPresentButExpired_TestNegative)
+{
+    CS_PROFILE_ID_LIST profile_id_list = {1, {5}};
+    SERVICE_CAMPAIGNS switched_campaign = {0};
+
+    /* Seed one cached campaign that maps service 100 -> switched service 200 for
+       profile 5, valid within [100,900), but with expiration_date = 500. */
+    CSCAMPAIGN_SeedSingleCampaignForTest((USHORT)100, (USHORT)200, (UBYTE)5,
+        (ULONG)100, (ULONG)900, /*expiration_date=*/(ULONG)500);
+
+    /* IsCampaignActive() queries the current UTC time once; return a value at/after
+       expiration so the campaign is treated as inactive. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>((ULONG)600),
+            testing::Return(OK)));
+
+    BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign((USHORT)100, &profile_id_list, &switched_campaign);
+
+    EXPECT_EQ((BOOLEAN)FALSE, result);
+}
+
+/**
+* @Test Case Number: 8c
+* @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign resolves an active matching campaign
+* @details: Seed a populated, active campaign cache (expiration far in the future)
+*           that maps enhanced-segmented service 100 -> switched service 200 for
+*           profile 5, with the current UTC time falling inside the service
+*           campaign's [start_time, end_time) window. With a user profile list
+*           containing profile 5, the function must resolve the switched service:
+*           it returns TRUE and copies the matching service campaign into the
+*           output (switched_campaign.service_id == 200). The UTC time getter is
+*           consulted on this positive path (once by IsCampaignActive() and once
+*           by the slot-window check).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_ActiveMatchingCampaign_TestPositive)
+{
+    CS_PROFILE_ID_LIST profile_id_list = {1, {5}};
+    SERVICE_CAMPAIGNS switched_campaign = {0};
+
+    /* Active campaign: expiration_date = 100000 (future), slot [100,900). */
+    CSCAMPAIGN_SeedSingleCampaignForTest((USHORT)100, (USHORT)200, (UBYTE)5,
+        (ULONG)100, (ULONG)900, /*expiration_date=*/(ULONG)100000);
+
+    /* Current time 500: inside the slot window and before expiration. The getter
+       is called twice (IsCampaignActive + slot-window check); return 500 both. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::DoAll(
+            testing::SetArgPointee<0>((ULONG)500),
+            testing::Return(OK)));
+
+    /* The matched service campaign is copied into the caller's output via memcpy_s;
+       perform the real copy so the resolved service_id can be asserted. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t dmax, const void *src, rsize_t slen) {
+            memcpy(dest, src, slen);
+            return 0;
+        }));
+
+    BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign((USHORT)100, &profile_id_list, &switched_campaign);
+
+    EXPECT_EQ((BOOLEAN)TRUE, result);
+    EXPECT_EQ((USHORT)200, switched_campaign.service_id);
+}
+
+/**************************************************************************************************
+* Unit Test functions for CSCAMPAIGN_GenerateSegmentedServiceList
+*
+* CSCAMPAIGN_GenerateSegmentedServiceList:
+*       Reads the campaign binary from storage and parses it into the cached campaign data.
+*       These tests exercise the early-exit (error) paths that occur before any campaign data
+*       is cached.
+**************************************************************************************************/
+
+/**
+* @Test Case Number: 9
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign file read fails
+* @details: Verify that when CSUTIL_GetCampaignFileData returns an error the function exits
+*           without attempting to parse or free any campaign data.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_GetFileDataError_TestNegative)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Return(NOT_OK));
+
+    /* No binary data was allocated, so APPBASE_Free must not be invoked */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(0);
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+}
+
+/**
+* @Test Case Number: 10
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign file read returns no data
+* @details: Verify that when CSUTIL_GetCampaignFileData reports success but returns a NULL
+*           buffer, the function exits without parsing and without freeing any buffer.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NullFileData_TestNegative)
+{
+    UBYTE *null_binary = NULL;
+    ULONG data_size = 0;
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(null_binary),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(0);
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+}
+
+/**
+* @Test Case Number: 11
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign data size is zero
+* @details: Verify that when CSUTIL_GetCampaignFileData returns a non-NULL buffer but a zero
+*           data size, the function exits without parsing and frees the returned buffer.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroDataSize_TestNegative)
+{
+    UBYTE *binary_ptr = (UBYTE *)malloc(1);
+    ASSERT_NE(binary_ptr, nullptr);
+    *binary_ptr = 0;
+    ULONG data_size = 0;
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(binary_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    /* A non-NULL buffer was returned, so it must be freed on exit */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+}
+
+/**************************************************************************************************
+* Parsing test cases for CSCAMPAIGN_GenerateSegmentedServiceList
+*
+* The following tests drive binary data directly into the parser to cover the header-validation,
+* zero-campaign, malloc-failure, and full happy-path branches that are absent from TC9-TC11.
+**************************************************************************************************/
+
+/**
+* @Test Case Number: 12
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when the binary has an invalid record type
+* @details: Verify that when the campaign binary's record_type byte is not CAMPAIGN_RECORD_TYPE
+*           (0xFB) the APPLICABLE_CAMPAIGN check fails and the function exits without allocating
+*           any campaign data.  The loaded binary must still be released.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderRecordType_TestNegative)
+{
+    /* Binary: 12 bytes — byte[0]=0x00 (invalid record_type), byte[11]=0x01 (valid schema).
+     * Layout: record_type(1) | version(2) | creation_date(4) | expiration_date(4) | schema(1) */
+    UBYTE raw[] = {0x00, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01};
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    /* ParseCampaignHeader reads version and expiration_date through mocks */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    /* memset_s is now called unconditionally for local working structs before
+       header validation; APPLICABLE_CAMPAIGN still fails before allocation. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(0);
+
+    /* The loaded binary is always released at the end of the function */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+}
+
+/**
+* @Test Case Number: 13
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when the binary has an invalid schema byte
+* @details: Verify that when the campaign binary's schema byte is not CAMPAIGN_SCHEMA_VERSION
+*           (0x01) the APPLICABLE_CAMPAIGN check fails and the function exits without allocating
+*           any campaign data.  The loaded binary must still be released.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderSchema_TestNegative)
+{
+    /* Binary: 12 bytes — byte[0]=0xFB (valid record_type), byte[11]=0x02 (invalid schema) */
+    UBYTE raw[] = {0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02};
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    /* memset_s is invoked for local working structs before APPLICABLE_CAMPAIGN
+       validation; schema check still fails before allocation. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
         .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
         .Times(1)
         .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
             return OK;
         }));
 
@@ -201,67 +667,112 @@ TEST_F(AppEngineCsCampaignTest,
 }
 
 /**
- * @Test Case Number: 4
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when APPBASE_Malloc fails for
- *         service_campaign_data allocation.
- * @details: Verify that when APPBASE_Malloc fails during service_campaign_data allocation,
- *           the function resets num_campaigns to 0 and exits cleanly.
- *           This test covers the error path for the initial malloc of the campaign array.
- *           Binary data layout (valid header, 1 campaign):
- *             [0]    = 0xFB (record_type - valid)
- *             [1-2]  = version (mocked)
- *             [3-6]  = creation_date (skipped)
- *             [7-10] = expiration_date (mocked)
- *             [11]   = 0x01 (schema - valid)
- *             [12-13]= num_campaigns = 1 (mocked via GetShortFromByteArray)
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_MallocFailsForCampaignArrayTestNegative)
+* @Test Case Number: 14
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with a valid header but zero campaigns
+* @details: Verify that when the binary contains a valid header and num_campaigns == 0, the cache
+*           structures are cleared (two memset_s calls), no allocation is performed, and the
+*           binary is released.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCampaigns_TestPositive)
 {
-    /* Binary data with valid header, record_type=0xFB, schema=0x01 */
-    UBYTE campaign_binary_data[15] = {
-        0xFB,                         /* record_type - valid */
-        0x00, 0x01,                   /* version bytes */
-        0x00, 0x00, 0x00, 0x00,       /* creation_date (skipped) */
-        0x00, 0x00, 0x00, 0x00,       /* expiration_date */
-        0x01,                         /* schema - valid */
-        0x00, 0x01,                   /* num_campaigns */
-        0x00                          /* padding */
-    };
-    ULONG ffs_data_size = sizeof(campaign_binary_data);
-    UBYTE *campaign_data_ptr = NULL;
-
-    campaign_data_ptr = (UBYTE *)malloc(ffs_data_size);
-    memcpy(campaign_data_ptr, campaign_binary_data, ffs_data_size);
+    /* Binary: 14 bytes — valid header (bytes 0-11) + num_campaigns placeholder (bytes 12-13).
+     * The actual num_campaigns value is driven by the GetShortFromByteArray mock. */
+    UBYTE raw[] = {0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x00};
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
             testing::Return(OK)));
 
+    /* Call 1: version; Call 2: num_campaigns = 0 */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
         .Times(2)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0001))) /* version */
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0001))); /* num_campaigns = 1 */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)))  /* version */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0)));      /* num_campaigns */
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         APPBASE_GetLongFromByteArray(testing::_, testing::_))
         .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    /* Two memset_s calls: clear f_campaign_data and f_enhanced_seg_srvs_list */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    /* num_campaigns == 0 → no allocation */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+}
+
+/**
+* @Test Case Number: 15
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when APPBASE_Malloc fails for campaign data
+* @details: Verify that when the binary signals num_campaigns > 0 but APPBASE_Malloc fails for
+*           the service_campaign_data array, the cached campaign count is reset to zero and the
+*           binary is released.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MallocForCampaignDataFails_TestNegative)
+{
+    /* Binary: 14 bytes — valid header + num_campaigns placeholder.
+     * The mock will return num_campaigns = 1. */
+    UBYTE raw[] = {0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x01, 0x00, 0x01};
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
 
-    /* No memset_s call is expected here because the campaign array allocation fails before
-     * any service-campaign data is created. */
+    /* Call 1: version; Call 2: num_campaigns = 1 */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .Times(2)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)))  /* version */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)));      /* num_campaigns */
 
-    /* Malloc fails for service_campaign_data allocation */
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    /* Cache structures are cleared before the attempted allocation */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    /* Allocation for service_campaign_data fails */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
         .Times(1)
@@ -271,339 +782,91 @@ TEST_F(AppEngineCsCampaignTest,
         APPBASE_Free(testing::_))
         .Times(1)
         .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
             return OK;
         }));
 
     CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+
+    /* Post-condition: the malloc-failure path reset the cached campaign count to
+       zero (cscampaign.c:238) and left no dangling service_campaign_data, so the
+       module cache is untouched/clean rather than half-populated. */
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
 }
 
 /**
- * @Test Case Number: 5
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList where ParseCampaignData fails
- *         due to APPBASE_Malloc failure in DeserializeEnhancedSegSrvs.
- * @details: Verify the error path where service_campaign_data is set to NULL after
- *           FreeServiceCampaignData is called (PR fix: EVOLUTION-484).
- *           This tests that f_campaign_data.service_campaign_data is properly reset
- *           to NULL after the cleanup in the error path.
- *           Binary layout (valid header, 2 campaigns):
- *             Byte [0]   = 0xFB (record_type)
- *             Byte [11]  = 0x01 (schema)
- *             Byte [14]  = 0x01 (num_enhanced_seg_srvs for 2nd campaign - triggers malloc)
- *           GetShortFromByteArray mocked: version, num_campaigns=2, seg_srv for 1st camp
- *           GetLongFromByteArray mocked: expiration_date
- *           APPBASE_Malloc: succeeds for service_campaign_data array and 1st campaign's
- *                           enhanced_seg_srvs, fails for 2nd campaign's enhanced_seg_srvs
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_ParseCampaignDataMallocFailsTestNegative)
+* @Test Case Number: 16
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with a fully valid campaign binary
+* @details: Supply a minimal but structurally complete campaign binary that contains one campaign
+*           with one enhanced-segmented service (ID 100) and one service-campaign record with zero
+*           data fields.  Verify that after parsing:
+*           - CSCAMPAIGN_IsEnhancedSegmentedservice(100) returns TRUE (service cached).
+*           - CSCAMPAIGN_IsEnhancedSegmentedservice(101) returns FALSE (service absent).
+*           Memory allocated for campaign data is freed by TearDown via CSCAMPAIGN_ResetForTest.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCampaignParsed_TestPositive)
 {
-    /*
-     * Binary data layout (header + 2 campaigns):
-     * [0]     = 0xFB (record_type = CAMPAIGN_RECORD_TYPE)
-     * [1-2]   = version (will be mocked)
-     * [3-6]   = creation_date (skipped, 4 bytes)
-     * [7-10]  = expiration_date (will be mocked)
-     * [11]    = 0x01 (schema = CAMPAIGN_SCHEMA_VERSION)
-     * [12-13] = num_campaigns (will be mocked to 2)
-     * --- Campaign 1 ---
-     * [14]    = 0x01 (num_enhanced_seg_srvs = 1)
-     * [15-16] = enhanced_seg_srv[0] (mocked via GetShortFromByteArray)
-     * [17-18] = num_serv_campaigns (mocked via GetShortFromByteArray to 0)
-     * --- Campaign 2 ---
-     * [19]    = 0x01 (num_enhanced_seg_srvs = 1, malloc will fail here)
-     */
-    UBYTE campaign_binary_data[25] = {
-        0xFB,                               /* [0]  record_type */
-        0x00, 0x01,                         /* [1-2]  version */
-        0x00, 0x00, 0x00, 0x00,             /* [3-6]  creation_date */
-        0x00, 0x00, 0x00, 0x00,             /* [7-10] expiration_date */
-        0x01,                               /* [11] schema */
-        0x00, 0x02,                         /* [12-13] num_campaigns */
-        0x01,                               /* [14] campaign1: num_enhanced_seg_srvs=1 */
-        0x00, 0x01,                         /* [15-16] campaign1: enhanced_seg_srv */
-        0x00, 0x00,                         /* [17-18] campaign1: num_serv_campaigns=0 */
-        0x01,                               /* [19] campaign2: num_enhanced_seg_srvs=1 */
-        0x00, 0x02,                         /* [20-21] campaign2: enhanced_seg_srv */
-        0x00, 0x00                          /* padding */
+    /* Binary: 20 bytes
+     * [0]     record_type = 0xFB
+     * [1-2]   version  (mock returns 1)
+     * [3-6]   creation_date (skipped by parser)
+     * [7-10]  expiration_date (mock returns far-future)
+     * [11]    schema = 0x01
+     * [12-13] num_campaigns placeholder (mock returns 1)
+     * [14]    num_enhanced_seg_srvs = 1  (direct read)
+     * [15-16] enhanced_srv_id placeholder (mock returns 100)
+     * [17-18] num_serv_campaigns placeholder (mock returns 1)
+     * [19]    num_fields = 0 (direct read) — zero-field service campaign returns OK immediately */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00,
+        0x64, 0x00, 0x01, 0x00
     };
-    ULONG ffs_data_size = sizeof(campaign_binary_data);
-    UBYTE *campaign_data_ptr = NULL;
-
-    campaign_data_ptr = (UBYTE *)malloc(ffs_data_size);
-    memcpy(campaign_data_ptr, campaign_binary_data, ffs_data_size);
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
             testing::Return(OK)));
 
-    /*
-     * GetShortFromByteArray calls:
-     * 1. ParseCampaignHeader: version
-     * 2. After header: num_campaigns = 2
-     * 3. Campaign 1 DeserializeEnhancedSegSrvs: enhanced_seg_srv[0]
-     * 4. Campaign 1 DeserializeServiceCampaigns: num_serv_campaigns = 0
-     */
+    /* Calls: version, num_campaigns, enhanced_srv_id, num_serv_campaigns */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
         .Times(4)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0001))) /* version */
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0002))) /* num_campaigns = 2 */
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0001))) /* campaign1: enhanced_seg_srv */
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((USHORT)0x0000))); /* campaign1: num_serv_campaigns=0 */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)))   /* version       */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)))        /* num_campaigns */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)100)))      /* enhanced_srv_id */
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)));       /* num_serv_campaigns */
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         APPBASE_GetLongFromByteArray(testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; })); /* far-future expiry */
 
-    /* No memset_s call is expected in this failure path because the campaign's
-     * service-campaign array is never populated when the second enhanced-seg-servs
-     * allocation fails and the function exits before the non-zero service campaign
-     * branch is entered. */
+    /* Function entry unconditionally zeroes the local campaign working structs. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
 
-    /*
-     * APPBASE_Malloc calls:
-     * 1. service_campaign_data array (2 * sizeof(SERVICE_CAMPAIGN_SCRIPTS)) - OK
-     * 2. Campaign 1 enhanced_seg_srvs (1 * sizeof(USHORT)) - OK
-     * 3. Campaign 2 enhanced_seg_srvs (1 * sizeof(USHORT)) - FAIL (triggers NULL fix)
-     */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Malloc(testing::_, testing::_))
-        .Times(3)
-        .WillOnce(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
-            *ptr = malloc(size);
-            memset(*ptr, 0, size);
-            return OK;
-        }))
-        .WillOnce(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
-            *ptr = malloc(size);
-            memset(*ptr, 0, size);
-            return OK;
-        }))
-        .WillOnce(testing::Return(NOT_OK)); /* campaign2 malloc fails */
+    /* Successful parse commits local data into globals via memcpy_s. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
+            { memcpy(dest, src, count); return 0; }));
 
-    /* APPBASE_Free calls:
-     * - FreeServiceCampaignData for campaign 0 (frees enhanced_seg_srvs and data array)
-     * - campaign binary data
-     * Use NiceMock defaults for any extra calls */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Free(testing::_))
-        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
-            return OK;
-        }));
-
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /*
-     * After the error path, calling CSCAMPAIGN_GenerateSegmentedServiceList again
-     * should not cause a double-free. The NULL fix (PR EVOLUTION-484) ensures
-     * f_campaign_data.service_campaign_data is set to NULL after FreeServiceCampaignData.
-     */
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Return(NOT_OK));
-
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-}
-
-/*************************************************************************************
- * Unit Test functions for CSCAMPAIGN_IsEnhancedSegmentedservice
- *
- * CSCAMPAIGN_IsEnhancedSegmentedservice:
- *   Performs binary search on f_enhanced_seg_srvs_list to check if service_id
- *   is an enhanced segmented service.
- ************************************************************************************/
-
-/**
- * @Test Case Number: 6
- * @brief: Test CSCAMPAIGN_IsEnhancedSegmentedservice with empty service list
- * @details: Verify that when f_enhanced_seg_srvs_list is empty (num_enhanced_seg_srvs=0),
- *           the function returns FALSE without performing any search.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_IsEnhancedSegmentedservice_EmptyListTestNegative)
-{
-    BOOLEAN result;
-
-    /* With empty list, no segments are enhanced segmented services */
-    result = CSCAMPAIGN_IsEnhancedSegmentedservice(0x0100);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 7
- * @brief: Test CSCAMPAIGN_GetCampaignFileInfo with NULL parameters
- * @details: Verify that when NULL is passed for version or file_name,
- *           the function returns NOT_OK.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetCampaignFileInfo_NullParamsTestNegative)
-{
-    STATUS status;
-    USHORT version = 0;
-    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
-
-    /* NULL version pointer */
-    status = CSCAMPAIGN_GetCampaignFileInfo(NULL, file_name);
-    EXPECT_EQ(status, (STATUS)NOT_OK);
-
-    /* NULL file_name pointer */
-    status = CSCAMPAIGN_GetCampaignFileInfo(&version, NULL);
-    EXPECT_EQ(status, (STATUS)NOT_OK);
-}
-
-/**
- * @Test Case Number: 8
- * @brief: Test CSCAMPAIGN_GetCampaignFileInfo when no campaign data and file not available
- * @details: Verify that when no campaign data is cached and
- *           CSUTIL_GetCampaignFileData fails, the function returns OK and
- *           sets version to 0xFFFF (unknown).
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetCampaignFileInfo_NoCampaignDataTestNegative)
-{
-    STATUS status;
-    USHORT version = 0;
-    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
-
-    /* CSUTIL_GetCampaignFileData fails - no file available */
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Return(NOT_OK));
-
-    status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
-
-    EXPECT_EQ(status, (STATUS)OK);
-    EXPECT_EQ(version, (USHORT)0xFFFF);
-}
-
-/**
- * @Test Case Number: 9
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when the
- *         MAX_ENHANCED_SEGMENTED_SERVICES limit is reached during parsing.
- * @details: Verify that DeserializeEnhancedSegSrvs detects an overflow
- *           condition and exits cleanly when
- *           f_enhanced_seg_srvs_list.num_enhanced_seg_srvs reaches
- *           MAX_ENHANCED_SEGMENTED_SERVICES (64). This validates the
- *           array-overflow guard introduced in commit c7d1288e.
- *
- *           Binary layout (valid header, 2 campaigns):
- *             Campaign 0: num_enhanced_seg_srvs = 64 (fills the list to max)
- *             Campaign 1: num_enhanced_seg_srvs = 1  (triggers the guard)
- *
- *           When campaign 1 processes its first service, the guard fires
- *           because num_enhanced_seg_srvs == MAX_ENHANCED_SEGMENTED_SERVICES.
- *           ParseCampaignData returns NOT_OK; the outer loop sets
- *           f_campaign_data.num_campaigns = 0 and clears the list counter.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_EnhancedSegSrvOverflowTestNegative)
-{
-    /*
-     * Binary layout (150 bytes):
-     * [0]     = 0xFB (CAMPAIGN_RECORD_TYPE)
-     * [1-2]   = version (overridden by GetShortFromByteArray mock)
-     * [3-6]   = creation_date (skipped, 4 bytes)
-     * [7-10]  = expiration_date (overridden by GetLongFromByteArray mock)
-     * [11]    = 0x01 (CAMPAIGN_SCHEMA_VERSION)
-     * [12-13] = num_campaigns (overridden by mock → 2)
-     * [14]    = 0x40 = 64 (campaign0: num_enhanced_seg_srvs, read directly)
-     * [15-142]= campaign0: 64 * 2 = 128 bytes of service data (values mocked)
-     * [143-144]= campaign0: num_serv_campaigns (overridden by mock → 0)
-     * [145]   = 0x01 (campaign1: num_enhanced_seg_srvs = 1, read directly)
-     * [146-147]= campaign1: 1 service (overridden by mock)
-     * [148-149]= padding
-     */
-    UBYTE *campaign_data_ptr = (UBYTE *)malloc(150);
-    ULONG ffs_data_size = 150;
-
-    memset(campaign_data_ptr, 0, 150);
-    campaign_data_ptr[0]   = 0xFB; /* record_type */
-    campaign_data_ptr[11]  = 0x01; /* schema */
-    campaign_data_ptr[14]  = 0x40; /* campaign0: 64 enhanced services (MAX limit) */
-    campaign_data_ptr[145] = 0x01; /* campaign1: 1 enhanced service (triggers overflow) */
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
-            testing::Return(OK)));
-
-    /*
-     * GetShortFromByteArray is called 68 times total:
-     *   call  1 : ParseCampaignHeader → version
-     *   call  2 : num_campaigns → 2
-     *   calls 3-66: campaign0 enhanced service IDs (64 services)
-     *   call 67 : campaign0 num_serv_campaigns → 0
-     *   call 68 : campaign1 service[0] → overflow guard fires before writing to global list
-     */
-    int short_call_count = 0;
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(68)
-        .WillRepeatedly(testing::Invoke([&short_call_count](UBYTE *arr, USHORT *val) {
-            short_call_count++;
-            if (short_call_count == 1)
-                *val = 0x0001;                       /* version */
-            else if (short_call_count == 2)
-                *val = 0x0002;                       /* num_campaigns = 2 */
-            else if (short_call_count <= 66)
-                *val = (USHORT)short_call_count;     /* campaign0: service ids 3..66 */
-            else if (short_call_count == 67)
-                *val = 0x0000;                       /* campaign0: num_serv_campaigns = 0 */
-            else
-                *val = 0x0041;                       /* campaign1: service (overflow fires before adding) */
-        }));
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        APPBASE_GetLongFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
-
-    /* No memset_s call is expected here: the overflow guard fails before the non-empty
-     * service-campaign array is initialized, so this path never reaches the memset_s()
-     * zeroing logic. */
-
-    /*
-     * APPBASE_Malloc calls:
-     *   1. service_campaign_data array  (2 * sizeof(SERVICE_CAMPAIGN_SCRIPTS)) → OK
-     *   2. campaign0 enhanced_seg_srvs  (64 * sizeof(USHORT))                  → OK
-     *   3. campaign0 serv_campaigns     (0 * sizeof(SERVICE_CAMPAIGNS))         → OK
-     *   (campaign1 allocation doesn't happen because overflow guard fires first)
-     */
+    /* Three allocations: service_campaign_data, enhanced_seg_srvs, serv_campaigns */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
         .Times(3)
@@ -613,319 +876,285 @@ TEST_F(AppEngineCsCampaignTest,
             return OK;
         }));
 
-    /* Free calls: FreeServiceCampaignData(0) frees only the array itself,
-     * plus the campaign binary data freed at the end of GenerateSegmentedServiceList */
+    /* Only the loaded binary is freed during CSCAMPAIGN_GenerateSegmentedServiceList(); cached
+     * campaign allocations are released in TearDown after expectations are cleared. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
             return OK;
         }));
 
     CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
-    /* Reaching here without a crash or sanitizer error verifies the guard
-     * prevented the out-of-bounds write at
-     * f_enhanced_seg_srvs_list.enhanced_seg_srvs[64]. */
+    /* Verify that enhanced segmented service 100 is now in the sorted cache */
+    EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)101));
 }
 
 /**
- * @Test Case Number: 10
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when ParseCampaignData fails
- *         on the first campaign (campaigns_cnt == 0) - verifies underflow guard.
- * @details: When ParseCampaignData() returns NOT_OK on the very first campaign
- *           (campaigns_cnt == 0), the guard ``if (campaigns_cnt > 0)`` prevents
- *           USHORT underflow from 0 to 0xFFFF before calling FreeServiceCampaignData.
- *           Without the guard, campaigns_cnt would wrap to 65535 and
- *           FreeServiceCampaignData would access out-of-bounds memory.
- *           Binary layout (valid header, 1 campaign):
- *             [0]     = 0xFB (record_type)
- *             [11]    = 0x01 (schema)
- *             [14]    = 0x01 (num_enhanced_seg_srvs = 1, malloc will fail here)
- *           APPBASE_Malloc: succeeds for service_campaign_data array,
- *                           fails for campaign0 enhanced_seg_srvs (triggers NOT_OK on
- *                           first campaign with campaigns_cnt == 0).
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_ParseCampaignDataFailsFirstCampaignTestNegative)
+* @Test Case Number: 17
+* @brief: Test CSCAMPAIGN_GetCampaignFileInfo returns the cached version after a successful parse
+* @details: First populate the campaign cache by calling CSCAMPAIGN_GenerateSegmentedServiceList
+*           with the same binary as TC16.  Then call CSCAMPAIGN_GetCampaignFileInfo and verify
+*           that:
+*           - The function returns OK.
+*           - The reported version matches the parsed header version (1).
+*           - CSUTIL_GetCampaignFileData is NOT called a second time (cached data is used).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_TestPositive)
 {
-    /*
-     * Binary data layout (valid header, 1 campaign):
-     * [0]     = 0xFB (record_type = CAMPAIGN_RECORD_TYPE)
-     * [1-2]   = version (mocked via GetShortFromByteArray)
-     * [3-6]   = creation_date (skipped)
-     * [7-10]  = expiration_date (mocked via GetLongFromByteArray)
-     * [11]    = 0x01 (schema = CAMPAIGN_SCHEMA_VERSION)
-     * [12-13] = num_campaigns (mocked → 1)
-     * [14]    = 0x01 (campaign0: num_enhanced_seg_srvs = 1, triggers malloc)
-     */
-    UBYTE *campaign_data_ptr = (UBYTE *)malloc(20);
-    ULONG ffs_data_size = 20;
+    /* Identical binary to TC16 — one campaign, one enhanced service, one service-campaign */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00,
+        0x64, 0x00, 0x01, 0x00
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
 
-    memset(campaign_data_ptr, 0, 20);
-    campaign_data_ptr[0]  = 0xFB; /* record_type */
-    campaign_data_ptr[11] = 0x01; /* schema */
-    campaign_data_ptr[14] = 0x01; /* campaign0: 1 enhanced service - triggers malloc */
-
+    /* CSUTIL_GetCampaignFileData must be called exactly once (for GenerateSegmentedServiceList).
+     * GetCampaignFileInfo must use the cached data and NOT call it again. */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
             testing::Return(OK)));
 
-    /*
-     * GetShortFromByteArray calls:
-     *   call 1: version → 0x0001
-     *   call 2: num_campaigns → 1
-     */
-    int short_call_count = 0;
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([&short_call_count](UBYTE *arr, USHORT *val) {
-            short_call_count++;
-            if (short_call_count == 1)
-                *val = 0x0001; /* version */
-            else
-                *val = 0x0001; /* num_campaigns = 1 */
-        }));
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        APPBASE_GetLongFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
-
-    /* No memset_s call is expected here because the first campaign fails before any
-     * non-empty service-campaign data is allocated and zeroed. */
-
-    /*
-     * APPBASE_Malloc calls:
-     *   1. service_campaign_data array (1 * sizeof(SERVICE_CAMPAIGN_SCRIPTS)) → OK
-     *   2. campaign0 enhanced_seg_srvs (1 * sizeof(USHORT))                   → FAIL
-     *      (campaigns_cnt == 0 when ParseCampaignData returns NOT_OK)
-     */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Malloc(testing::_, testing::_))
-        .Times(2)
-        .WillOnce(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
-            *ptr = malloc(size);
-            memset(*ptr, 0, size);
-            return OK;
-        }))
-        .WillOnce(testing::Return(NOT_OK)); /* campaign0 enhanced_seg_srvs malloc fails */
-
-    /* APPBASE_Free: frees service_campaign_data array and campaign binary data */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Free(testing::_))
-        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
-            return OK;
-        }));
-
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /* Reaching here without crash or sanitizer error verifies that the guard
-     * ``if (campaigns_cnt > 0)`` prevented USHORT underflow when campaigns_cnt
-     * was 0 and ParseCampaignData returned NOT_OK on the first campaign. */
-}
-
-/**
- * @Test Case Number: 11
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign has zero
- *         enhanced services - verifies QuickSort guard (Coverity CWE-190 fix).
- * @details: When num_enhanced_seg_srvs == 0, the expression
- *           ``num_enhanced_seg_srvs - 1`` would underflow (USHORT wraps to
- *           0xFFFF).  The fix wraps the QuickSort call in a
- *           ``if (num_enhanced_seg_srvs > 0)`` guard.
- *           This test provides 1 campaign with 0 enhanced services and 0
- *           service campaigns so ParseCampaignData succeeds but the global
- *           list counter stays at 0.  CSCAMPAIGN_GenerateSegmentedServiceList
- *           must complete without crash or sanitizer error.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_ZeroEnhancedSrvsQuickSortGuardTestPositive)
-{
-    /*
-     * Binary data layout (valid header, 1 campaign, 0 enhanced services):
-     * [0]     = 0xFB (record_type = CAMPAIGN_RECORD_TYPE)
-     * [1-2]   = version (mocked via GetShortFromByteArray)
-     * [3-6]   = creation_date (skipped by parser)
-     * [7-10]  = expiration_date (mocked via GetLongFromByteArray)
-     * [11]    = 0x01 (schema = CAMPAIGN_SCHEMA_VERSION)
-     * [12-13] = num_campaigns (mocked → 1)
-     * [14]    = 0x00 (num_enhanced_seg_srvs = 0, read directly)
-     * [15-16] = num_serv_campaigns (mocked → 0)
-     */
-    UBYTE *campaign_data_ptr = (UBYTE *)malloc(20);
-    ULONG ffs_data_size = 20;
-
-    memset(campaign_data_ptr, 0, 20);
-    campaign_data_ptr[0]  = 0xFB; /* record_type */
-    campaign_data_ptr[11] = 0x01; /* schema */
-    campaign_data_ptr[14] = 0x00; /* campaign0: 0 enhanced services */
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
-            testing::Return(OK)));
-
-    /*
-     * GetShortFromByteArray calls in this parser path:
-     *   call 1: version → 0x0002 (new version, not cached)
-     *   call 2: num_campaigns → 1
-     * This campaign has zero enhanced services, so there is no subsequent
-     * num_serv_campaigns read for the empty-service branch.
-     */
-    int short_call_count = 0;
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([&short_call_count](UBYTE *arr, USHORT *val) {
-            short_call_count++;
-            if (short_call_count == 1)
-                *val = 0x0002;  /* version */
-            else
-                *val = 0x0001;  /* num_campaigns = 1 */
-        }));
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        APPBASE_GetLongFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
-
-    /* No memset_s call is expected here: the campaign has zero enhanced services, so the
-     * parser never reaches the code path that zeroes a non-empty serv_campaigns array. */
-
-    /* APPBASE_Malloc for service_campaign_data array (1 campaign) */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Malloc(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
-            *ptr = malloc(size);
-            memset(*ptr, 0, size);
-            return OK;
-        }));
-
-    /* APPBASE_Free: frees service_campaign_data array and campaign binary data */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Free(testing::_))
-        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
-            return OK;
-        }));
-
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /* Reaching here without crash verifies that the QuickSort guard
-     * (num_enhanced_seg_srvs > 0) prevented the underflow when
-     * num_enhanced_seg_srvs == 0. */
-}
-
-/**
- * @Test Case Number: 12
- * @brief: Fix 2 — DeserializeServiceCampaignData returns NOT_OK for unknown field type
- * @details: Verify that an unrecognised field-type byte inside a service
- *           campaign record causes DeserializeServiceCampaignData to return
- *           NOT_OK via the newly added default case, instead of silently
- *           advancing the offset and mis-aligning every subsequent read.
- *
- *           Fix 2 (cscampaign.c): added
- *             default: status = NOT_OK; break;
- *           to the per-field switch in DeserializeServiceCampaignData.
- *
- *           Binary layout (21 bytes):
- *             [0]     = 0xFB  (record_type = CAMPAIGN_RECORD_TYPE)
- *             [1-2]   = version (mocked)
- *             [3-6]   = creation_date (skipped)
- *             [7-10]  = expiration_date (mocked)
- *             [11]    = 0x01  (schema = CAMPAIGN_SCHEMA_VERSION)
- *             [12-13] = num_campaigns (mocked → 1)
- *             [14]    = 0x01  (campaign 0: num_enhanced_seg_srvs = 1)
- *             [15-16] = enhanced service ID placeholder (mocked)
- *             [17-18] = num_serv_campaigns placeholder (mocked → 1)
- *             [19]    = 0x01  (service campaign 0: num_fields = 1)
- *             [20]    = 0xFF  (UNKNOWN field type → triggers default case)
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldTypeTestNegative)
-{
-    UBYTE *campaign_data_ptr = (UBYTE *)malloc(21);
-    ULONG ffs_data_size = 21;
-
-    memset(campaign_data_ptr, 0, 21);
-    campaign_data_ptr[0]  = 0xFB; /* record_type */
-    campaign_data_ptr[11] = 0x01; /* schema */
-    campaign_data_ptr[14] = 0x01; /* campaign 0: 1 enhanced service */
-    campaign_data_ptr[19] = 0x01; /* service campaign 0: num_fields = 1 */
-    campaign_data_ptr[20] = 0xFF; /* unknown field type — triggers Fix 2 default case */
-
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
-            testing::Return(OK)));
-
-    /* GetShortFromByteArray calls:
-     *   call 1: version
-     *   call 2: num_campaigns → 1
-     *   call 3: enhanced service ID for campaign 0
-     *   call 4: num_serv_campaigns for campaign 0 → 1 */
-    int short_call_count = 0;
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
         .Times(4)
-        .WillRepeatedly(testing::Invoke([&short_call_count](UBYTE *arr, USHORT *val) {
-            short_call_count++;
-            if (short_call_count == 1) *val = 0x0004; /* version */
-            else if (short_call_count == 2) *val = 0x0001; /* num_campaigns */
-            else if (short_call_count == 3) *val = 0x0001; /* enhanced service ID */
-            else *val = 0x0001; /* num_serv_campaigns = 1 */
-        }));
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)100)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)));
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         APPBASE_GetLongFromByteArray(testing::_, testing::_))
         .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
+
+    /* Function entry unconditionally zeroes local working structs before parsing. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    /* Successful parse commits local data into globals via memcpy_s. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
+            { memcpy(dest, src, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(1)
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+
+    /* Step 2: retrieve file info — must use cache, not FFS */
+    USHORT version = 0;
+    UBYTE  file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+    STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
+
+    EXPECT_EQ(OK, status);
+    EXPECT_EQ((USHORT)0x0001, version);
+}
+
+/**
+* ============================
+* SET1: Immediate Active L1 Tests
+* ============================
+* These tests target defensive checks that already exist or null-safety paths
+* without triggering crashes.
+**/
+
+/**
+* @Test Case Number: 18
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList frees the FFS binary buffer after parsing
+* @details: Mock CSUTIL_GetCampaignFileData to return a campaign binary buffer successfully.
+*           Verify the enhanced service is cached (CSCAMPAIGN_IsEnhancedSegmentedservice returns
+*           TRUE for service 100) and that APPBASE_Free is called on the returned binary so no
+*           leak path exists. This covers the buffer-free at cscampaign.c:274.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePresentInFFS_FreesBinaryBuffer_Test)
+{
+    /* Minimal campaign binary: one enhanced service, one service-campaign */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00,
+        0x64, 0x00, 0x01, 0x00
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    /* CSUTIL_GetCampaignFileData returns file buffer successfully */
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF)));
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .Times(4)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x0001)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)100)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)1)));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
+
+    /* Function entry unconditionally zeroes local working structs before parsing. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    /* Successful parse commits local data into globals via memcpy_s. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
+            { memcpy(dest, src, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    /* Verify APPBASE_Free is called on the returned binary (validates no leak) */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+
+    /* Verify enhanced service was cached */
+    EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+/**
+* @Test Case Number: 18c
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList at the enhanced-segmented
+*         service list capacity boundary.
+* @details: Craft a single campaign carrying exactly MAX_ENHANCED_SEGMENTED_SERVICES
+*           (64) enhanced-segmented services with ascending ids 100..163. This
+*           fills the global f_enhanced_seg_srvs_list exactly to capacity. The test
+*           asserts that the first (100), a middle (131) and the LAST (163) ids are
+*           all found, while an id just past the range (164) is not. This catches
+*           an off-by-one in the DeserializeEnhancedSegSrvs write loop / capacity
+*           guard (a fence-post error would either drop the 64th entry or overrun
+*           the fixed array).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_EnhancedServiceListAtCapacity_TestBoundary)
+{
+    /* MAX_ENHANCED_SEGMENTED_SERVICES is 64 in cscampaign.c. */
+    const USHORT kNumEnhanced = 64;
+    const USHORT kBaseId = 100;
+
+    /* header(12) + num_campaigns(2) + num_enh(1) + 64*enh(2 each) +
+       num_serv_campaigns(2) + num_fields(1) */
+    ULONG data_size = 12 + 2 + 1 + (kNumEnhanced * 2) + 2 + 1;
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memset(bin_ptr, 0, data_size);
+
+    /* Header: record_type=0xFB at [0], schema=0x01 at [11]. */
+    bin_ptr[0] = 0xFB;
+    bin_ptr[11] = 0x01;
+    /* num_campaigns = 1 (big-endian at [12-13]). */
+    bin_ptr[12] = 0x00; bin_ptr[13] = 0x01;
+    /* num_enhanced_seg_srvs = 64 (direct byte at [14]). */
+    bin_ptr[14] = (UBYTE)kNumEnhanced;
+    /* 64 ascending enhanced service ids (big-endian) starting at [15]. */
+    for (USHORT i = 0; i < kNumEnhanced; i++)
+    {
+        USHORT id = (USHORT)(kBaseId + i);
+        bin_ptr[15 + (i * 2)] = (UBYTE)((id >> 8) & 0xFF);
+        bin_ptr[15 + (i * 2) + 1] = (UBYTE)(id & 0xFF);
+    }
+    ULONG serv_off = 15 + (kNumEnhanced * 2);
+    /* num_serv_campaigns = 1 (big-endian). */
+    bin_ptr[serv_off] = 0x00; bin_ptr[serv_off + 1] = 0x01;
+    /* num_fields = 0 -> service campaign parses OK with no fields. */
+    bin_ptr[serv_off + 2] = 0x00;
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
     /* This failure path exits as soon as the unknown field type is detected.
      * Runtime currently invokes memset_s twice for internal initialization, so
      * assert that exact count to keep the test deterministic. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2);
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
 
-    /* malloc 1: service_campaign_data array (1 campaign)   — OK
-     * malloc 2: enhanced_seg_srvs (1 × sizeof(USHORT))     — OK
-     * malloc 3: serv_campaigns (1 × sizeof(SERVICE_CAMPAIGNS)) — OK
-     * No profile_ids malloc: unknown field type hits before PROFILE_ID case */
+    /* On success, GenerateSegmentedServiceList commits parsed local structs into
+       module globals through two memcpy_s calls; mock must perform real copy. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
+            { memcpy(dest, src, count); return 0; }));
+
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
-        .Times(3)
+        .Times(testing::AtLeast(1))
         .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
             *ptr = malloc(size);
             memset(*ptr, 0, size);
@@ -937,348 +1166,419 @@ TEST_F(AppEngineCsCampaignTest,
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
         .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
             return OK;
         }));
 
     CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
-    /* Reaching here without crash or sanitizer error confirms Fix 2 returned
-     * NOT_OK cleanly instead of mis-aligning subsequent field reads. */
+    /* One campaign cached, and the full [100..163] range is searchable. */
+    EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));  /* first */
+    EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)131));  /* middle */
+    EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)163));  /* last (64th) */
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)164));  /* just past */
 }
 
 /**
- * @Test Case Number: 13
- * @brief: Fix 3 — CSCAMPAIGN_GetCampaignFileInfo frees binary_data after FFS check
- * @details: Verify that when no campaign data is cached and
- *           CSUTIL_GetCampaignFileData succeeds (FFS file present),
- *           the returned binary_data buffer is freed before returning.
- *
- *           Before Fix 3, the buffer was allocated but never freed on this
- *           code path, leaking the entire file's worth of memory on every
- *           diagnostics query before the first successful parse.
- *
- *           Fix 3 (cscampaign.c): added
- *             APPBASE_Free((void**)&binary_data);
- *           after the strcpy_s call in the `else if (OK == CSUTIL_GetCampaignFileData(...))` branch.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetCampaignFileInfo_FfsPresentFreesBufferTestPositive)
-{
-    STATUS status;
-    USHORT version = 0;
-    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
-
-    /* Allocate a dummy binary_data buffer; the fix must free it */
-    UBYTE *binary_data_ptr = (UBYTE *)malloc(32);
-    memset(binary_data_ptr, 0xAB, 32);
-    ULONG ffs_data_size = 32;
-
-    /* f_campaign_data.num_campaigns == 0 (no cached data), so GetCampaignFileInfo
-     * falls into the `else if (OK == CSUTIL_GetCampaignFileData(...))` branch. */
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(binary_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
-            testing::Return(OK)));
-
-    /* Fix 3: APPBASE_Free must be called exactly once for binary_data */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Free(testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
-            return OK;
-        }));
-
-    status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
-
-    EXPECT_EQ(status, (STATUS)OK);
-    /* version stays 0xFFFF: file present but not yet parsed */
-    EXPECT_EQ(version, (USHORT)0xFFFF);
-}
-
-/*************************************************************************************
- * Unit Test functions for CSCAMPAIGN_GetSwitchedServiceCampaign NULL guards
- *
- * CSCAMPAIGN_GetSwitchedServiceCampaign:
- *   Returns a matched SERVICE_CAMPAIGNS entry.  Commit 1914cc030 adds two
- *   new defensive guards:
- *     1. (NULL != f_campaign_data.service_campaign_data) in the outer if-check,
- *        preventing a null-pointer dereference when no campaign has been parsed.
- *     2. if ((num_enhanced_seg_srvs > 0) && (NULL == enhanced_seg_srvs)) continue;
- *        inside the campaign loop, skipping corrupted campaign entries.
- *   The same commit also changes the QuickSort invocation condition in
- *   CSCAMPAIGN_GenerateSegmentedServiceList from (num > 0) to (num > 1) to
- *   avoid calling QuickSort on a single-element list.
- ************************************************************************************/
+* ============================
+* SET2: Parser-Safety Cases
+* ============================
+* These test parser robustness against malformed or incomplete binary data.
+* Tests verify that the parser handles edge cases gracefully without crashing.
+**/
 
 /**
- * @Test Case Number: 14
- * @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign returns FALSE when
- *         profile_id_list is NULL
- * @details: Verify that the pre-existing NULL guard on profile_id_list causes
- *           the function to return FALSE immediately without consulting
- *           f_campaign_data or calling IsCampaignActive.
- *           The first operand of the compound condition,
- *           (NULL != profile_id_list), evaluates to FALSE and the logical-AND
- *           short-circuits the remaining checks.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetSwitchedServiceCampaign_NullProfileIdListTestNegative)
+* @Test Case Number: 19
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList reaches the deserialize path
+*         with an unrecognised service-campaign field id.
+* @details: The mock now drives every short field from the crafted binary
+*           (big-endian), so num_campaigns is 1 and execution passes the
+*           `if (num_campaigns == 0) break;` early exit at cscampaign.c:228 and
+*           enters ParseCampaignData -> DeserializeEnhancedSegSrvs ->
+*           DeserializeServiceCampaigns -> DeserializeServiceCampaignData. The
+*           first (and only) service-campaign field id is 0x06 which has no
+*           handler, so the switch default sets NOT_OK. The parser must unwind
+*           safely: cached campaign count reset to 0 and the allocation freed.
+*           APPBASE_Malloc is asserted at least once to prove the deserialize
+*           path was actually entered (the early-exit path performs no
+*           allocation).
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldId_0x06_TestNegative)
 {
-    SERVICE_CAMPAIGNS switched_campaign;
-    BOOLEAN result;
-
-    memset(&switched_campaign, 0, sizeof(switched_campaign));
-
-    /* IsCampaignActive (ENGAPIAppBaseGetCurrentUTCTimeAsLong) must not be called */
-    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
-        .Times(0);
-
-    result = CSCAMPAIGN_GetSwitchedServiceCampaign(0x0001, NULL, &switched_campaign);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 15
- * @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign returns FALSE when
- *         switched_campaign is NULL
- * @details: Verify that the pre-existing NULL guard on switched_campaign causes
- *           the function to return FALSE immediately.
- *           After (NULL != profile_id_list) evaluates to TRUE,
- *           (NULL != switched_campaign) evaluates to FALSE and short-circuits.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetSwitchedServiceCampaign_NullSwitchedCampaignTestNegative)
-{
-    CS_PROFILE_ID_LIST profile_id_list;
-    BOOLEAN result;
-
-    memset(&profile_id_list, 0, sizeof(profile_id_list));
-    profile_id_list.num_profiles = 1;
-    profile_id_list.profile_ids[0] = 0x01;
-
-    /* IsCampaignActive (ENGAPIAppBaseGetCurrentUTCTimeAsLong) must not be called */
-    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
-        .Times(0);
-
-    result = CSCAMPAIGN_GetSwitchedServiceCampaign(0x0001, &profile_id_list, NULL);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 16
- * @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign returns FALSE when
- *         f_campaign_data.service_campaign_data is NULL (no campaign parsed yet)
- * @details: Verify that the NULL guard added in commit 1914cc030,
- *           (NULL != f_campaign_data.service_campaign_data), prevents the
- *           function from entering the campaign loop when no campaign binary
- *           has been parsed.  Before this fix, the function relied solely on
- *           IsCampaignActive() to gate the loop; with NULL service_campaign_data,
- *           any access to f_campaign_data.service_campaign_data[campaign_cnt]
- *           would dereference a NULL pointer.
- *
- *           The test relies on the static state left by test #12
- *           (CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldTypeTestNegative),
- *           which resets f_campaign_data.service_campaign_data to NULL via:
- *             f_campaign_data.service_campaign_data = NULL;
- *           Test #13 (CSCAMPAIGN_GetCampaignFileInfo_FfsPresentFreesBufferTestPositive)
- *           does not call CSCAMPAIGN_GenerateSegmentedServiceList, so the NULL
- *           state is preserved when this test executes.
- *
- *           Validation: ENGAPIAppBaseGetCurrentUTCTimeAsLong (called inside
- *           IsCampaignActive) must NOT be called, confirming the short-circuit
- *           on the new NULL guard.
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GetSwitchedServiceCampaign_NullServiceCampaignDataTestNegative)
-{
-    CS_PROFILE_ID_LIST profile_id_list;
-    SERVICE_CAMPAIGNS switched_campaign;
-    BOOLEAN result;
-
-    memset(&profile_id_list, 0, sizeof(profile_id_list));
-    profile_id_list.num_profiles = 1;
-    profile_id_list.profile_ids[0] = 0x01;
-    memset(&switched_campaign, 0, sizeof(switched_campaign));
-
-    /*
-     * The new guard (NULL != f_campaign_data.service_campaign_data) short-circuits
-     * before IsCampaignActive() is invoked, so ENGAPIAppBaseGetCurrentUTCTimeAsLong
-     * must not be called.
-     */
-    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-        ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
-        .Times(0);
-
-    result = CSCAMPAIGN_GetSwitchedServiceCampaign(0x0001,
-        &profile_id_list, &switched_campaign);
-
-    EXPECT_EQ(result, (BOOLEAN)FALSE);
-}
-
-/**
- * @Test Case Number: 17
- * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with exactly one enhanced
- *         segmented service — verifies the QuickSort single-element guard.
- * @details: Commit 1914cc030 tightened the QuickSort invocation condition from
- *           (num_enhanced_seg_srvs > 0) to (num_enhanced_seg_srvs > 1).
- *           With exactly one service in f_enhanced_seg_srvs_list, QuickSort is
- *           NOT called, avoiding unnecessary work on an already-trivially-sorted
- *           list.  Before the fix the call was harmless but wasteful; after the
- *           fix the guard correctly skips it.
- *
- *           This test sets up a binary with 1 campaign containing 1 enhanced
- *           service and 0 service campaigns.  After a successful parse
- *           num_enhanced_seg_srvs == 1, so the condition (1 > 1) == FALSE and
- *           QuickSort is not called.  The test verifies that the function
- *           completes without crash or sanitizer error and that
- *           CSCAMPAIGN_IsEnhancedSegmentedservice subsequently finds the
- *           service (confirming the list is correctly populated).
- *
- *           Binary layout (20 bytes):
- *             [0]     = 0xFB (record_type = CAMPAIGN_RECORD_TYPE)
- *             [1-2]   = version (mocked via GetShortFromByteArray → 0x0005)
- *             [3-6]   = creation_date (skipped by parser)
- *             [7-10]  = expiration_date (mocked via GetLongFromByteArray → 0xFFFFFFFF)
- *             [11]    = 0x01 (schema = CAMPAIGN_SCHEMA_VERSION)
- *             [12-13] = num_campaigns (mocked → 1)
- *             [14]    = 0x01 (num_enhanced_seg_srvs = 1, read directly)
- *             [15-16] = enhanced service ID (mocked via GetShortFromByteArray → 0x0101)
- *             [17-18] = num_serv_campaigns (mocked → 0)
- *             [19]    = padding
- * @param[in]    :  None
- * @return       :  None
- **/
-TEST_F(AppEngineCsCampaignTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_SingleEnhancedSegSrvNoSortTestPositive)
-{
-    /* Valid file: 19 bytes exactly. Any trailing byte after the final
-     * num_serv_campaigns field is rejected by the parser's EOF check. */
-    UBYTE *campaign_data_ptr = (UBYTE *)malloc(19);
-    ULONG ffs_data_size = 19;
-    BOOLEAN is_enhanced;
-
-    memset(campaign_data_ptr, 0, 19);
-    campaign_data_ptr[0]  = 0xFB; /* record_type = CAMPAIGN_RECORD_TYPE */
-    campaign_data_ptr[1]  = 0x7F; /* version MSB */
-    campaign_data_ptr[2]  = 0xFE; /* version LSB */
-    campaign_data_ptr[11] = 0x01; /* schema = CAMPAIGN_SCHEMA_VERSION */
-    campaign_data_ptr[12] = 0x00; /* num_campaigns MSB */
-    campaign_data_ptr[13] = 0x01; /* num_campaigns LSB */
-    campaign_data_ptr[14] = 0x01; /* num_enhanced_seg_srvs = 1 */
-    campaign_data_ptr[15] = 0x01; /* enhanced service ID MSB */
-    campaign_data_ptr[16] = 0x01; /* enhanced service ID LSB */
-    campaign_data_ptr[17] = 0x00; /* num_serv_campaigns MSB */
-    campaign_data_ptr[18] = 0x00; /* num_serv_campaigns LSB */
+    /* header(12) | num_campaigns=1 | num_enh=1 | enh=100 | num_serv=1 |
+       num_fields=1 | field_id=0x06 (unknown) */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,   /* [0-7]  record_type, version, creation */
+        0x00, 0x00, 0x00, 0x01,                           /* [8-11] expiration tail, schema=0x01 */
+        0x00, 0x01,                                       /* [12-13] num_campaigns = 1 */
+        0x01,                                             /* [14] num_enhanced_seg_srvs = 1 */
+        0x00, 0x64,                                       /* [15-16] enhanced service id = 100 */
+        0x00, 0x01,                                       /* [17-18] num_serv_campaigns = 1 */
+        0x01,                                             /* [19] num_fields = 1 */
+        0x06                                              /* [20] unknown field id -> default NOT_OK */
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         CSUTIL_GetCampaignFileData(testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(campaign_data_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
             testing::Return(OK)));
 
+    /* Drive num_campaigns and per-campaign counts straight from the binary. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
-        .Times(testing::AnyNumber())
-        .WillRepeatedly(testing::Invoke([](UBYTE *arr, USHORT *val) {
-            *val = (USHORT)(((USHORT)arr[0] << 8) | (USHORT)arr[1]);
-        }));
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
         APPBASE_GetLongFromByteArray(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<1>((ULONG)0xFFFFFFFF))); /* expiration_date */
+        .WillRepeatedly(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
-    /* Local parse buffers are zero-initialized via memset_s in current implementation. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int value, rsize_t count) {
-            memset(dest, value, count);
-            return 0;
-        }));
+        .Times(testing::AnyNumber())
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
 
-    /* Commit to global campaign/enhanced cache uses memcpy_s; provide real copy. */
-    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-        memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count) {
-            memcpy(dest, src, count);
-            return 0;
-        }));
-
-    /*
-     * service campaign count is 0, so DeserializeServiceCampaigns does not
-     * allocate/zero per-campaign service arrays in this path.
-     */
-
-    /*
-     * Malloc calls (2 total):
-     *   1. service_campaign_data array (1 × sizeof(SERVICE_CAMPAIGN_SCRIPTS))
-     *   2. enhanced_seg_srvs          (1 × sizeof(USHORT))
-     */
+    /* num_campaigns > 0 forces at least the service_campaign_data allocation;
+       reaching DeserializeEnhancedSegSrvs adds another. Asserting AtLeast(1)
+       proves the parser progressed past the num_campaigns == 0 early exit. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
-        .Times(2)
+        .Times(testing::AtLeast(1))
         .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
             *ptr = malloc(size);
             memset(*ptr, 0, size);
             return OK;
         }));
 
-    /*
-     * Free may be called for:
-     *   - any previously cached service campaign data, and
-     *   - the newly loaded campaign binary buffer at the end of parsing.
-     * The test must allow the real cleanup count instead of assuming only one free.
-     */
+    /* Parser unwinds the malformed campaign; APPBASE_Free releases the buffers. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
-        .Times(testing::AnyNumber())
+        .Times(testing::AtLeast(1))
         .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
-            if ((ptr != NULL) && (*ptr != NULL)) {
-                free(*ptr);
-                *ptr = NULL;
-            }
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
             return OK;
         }));
 
-    EXPECT_EQ(CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS), (STATUS)OK);
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
 
-    /*
-     * Confirm the list was correctly populated: service 0x0101 must be found.
-     * With num_enhanced_seg_srvs == 1 the QuickSort was NOT called (1 > 1 is
-     * FALSE), yet the list is trivially sorted and the binary search works.
-     */
-    is_enhanced = CSCAMPAIGN_IsEnhancedSegmentedservice(0x0101);
-    EXPECT_EQ(is_enhanced, (BOOLEAN)TRUE);
-
-    /* A service not in the list must not be found */
-    is_enhanced = CSCAMPAIGN_IsEnhancedSegmentedservice(0x0202);
-    EXPECT_EQ(is_enhanced, (BOOLEAN)FALSE);
+    /* Deserialize path was entered and failed safely: cache reset, not cached. */
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
 }
+
+/**
+* @Test Case Number: 20
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with unknown service campaign field ID
+* @details: Same wiring as TC19 but the malformed service-campaign field id is
+*           0xFF (well outside the CAMPAIGN_DATA_FIELDS range). The mock drives
+*           num_campaigns from the binary so the parser reaches
+*           DeserializeServiceCampaignData, whose default case rejects the
+*           unknown field with NOT_OK. Verifies the default-case robustness and
+*           that the cache is cleaned up after the failure.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownServiceCampaignFieldId_TestNegative)
+{
+    /* header(12) | num_campaigns=1 | num_enh=1 | enh=100 | num_serv=1 |
+       num_fields=1 | field_id=0xFF (unknown) */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,   /* [0-7] */
+        0x00, 0x00, 0x00, 0x01,                           /* [8-11] schema=0x01 at [11] */
+        0x00, 0x01,                                       /* [12-13] num_campaigns = 1 */
+        0x01,                                             /* [14] num_enhanced_seg_srvs = 1 */
+        0x00, 0x64,                                       /* [15-16] enhanced service id = 100 */
+        0x00, 0x01,                                       /* [17-18] num_serv_campaigns = 1 */
+        0x01,                                             /* [19] num_fields = 1 */
+        0xFF                                              /* [20] unknown field id -> default NOT_OK */
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(testing::AnyNumber())
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+/**
+* @Test Case Number: 21
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with a valid field followed
+*         by a malformed one.
+* @details: Distinct from TC19/TC20: the crafted service-campaign has two fields.
+*           The first is a well-formed SERVICE_ID (parsed via a short read), the
+*           second is an unknown field id (0xFF). This proves the deserialize
+*           loop processes a genuine field and then rejects the malformed one
+*           with NOT_OK, exercising the mid-record failure/cleanup path rather
+*           than failing on the very first field. The mock drives all short
+*           reads from the binary so num_campaigns is 1 and the deserialize
+*           functions are actually reached.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MalformedPayloadVariant_TestNegative)
+{
+    /* header(12) | num_campaigns=1 | num_enh=1 | enh=100 | num_serv=1 |
+       num_fields=2 | field=SERVICE_ID(0x01) + serv_id(2B) | field=0xFF unknown */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,   /* [0-7] */
+        0x00, 0x00, 0x00, 0x01,                           /* [8-11] schema=0x01 at [11] */
+        0x00, 0x01,                                       /* [12-13] num_campaigns = 1 */
+        0x01,                                             /* [14] num_enhanced_seg_srvs = 1 */
+        0x00, 0x64,                                       /* [15-16] enhanced service id = 100 */
+        0x00, 0x01,                                       /* [17-18] num_serv_campaigns = 1 */
+        0x02,                                             /* [19] num_fields = 2 */
+        0x01, 0x00, 0x65,                                 /* [20-22] field SERVICE_ID=0x01, id=101 */
+        0xFF                                              /* [23] unknown field id -> default NOT_OK */
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(testing::AnyNumber())
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    EXPECT_EQ(CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS), (STATUS)NOT_OK);
+
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+/**
+* @Test Case Number: 22
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList rejects trailing campaign bytes.
+* @details: Provide a structurally valid single-campaign payload and append one
+*           extra trailing byte. Parsing of the campaign body succeeds, but
+*           `offset != f_campaign_binary_data_size` must trigger NOT_OK and
+*           clear the local parsed campaign before commit.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_TrailingCampaignDataDetected_TestNegative)
+{
+    /* Valid 20-byte payload + one trailing byte. */
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00,
+        0x64, 0x00, 0x01, 0x00,
+        0xAA
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    /* Trailing-data branch must fail before global commit. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS));
+
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ((BOOLEAN)FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+/**
+* @Test Case Number: 23
+* @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList exact-offset success path.
+* @details: Provide the same minimal valid payload with no trailing bytes so
+*           parsing ends with `offset == f_campaign_binary_data_size`. The
+*           function must return OK and commit one campaign with enhanced
+*           service id 100.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTrailingCampaignData_ExactOffset_TestPositive)
+{
+    UBYTE raw[] = {
+        0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x00, 0x00, 0x00, 0x01, 0x00, 0x01, 0x01, 0x00,
+        0x64, 0x00, 0x01, 0x00
+    };
+    ULONG data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
+    memcpy(bin_ptr, raw, data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .WillRepeatedly(testing::Invoke(CsCampaignReadBigEndianShort));
+
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        APPBASE_GetLongFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    /* Success branch commits parsed local structs into global caches. */
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
+            { memcpy(dest, src, count); return 0; }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(testing::AtLeast(1))
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    EXPECT_EQ((STATUS)OK, CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS));
+
+    EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+}  // namespace

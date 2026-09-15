@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -90,20 +90,44 @@ extern "C" {
 #include "appenglog.h"
 #include "states.h"
 
+void CSPROFILE_ResetForTest(void);
+
+/* Read-only accessors for csprofile module state, used by L1 tests to assert on
+   the parse outcome. CSPROFILE_GetUpdateStatusForTest() returns the
+   CS_PROFILE_UPDATE_STATUS enum value (CS_PROFILE_STATUS_PARSING_FAILED == 2)
+   and CSPROFILE_GetDataStatusForTest() returns the CS_PROFILE_DATA_STATUS enum
+   value (CS_PROFILE_DATA_STATUS_NOT_AVAILABLE == 0). The enums are private to
+   csprofile.c, hence the int-based accessors. */
+USHORT CSPROFILE_GetNumProfilesForTest(void);
+int CSPROFILE_GetDataStatusForTest(void);
+int CSPROFILE_GetUpdateStatusForTest(void);
+
+/* Write accessor for the CS_PROFILE_UPDATE_STATUS module state, used by L1 tests
+   that need to drive CSPROFILE_HandleCardStatus into its forwarding branch (which
+   only re-triggers generation when the state is
+   CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == 4). The enum is private to
+   csprofile.c, hence the int-based setter. */
+void CSPROFILE_SetUpdateStatusForTest(int update_status);
+
 #ifdef __cplusplus
 }
 #endif
 
-#define TEST_PROFILEVERSION_1 0x01
-#define TEST_PROFILEVERSION_2 0x02
-#define TEST_PROFILEVERSION_3 0x03
-#define TEST_PROFILEVERSION_4 0x04
-#define TEST_PROFILEVERSION_5 0x05
-#define TEST_PROFILEVERSION_6 0x06
-#define TEST_PROFILEVERSION_7 0x07
-#define TEST_PROFILEVERSION_8 0x08
-#define TEST_PROFILEVERSION_9 0x09
+#define TEST_PROFILEVERSION_1  0x01
+#define TEST_PROFILEVERSION_2  0x02
+#define TEST_PROFILEVERSION_3  0x03
+#define TEST_PROFILEVERSION_4  0x04
+#define TEST_PROFILEVERSION_5  0x05
+#define TEST_PROFILEVERSION_6  0x06
+#define TEST_PROFILEVERSION_7  0x07
+#define TEST_PROFILEVERSION_8  0x08
+/* Versions 9-14 reserved for parsing-focused test cases */
+#define TEST_PROFILEVERSION_9  0x09
 #define TEST_PROFILEVERSION_10 0x0A
+#define TEST_PROFILEVERSION_11 0x0B
+#define TEST_PROFILEVERSION_12 0x0C
+#define TEST_PROFILEVERSION_13 0x0D
+#define TEST_PROFILEVERSION_14 0x0E
 
 using namespace ::testing;
 
@@ -113,6 +137,7 @@ public:
     virtual ~AppEngine_csprofileMock(){}
 
     /* Mock APIs */
+    MOCK_METHOD(void, CSPROFILE_HandleCardStatus, (UBYTE card_status), ());
     MOCK_METHOD(STATUS, CSUTIL_GetProfileFileData, (UBYTE **profile_binary_data, ULONG *ffs_data_size), ());
     MOCK_METHOD(STATUS, APPBASE_Malloc, (ULONG size, void **ptr), ());
     MOCK_METHOD(STATUS, APPBASE_Free, (void **ptr), ());

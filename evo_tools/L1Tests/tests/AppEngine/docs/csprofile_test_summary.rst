@@ -15,6 +15,8 @@ Test Suite Overview
 
 The test suite for `csprofile` primarily targets the `CSPROFILE_GenerateProfileIdList` function. This function is responsible for generating a list of applicable channel segmentation profile IDs by processing profile data (typically from a binary file) and considering various STB attributes. The tests aim to ensure the robustness and correctness of this process by covering:
 
+The current checked-in suite comprises 25 active test cases in total.
+
 *   **Profile Data Handling:**
     *   Successful retrieval and parsing of profile data.
     *   Handling of errors during profile data retrieval (e.g., file not found, read errors).
@@ -93,43 +95,59 @@ The following table provides a detailed breakdown of the test cases, their objec
      - `memcmp` detects no change; attribute update timer NOT started; function returns without scheduling re-evaluation.
    * - 12
      - ``CSPROFILE_GenerateProfileIdList_ParseProfileBitNumberAndOverflowTestNegative``
-     - Profile binary data contains 17 `CS_PROFILE_ATTRIBUTE_BITNUMBERAND` entries exceeding `MAX_NUM_BIT_ATTRIBUTES` (16). The bounds check added by the fix breaks out of the parse loop before writing to `pb_list_data[16]` (out-of-bounds index).
+     - Profile binary data contains 17 `CS_PROFILE_ATTRIBUTE_BITNUMBERAND` entries exceeding `MAX_NUM_BIT_ATTRIBUTES` (16). Exercises the `BITNUMBERAND` overflow guard in `ParseProfiletAttributes`.
      - Parse terminates safely after 16 entries; no buffer overflow; profile not added to applicable list; memory freed.
    * - 13
-     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdAndOppvOutputSizeZeroTestPositive``
-     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND` with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` but with `output_data_size = 0`. The fix causes the while-loop to break immediately instead of looping indefinitely.
-     - While-loop exits on `output_data_size == 0`; profile count stored as 0; memory freed; no infinite loop.
+     - ``CSPROFILE_GenerateProfileIdList_InvalidSchemaTestNegative``
+     - Profile binary has a valid `record_type` (``0xFA``) but an invalid `schema` byte (``0x02`` instead of ``0x01``). The `APPLICABLE_PROFILE` macro fails; `ParseProfileFile` returns `NOT_OK`.
+     - `APPBASE_Malloc` not called; `memset_s` not called; binary freed once; `ENGAPIVideoguardGetCardStatus` not called.
    * - 14
-     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdOrOppvOutputSizeZeroTestPositive``
-     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID` (OR logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` but with `output_data_size = 0`. The combined condition causes the while-loop to break immediately.
-     - While-loop exits on `output_data_size == 0`; profile count stored as 0; memory freed; no infinite loop.
+     - ``CSPROFILE_GenerateProfileIdList_ZeroProfilesTestNegative``
+     - Profile binary has a valid header but `num_profiles == 0`. `ParseProfileFile` resets the cache via `memset_s` and returns `NOT_OK` because there are no profiles to parse.
+     - `APPBASE_Malloc` not called for profile-attribute data; module cache cleared; binary freed; `ENGAPIVideoguardGetCardStatus` not called.
    * - 15
-     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdOrOppvCaServiceIdZeroTestPositive``
-     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID` (OR logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` with a non-zero `output_data_size`, but the output buffer is zeroed, yielding `ca_service_id = 0`. The fix causes the while-loop to break on the `ca_service_id == 0` check.
-     - While-loop exits on `ca_service_id == 0`; profile count stored as 0; memory freed; end-of-OPPV-slot termination works correctly.
+     - ``CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengthTestNegative``
+     - Profile binary contains one profile with a ``ZIP_CODE`` attribute whose `string_len` is 4 instead of the required ``MAX_ZIPCODE_LENGTH`` (6). The length validation in `ParseProfiletAttributes` returns `NOT_OK`.
+     - Two allocations made (profile-attribute array + zip_code sub-array); on the parse failure the production code sets ``num_profiles = profile_cnt + 1`` before calling ``FreeProfileDataMem``, so both the profile-attribute array and the zip_code sub-array are released (no leak); binary freed.
    * - 16
-     - ``CSPROFILE_GenerateProfileIdList_CaServiceIdAndOppvCaServiceIdZeroTestPositive``
-     - Profile has one `CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND` (AND logic) with an ID above 4095 (triggering the OPPV table path). `ENGAPIVideoguardGetOPPVTable` returns `OK` with a non-zero `output_data_size`, but the output buffer is zeroed, yielding `ca_service_id = 0`. The fix causes the while-loop to break on the `ca_service_id == 0` check in the AND path.
-     - While-loop exits on `ca_service_id == 0`; profile count stored as 0; memory freed; end-of-OPPV-slot termination works correctly in the AND path.
+     - ``CSPROFILE_GenerateProfileIdList_PlatformTypeWrongLengthTestNegative``
+     - Profile binary contains one profile with a ``PLATFORM_TYPE`` attribute whose `string_len` is 2 instead of the required ``MAX_PLATFORM_TYPE_LENGTH`` (4). The length validation in `ParseProfiletAttributes` returns `NOT_OK`.
+     - Two allocations made (profile-attribute array + platform_type sub-array); same cleanup path as TC15 — ``num_profiles = profile_cnt + 1`` is set before ``FreeProfileDataMem``, so both the array and the platform_type sub-array are released (no leak); binary freed.
    * - 17
-     - ``CSPROFILE_GetApplicableProfiles_DataNotReadyTestNegative``
-     - ``CSPROFILE_GenerateProfileIdList`` is called with ``CSUTIL_GetProfileFileData`` returning ``NOT_OK`` to ensure ``f_cs_profile_data_status`` is ``CS_PROFILE_DATA_STATUS_NOT_AVAILABLE``. Then ``CSPROFILE_GetApplicableProfiles`` is called.
-     - Returns ``ERROR`` because profile data status is not ready. Validates PR fix: ``memcpy_s`` dest-size correction in ``CSPROFILE_GetApplicableProfiles`` (EVOLUTION-484) is safe when guard returns early.
+     - ``CSPROFILE_GenerateProfileIdList_InvalidAttributeTypeTestNegative``
+     - Profile binary contains one profile with a ``PROFILE_ID`` attribute followed by an unknown attribute type (``0xFF``). The `default` case in `ParseProfiletAttributes` returns `NOT_OK`.
+     - One allocation made (profile-attribute array only — no sub-array for unknown type); on the parse failure ``num_profiles = profile_cnt + 1`` is set before ``FreeProfileDataMem``, which frees the profile-attribute array; binary freed; ``ENGAPIVideoguardGetCardStatus`` not called.
    * - 18
-     - ``CSPROFILE_GetProfileFileInfo_BothNullParamsTestNegative``
-     - Both ``version`` and ``file_name`` output parameters are ``NULL``.
-     - Returns ``NOT_OK`` without dereferencing either pointer. Validates the
-       NULL-parameter guard corrected in commit 2b35489a: the
-       ``if (NULL != version || NULL != file_name)`` condition evaluates to
-       ``false`` when both are ``NULL``, so the else branch returns ``NOT_OK``.
+     - ``CSPROFILE_GenerateProfileIdList_OtherAttributeParsedTestPositive``
+     - Profile binary contains one profile with ``PROFILE_ID = 100`` and an ``OTHER`` attribute byte ``0x55`` (all four sub-fields — box resolution, dunning state, subscription state, box type — decode to their UNDEF sentinel values). Because all fields are UNDEF, `CompareAttributes` skips every check and profile 100 matches any STB.
+     - Parse succeeds; one profile-attribute-data allocation; NVRAM updated with `profiles_count = 1`, `profile_version = TEST_PROFILEVERSION_14`, `profile_ids_list[0] = 100`; `CSPROFILE_GetApplicableProfiles` returns one profile (ID 100); binary freed.
    * - 19
-     - ``CSPROFILE_GetApplicableProfiles_NullListTestNegative``
-     - ``CSPROFILE_GetApplicableProfiles`` is called with a ``NULL`` output
-       list pointer. This validates the NULL guard added in commit 1914cc030:
-       ``if (NULL == list) { return ERROR; }``. No external functions
-       (``CSUTIL_GetProfileFileData``, ``memcpy_s``) are called.
-     - Returns ``ERROR`` immediately without dereferencing the pointer and
-       without making any external API calls. The ``memcpy_s`` dest-size fix
-       (``sizeof(list->profile_ids)`` instead of
-       ``EPGE_NV_MAX_CS_APPLICABLE_PROFILES``) in the same commit is also
-       exercised safely on the data-ready path by tests 5, 8, and 9.
+     - ``CSPROFILE_GenerateProfileIdList_NullBinaryPointerFromCSUTIL_TestNegative``
+     - `CSUTIL_GetProfileFileData` returns `OK` and a non-zero size but sets the profile-binary pointer to `NULL`.
+     - Function exits safely through null-input handling; parsing is not attempted and no crash occurs.
+   * - 20
+     - ``CSPROFILE_GenerateProfileIdList_ZeroAttributesInBinary_TestPositive``
+     - Crafts a valid profile binary (record_type ``0xFA``, schema ``0x01``, `num_profiles = 1`) whose single profile entry declares `num_attributes = 0` and `num_personal_bit = 0`. The valid header is accepted and `ParseProfiletAttributes` completes the zero-attribute entry without entering the attribute loop or allocating any per-attribute sub-array, so `ParseProfileFile` caches exactly one profile. STB attribute acquisition is then short-circuited by reporting the smart card as removed.
+     - Parse succeeds and the zero-attribute profile is cached: `CSPROFILE_GetNumProfilesForTest() == 1`. Because the card is removed, STB attributes are not acquired, so the update status settles at `CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE` (4) and the data status stays `CS_PROFILE_DATA_STATUS_NOT_AVAILABLE` (0); the profile binary buffer is freed.
+   * - 21
+     - ``CSPROFILE_GenerateProfileIdList_BitNumbersCountExceedsAllocatedBuffer_TestNegative``
+     - Crafts a profile whose accumulated per-attribute ``num_item`` bit-number counts exceed the ``num_personal_bit`` allocation in ``ParseProfiletAttributes``.
+     - Parser rejects the payload safely (NOT_OK), no applicable profile is cached, and allocated memory is released.
+   * - 22
+     - ``CSPROFILE_GenerateProfileIdList_NumAttributesAtCapacityMalformedFirstAttribute_TestNegative``
+     - Crafts a profile with ``num_attributes = 255`` (capacity boundary for UBYTE) and an invalid first attribute type.
+     - Parser rejects the malformed attribute immediately (NOT_OK); no profile cache population; allocated memory is released.
+   * - 23
+     - ``CSPROFILE_GenerateProfileIdList_BitNumberOrAndValuesAbove255_OverflowGuard_TestNegative``
+     - Profile payload includes BITNUMBEROR values above 255 (16-bit reads) followed by BITNUMBERAND data that drives cumulative personal-bit item count beyond ``num_personal_bit``.
+     - Overflow guard path returns NOT_OK; no profile is cached; cleanup is performed without out-of-bounds writes.
+   * - 24
+     - ``CSPROFILE_GenerateProfileIdList_TrailingProfileDataDetected_TestNegative``
+     - Structurally valid single-profile payload plus an extra trailing byte.
+     - ParseProfileFile detects ``offset != profile_binary_data_size``, returns NOT_OK, and cleans up parsed profile data.
+   * - 25
+     - ``CSPROFILE_GenerateProfileIdList_NoTrailingProfileData_ExactOffset_TestPositive``
+     - Same minimal valid single-profile payload without trailing bytes.
+     - ParseProfileFile reaches exact end-of-buffer (``offset == size``), parse succeeds, and one profile remains cached.
+
+**Total Test Cases: 25**

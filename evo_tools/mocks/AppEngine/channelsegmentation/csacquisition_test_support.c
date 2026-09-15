@@ -1,0 +1,80 @@
+/*
+ * Copyright (c) Synamedia Limited 2026
+ *
+ * P R O P R I E T A R Y & C O N F I D E N T I A L
+ *
+ * The copyright of this code and related documentation together with
+ * any other associated intellectual property rights are vested in
+ * Synamedia Limited and may not be used except in accordance with the terms
+ * of the licence that you have entered into with Synamedia Limited.
+ * Use of this material without an express license from Synamedia Limited
+ * shall be an infringement of copyright and any other intellectual
+ * property rights that may be incorporated with this material.
+ */
+
+/**
+ * @file csacquisition_test_support.c
+ * @brief Test support translation unit for csacquisition.c L1 tests.
+ *
+ * The csacquisition L1 tests need to intercept the MHCCLIENT_* calls made by
+ * csacquisition.c, but the real MHCCLIENT_* symbols are provided by the
+ * production mhcclient.c which is linked into the same L1 executable (it is the
+ * source-under-test of the mhcclient suite), so they cannot be replaced at the
+ * link seam.
+ *
+ * Instead, this translation unit compiles the production csacquisition.c
+ * directly (via #include) and, only for this TU, redirects the MHCCLIENT_*
+ * function-call names to the gmock-backed CSACQUISITION_Test_MHCCLIENT_*
+ * wrappers (declared in csacquisitionMock.h, defined in csacquisition.cpp).
+ * Because csacquisition.c pulls in mhcclient.h while these macros are active,
+ * the wrapper prototypes are provided automatically by the macro-renamed
+ * declarations. This keeps the production source completely untouched while
+ * still routing the acquisition path through the test mock.
+ *
+ * It is compiled INSTEAD OF the production csacquisition.c (see CMakeLists.txt).
+ */
+
+/* Redirect the MHC client calls made inside the compiled-in production source
+ * to the gmock-backed test wrappers (defined in csacquisition.cpp). This
+ * affects only this translation unit; the production csacquisition.c is not
+ * modified. */
+#define MHCCLIENT_SetMHCAppInfo CSACQUISITION_Test_MHCCLIENT_SetMHCAppInfo
+#define MHCCLIENT_CreateClient  CSACQUISITION_Test_MHCCLIENT_CreateClient
+#define MHCCLIENT_GetModuleInfo CSACQUISITION_Test_MHCCLIENT_GetModuleInfo
+#define MHCCLIENT_AcquireModule CSACQUISITION_Test_MHCCLIENT_AcquireModule
+#define MHCCLIENT_DeleteModule  CSACQUISITION_Test_MHCCLIENT_DeleteModule
+
+#include "../../../../engine/AppEngine/code/channelsegmentation/code/csacquisition.c"  /* NOLINT */
+
+#undef MHCCLIENT_SetMHCAppInfo
+#undef MHCCLIENT_CreateClient
+#undef MHCCLIENT_GetModuleInfo
+#undef MHCCLIENT_AcquireModule
+#undef MHCCLIENT_DeleteModule
+
+/**
+ * @brief Backwards-compatible hook API retained for the existing test fixtures.
+ *
+ * The MHCCLIENT_* redirection is now performed at compile time (see the macros
+ * above), so the acquisition path always routes through the gmock wrappers.
+ * These functions are therefore no-ops kept only so the csacquisition test
+ * fixtures compile and read unchanged.
+ */
+void CSACQUISITION_SetMHCClientHooksForTest(
+    STATUS (*set_app_info_hook)(APPENG_MHC_CLIENT_ID client_id, APPENG_MHC_APP_INFO *app_info),
+    STATUS (*create_client_hook)(APPENG_MHC_CLIENT_ID client_id),
+    STATUS (*get_module_info_hook)(ULONG client_id, USHORT module_index, USHORT count,
+        USHORT *total_count, APPENG_MHC_MODULE_INFO *module_info),
+    STATUS (*acquire_module_hook)(ULONG client_id, UBYTE *module_name, ULONG *module_handle),
+    STATUS (*delete_module_hook)(ULONG client_id, ULONG module_handle))
+{
+    (void)set_app_info_hook;
+    (void)create_client_hook;
+    (void)get_module_info_hook;
+    (void)acquire_module_hook;
+    (void)delete_module_hook;
+}
+
+void CSACQUISITION_ResetMHCClientHooksForTest(void)
+{
+}

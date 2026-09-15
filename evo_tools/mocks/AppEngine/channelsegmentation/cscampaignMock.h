@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Synamedia Limited 2025
+ * Copyright (c) Synamedia Limited 2026
  *
  * P R O P R I E T A R Y & C O N F I D E N T I A L
  *
@@ -18,11 +18,12 @@
  * ============================
  *
  * @Author - GitHub Copilot
- * @Created date - 24-07-2025
+ * @Created date - 27-07-2026
  *
  * @brief This file contains the Mock class header file for GTest L1 Test cases
- *        for cscampaign.c. It uses Unique class object to handle C to CPP call
- *        transition for functions specific to cscampaign module.
+    for cscampaign.c file. It uses a Unique class object to handle C to CPP call
+    transition. Only the external dependencies of cscampaign.c that are not
+    already provided by other linked AppEngine mocks are declared here.
  */
 
 #ifndef CSCAMPAIGN_MOCK_HEADER
@@ -33,6 +34,7 @@
 #include <iostream>
 #include "EvoMockBase.h"
 
+/* C headers used by cscampaign.c which are pure C headers */
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -40,8 +42,7 @@ extern "C" {
 #include <time.h>
 #include <stdio.h>
 #include <string.h>
-#include <unistd.h>
-#include "stdbool.h"
+#include <stdlib.h>
 
 #include "type.h"
 #include "device.h"
@@ -51,21 +52,15 @@ extern "C" {
 
 /* Middleware specific headers */
 #include "apitype.h"
-#include "apisvm.h"
-#include "apisienq.h"
-#include "apicagen.h"
-#include "apicaprv.h"
 #include "apigui.h"
+#include "apisienq.h"
+#include "apisvm.h"
 #include "apiofs.h"
-#include "apiinit.h"
-#include "apirtc.h"
-#include "apidld.h"
-#include "appmgr.h"
-#include "apicontext.h"
 #include "apiprov.h"
+#include "apicontext.h"
 #include "api_ffs.h"
-#include "locator.h"
 
+/* Nvram */
 #include "memcfg.h"
 #include "psclite_nvram.h"
 #include "storage_api.h"
@@ -73,29 +68,42 @@ extern "C" {
 
 /* AppEngine specific headers */
 #include "appbase.h"
-#include "parental.h"
-#include "videoguard.h"
+#include "dvbsim.h"
+#include "caservicemapping.h"
 #include "channelsegmentation.h"
 #include "csacquisition.h"
 #include "cscampaign.h"
-#include "caservicemapping.h"
 #include "csutil.h"
 #include "appenglog.h"
-#include "csprofile.h"
-#include "dvbsim.h"
+
+void CSCAMPAIGN_ResetForTest(void);
+
+/* Read-only accessors for cscampaign module state, used by L1 tests to assert
+   on the cached campaign data (e.g. after a malloc-failure path). */
+USHORT CSCAMPAIGN_GetNumCampaignsForTest(void);
+const void *CSCAMPAIGN_GetServiceCampaignDataForTest(void);
+
+/* Seed a single active campaign in the module cache so tests can exercise the
+   positive CSCAMPAIGN_GetSwitchedServiceCampaign path without driving the full
+   binary parser. */
+void CSCAMPAIGN_SeedSingleCampaignForTest(USHORT service_id, USHORT switched_service_id,
+    UBYTE profile_id, ULONG start_time, ULONG end_time, ULONG expiration_date);
 
 #ifdef __cplusplus
 }
 #endif
 
-using namespace ::testing;
 
-class AppEngine_cscampaignMock : public virtual EvoModuleMock
+class AppEngine_cscampaignMock : public EvoModuleMock
 {
 public:
     virtual ~AppEngine_cscampaignMock(){}
 
-    /* Mock APIs specific to cscampaign */
+    /* Mock APIs - only the dependencies of cscampaign.c that are not
+       already defined by other AppEngine mocks linked in the same test
+       executable (e.g. APPBASE_Malloc/APPBASE_Free/APPBASE_GetShortFromByteArray
+       are provided by the csprofile mock, and the SafeC helpers by the
+       ciscosafec mock). */
     MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileData, (UBYTE **binary_data, ULONG *ffs_data_size), ());
     MOCK_METHOD(void, APPBASE_GetLongFromByteArray, (UBYTE *array, ULONG *value), ());
     MOCK_METHOD(void, CSACQUISITION_AcquisitionStart, (), ());

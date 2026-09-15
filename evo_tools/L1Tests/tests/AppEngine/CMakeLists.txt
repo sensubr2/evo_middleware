@@ -234,6 +234,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         channelsegmentation/csprofileTest.cpp
         channelsegmentation/cscampaignTest.cpp
         channelsegmentation/channelsegmentationTest.cpp
+        channelsegmentation/csacquisitionTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
         statengineinitTest.cpp
@@ -246,9 +247,16 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${SRC_FILE_OFFSET}/AppEngine/code/hdmicec.c
         ${MOCK_FILE_OFFSET}/AppEngine/autostandby_test_support.c
         ${SRC_FILE_OFFSET}/AppEngine/code/mhcclient/mhcclient.c
-        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
-        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/cscampaign.c
-        ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/channelsegmentation.c
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile_test_support.c
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign_test_support.c
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/channelsegmentation_test_support.c
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition_test_support.c
+        # The channel segmentation production sources (csacquisition.c,
+        # csprofile.c, cscampaign.c, channelsegmentation.c) are compiled via the
+        # *_test_support.c translation units above, which #include them so the
+        # tests can reset module statics / redirect MHCCLIENT_* calls without
+        # modifying the production source. They must NOT be listed here as well,
+        # otherwise the same symbols would be defined twice at link time.
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
         ${SRC_FILE_OFFSET}/AppEngine/code/statengineinit.c
@@ -263,6 +271,8 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${MOCK_FILE_OFFSET}/AppEngine/mhcclient.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/channelsegmentation.cpp
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/recommendations/owrparser.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/pmm.cpp
         ${MOCK_FILE_OFFSET}/AppEngine/statengineinit.cpp

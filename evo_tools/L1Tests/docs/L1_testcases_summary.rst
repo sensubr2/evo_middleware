@@ -15,17 +15,15 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-      - 289
+     - 328
    * - AppEngineRPC
      - 8
    * - AppEngServer
      - 9
-   * - casm
-     - 6
    * - cmaf_ib
      - 27
    * - Core_4_0
-      - 327
+     - 326
       
         * mw_cfg (client_cfg): 30 tests
         * voicecontroller (vc_vsk): 99 tests
@@ -36,7 +34,7 @@ The following table provides a quick overview of all components and their test c
    * - EpgEngine
      - 63
    * - HDI_CDI_SHIM_2_0
-      - 69
+     - 69
    * - logging_client
      - 12
    * - MH_NOTIFICATION_SERVICES
@@ -51,10 +49,12 @@ The following table provides a quick overview of all components and their test c
      - 42
    * - MHC_ACM
      - 7
+   * - casm
+     - 6
    * - storage_util
      - 12
    * - **Total**
-     - **1004**
+     - **1042**
 .. contents::
    :depth: 2
    :local:
@@ -80,14 +80,17 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 42
      - This test suite verifies the periodic reboot functionality, including initialization, handler registration, reboot reason handling, AMS integration, NVRAM interaction, and various scenarios related to reboot reasons and system integration.
    * - csprofileTest.cpp
-     - 18
-     - This test suite targets channel segmentation profile generation and attribute update handling, covering profile data handling, STB attribute population, profile matching logic, error handling, NVRAM interaction, BITNUMBERAND overflow prevention, zip code full-byte comparison, CASERVICE_ID_AND OPPV output-size-zero termination, CASERVICE_ID_AND OPPV ca-service-id-zero termination, CASERVICE_ID (OR) OPPV output-size-zero termination, CASERVICE_ID (OR) OPPV ca-service-id-zero termination, MAX_NUM_PROFILE_ATTRIBUTES=255 boundary acceptance, and NULL list parameter guard in CSPROFILE_GetApplicableProfiles (commit 1914cc030).
+     - 25
+     - This test suite targets channel segmentation profile generation and attribute update handling, covering profile data handling, STB attribute population, profile matching logic, error handling, NVRAM interaction, BITNUMBERAND overflow prevention, zip code full-byte comparison, invalid schema detection, zero-profiles early exit, ZIP_CODE and PLATFORM_TYPE wrong-length validation paths, unknown attribute type error path, successful OTHER-attribute parse with all-UNDEF fields matching any STB, null binary-pointer handling from CSUTIL, zero-attributes payload handling, capacity-boundary malformed-attribute rejection, bit-number item-count overflow rejection, and parse offset guards for both trailing-profile-data failure and exact-offset success.
    * - cscampaignTest.cpp
-     - 17
-     - This test suite validates CSCAMPAIGN_GenerateSegmentedServiceList, CSCAMPAIGN_IsEnhancedSegmentedservice, CSCAMPAIGN_GetSwitchedServiceCampaign, and CSCAMPAIGN_GetCampaignFileInfo, covering file-read errors, invalid/unchanged headers, malloc failures, enhanced-service overflow/underflow guards, QuickSort single-element guard (commit 1914cc030), unknown field-type handling, binary-data leak fix, NULL parameter guards for GetSwitchedServiceCampaign, and the new NULL service_campaign_data guard (commit 1914cc030).
+     - 26
+     - This test suite targets the channel segmentation campaign parser, covering campaign file info retrieval (NULL parameter handling, cached-version and FFS file presence, and the "NA" fallback), enhanced segmented service lookup on an empty list, switched service campaign resolution (NULL input validation and no-cached-campaign early exit), campaign list generation error/early-exit paths (file read failure, NULL data buffer, and zero-size data with buffer release), header validation (invalid record_type and invalid schema rejection), zero-campaigns parse with cache population, malloc-failure handling for campaign data, full single-campaign happy-path parse, verification that cached data is returned by CSCAMPAIGN_GetCampaignFileInfo without re-reading FFS, parser robustness against malformed data (unknown service-campaign field IDs, including a mid-record unknown field encountered after a valid one), and post-parse offset guard validation for both trailing-campaign-data rejection and exact-offset success with cache commit.
    * - channelsegmentationTest.cpp
-     - 2
-     - This test suite validates ENGAPICSGetSwitchedServiceInfo NULL parameter guards (Coverity CWE-476 fix), covering NULL serv_loc and NULL switched_serv_info input cases.
+     - 16
+     - This test suite targets the channel segmentation main interface, covering diagnostics info retrieval (NULL validation and valid-pointer aggregation of the campaign/profile/applicable-profile reports), switched service info retrieval (individual NULL parameter validation for serv_loc, switched_serv_info, and both pointers; card-removed handling; non-success when no switched service can be resolved; and edge cases with both parameters NULL), switched service data handling (NULL handling and tune-back timer arming with cancellation on a stream event), tune-back status listener registration (including multiple sequential registrations), live-tune acquisition triggering, card status forwarding, stream event handling (both with and without running timers), and idempotent timer cancellation.
+   * - csacquisitionTest.cpp
+     - 9
+     - This test suite targets the channel segmentation acquisition orchestration (CSACQUISITION_AcquisitionStart), verifying the MHC application info retrieval and client setup for both profile and campaign clients. It covers the deterministic MHC-info-unavailable path (both unavailable, profile-first ordering), MHC app info setting failures for profile and campaign, MHC client creation failures for both clients, successful profile acquisition with campaign info retrieval failure, successful campaign acquisition with profile info retrieval failure, and the complete happy-path scenario where both profile and campaign clients are successfully created. Each path is validated to ensure correct orchestration and error handling.
    * - dvbsimTest.cpp
      - 25
      - This test suite validates SI table load status management, initialization and
@@ -121,10 +124,10 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 14
      - This test suite validates ENGAPIStatisticsEngineGetChannelLcnList, covering NULL pointer guards, zero-count rejection, unknown list-type rejection, successful retrieval for MOST_WATCHED and RECENT_WATCHED list types, error propagation from SEQUERYAPI_GetList (SESTATUS_ERROR and SESTATUS_TABLE_EMPTY), count-capping at SE_MAX_MOST_WATCHED_CHANNELS (20) and SE_MAX_RECENT_WATCHED_CHANNELS (10), SE_LIST_PARAM field verification, and active user-ID propagation into SE_LIST_PARAM.list_user_id.
 
-**Total AppEngine Component Test Cases: 289**
+**Total AppEngine Component Test Cases: 309**
 
 .. note::
-   The default CI build uses ``dvbsimTest.cpp`` (25 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 268 for that build variant (289 - 25 + 4 = 268).
+  The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 293 for that build variant (309 - 20 + 4 = 293).
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -232,7 +235,7 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 6
      - This test suite validates the shared programme grid common utilities, including CDB_PG_GenerateRowId (valid bit-field packing with int64_t key, all-zero boundary case, large service_ref_index=1024 validating the 11-bit field enabled by CDB_EXTENDED_SERVICES_SUPPORT) and CDB_PG_DiscardSubtableEvents (success with DBENGINE_API_BindInt64 for service index bounds plus DBENGINE_API_BindInt for remaining parameters, error propagation when DB step fails, and graceful continuation when DBENGINE_API_BindInt64 fails for FIRST_ELEMENT returning OK because Step succeeds), covering positive and negative scenarios.
 
-**Total Core_4_0 Component Test Cases: 330**
+**Total Core_4_0 Component Test Cases: 326**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -541,7 +544,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **1023**.
+Total test case count is **1037**.
 
 .. note::
-   This includes test cases from all components: AppEngine (289), AppEngineRPC (8), AppEngServer (9), casm (6), cmaf_ib (27), Core_4_0 (327), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), and storage_util (12).
+   This includes test cases from all components: AppEngine (304), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (326), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
