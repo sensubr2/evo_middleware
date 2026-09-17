@@ -17,14 +17,16 @@ The test suite for `csacquisition` targets the only public interface of the chan
 
 `CSACQUISITION_AcquisitionStart` first retrieves the per-client MHC application information (`CLIENT_GetCSProfileMHCAppInfo` for the profile client and `CLIENT_GetCSCampaignMHCAppInfo` for the campaign client) and only proceeds to configure (`MHCCLIENT_SetMHCAppInfo`) and create (`MHCCLIENT_CreateClient`) the MHC client when that information is available. All of these `MHCCLIENT_*` / `CLIENT_GetCS*MHCAppInfo` dependencies are redirected to gmock wrappers, so the suite can drive both the deterministic MHC-info-unavailable path and every downstream setup/create failure and success path deterministically, without perturbing other suites in the shared test executable. `CSACQUISITION_AcquisitionStart` returns `void`, so each case is validated through the observed dependency call sequence rather than a return value.
 
-The current checked-in suite comprises 9 test cases in total.
+The current checked-in suite comprises 17 test cases in total.
 
 The tests focus on:
 
 *   **Acquisition Orchestration (`CSACQUISITION_AcquisitionStart`):**
-    *   Handling of the MHC application information being unavailable for both clients, and the profile-then-campaign ordering of the acquisition attempts.
-    *   `MHCCLIENT_SetMHCAppInfo` and `MHCCLIENT_CreateClient` failure paths for both the profile and campaign clients.
-    *   Successful establishment of one client while the other's info retrieval fails, and the full happy-path where both clients are created.
+  *   Handling of the MHC application information being unavailable for both clients, and the profile-then-campaign ordering of the acquisition attempts.
+  *   `MHCCLIENT_SetMHCAppInfo` and `MHCCLIENT_CreateClient` failure paths for both the profile and campaign clients.
+  *   Successful establishment of one client while the other's info retrieval fails, and the full happy-path where both clients are created.
+*   Listener registration through `AquisitionStartProfile` and `AquisitionStartCompaign`, with callback-driven validation of `AcquireCSProfile` via both `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`, and `AcquireCSCampaign` via both `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`.
+*   Negative callback paths where the listener is captured successfully but `MHCCLIENT_GetModuleInfo` fails, preventing `MHCCLIENT_AcquireModule` from being called.
 
 Test Case Details
 -----------------
@@ -75,5 +77,37 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``CSACQUISITION_AcquisitionStart_BothClientsSuccessful_TestPositive``
      - Both the profile and campaign client information is retrieved and both MHC clients are successfully created.
      - Both clients are created in order (profile first, then campaign), with SetMHCAppInfo and CreateClient invoked exactly once per client. CSACQUISITION_AcquisitionStart returns void, so full acquisition is verified via the complete profile-then-campaign dependency call sequence rather than a return value.
+   * - 10
+     - ``CSACQUISITION_AcquisitionStart_ProfileListenerSessionAcquiredTriggersAcquire_TestPositive``
+     - The profile listener stored during `AquisitionStartProfile` is captured from `MHCCLIENT_SetMHCAppInfo` and invoked with `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and a successful profile session payload.
+     - The callback reaches `CSHandleAcquisitionInit`, drives `AcquireCSProfile`, calls `MHCCLIENT_GetModuleInfo` once for the profile client, and then calls `MHCCLIENT_AcquireModule` once.
+   * - 11
+     - ``CSACQUISITION_AcquisitionStart_ProfileListenerSessionAcquiredModuleInfoFails_TestNegative``
+     - The captured profile listener is invoked with `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED`, but `MHCCLIENT_GetModuleInfo` is forced to fail.
+     - `AcquireCSProfile` returns `ERROR`; `MHCCLIENT_AcquireModule` is not called for the profile client.
+   * - 12
+     - ``CSACQUISITION_AcquisitionStart_CampaignListenerVersionChangedTriggersAcquire_TestPositive``
+     - The campaign listener stored during `AquisitionStartCompaign` is captured from `MHCCLIENT_SetMHCAppInfo` and invoked with `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED` and a successful campaign session payload.
+     - The callback reaches `CSHandleVersionChanged`, drives `AcquireCSCampaign`, calls `MHCCLIENT_GetModuleInfo` once for the campaign client, and then calls `MHCCLIENT_AcquireModule` once.
+   * - 13
+     - ``CSACQUISITION_AcquisitionStart_CampaignListenerVersionChangedModuleInfoFails_TestNegative``
+     - The captured campaign listener is invoked with `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`, but `MHCCLIENT_GetModuleInfo` is forced to fail.
+     - `AcquireCSCampaign` returns `ERROR`; `MHCCLIENT_AcquireModule` is not called for the campaign client.
+   * - 14
+     - ``CSACQUISITION_AcquisitionStart_ProfileListenerVersionChangedTriggersAcquire_TestPositive``
+     - The profile listener stored during `AquisitionStartProfile` is captured from `MHCCLIENT_SetMHCAppInfo` and invoked with `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED` and a profile module payload.
+     - The callback reaches `CSHandleVersionChanged`, drives `AcquireCSProfile`, calls `MHCCLIENT_GetModuleInfo` once for the profile client, and then calls `MHCCLIENT_AcquireModule` once.
+   * - 15
+     - ``CSACQUISITION_AcquisitionStart_ProfileListenerVersionChangedModuleInfoFails_TestNegative``
+     - The captured profile listener is invoked with `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`, but `MHCCLIENT_GetModuleInfo` is forced to fail.
+     - `AcquireCSProfile` returns `ERROR`; `MHCCLIENT_AcquireModule` is not called for the profile client.
+   * - 16
+     - ``CSACQUISITION_AcquisitionStart_CampaignListenerSessionAcquiredTriggersAcquire_TestPositive``
+     - The campaign listener stored during `AquisitionStartCompaign` is captured from `MHCCLIENT_SetMHCAppInfo` and invoked with `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and a successful campaign session payload.
+     - The callback reaches `CSHandleAcquisitionInit`, drives `AcquireCSCampaign`, calls `MHCCLIENT_GetModuleInfo` once for the campaign client, and then calls `MHCCLIENT_AcquireModule` once.
+   * - 17
+     - ``CSACQUISITION_AcquisitionStart_CampaignListenerSessionAcquiredModuleInfoFails_TestNegative``
+     - The captured campaign listener is invoked with `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED`, but `MHCCLIENT_GetModuleInfo` is forced to fail.
+     - `AcquireCSCampaign` returns `ERROR`; `MHCCLIENT_AcquireModule` is not called for the campaign client.
 
-**Total Test Cases: 9**
+**Total Test Cases: 17**

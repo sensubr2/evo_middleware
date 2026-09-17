@@ -39,10 +39,19 @@
  */
 
 #include "csacquisitionMock.h"
+#include "periodicrebootMock.h"
 
 using ::testing::_;
 using ::testing::Return;
 namespace {
+
+static void PopulateModuleInfo(APPENG_MHC_MODULE_INFO *module_info,
+    UBYTE version, const char *module_name)
+{
+    memset(module_info, 0, sizeof(APPENG_MHC_MODULE_INFO));
+    module_info->version = version;
+    strcpy(reinterpret_cast<char *>(module_info->module_name), module_name);
+}
 
 /*
  * Combined mock class for the csacquisition tests. Only the csacquisition
@@ -51,7 +60,8 @@ namespace {
  * is provided by AppEngine_csacquisitionMock.
  */
 class AppEngineCsAcquisitionMocks
-    : public ::testing::NiceMock<AppEngine_csacquisitionMock>
+    : public ::testing::NiceMock<AppEngine_csacquisitionMock>,
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>
 {
 public:
     AppEngineCsAcquisitionMocks() {}
@@ -75,6 +85,7 @@ public:
     void TearDown()
     {
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
         CSACQUISITION_ResetMHCClientHooksForTest();
     }
 };
@@ -453,6 +464,748 @@ TEST_F(AppEngineCsAcquisitionTest, CSACQUISITION_AcquisitionStart_BothClientsSuc
         .WillOnce(Return(OK));
 
     CSACQUISITION_AcquisitionStart();
+}
+
+/**
+* @Test Case Number: 10
+* @brief: Test profile acquisition callback through stored MHC listener on
+*         session acquired event.
+* @details: Capture the listener stored by AquisitionStartProfile through the
+*           MHCCLIENT_SetMHCAppInfo call made by CSACQUISITION_AcquisitionStart.
+*           After client setup succeeds, invoke the captured listener with
+*           AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED and a successful profile
+*           session payload. Verify that the callback reaches
+*           CSHandleAcquisitionInit, drives AcquireCSProfile, requests module
+*           info, and then acquires the module.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_ProfileListenerSessionAcquiredTriggersAcquire_TestPositive)
+{
+    APPENG_MHC_CLIENT_LISTENER profile_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_PROFILE, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&profile_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                profile_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *total_count,
+               APPENG_MHC_MODULE_INFO *module_info) {
+                *total_count = 1;
+                PopulateModuleInfo(module_info, 7, "csprofile.bin");
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](char *dest, rsize_t destsz, const char *src)
+            {
+                strcpy(dest, src);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>((ULONG)0x1234),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, profile_listener);
+    profile_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &session_payload);
+}
+
+/**
+* @Test Case Number: 11
+* @brief: Test profile acquisition callback negative path on session acquired
+*         event when module info retrieval fails.
+* @details: Capture the profile listener during
+*           CSACQUISITION_AcquisitionStart and invoke it with
+*           AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED. Force
+*           MHCCLIENT_GetModuleInfo to return ERROR so AcquireCSProfile fails
+*           before MHCCLIENT_AcquireModule is reached.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_ProfileListenerSessionAcquiredModuleInfoFails_TestNegative)
+{
+    APPENG_MHC_CLIENT_LISTENER profile_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_PROFILE, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&profile_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                profile_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, profile_listener);
+    profile_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &session_payload);
+}
+
+/**
+* @Test Case Number: 12
+* @brief: Test campaign acquisition callback through stored MHC listener on
+*         session version changed event.
+* @details: Capture the listener stored by AquisitionStartCompaign through the
+*           MHCCLIENT_SetMHCAppInfo call made by CSACQUISITION_AcquisitionStart.
+*           After client setup succeeds, invoke the captured listener with
+*           AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED and a successful campaign
+*           session payload. Verify that the callback reaches
+*           CSHandleVersionChanged, drives AcquireCSCampaign, requests module
+*           info, and then acquires the module.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_CampaignListenerVersionChangedTriggersAcquire_TestPositive)
+{
+    APPENG_MHC_CLIENT_LISTENER campaign_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&campaign_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                campaign_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *total_count,
+               APPENG_MHC_MODULE_INFO *module_info) {
+                *total_count = 1;
+                PopulateModuleInfo(module_info, 9, "cscampaign.bin");
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](char *dest, rsize_t destsz, const char *src)
+            {
+                strcpy(dest, src);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>((ULONG)0x5678),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, campaign_listener);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED,
+        &session_payload);
+}
+
+/**
+* @Test Case Number: 13
+* @brief: Test campaign acquisition callback negative path on session version
+*         changed event when module info retrieval fails.
+* @details: Capture the campaign listener during
+*           CSACQUISITION_AcquisitionStart and invoke it with
+*           AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED. Force
+*           MHCCLIENT_GetModuleInfo to return ERROR so AcquireCSCampaign fails
+*           before MHCCLIENT_AcquireModule is reached.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_CampaignListenerVersionChangedModuleInfoFails_TestNegative)
+{
+    APPENG_MHC_CLIENT_LISTENER campaign_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&campaign_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                campaign_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, campaign_listener);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED,
+        &session_payload);
+}
+
+/**
+* @Test Case Number: 14
+* @brief: Test profile acquisition callback through stored MHC listener on
+*         session version changed event.
+* @details: Capture the listener stored by AquisitionStartProfile through the
+*           MHCCLIENT_SetMHCAppInfo call made by CSACQUISITION_AcquisitionStart.
+*           After client setup succeeds, invoke the captured listener with
+*           AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED and a successful profile
+*           module payload. Verify that the callback reaches
+*           CSHandleVersionChanged, drives AcquireCSProfile, requests module
+*           info, and then acquires the module.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_ProfileListenerVersionChangedTriggersAcquire_TestPositive)
+{
+    APPENG_MHC_CLIENT_LISTENER profile_listener = NULL;
+    APPENG_MHC_MODULE_PAYLOAD module_payload = {
+        APPENG_MHC_CLIENT_CS_PROFILE, 0, TRUE, 0, 0, NULL};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&profile_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                profile_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *total_count,
+               APPENG_MHC_MODULE_INFO *module_info) {
+                *total_count = 1;
+                PopulateModuleInfo(module_info, 11, "csprofile_vc.bin");
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](char *dest, rsize_t destsz, const char *src)
+            {
+                strcpy(dest, src);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>((ULONG)0x9ABC),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, profile_listener);
+    profile_listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED, &module_payload);
+}
+
+/**
+* @Test Case Number: 15
+* @brief: Test profile acquisition callback negative path on session version
+*         changed event when module info retrieval fails.
+* @details: Capture the profile listener during
+*           CSACQUISITION_AcquisitionStart and invoke it with
+*           AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED. Force
+*           MHCCLIENT_GetModuleInfo to return ERROR so AcquireCSProfile fails
+*           before MHCCLIENT_AcquireModule is reached.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_ProfileListenerVersionChangedModuleInfoFails_TestNegative)
+{
+    APPENG_MHC_CLIENT_LISTENER profile_listener = NULL;
+    APPENG_MHC_MODULE_PAYLOAD module_payload = {
+        APPENG_MHC_CLIENT_CS_PROFILE, 0, TRUE, 0, 0, NULL};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&profile_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                profile_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, profile_listener);
+    profile_listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED, &module_payload);
+}
+
+/**
+* @Test Case Number: 16
+* @brief: Test campaign acquisition callback through stored MHC listener on
+*         session acquired event.
+* @details: Capture the listener stored by AquisitionStartCompaign through the
+*           MHCCLIENT_SetMHCAppInfo call made by CSACQUISITION_AcquisitionStart.
+*           After client setup succeeds, invoke the captured listener with
+*           AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED and a successful campaign
+*           session payload. Verify that the callback reaches
+*           CSHandleAcquisitionInit, drives AcquireCSCampaign, requests module
+*           info, and then acquires the module.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_CampaignListenerSessionAcquiredTriggersAcquire_TestPositive)
+{
+    APPENG_MHC_CLIENT_LISTENER campaign_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&campaign_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                campaign_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *total_count,
+               APPENG_MHC_MODULE_INFO *module_info) {
+                *total_count = 1;
+                PopulateModuleInfo(module_info, 13, "cscampaign_ac.bin");
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](char *dest, rsize_t destsz, const char *src)
+            {
+                strcpy(dest, src);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<2>((ULONG)0xDEF0),
+            Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, campaign_listener);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &session_payload);
+}
+
+/**
+* @Test Case Number: 17
+* @brief: Test campaign acquisition callback negative path on session acquired
+*         event when module info retrieval fails.
+* @details: Capture the campaign listener during
+*           CSACQUISITION_AcquisitionStart and invoke it with
+*           AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED. Force
+*           MHCCLIENT_GetModuleInfo to return ERROR so AcquireCSCampaign fails
+*           before MHCCLIENT_AcquireModule is reached.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsAcquisitionTest,
+    CSACQUISITION_AcquisitionStart_CampaignListenerSessionAcquiredModuleInfoFails_TestNegative)
+{
+    APPENG_MHC_CLIENT_LISTENER campaign_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD session_payload = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, TRUE};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSProfileMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CLIENT_GetCSCampaignMHCAppInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, _))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [&campaign_listener](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *app_info) {
+                campaign_listener = app_info->listener;
+                return OK;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_CAMPAIGN))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::Invoke(
+            [](void *dest, rsize_t destsz, int ch, rsize_t count)
+            {
+                memset(dest, ch, count);
+                return 0;
+            }));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                strcpy_s(testing::_, testing::_, testing::_))
+        .Times(0);
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
+        .Times(0);
+
+    CSACQUISITION_AcquisitionStart();
+
+    ASSERT_NE(nullptr, campaign_listener);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &session_payload);
 }
 
 }  // namespace

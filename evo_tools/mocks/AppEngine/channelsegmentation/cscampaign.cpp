@@ -38,10 +38,6 @@ void APPBASE_GetLongFromByteArray(UBYTE *data, ULONG *value)
     GetInstance<AppEngine_cscampaignMock>().APPBASE_GetLongFromByteArray(data, value);
 }
 
-BOOLEAN CSUTIL_HasBytes(ULONG ffs_data_size, ULONG offset, ULONG num_bytes)
-{
-    return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_HasBytes(ffs_data_size, offset, num_bytes));
-}
 STATUS CSUTIL_GetCampaignFileDataFromRAM(UBYTE **binary_data, ULONG *ffs_data_size)
 {
     return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileDataFromRAM(binary_data, ffs_data_size));

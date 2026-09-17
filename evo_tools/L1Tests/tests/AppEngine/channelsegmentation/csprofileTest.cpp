@@ -46,9 +46,6 @@ public:
     void SetUp()
     {
         CSPROFILE_ResetForTest();
-        ON_CALL(GetInstance<AppEngine_cscampaignMock>(),
-            CSUTIL_HasBytes(testing::_, testing::_, testing::_))
-            .WillByDefault(testing::Return(TRUE));        
     }
 
     void TearDown()
@@ -1302,9 +1299,11 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNu
 **/
 TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTestNegative)
 {
-    /* Binary (8 bytes): valid record_type (0xFA), version placeholder (bytes 1-2),
-     * creation_date skip (bytes 3-6), schema = 0x02 (invalid, must be 0x01) */
-    UBYTE raw[] = {0xFA, 0x00, TEST_PROFILEVERSION_9, 0x00, 0x00, 0x00, 0x00, 0x02};
+    /* Binary (9 bytes): valid record_type (0xFA), version placeholder (bytes 1-2),
+     * creation_date skip (bytes 3-6), schema = 0x02 (invalid, must be 0x01),
+     * plus one trailing byte for num_profiles so the initial header-size guard
+     * in ParseProfileFile passes and ParseProfileHeader is reached. */
+    UBYTE raw[] = {0xFA, 0x00, TEST_PROFILEVERSION_9, 0x00, 0x00, 0x00, 0x00, 0x02, 0x01};
     ULONG ffs_data_size = sizeof(raw);
     UBYTE *bin_ptr = (UBYTE *)malloc(ffs_data_size);
     memcpy(bin_ptr, raw, ffs_data_size);
@@ -2576,6 +2575,88 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfile
     /* Parse succeeded and profile data is cached; STB attrs were unavailable. */
     EXPECT_EQ((USHORT)1, CSPROFILE_GetNumProfilesForTest());
     EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
+}
+
+/**
+* @Test Case Number: 26
+* @brief: Test CSPROFILE_GenerateProfileIdList rejects duplicate PLATFORM_TYPE attributes.
+* @details: Provide one profile with PROFILE_ID, one valid PLATFORM_TYPE entry,
+*           and then a second PLATFORM_TYPE tag in the same profile. The parser
+*           must reject the duplicate attribute tag before reusing the existing
+*           platform_type allocation, fail parsing, and release allocated data.
+* @param[in]    :  None
+* @return       :  None
+**/
+TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_DuplicatePlatformTypeAttribute_TestNegative)
+{
+    /* Header(8) + num_profiles(1) + num_attributes(1) + num_personal_bit(1)
+     * + PROFILE_ID(2) + PLATFORM_TYPE(type+count+len+4 chars = 7)
+     * + duplicate PLATFORM_TYPE tag(1). */
+    UBYTE raw[] = {
+        0xFA, 0x00, TEST_PROFILEVERSION_14, 0x00, 0x00, 0x00, 0x00, 0x01,
+        0x01,
+        0x03, 0x00,
+        0x01, 0x64,
+        0x0D, 0x01, 0x04, '1', '2', '3', '4',
+        0x0D
+    };
+    ULONG ffs_data_size = sizeof(raw);
+    UBYTE *bin_ptr = (UBYTE *)malloc(ffs_data_size);
+    memcpy(bin_ptr, raw, ffs_data_size);
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        TIMEUTIL_IsTimerRunning(testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        CSUTIL_GetProfileFileData(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(
+            testing::SetArgPointee<0>(bin_ptr),
+            testing::SetArgPointee<1>(ffs_data_size),
+            testing::Return(OK)));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_GetShortFromByteArray(testing::_, testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)TEST_PROFILEVERSION_14)));
+
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
+            { memset(dest, ch, count); return 0; }));
+
+    /* profile_attribute_data + first platform_type allocation only */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = malloc(size);
+            memset(*ptr, 0, size);
+            return OK;
+        }));
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        ENGAPIVideoguardGetCardStatus(testing::_))
+        .Times(0);
+
+    /* FreeProfileDataMem: 6 per-profile frees + profile_attribute_data,
+     * plus binary buffer free in ParseProfileAndFetchSTBData. */
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Free(testing::_))
+        .Times(8)
+        .WillRepeatedly(testing::Invoke([](void **ptr) -> STATUS {
+            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
+            return OK;
+        }));
+
+    CSPROFILE_GenerateProfileIdList();
+
+    EXPECT_EQ(2, CSPROFILE_GetUpdateStatusForTest());
+    EXPECT_EQ((USHORT)0, CSPROFILE_GetNumProfilesForTest());
     EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
 }
 

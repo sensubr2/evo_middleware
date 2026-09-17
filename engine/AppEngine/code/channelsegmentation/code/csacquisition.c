@@ -125,6 +125,7 @@ static void GetVersion(_in_ UBYTE *data, _out_ USHORT *version);
 /* *********************Global Variables **************************************************************/
 
 static AQUISITION_INFO f_aquisition_info[CS_NUM_MHC_APPS] = {{{0, 0, 0, {0}, {0}}}};
+static APPENG_MHC_MODULE_INFO f_mhc_module_info = {0};
 
 /*******************************Function Definitions *****************************/
 
@@ -334,23 +335,24 @@ static STATUS AcquireCSProfile(void)
 {
     STATUS status = ERROR;
     USHORT total_module_info_count = 0;
-    APPENG_MHC_MODULE_INFO mhc_module_info = {0};
 
     EPGE_DBG(("AcquireCSProfile"));
 
     /* Get the module info all the modules */
+    memset_s(&f_mhc_module_info, sizeof(APPENG_MHC_MODULE_INFO), 0,
+        sizeof(APPENG_MHC_MODULE_INFO));
     status = MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1,
-                                       &total_module_info_count, &mhc_module_info);
+                                       &total_module_info_count, &f_mhc_module_info);
 
     if (status == OK)
     {
         memset_s(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
-        EPGE_DBG(("AcquireCSProfile module_name = %s",mhc_module_info.module_name));
+        EPGE_DBG(("AcquireCSProfile module_name = %s",f_mhc_module_info.module_name));
         strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,
             sizeof(f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name),
-            (char*)mhc_module_info.module_name);
-        f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.version = mhc_module_info.version;
-        EPGE_DBG(("AcquireCSProfile version = %d",mhc_module_info.version));
+            (char*)f_mhc_module_info.module_name);
+        f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.version = f_mhc_module_info.version;
+        EPGE_DBG(("AcquireCSProfile version = %d",f_mhc_module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE,
                                           f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,
                                           &f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_handle);
@@ -364,22 +366,23 @@ static STATUS AcquireCSCampaign(void)
 {
     STATUS status = ERROR;
     USHORT total_module_info_count = 0;
-    APPENG_MHC_MODULE_INFO mhc_module_info = {0};
 
     EPGE_DBG(("AcquireCSCampaign"));
 
     /* Get the module info all the modules */
+    memset_s(&f_mhc_module_info, sizeof(APPENG_MHC_MODULE_INFO), 0,
+        sizeof(APPENG_MHC_MODULE_INFO));
     status = MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1,
-                        &total_module_info_count, &mhc_module_info);
+                        &total_module_info_count, &f_mhc_module_info);
     if (status == OK)
     {
         memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
-        EPGE_DBG(("AcquireCSCampaign module_name =%s\t",mhc_module_info.module_name));
+        EPGE_DBG(("AcquireCSCampaign module_name =%s\t",f_mhc_module_info.module_name));
         strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,
             sizeof(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name),
-            (char*)mhc_module_info.module_name);
-        f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.version = mhc_module_info.version;
-        EPGE_DBG(("AcquireCSCampaign version =%d\t",mhc_module_info.version));
+            (char*)f_mhc_module_info.module_name);
+        f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.version = f_mhc_module_info.version;
+        EPGE_DBG(("AcquireCSCampaign version =%d\t",f_mhc_module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN,
                                             f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,
                                              &f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_handle);

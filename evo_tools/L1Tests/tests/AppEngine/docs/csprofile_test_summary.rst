@@ -15,7 +15,7 @@ Test Suite Overview
 
 The test suite for `csprofile` primarily targets the `CSPROFILE_GenerateProfileIdList` function. This function is responsible for generating a list of applicable channel segmentation profile IDs by processing profile data (typically from a binary file) and considering various STB attributes. The tests aim to ensure the robustness and correctness of this process by covering:
 
-The current checked-in suite comprises 25 active test cases in total.
+The current checked-in suite comprises 26 active test cases in total.
 
 *   **Profile Data Handling:**
     *   Successful retrieval and parsing of profile data.
@@ -149,5 +149,9 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``CSPROFILE_GenerateProfileIdList_NoTrailingProfileData_ExactOffset_TestPositive``
      - Same minimal valid single-profile payload without trailing bytes.
      - ParseProfileFile reaches exact end-of-buffer (``offset == size``), parse succeeds, and one profile remains cached.
+   * - 26
+     - ``CSPROFILE_GenerateProfileIdList_DuplicatePlatformTypeAttribute_TestNegative``
+     - Profile payload contains one valid ``PLATFORM_TYPE`` attribute followed by the same ``PLATFORM_TYPE`` tag again in the same profile.
+     - ParseProfiletAttributes rejects the duplicate attribute tag before reusing the existing allocation, parsing fails with NOT_OK, and allocated profile data is cleaned up.
 
-**Total Test Cases: 25**
+**Total Test Cases: 26**

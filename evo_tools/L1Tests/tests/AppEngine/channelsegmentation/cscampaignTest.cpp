@@ -69,9 +69,6 @@ public:
     void SetUp()
     {
         CSCAMPAIGN_ResetForTest();
-        ON_CALL(GetInstance<AppEngine_cscampaignMock>(),
-            CSUTIL_HasBytes(testing::_, testing::_, testing::_))
-            .WillByDefault(testing::Return(TRUE));        
     }
 
     void TearDown()

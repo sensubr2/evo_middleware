@@ -210,7 +210,7 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
         }
         f_campaign_binary_data_size = ffs_data_size;
 
-        if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, offset, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE)))
+        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, offset, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE)))
         {
             EPGE_ERROR_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient bytes for campaign header at offset=%lu, size=%lu, required=%u",
                 offset, f_campaign_binary_data_size, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE)));
@@ -241,7 +241,7 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
         campaign_data.header.version = header_data.version;
         campaign_data.header.expiration_date = header_data.expiration_date;
         campaign_data.header.schema = header_data.schema;
-        if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, offset, TWO_BYTES))
+        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, offset, TWO_BYTES))
         {
             EPGE_ERROR_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient bytes for campaign count at offset=%lu, size=%lu, required=%u",
                 offset, f_campaign_binary_data_size, TWO_BYTES));
@@ -641,7 +641,7 @@ static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data,
 		EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: invalid input"));
         return NOT_OK;
     }
-    if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, ONE_BYTE))
+    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
     {
         EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: insufficient bytes for enhanced service count at offset=%lu, size=%lu, required=%u",
             local_offset, f_campaign_binary_data_size, ONE_BYTE));
@@ -661,7 +661,7 @@ static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data,
         {
             for (seg_srvs_cnt = 0; seg_srvs_cnt < service_campaign_data->num_enhanced_seg_srvs; seg_srvs_cnt++)
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, TWO_BYTES))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
                 {
                     EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: insufficient bytes for enhanced segment service id at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, TWO_BYTES));
@@ -712,7 +712,7 @@ static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data
 		EPGE_ERROR_DBG(("DeserializeServiceCampaigns: invalid input"));
         return NOT_OK;
     }
-    if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, TWO_BYTES))
+    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
     {
         EPGE_ERROR_DBG(("DeserializeServiceCampaigns: insufficient bytes for service campaign count at offset=%lu, size=%lu, required=%u",
             local_offset, f_campaign_binary_data_size, TWO_BYTES));
@@ -769,7 +769,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
         return NOT_OK;
     }
 
-    if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, ONE_BYTE))
+    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
     {
         EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for field count at offset=%lu, size=%lu, required=%u",
             local_offset, f_campaign_binary_data_size, ONE_BYTE));
@@ -781,7 +781,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
     EPGE_DBG(("DeserializeServiceCampaignData num_fields = %d",num_fields));
     for (;(field_cnt < num_fields) && (OK == status); field_cnt++)
     {
-        if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, ONE_BYTE))
+        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
         {
             EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for field tag at offset=%lu, size=%lu, required=%u",
                 local_offset, f_campaign_binary_data_size, ONE_BYTE));
@@ -799,7 +799,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
         {
             case CAMPAIGN_DATA_FIELDS_SERVICE_ID:
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, TWO_BYTES))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
                 {
                     EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for service id at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, TWO_BYTES));
@@ -814,7 +814,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             case CAMPAIGN_DATA_FIELDS_START_TIME:
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
                 {
                     EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for start time at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, FOUR_BYTES));
@@ -829,7 +829,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             case CAMPAIGN_DATA_FIELDS_END_TIME:
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
                 {
                     EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for end time at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, FOUR_BYTES));
@@ -844,7 +844,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             case CAMPAIGN_DATA_FIELDS_PROFILE_ID:
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, ONE_BYTE))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
                 {
                     EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for profile count at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, ONE_BYTE));
@@ -864,7 +864,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
                     {
                         for (profiles_cnt = 0; profiles_cnt < num_profiles; profiles_cnt++)
                         {
-                            if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, ONE_BYTE))
+                            if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
                             {
                                 EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for profile id at offset=%lu, size=%lu, required=%u",
                                     local_offset, f_campaign_binary_data_size, ONE_BYTE));
@@ -892,7 +892,7 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             case CAMPAIGN_DATA_FIELDS_AUDIO:
             {
-                if (FALSE == CSUTIL_HasBytes(f_campaign_binary_data_size, local_offset, sizeof(ISO639)))
+                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, sizeof(ISO639)))
                 {
                     EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for audio language at offset=%lu, size=%lu, required=%u",
                         local_offset, f_campaign_binary_data_size, (unsigned int)sizeof(ISO639)));

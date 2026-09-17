@@ -68,16 +68,6 @@
 
 /******************AppEngine module internal interfaces **********************/
 
-BOOLEAN CSUTIL_HasBytes(_in_ ULONG data_size, _in_ ULONG offset, _in_ ULONG bytes_needed)
-{
-    if (bytes_needed > data_size)
-    {
-        return FALSE;
-    }
-
-    return (offset <= (data_size - bytes_needed));
-}
-
 STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size)
 {
     STATUS status = NOT_OK;

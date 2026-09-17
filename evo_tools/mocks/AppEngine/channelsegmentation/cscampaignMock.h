@@ -107,7 +107,6 @@ public:
     MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileData, (UBYTE **binary_data, ULONG *ffs_data_size), ());
     MOCK_METHOD(void, APPBASE_GetLongFromByteArray, (UBYTE *array, ULONG *value), ());
     MOCK_METHOD(void, CSACQUISITION_AcquisitionStart, (), ());
-    MOCK_METHOD(BOOLEAN, CSUTIL_HasBytes, (ULONG ffs_data_size, ULONG offset, ULONG num_bytes), ());
     MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileDataFromRAM, (UBYTE **binary_data, ULONG *ffs_data_size), ());
 };
 
