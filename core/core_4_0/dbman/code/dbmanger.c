@@ -450,6 +450,12 @@ extern ENQ_PREFERRED_STORAGE g_preferred_storage;
 extern EITSC_FLASH_ACCESS EitScGetFlashState(void);
 #endif
 
+#ifdef EIT_PERIODIC_FAST_LOAD
+void SetPeriodicEITFastLoadScheduleTimer(void);
+static STATUS ProcessPeriodicEITFastLoadScheduleTimerExpiry(void *payload);
+ULONG periodic_eit_fast_load_schedule_timer_id = INVALID_TIMER_ID;
+#define RESTART_EIT_PERIODIC_FAST_LOAD_TIME           1800   /*Fast load restart time in sec */
+#endif
 
 #ifdef DSMCC_USED
 static STATUS ProcessEnableDsmcc(void *payload);
@@ -848,6 +854,11 @@ void DatabaseManagerTask(void *pdata)
 #ifdef EITSC_FAST_LOAD
                 case DBM_EV_TIMER_EIT:
                     sync_return.status = ProcessEitscTimerExpiry(payload);
+                break;
+#endif
+#ifdef EIT_PERIODIC_FAST_LOAD
+                case DBM_EV_TIMER_EIT_FAST_LOAD_SCHEDULE:
+                    sync_return.status = ProcessPeriodicEITFastLoadScheduleTimerExpiry(payload);
                 break;
 #endif
                 case HDI_EV_SECTION_ACQUIRED_XT:
@@ -3268,6 +3279,15 @@ void ResetEITFastLoadTimer(void)
         (void)TimerClearTimerEx(taskId, fast_load_timer_id);
         fast_load_timer_id = INVALID_TIMER_ID;
     }
+
+#ifdef EIT_PERIODIC_FAST_LOAD
+    if (periodic_eit_fast_load_schedule_timer_id != INVALID_TIMER_ID)
+    {
+        (void)TimerClearTimerEx(taskId, periodic_eit_fast_load_schedule_timer_id);
+        EIT_DBG((CORE_SEVERITY_NONE,INS_FILE_LINE, "ResetEITFastLoadTimer","Clearing timer %d\n", periodic_eit_fast_load_schedule_timer_id));
+        periodic_eit_fast_load_schedule_timer_id = INVALID_TIMER_ID;
+    }
+#endif
 }
 #endif
 
@@ -8897,3 +8917,48 @@ static BOOLEAN IsSubTableComplete(TABLE_TYPE table_type,
 }
 /* END_IRIS_DATA_SER_DISCOVERY */
 
+#ifdef EIT_PERIODIC_FAST_LOAD
+/*******************************************************************************
+*  Function Name : SetPeriodicEITFastLoadScheduleTimer
+*  Description   : Function clears the timer if already started and starts the timer on EIT fast load Schedule
+*  Parameters    : void
+*  Returns       : None.
+********************************************************************************/
+void SetPeriodicEITFastLoadScheduleTimer(void)
+{
+    UBYTE taskId = OSGetTaskID();
+    ULONG schedule_time_delay = (RESTART_EIT_PERIODIC_FAST_LOAD_TIME*MILLISECS_PER_SEC)/RTC_TIMER_UNITS_MS;
+
+    if (periodic_eit_fast_load_schedule_timer_id != INVALID_TIMER_ID)
+    {
+        (void)TimerClearTimerEx(taskId, periodic_eit_fast_load_schedule_timer_id);
+        EIT_DBG((CORE_SEVERITY_NONE,INS_FILE_LINE, "SetPeriodicEITFastLoadScheduleTimer","Clearing timer %d\n", periodic_eit_fast_load_schedule_timer_id));
+        periodic_eit_fast_load_schedule_timer_id = INVALID_TIMER_ID;
+    }
+
+    (void)TimerSetTimerEx(&periodic_eit_fast_load_schedule_timer_id, schedule_time_delay, DBM_EV_QUEUE, taskId, taskId, DBM_EV_TIMER_EIT_FAST_LOAD_SCHEDULE);
+    EIT_DBG((CORE_SEVERITY_NONE,INS_FILE_LINE, "SetPeriodicEITFastLoadScheduleTimer","Setting timer for %u\n", schedule_time_delay));
+}
+
+/*******************************************************************************
+*  Function Name : ProcessPeriodicEITFastLoadScheduleTimerExpiry
+*  Description   : Function deschedules EIT fast load and starts the timer on EIT fast load Deschedule
+*  Parameters    : EV_PL_TIMER_TIMEOUT *payload
+*  Returns       : STATUS.
+********************************************************************************/
+static STATUS ProcessPeriodicEITFastLoadScheduleTimerExpiry(void *payload)
+{
+    STATUS status = ERROR;
+    XCONNECTION xconn = GetCommonXconnectionNumber();
+    EV_PL_TIMER_TIMEOUT *ptimer_pld = (EV_PL_TIMER_TIMEOUT *)payload;
+
+    if((ptimer_pld != NULL) && (INVALID_TIMER_ID != periodic_eit_fast_load_schedule_timer_id) && (ptimer_pld->TimerId == periodic_eit_fast_load_schedule_timer_id))
+    {
+        EIT_DBG((CORE_SEVERITY_NONE,INS_FILE_LINE, "ProcessPeriodicEITFastLoadScheduleTimerExpiry","Scheduling tables\n"));
+        (*table_eit_sc.class->ScheduleTable)((TABLE *)(void *)&table_eit_sc, xconn);
+        periodic_eit_fast_load_schedule_timer_id = INVALID_TIMER_ID;
+        status = OK;
+    }
+    return status;
+}
+#endif

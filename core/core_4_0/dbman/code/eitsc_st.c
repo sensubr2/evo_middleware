@@ -343,7 +343,7 @@ static void EITSCOpenFilterAcquisitionSectionAcquired(SUB_TABLE *self, BOOLEAN n
                         /* CQ 877996 - On version update dont ignore the old version datas set the subtable status
                          * as INCOMPLETE, and set the service status as it is pulled out from fast load so
                          * new version datas will be collected on high priority once fast load is completed*/
-
+#ifndef EIT_PERIODIC_FAST_LOAD
                         if((STATUS_SET(curr->service_acq_status, SVC_LIST_STATE_ACQUISITION_STOPPED)) ||
                             ((!(*sub_table->class->Status)(sub_table, ST_EMPTY)) &&
 #ifdef CORE_SUPPORT_ONEDAY_SCH_IN_NON_HOMETS
@@ -374,6 +374,7 @@ static void EITSCOpenFilterAcquisitionSectionAcquired(SUB_TABLE *self, BOOLEAN n
                             FreeSectionBuffer(section);
                         }
                         else
+#endif
                         {
                             EitscSectionAcquired(sub_table, new_version, section, xconnection);
                             sub_tbl_complete = FALSE;
@@ -1028,7 +1029,7 @@ static void AddEitScSection(SUB_TABLE *self, SECTION *section)
         {
             return;
         }
-        
+
 #if (EITSC_FAST_LOAD < FOUR_DAY)
         if (EITSC_TABLE_STATE_ACQUISITION == table_eit_sc.acquisition_state)
         {
@@ -1189,7 +1190,9 @@ static void AddEitScSection(SUB_TABLE *self, SECTION *section)
         cur_day_offset = EitscGetDaysFromTableId(eitsc_sec_identity.table_id);
         if (curr != NULL)
         {
+#ifndef EIT_PERIODIC_FAST_LOAD
             curr->state[cur_day_offset] = SVC_COMPLETE;
+#endif
             g_svc_count_tbl[cur_day_offset]++;
         }
 
@@ -1363,7 +1366,11 @@ static void EitscAcquisitionParams(SUB_TABLE *self, ACQUISITION_PARAMS *acquisit
 
     if(STATUS_SET(self->status, ST_COMPLETE))
     {
-        acquisition_params->acquisition_mask = ACQUIRE_SUB_TABLE_VERSION;
+        #if defined (EITSC_FAST_LOAD) && defined(EIT_PERIODIC_FAST_LOAD)
+		    acquisition_params->acquisition_mask = ACQUIRE_SUB_TABLE;
+        #else
+		    acquisition_params->acquisition_mask = ACQUIRE_SUB_TABLE_VERSION;
+        #endif
     }
     else
     {

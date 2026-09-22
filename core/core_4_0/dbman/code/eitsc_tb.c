@@ -179,6 +179,9 @@ extern BOOLEAN CLIENT_IsWaitForFastLoadCompleteOnBootUp(void);
 extern BOOLEAN CLIENT_IsNotifyFastLoadCompleteOnBootUp(void);
 extern STATUS CLIENT_FastLoadCompleteDays(EIT_SCHED_DAYS *fast_load_days);
 BOOLEAN CheckAndNotifyFastLoadComplete(EIT_SCHED_DAYS days);
+#ifdef EIT_PERIODIC_FAST_LOAD
+extern void SetPeriodicEITFastLoadScheduleTimer(void);
+#endif
 #else /* #ifdef EITSC_FAST_LOAD */
 static BOOLEAN CalculateIfDayInSubTable(SUB_TABLE *sub_table, EIT_SCHED_DAYS days);
 #endif /* #ifdef EITSC_FAST_LOAD */
@@ -1909,14 +1912,26 @@ static void SubTableCompleteEITSC(TABLE *self, SUB_TABLE *sub_table)
     BOOLEAN compress;
 #endif
 
+#ifdef EIT_PERIODIC_FAST_LOAD
+XCONNECTION xconn;
+#endif
 
+#ifndef EIT_PERIODIC_FAST_LOAD
     /* Even collected or timed out, next try is with NORMAL_PRIORITY only */
     (*sub_table->class->SetPriority)(sub_table, NORMAL_PRIORITY);
+#endif
 
 #ifdef EITSC_FAST_LOAD
     if((EITSC_TABLE_STATE_ACQUISITION == table_eit_sc.acquisition_state) && (sub_table->table_id_extension_1 == 0))
     {
+#ifdef EIT_PERIODIC_FAST_LOAD
+        xconn = GetCommonXconnectionNumber();
+        (*table_eit_sc.class->DescheduleTable)((TABLE *)(void *)&table_eit_sc, xconn);
+
+        SetPeriodicEITFastLoadScheduleTimer();
+#else
         GlobalSubTableCompleteEITSC(self, sub_table);
+#endif
         return;
     }
 #endif

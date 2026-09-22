@@ -819,4 +819,8 @@ typedef struct
 } DBM_EV_SIGNAL_STATUS;
 /* END_IRIS_LIVE_PMT_CACHE */
 
+#if defined (EITSC_FAST_LOAD) && defined(EIT_PERIODIC_FAST_LOAD)
+#define DBM_EV_TIMER_EIT_FAST_LOAD_SCHEDULE               (DBM_EV_OFFSET + 0x72)
+#endif
+
 #endif
