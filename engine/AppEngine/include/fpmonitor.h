@@ -202,6 +202,18 @@ void ENGAPIFPMonitorClearSanctionState(void);
 STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_diag_info);
 
 /******************************************************************************
+ * Function    :  ENGAPIFPMonitorIsSanctionApplied
+ *
+ * Description :  Checks whether the FP monitor state is currently
+ *                FP_MONITOR_STATE_SANCTION_APPLIED.
+ *
+ * Parameters  :  None
+ *
+ * Returns     :  TRUE when sanction is applied, else FALSE.
+ *******************************************************************************/
+BOOLEAN ENGAPIFPMonitorIsSanctionApplied(void);
+
+/******************************************************************************
 
  * Function    :  FPMONITOR_HandleEvent
  *

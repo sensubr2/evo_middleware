@@ -3566,6 +3566,9 @@ STATUS SYSTEM_KeyHandler(_in_ ULONG event, _in_ void *payload)
 {
     OPERATING_MODES mode = NORMAL_MODE;
     STATUS status = STATUS_CONTINUE;
+#ifdef ENABLE_FP_MONITORING
+    BOOLEAN sanction_applied = FALSE;
+#endif
 
     EPGE_ENTRY_DBG((" SYSTEM_KeyHandler"));
     EPGE_DBG((" SYSTEM_KeyHandler: event =  0x%X", event));
@@ -3578,7 +3581,15 @@ STATUS SYSTEM_KeyHandler(_in_ ULONG event, _in_ void *payload)
     case EV_IR_KEY_MUTE:
         APIGetSTBOperatingMode(&mode);
 
-        if (mode == STANDBY_MODE)
+    #ifdef ENABLE_FP_MONITORING
+        sanction_applied = ENGAPIFPMonitorIsSanctionApplied();
+        EPGE_DBG((" SYSTEM_KeyHandler: sanction_applied = %d", sanction_applied));
+    #endif
+        if (mode == STANDBY_MODE
+#ifdef ENABLE_FP_MONITORING
+            || (TRUE == sanction_applied)
+#endif
+            )
         {
             status = OK;
         }
@@ -3592,7 +3603,15 @@ STATUS SYSTEM_KeyHandler(_in_ ULONG event, _in_ void *payload)
     case EV_IR_KEY_VOLUME_DN:
         APIGetSTBOperatingMode(&mode);
 
-        if (mode == STANDBY_MODE)
+    #ifdef ENABLE_FP_MONITORING
+        sanction_applied = ENGAPIFPMonitorIsSanctionApplied();
+        EPGE_DBG((" SYSTEM_KeyHandler: sanction_applied = %d", sanction_applied));
+    #endif
+        if (mode == STANDBY_MODE
+#ifdef ENABLE_FP_MONITORING
+            || (TRUE == sanction_applied)
+#endif
+            )
         {
             status = OK;
         }

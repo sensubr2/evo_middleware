@@ -483,6 +483,21 @@ STATUS ENGAPIFPMonitorGetDiagnosticsInfo(_out_ FP_MONITOR_DIAGNOSTICS_INFO *p_di
     return status;
 }
 
+/******************************************************************************
+ *  Function    : ENGAPIFPMonitorIsSanctionApplied
+ *
+ *  Description : Checks whether FP monitor is currently in sanction-applied
+ *                state.
+ *
+ *  Parameters  : None
+ *
+ *  Returns     : TRUE when sanction is applied, else FALSE.
+ ******************************************************************************/
+BOOLEAN ENGAPIFPMonitorIsSanctionApplied(void)
+{
+    return (BOOLEAN)(f_fp_monitor_info.fp_monitor_state == FP_MONITOR_STATE_SANCTION_APPLIED);
+}
+
 /* =========================================================================
  * Private helper implementations
  * ========================================================================= */

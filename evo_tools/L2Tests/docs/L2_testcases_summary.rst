@@ -19,8 +19,8 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 112
-     - 112
+     - 124
+     - 124
      - 0
      - 100%
      - 🟢 PASS
@@ -61,8 +61,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **206**
-     - **206**
+     - **218**
+     - **218**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -97,6 +97,9 @@ This section summarizes the L2 component-level test cases implemented for the Ap
     * - autostandbyTest.cpp
      - 5
      - This L2 test suite validates the AppEngine Auto Standby module component integration. Tests cover ENGAPIAutoStandbyInit (3 tests: settings-not-updated failure, first init with AUTO_STANDBY_DISABLED mode when CE reboot config fails, already-initialised early-return) and AUTOSTANDBY_HandleCAEvents (2 tests: CE bit unchanged no-op, multiple consecutive calls). AppEngine-internal functions (ReadCEBitValue, PMMSetCEScheduleRebootEnabled, APPBASE_*) run as real compiled code; Client_AutoStandRebootConfig and CLIENT_getActionDelayDuration are mocked with exact Times() counts.
+   * - systemTest.cpp
+     - 17
+     - This L2 test suite validates AppEngine system integration in ``system.c``. Tests cover 5 ``SYSTEM_HDMIEventHandler`` HDMI-disconnect cases (CEC-enabled standby suppression, CEC-disabled notify path, CEC-enabled normal-mode notify path, CEC-settings read failure, and operating-mode read failure) plus 12 ``SYSTEM_KeyHandler`` cases across mute, volume up, and volume down. Key-handler coverage validates normal-mode behaviour, standby suppression, sanction-applied suppression, and sanction-cleared recovery using real FP-monitor sanction state transitions via ``FPMONITOR_HandleEvent``, timer callback flow, and ``ENGAPIFPMonitorClearSanctionState``.
    * - AppEngineTest.cpp
      - 15
      - This L2 test suite validates the AppEngine URCM (Unified Resource Conflict Manager) component integration with comprehensive positive and negative test cases. Tests cover: 3 module initialization tests (successful init, URCM_Init failure, URCM_RegisterImmConflictListener failure), 5 conflict checking tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), 5 conflict resolution tests (NULL parameter validation, valid parameters, backend failure, memory allocation failure), and 2 callback registration tests. All tests use EXPECT_CALL mock setup per test and EXPECT_EQ with specific expected values following L2 best practices.
@@ -110,7 +113,7 @@ This section summarizes the L2 component-level test cases implemented for the Ap
      - 52
      - This L2 test suite validates the AppEngine Commercial Icon module component integration. Tests cover: 9 COMMERCIAL_ICON_Init tests (client config failure, handler registration failure, happy path, strncpy_s failures, file extension updates, real use-case data, max values, get all active filenames error, successful update), 7 COMMERCIAL_ICON_EventHandler tests (send notification event, unhandled event, NWM connectivity events for connected/disconnected/non-commercial states, CA property read failure, NULL payload, fetch icon file event, file not found), 8 COMMERCIAL_ICON_ProcessNewBAT tests (not DTH, linkage type zero, not commercial STB, CA property read failure, BAT linkage failure, private data/descriptor length mismatches, no data changed, data changed), 9 COMMERCIAL_ICON_HandleCAEvents tests (not DTH, linkage type zero, not commercial STB, BAT linkage failure, private data/descriptor length mismatches, data changed, no data changed, connected mode fetch rule file, connected mode icon file complete), 3 ENGAPISystemGetCommercialIconInfo tests (NULL input, APIStrCpy failure, valid output), 2 COMMERCIAL_ICON_HandleServiceLogoUpdate tests (invalid service ref, valid service ref logo fetch), 6 HTTP async callback tests (end-to-end positive/negative for write/async callbacks, fetch icon file callbacks, header/write/async errors), and 3 additional tests (async notification download failed, timer callback file not found, init registers connection status handler). All tests use EXPECT_CALL with exact .Times() counts and EXPECT_EQ with specific expected values.
 
-**Total AppEngine Component Test Cases: 118**
+**Total AppEngine Component Test Cases: 130**
 
 **Detailed Documentation:**
 

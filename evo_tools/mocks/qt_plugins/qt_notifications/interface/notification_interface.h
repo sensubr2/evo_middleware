@@ -725,6 +725,26 @@ Q_SIGNALS: // SIGNALS
 };
 
 /*
+ * Proxy class for interface notification.SubscriptionRenewalCodeResponseNotifier
+ */
+class NotificationSubscriptionRenewalCodeResponseNotifierInterface: public QDBusAbstractInterface
+{
+    Q_OBJECT
+public:
+    static inline const char *staticInterfaceName()
+    { return "notification.SubscriptionRenewalCodeResponseNotifier"; }
+
+public:
+    NotificationSubscriptionRenewalCodeResponseNotifierInterface(const QString &service, const QString &path, const QDBusConnection &connection, QObject *parent = 0);
+
+    ~NotificationSubscriptionRenewalCodeResponseNotifierInterface();
+
+public Q_SLOTS: // METHODS
+Q_SIGNALS: // SIGNALS
+    void subscriptionRenewalCodeResponseReceived(const QString &state);
+};
+
+/*
  * Proxy class for interface notification.SystemStateNotifier
  */
 class NotificationSystemStateNotifierInterface: public QDBusAbstractInterface
@@ -922,6 +942,7 @@ namespace notification {
   typedef ::NotificationSignalStatusNotifierInterface SignalStatusNotifier;
   typedef ::NotificationStorageDeviceStatusNotifierInterface StorageDeviceStatusNotifier;
   typedef ::NotificationSubscriptionExpiryStatusNotifierInterface SubscriptionExpiryStatusNotifier;
+  typedef ::NotificationSubscriptionRenewalCodeResponseNotifierInterface SubscriptionRenewalCodeResponseNotifier;
   typedef ::NotificationSystemStateNotifierInterface SystemStateNotifier;
   typedef ::NotificationTdtUpdateNotifierInterface TdtUpdateNotifier;
   typedef ::NotificationTotUpdateNotifierInterface TotUpdateNotifier;

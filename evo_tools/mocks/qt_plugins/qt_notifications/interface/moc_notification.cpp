@@ -1078,4 +1078,11 @@ void notification::Notification::transientSignalStatusChanged(const QString & _t
     void *_a[] = { Q_NULLPTR, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
     QMetaObject::activate(this, &staticMetaObject, 41, _a);
 }
+
+// SIGNAL 42
+void notification::Notification::subscriptionRenewalCodeResponseReceived(const QString & _t1)
+{
+    void *_a[] = { Q_NULLPTR, const_cast<void*>(reinterpret_cast<const void*>(&_t1)) };
+    QMetaObject::activate(this, &staticMetaObject, 41, _a);
+}
 QT_END_MOC_NAMESPACE

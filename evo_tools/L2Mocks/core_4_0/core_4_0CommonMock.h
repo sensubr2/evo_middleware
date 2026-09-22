@@ -89,6 +89,7 @@ extern "C" {
 #include "apinvram.h"
 #include "api_ffs.h"
 #include "apiofs.h"
+#undef ERR_NO_CARRIER
 #include "apicagen.h"
 #include "apicaprv.h"
 #include "apimodem.h"

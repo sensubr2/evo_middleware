@@ -1333,8 +1333,9 @@ Test Case Documentation for systemTest.cpp
 ------------------------------------------
 
 This document provides a detailed summary of the L2 component-level test cases
-implemented in the ``systemTest.cpp`` file. The test cases validate the HDMI
-hotplug disconnect handling path in ``system.c``.
+implemented in the ``systemTest.cpp`` file. The test cases validate both the
+HDMI hotplug disconnect handling path and the system key-handler behaviour in
+``system.c``.
 
 The test cases cover:
 
@@ -1343,23 +1344,69 @@ The test cases cover:
 - Disconnect event while HDMI CEC is disabled
 - Disconnect event when HDMI CEC settings retrieval fails
 - Disconnect event when STB operating-mode retrieval fails
+- Mute key handling in normal mode, standby mode, sanction-applied state, and
+  sanction-cleared state
+- Volume-up key handling in normal mode, standby mode, sanction-applied state,
+  and sanction-cleared state
+- Volume-down key handling in normal mode, standby mode, sanction-applied state,
+  and sanction-cleared state
+- Real FP monitor sanction transitions used to validate sanction-dependent key
+  suppression and sanction-cleared recovery paths
 
 Test Suite Overview
 ===================
 
 The test suite for ``systemTest.cpp`` verifies the AppEngine system HDMI event
-integration path.
+and key-handler integration paths.
 
 - **Negative Testing (1 test):** standby + CEC enabled suppresses EPG notification
-- **Positive Testing (4 tests):** normal-mode, CEC-disabled, and both failure-path
-  disconnect scenarios still notify EPG of disconnect
+- **Positive Testing (16 tests):** four HDMI disconnect notification paths and
+  twelve key-handler paths across mute, volume-up, and volume-down inputs
 - **Component Integration:** ``SYSTEM_HDMIEventHandler`` → ``HDMI_EventHandler``
   → ``ENGAPIStorageGetHDMICECSettings`` / ``ENGAPISystemGetSTBOpertingMode`` /
-  ``ENGAPIHIDEFSetEnable``
+  ``ENGAPIHIDEFSetEnable``; ``SYSTEM_KeyHandler`` →
+  ``APIGetSTBOperatingMode`` / ``STORAGE_VolumeMute`` /
+  ``STORAGE_VolumeChange`` / ``ENGAPIFPMonitorIsSanctionApplied``
+- **Sanction State Integration:** real ``FPMONITOR_HandleEvent`` /
+  ``FPMONITOR_StartTimer`` / ``ENGAPIFPMonitorClearSanctionState`` flows are
+  used to transition between sanction-applied and sanction-cleared states
 - **Multi-Mock Architecture:** ``AppEngineSystemMultiMock``
-  (``Core_4_0CommonMock`` + ``storage_utilCommonMock`` + ``AppEngineCommonMock``)
+  (``Core_4_0CommonMock`` + ``core_4_0Client_cfgMock`` +
+  ``storage_utilCommonMock`` + ``AppEngineCommonMock``)
 
 Summary
 =======
 
-Total system HDMI Test Cases: **5**
+Total system Test Cases: **17**
+
+Test Breakdown:
+  - ``SYSTEM_HDMIEventHandler`` tests: **5** (4 positive, 1 negative)
+  - ``SYSTEM_KeyHandler`` tests: **12** (12 positive)
+  - Mute-key tests: **4**
+  - Volume-up tests: **4**
+  - Volume-down tests: **4**
+
+All tests follow L2 best practices with:
+  - exact ``EXPECT_CALL`` counts for external interfaces
+  - specific ``EXPECT_EQ`` return-value assertions
+  - real AppEngine-internal FP-monitor sanction state transitions
+  - teardown cleanup for timer and sanction state isolation between cases
+
+**Integration Paths Tested:**
+  - ``SYSTEM_HDMIEventHandler`` → HDMI CEC settings read → operating-mode read
+    when applicable → AV output disable → HDMI listener notification or
+    suppression
+  - ``SYSTEM_KeyHandler`` (mute) → operating-mode read → sanction check →
+    ``STORAGE_VolumeMute`` or suppression
+  - ``SYSTEM_KeyHandler`` (volume up/down) → operating-mode read → sanction
+    check → ``STORAGE_VolumeChange(APP_KEY_UP/APP_KEY_DOWN)`` or suppression
+  - FP-monitor sanction setup → MTR timer expiry → TT timer expiry →
+    ``ENGAPIFPMonitorIsSanctionApplied``
+  - FP-monitor sanction clear → ``ENGAPIFPMonitorClearSanctionState`` → restart
+    timer path → sanction-cleared key handling
+
+**Key Behaviour Validated:**
+  - Standby mode suppresses mute and volume actions
+  - Sanction-applied state suppresses mute and volume actions even in
+    ``NORMAL_MODE``
+  - Sanction-cleared state restores normal mute and volume behaviour

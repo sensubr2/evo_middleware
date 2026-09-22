@@ -68,7 +68,7 @@ cmake_minimum_required(VERSION 3.8)
    if (EMPTY_HEADERS)
        file(TOUCH ${EMPTY_HEADERS})
    endif ()
-   
+
    # Generate dai-sdk-api.h with type definitions for L2 testing
    # Used by uplayerCommonMock.h (mock methods) and adssubst.c (runtime code)
    file(WRITE ${BASEDIR}/dai-sdk-api.h "/*
