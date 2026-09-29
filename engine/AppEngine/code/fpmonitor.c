@@ -571,28 +571,28 @@ static void NotifySanctionEvent(void)
             status));
     }
 
-   if(ENGAPIStatesGetApplicationType() == A_ITV)
-   {
-       EPGE_DBG(("NotifySanctionEvent: invoking ApplicationExitInteractive"));
-       ENGAPIAppStateSetLastITVExitEvent(AP_EV_MISC_EXIT_ITV_ON_SANCTION_OSD);
-       ApplicationExitInteractive();
-   }
-   else
-   {
-       EPGE_DBG(("NotifySanctionEvent: EPG APP RUNNING"));
-   }
-
-
-    if (f_sanction_handler != NULL)
+    SET_FP_MONITOR_STATE(FP_MONITOR_STATE_SANCTION_APPLIED);
+    /* After ITV exit, EPG displays Sanction OSD based on ITV EXIT Reason
+       and auto_tune_time is extracted from diagnostics API */
+    if(ENGAPIStatesGetApplicationType() == A_ITV)
     {
-        EPGE_DBG(("NotifySanctionEvent: invoking handler auto_tune_time=%u",
-                  f_fp_monitor_info.auto_tune_time));
-        f_sanction_handler(f_fp_monitor_info.auto_tune_time);
-        SET_FP_MONITOR_STATE(FP_MONITOR_STATE_SANCTION_APPLIED);
+        EPGE_DBG(("NotifySanctionEvent: invoking ApplicationExitInteractive"));
+        ENGAPIAppStateSetLastITVExitEvent(AP_EV_MISC_EXIT_ITV_ON_SANCTION_OSD);
+        ApplicationExitInteractive();
     }
     else
     {
-        EPGE_DBG(("NotifySanctionEvent: no handler registered"));
+        EPGE_DBG(("NotifySanctionEvent: EPG APP RUNNING"));
+        if (f_sanction_handler != NULL)
+        {
+            EPGE_DBG(("NotifySanctionEvent: invoking handler auto_tune_time=%u",
+            f_fp_monitor_info.auto_tune_time));
+            f_sanction_handler(f_fp_monitor_info.auto_tune_time);
+        }
+        else
+        {
+            EPGE_DBG(("NotifySanctionEvent: no handler registered"));
+        }
     }
 }
 
