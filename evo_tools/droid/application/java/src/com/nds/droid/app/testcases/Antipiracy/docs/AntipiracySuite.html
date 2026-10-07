@@ -1,0 +1,604 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml" xml:lang="en" lang="en">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<meta name="generator" content="Docutils 0.22.3: https://docutils.sourceforge.io/" />
+<title>Antipiracy Test Suite</title>
+<style type="text/css">
+
+/*
+:Author: David Goodger (goodger@python.org)
+:Id: $Id: html4css1.css 9511 2024-01-13 09:50:07Z milde $
+:Copyright: This stylesheet has been placed in the public domain.
+
+Default cascading style sheet for the HTML output of Docutils.
+Despite the name, some widely supported CSS2 features are used.
+
+See https://docutils.sourceforge.io/docs/howto/html-stylesheets.html for how to
+customize this style sheet.
+*/
+
+/* used to remove borders from tables and images */
+.borderless, table.borderless td, table.borderless th {
+  border: 0 }
+
+table.borderless td, table.borderless th {
+  /* Override padding for "table.docutils td" with "! important".
+     The right padding separates the table cells. */
+  padding: 0 0.5em 0 0 ! important }
+
+.first {
+  /* Override more specific margin styles with "! important". */
+  margin-top: 0 ! important }
+
+.last, .with-subtitle {
+  margin-bottom: 0 ! important }
+
+.hidden {
+  display: none }
+
+.subscript {
+  vertical-align: sub;
+  font-size: smaller }
+
+.superscript {
+  vertical-align: super;
+  font-size: smaller }
+
+a.toc-backref {
+  text-decoration: none ;
+  color: black }
+
+blockquote.epigraph {
+  margin: 2em 5em ; }
+
+dl.docutils dd {
+  margin-bottom: 0.5em }
+
+object[type="image/svg+xml"], object[type="application/x-shockwave-flash"] {
+  overflow: hidden;
+}
+
+/* Uncomment (and remove this text!) to get bold-faced definition list terms
+dl.docutils dt {
+  font-weight: bold }
+*/
+
+div.abstract {
+  margin: 2em 5em }
+
+div.abstract p.topic-title {
+  font-weight: bold ;
+  text-align: center }
+
+div.admonition, div.attention, div.caution, div.danger, div.error,
+div.hint, div.important, div.note, div.tip, div.warning {
+  margin: 2em ;
+  border: medium outset ;
+  padding: 1em }
+
+div.admonition p.admonition-title, div.hint p.admonition-title,
+div.important p.admonition-title, div.note p.admonition-title,
+div.tip p.admonition-title {
+  font-weight: bold ;
+  font-family: sans-serif }
+
+div.attention p.admonition-title, div.caution p.admonition-title,
+div.danger p.admonition-title, div.error p.admonition-title,
+div.warning p.admonition-title, .code .error {
+  color: red ;
+  font-weight: bold ;
+  font-family: sans-serif }
+
+/* Uncomment (and remove this text!) to get reduced vertical space in
+   compound paragraphs.
+div.compound .compound-first, div.compound .compound-middle {
+  margin-bottom: 0.5em }
+
+div.compound .compound-last, div.compound .compound-middle {
+  margin-top: 0.5em }
+*/
+
+div.dedication {
+  margin: 2em 5em ;
+  text-align: center ;
+  font-style: italic }
+
+div.dedication p.topic-title {
+  font-weight: bold ;
+  font-style: normal }
+
+div.figure {
+  margin-left: 2em ;
+  margin-right: 2em }
+
+div.footer, div.header {
+  clear: both;
+  font-size: smaller }
+
+div.line-block {
+  display: block ;
+  margin-top: 1em ;
+  margin-bottom: 1em }
+
+div.line-block div.line-block {
+  margin-top: 0 ;
+  margin-bottom: 0 ;
+  margin-left: 1.5em }
+
+div.sidebar {
+  margin: 0 0 0.5em 1em ;
+  border: medium outset ;
+  padding: 1em ;
+  background-color: #ffffee ;
+  width: 40% ;
+  float: right ;
+  clear: right }
+
+div.sidebar p.rubric {
+  font-family: sans-serif ;
+  font-size: medium }
+
+div.system-messages {
+  margin: 5em }
+
+div.system-messages h1 {
+  color: red }
+
+div.system-message {
+  border: medium outset ;
+  padding: 1em }
+
+div.system-message p.system-message-title {
+  color: red ;
+  font-weight: bold }
+
+div.topic {
+  margin: 2em }
+
+h1.section-subtitle, h2.section-subtitle, h3.section-subtitle,
+h4.section-subtitle, h5.section-subtitle, h6.section-subtitle {
+  margin-top: 0.4em }
+
+h1.title {
+  text-align: center }
+
+h2.subtitle {
+  text-align: center }
+
+hr.docutils {
+  width: 75% }
+
+img.align-left, .figure.align-left, object.align-left, table.align-left {
+  clear: left ;
+  float: left ;
+  margin-right: 1em }
+
+img.align-right, .figure.align-right, object.align-right, table.align-right {
+  clear: right ;
+  float: right ;
+  margin-left: 1em }
+
+img.align-center, .figure.align-center, object.align-center {
+  display: block;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+table.align-center {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+.align-left {
+  text-align: left }
+
+.align-center {
+  clear: both ;
+  text-align: center }
+
+.align-right {
+  text-align: right }
+
+/* reset inner alignment in figures */
+div.align-right {
+  text-align: inherit }
+
+/* div.align-center * { */
+/*   text-align: left } */
+
+.align-top    {
+  vertical-align: top }
+
+.align-middle {
+  vertical-align: middle }
+
+.align-bottom {
+  vertical-align: bottom }
+
+ol.simple, ul.simple {
+  margin-bottom: 1em }
+
+ol.arabic {
+  list-style: decimal }
+
+ol.loweralpha {
+  list-style: lower-alpha }
+
+ol.upperalpha {
+  list-style: upper-alpha }
+
+ol.lowerroman {
+  list-style: lower-roman }
+
+ol.upperroman {
+  list-style: upper-roman }
+
+p.attribution {
+  text-align: right ;
+  margin-left: 50% }
+
+p.caption {
+  font-style: italic }
+
+p.credits {
+  font-style: italic ;
+  font-size: smaller }
+
+p.label {
+  white-space: nowrap }
+
+p.rubric {
+  font-weight: bold ;
+  font-size: larger ;
+  color: maroon ;
+  text-align: center }
+
+p.sidebar-title {
+  font-family: sans-serif ;
+  font-weight: bold ;
+  font-size: larger }
+
+p.sidebar-subtitle {
+  font-family: sans-serif ;
+  font-weight: bold }
+
+p.topic-title {
+  font-weight: bold }
+
+pre.address {
+  margin-bottom: 0 ;
+  margin-top: 0 ;
+  font: inherit }
+
+pre.literal-block, pre.doctest-block, pre.math, pre.code {
+  margin-left: 2em ;
+  margin-right: 2em }
+
+pre.code .ln { color: gray; } /* line numbers */
+pre.code, code { background-color: #eeeeee }
+pre.code .comment, code .comment { color: #5C6576 }
+pre.code .keyword, code .keyword { color: #3B0D06; font-weight: bold }
+pre.code .literal.string, code .literal.string { color: #0C5404 }
+pre.code .name.builtin, code .name.builtin { color: #352B84 }
+pre.code .deleted, code .deleted { background-color: #DEB0A1}
+pre.code .inserted, code .inserted { background-color: #A3D289}
+
+span.classifier {
+  font-family: sans-serif ;
+  font-style: oblique }
+
+span.classifier-delimiter {
+  font-family: sans-serif ;
+  font-weight: bold }
+
+span.interpreted {
+  font-family: sans-serif }
+
+span.option {
+  white-space: nowrap }
+
+span.pre {
+  white-space: pre }
+
+span.problematic, pre.problematic {
+  color: red }
+
+span.section-subtitle {
+  /* font-size relative to parent (h1..h6 element) */
+  font-size: 80% }
+
+table.citation {
+  border-left: solid 1px gray;
+  margin-left: 1px }
+
+table.docinfo {
+  margin: 2em 4em }
+
+table.docutils {
+  margin-top: 0.5em ;
+  margin-bottom: 0.5em }
+
+table.footnote {
+  border-left: solid 1px black;
+  margin-left: 1px }
+
+table.docutils td, table.docutils th,
+table.docinfo td, table.docinfo th {
+  padding-left: 0.5em ;
+  padding-right: 0.5em ;
+  vertical-align: top }
+
+table.docutils th.field-name, table.docinfo th.docinfo-name {
+  font-weight: bold ;
+  text-align: left ;
+  white-space: nowrap ;
+  padding-left: 0 }
+
+/* "booktabs" style (no vertical lines) */
+table.docutils.booktabs {
+  border: 0px;
+  border-top: 2px solid;
+  border-bottom: 2px solid;
+  border-collapse: collapse;
+}
+table.docutils.booktabs * {
+  border: 0px;
+}
+table.docutils.booktabs th {
+  border-bottom: thin solid;
+  text-align: left;
+}
+
+h1 tt.docutils, h2 tt.docutils, h3 tt.docutils,
+h4 tt.docutils, h5 tt.docutils, h6 tt.docutils {
+  font-size: 100% }
+
+ul.auto-toc {
+  list-style-type: none }
+
+</style>
+</head>
+<body>
+<div class="document" id="antipiracy-test-suite">
+<h1 class="title">Antipiracy Test Suite</h1>
+
+<div class="contents local topic" id="table-of-contents">
+<p class="topic-title"><a class="reference internal" href="#top">Table of Contents</a></p>
+<ul class="simple">
+<li><a class="reference internal" href="#overview" id="toc-entry-1">1. Overview</a></li>
+<li><a class="reference internal" href="#test-suite-details" id="toc-entry-2">2. Test Suite Details</a><ul>
+<li><a class="reference internal" href="#test-suite-overview" id="toc-entry-3">Test Suite Overview</a></li>
+<li><a class="reference internal" href="#suite-configuration" id="toc-entry-4">Suite Configuration</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#test-cases-summary" id="toc-entry-5">3. Test Cases Summary</a></li>
+<li><a class="reference internal" href="#detailed-test-cases" id="toc-entry-6">4. Detailed Test Cases</a><ul>
+<li><a class="reference internal" href="#tc-001-s27-t1-antipiracyenable" id="toc-entry-7">4.1 TC-001: S27_T1_AntipiracyEnable</a><ul>
+<li><a class="reference internal" href="#scope" id="toc-entry-8">Scope</a></li>
+<li><a class="reference internal" href="#test-steps" id="toc-entry-9">Test Steps</a></li>
+<li><a class="reference internal" href="#pass-criteria" id="toc-entry-10">Pass Criteria</a></li>
+<li><a class="reference internal" href="#fail-criteria" id="toc-entry-11">Fail Criteria</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#tc-002-s27-t2-antipiracynotification" id="toc-entry-12">4.2 TC-002: S27_T2_AntipiracyNotification</a><ul>
+<li><a class="reference internal" href="#scope-1" id="toc-entry-13">Scope</a></li>
+<li><a class="reference internal" href="#test-steps-1" id="toc-entry-14">Test Steps</a></li>
+<li><a class="reference internal" href="#pass-criteria-1" id="toc-entry-15">Pass Criteria</a></li>
+<li><a class="reference internal" href="#fail-criteria-1" id="toc-entry-16">Fail Criteria</a></li>
+</ul>
+</li>
+</ul>
+</li>
+<li><a class="reference internal" href="#dependencies-and-requirements" id="toc-entry-17">5. Dependencies and Requirements</a></li>
+<li><a class="reference internal" href="#test-execution-flow" id="toc-entry-18">6. Test Execution Flow</a></li>
+<li><a class="reference internal" href="#usage-notes" id="toc-entry-19">7. Usage Notes</a></li>
+</ul>
+</div>
+<div class="section" id="overview">
+<h1><a class="toc-backref" href="#toc-entry-1">1. Overview</a></h1>
+<p>This document describes the Antipiracy L3 test suite. The suite checks Finger Print (FP) monitoring configuration and validates the sanction on-screen-display notification raised when the configured monitoring timeouts are reached.</p>
+</div>
+<div class="section" id="test-suite-details">
+<h1><a class="toc-backref" href="#toc-entry-2">2. Test Suite Details</a></h1>
+<div class="section" id="test-suite-overview">
+<h2><a class="toc-backref" href="#toc-entry-3">Test Suite Overview</a></h2>
+<p>The suite initializer does not tune a service. Each test selects its own configured service: T1 tunes to the SD clear service before reading FP monitoring diagnostics, and T2 tunes to the SD scrambled service before validating the sanction notification.</p>
+<p>Key functionality tested:</p>
+<ul class="simple">
+<li>FP monitoring enable/disable status</li>
+<li>FP reception and auto-tune timeout configuration</li>
+<li>FP sanction OSD notification delivery and reported auto-tune timeout</li>
+</ul>
+</div>
+<div class="section" id="suite-configuration">
+<h2><a class="toc-backref" href="#toc-entry-4">Suite Configuration</a></h2>
+<table border="1" class="docutils">
+<colgroup>
+<col width="15%" />
+<col width="36%" />
+<col width="49%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Parameter</th>
+<th class="head">Value</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td>Suite Title</td>
+<td>Antipiracy</td>
+<td>FP monitoring and sanction notification test suite</td>
+</tr>
+<tr><td>Suite Number</td>
+<td>S27</td>
+<td>Antipiracy test suite identifier</td>
+</tr>
+<tr><td>Test Components</td>
+<td>2 test cases</td>
+<td>Enable/configuration and notification validation</td>
+</tr>
+<tr><td>Service</td>
+<td>Clear service-ACT_TS_SD_CLR_SERVICE
+configured in droid cfg,
+scrambled service-ACT_TS_SD_SCR_SERVICE
+configured in droid cfg</td>
+<td>Service selected by the tests before run</td>
+</tr>
+<tr><td>Feature</td>
+<td>FEATURE_FP_MONITORING</td>
+<td>Suite is built and linked when FP monitoring is enabled</td>
+</tr>
+<tr><td>Diagnostics</td>
+<td>FP monitoring diagnostics</td>
+<td>Provides monitoring control and timeout values</td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="section" id="test-cases-summary">
+<h1><a class="toc-backref" href="#toc-entry-5">3. Test Cases Summary</a></h1>
+<table border="1" class="docutils">
+<colgroup>
+<col width="31%" />
+<col width="29%" />
+<col width="40%" />
+</colgroup>
+<thead valign="bottom">
+<tr><th class="head">Test Case Name</th>
+<th class="head">File Name</th>
+<th class="head">Description</th>
+</tr>
+</thead>
+<tbody valign="top">
+<tr><td>TC-001: S27_T1_AntipiracyEnable</td>
+<td>S27_T1_AntipiracyEnable.java</td>
+<td>Validates monitoring state and configured timeouts</td>
+</tr>
+<tr><td>TC-002: S27_T2_AntipiracyNotification</td>
+<td>S27_T2_AntipiracyNotification.java</td>
+<td>Validates the FP sanction OSD notification</td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="section" id="detailed-test-cases">
+<h1><a class="toc-backref" href="#toc-entry-6">4. Detailed Test Cases</a></h1>
+<div class="section" id="tc-001-s27-t1-antipiracyenable">
+<h2><a class="toc-backref" href="#toc-entry-7">4.1 TC-001: S27_T1_AntipiracyEnable</a></h2>
+<div class="section" id="scope">
+<h3><a class="toc-backref" href="#toc-entry-8">Scope</a></h3>
+<p>Reads the FP monitoring diagnostics. If monitoring is disabled from NIT, the test passes. If enabled from NIT, it requires positive FP reception and auto-tune timeout values.</p>
+</div>
+<div class="section" id="test-steps">
+<h3><a class="toc-backref" href="#toc-entry-9">Test Steps</a></h3>
+<ol class="arabic simple">
+<li>Obtain the diagnostics manager and read FP monitoring diagnostics.</li>
+<li>Read the monitoring enable state, reception timeout, threshold timeout, and auto-tune timeout.</li>
+<li>Pass if monitoring is disabled.</li>
+<li>If monitoring is enabled, fail if the reception or auto-tune timeout is not positive; otherwise pass.</li>
+</ol>
+</div>
+<div class="section" id="pass-criteria">
+<h3><a class="toc-backref" href="#toc-entry-10">Pass Criteria</a></h3>
+<ul class="simple">
+<li>FP monitoring diagnostics are available.</li>
+<li>Monitoring is disabled, or monitoring is enabled with positive reception and auto-tune timeouts.</li>
+</ul>
+</div>
+<div class="section" id="fail-criteria">
+<h3><a class="toc-backref" href="#toc-entry-11">Fail Criteria</a></h3>
+<ul class="simple">
+<li>Diagnostics cannot be obtained or an exception occurs.</li>
+<li>Monitoring is enabled but either the reception or auto-tune timeout is not positive.</li>
+</ul>
+</div>
+</div>
+<div class="section" id="tc-002-s27-t2-antipiracynotification">
+<h2><a class="toc-backref" href="#toc-entry-12">4.2 TC-002: S27_T2_AntipiracyNotification</a></h2>
+<div class="section" id="scope-1">
+<h3><a class="toc-backref" href="#toc-entry-13">Scope</a></h3>
+<p>Registers an <tt class="docutils literal">FPSanctionOSDListener</tt> while FP monitoring is enabled and waits for the expected sanction notification. The callback must report the configured auto-tune timeout for the test to pass. If monitoring is disabled, the test passes without waiting for a notification.</p>
+</div>
+<div class="section" id="test-steps-1">
+<h3><a class="toc-backref" href="#toc-entry-14">Test Steps</a></h3>
+<ol class="arabic simple">
+<li>Tune the suite to the configured scrambled service and allow the service to stabilize.</li>
+<li>Read the FP monitoring diagnostics, including reception, threshold, and auto-tune timeout values.</li>
+<li>If monitoring is disabled, mark the test as passed.</li>
+<li>If monitoring is enabled, verify the reception and auto-tune timeout values are positive.</li>
+<li>Register an FP sanction OSD listener.</li>
+<li>Wait for <tt class="docutils literal">(reception timeout + threshold timeout + 1) * 60 * 1000</tt> milliseconds.</li>
+<li>In the callback, compare the reported auto-tune timeout with the configured value.</li>
+<li>Deregister the listener during test cleanup and report the result.</li>
+</ol>
+</div>
+<div class="section" id="pass-criteria-1">
+<h3><a class="toc-backref" href="#toc-entry-15">Pass Criteria</a></h3>
+<ul class="simple">
+<li>FP monitoring is disabled; or</li>
+<li>Monitoring is enabled and the sanction OSD callback reports the configured auto-tune timeout.</li>
+</ul>
+</div>
+<div class="section" id="fail-criteria-1">
+<h3><a class="toc-backref" href="#toc-entry-16">Fail Criteria</a></h3>
+<ul class="simple">
+<li>FP monitoring diagnostics are unavailable or an exception occurs.</li>
+<li>Monitoring is enabled but the reception or auto-tune timeout is not positive.</li>
+<li>The expected sanction notification is not received during the wait, or its auto-tune timeout does not match the configured value.</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="section" id="dependencies-and-requirements">
+<h1><a class="toc-backref" href="#toc-entry-17">5. Dependencies and Requirements</a></h1>
+<ul class="simple">
+<li>The build must enable <tt class="docutils literal">FEATURE_FP_MONITORING</tt> for the Antipiracy test classes and run link to be included.</li>
+<li>The platform must provide FP monitoring diagnostics through <tt class="docutils literal">DiagnosticsManager</tt>.</li>
+<li>The configuration must provide an SD clear and scrambled service for the respective test cases.</li>
+<li>The service selection, VideoGuard, and diagnostics APIs must be available.</li>
+</ul>
+</div>
+<div class="section" id="test-execution-flow">
+<h1><a class="toc-backref" href="#toc-entry-18">6. Test Execution Flow</a></h1>
+<pre class="code text literal-block">
+Initialize suite
+       ↓
+T1: Tune to configured SD clear service → Read FP diagnostics
+                                            ↓
+                      Monitoring disabled? — Yes → Pass
+                             |
+                             No
+                             ↓
+                   Validate timeout values → Result
+                             ↓
+T2: Tune to configured SD scrambled service → Read FP diagnostics
+                                              ↓
+                        Monitoring disabled? — Yes → Pass
+                               |
+                               No
+                               ↓
+                     Validate timeout values
+                               ↓
+                  Register sanction OSD listener
+                               ↓
+                  Wait for expected notification
+                               ↓
+              Compare callback and configured timeout
+                               ↓
+                    Deregister listener → Result
+</pre>
+</div>
+<div class="section" id="usage-notes">
+<h1><a class="toc-backref" href="#toc-entry-19">7. Usage Notes</a></h1>
+<ul class="simple">
+<li>The suite and its run link are included only when <tt class="docutils literal">FEATURE_FP_MONITORING</tt> is enabled.</li>
+<li>The tests treat disabled FP monitoring as a passing configuration.</li>
+<li>For the notification test, the notification callback must arrive within the calculated wait period and report the configured auto-tune timeout.</li>
+</ul>
+</div>
+</div>
+</body>
+</html>

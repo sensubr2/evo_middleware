@@ -6,7 +6,7 @@
 :Date: 2026-07-24
 :Version: 2.5
 :Status: Completed
-:JIRA ID: EVOLUTION-266, EVOLUTION-267, EVOLUTION-268, EVOLUTION-316, EVOLUTION-317, EVOLUTION-318, EVOLUTION-319, EVOLUTION-320, EVOLUTION-321, EVOLUTION-356, EVOLUTION-441
+:JIRA ID: EVOLUTION-266, EVOLUTION-267, EVOLUTION-268, EVOLUTION-316, EVOLUTION-317, EVOLUTION-318, EVOLUTION-319, EVOLUTION-320, EVOLUTION-321, EVOLUTION-356, EVOLUTION-441, EVOLUTION-725
 
 .. _index:
 
@@ -26,12 +26,13 @@ Index
 11. `Story: EVOLUTION-321 — EPGEngine Diagnostics Interface`_ - Java & Native API to expose FP monitoring diagnostics
 12. `Story: EVOLUTION-356 — EPGEngine Sanction OSD Interface`_ - Java & Native callback for sanction OSD and clear-sanction APIs
 13. `Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning`_ - Expanded edge-case validation and L1/L2 test fine tuning for FP monitor flows
-14. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-15. `L2 Test Coverage Summary`_ - Consolidated L2 component test coverage across all stories
-16. `L3 Integration Test Coverage Summary`_ - L3 integration testing (not planned)
-17. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-18. `Acceptance Criteria`_ - Acceptance criteria for the User Stories of this CR
-19. `Change History`_ - Version history of this design document
+14. `Story: EVOLUTION-725 — L3 Test for Antipiracy`_ - L3 validation of FP monitoring and sanction notifications
+15. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+16. `L2 Test Coverage Summary`_ - Consolidated L2 component test coverage across all stories
+17. `L3 Integration Test Coverage Summary`_ - Antipiracy FP monitoring and sanction notification tests
+18. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+19. `Acceptance Criteria`_ - Acceptance criteria for the User Stories of this CR
+20. `Change History`_ - Version history of this design document
 
 ----
 
@@ -140,6 +141,14 @@ Stories
      - Pending
      - `Story: EVOLUTION-441 — In depth developer testing and L1/L2 fine tuning`_
      - TC-EVOLUTION-441 (`L1 Test Coverage Summary`_ / `L2 Test Coverage Summary`_)
+   * - 12
+     - `EVOLUTION-725 <https://jira01.engit.synamedia.com/browse/EVOLUTION-725>`_
+     - REQ-EVOLUTION-725
+     - Copilot
+     - `PR #1839 <https://github.com/synamedia-evo-sw/evo_middleware/pull/1839>`_
+     - Pending
+     - `Story: EVOLUTION-725 — L3 Test for Antipiracy`_
+     - TC-EVOLUTION-725 (`L3 Integration Test Coverage Summary`_)
 
 ----
 
@@ -1389,6 +1398,43 @@ L1/L2 Test Cases
 
 ----
 
+.. _`Story: EVOLUTION-725 — L3 Test for Antipiracy`:
+
+Story: EVOLUTION-725 — L3 Test for Antipiracy
+============================================
+
+This story adds L3 coverage for FP monitoring configuration and the sanction
+on-screen-display notification generated when monitoring timeouts are reached.
+
+Design
+------
+
+The Antipiracy suite runs two test cases against configured services:
+
+- ``S27_T1_AntipiracyEnable`` selects the configured SD clear service and checks
+  FP monitoring enablement and timeout diagnostics.
+- ``S27_T2_AntipiracyNotification`` selects the configured SD scrambled service
+  and validates the sanction notification and reported auto-tune timeout when
+  monitoring is enabled.
+
+Monitoring-disabled configurations pass without waiting for a notification.
+When enabled, the notification test registers an FP sanction listener and waits
+for the configured reception and threshold timeout window. The callback result
+is compared with the configured auto-tune timeout, the sanction state is
+cleared, and the listener is deregistered during cleanup.
+
+The suite is compiled and linked only when ``FEATURE_FP_MONITORING`` is enabled.
+Both service IDs must be configured in ``droid.cfg``.
+
+L3 Test Cases
+-------------
+
+- ``S27_T1_AntipiracyEnable`` validates monitoring state and timeout configuration.
+- ``S27_T2_AntipiracyNotification`` validates sanction notification delivery and
+  its auto-tune timeout.
+
+----
+
 .. _`L1 Test Coverage Summary`:
 
 L1 Test Coverage Summary
@@ -1620,7 +1666,26 @@ L2 Test Coverage Summary
 L3 Integration Test Coverage Summary
 =====================================
 
-NA — L3 integration testing is not planned for this feature. Only L1, L2 and L4 tests are in scope.
+.. list-table:: L3 Integration Test Coverage by Story
+   :header-rows: 1
+   :widths: 14 22 10 30 24
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - `EVOLUTION-725 <https://jira01.engit.synamedia.com/browse/EVOLUTION-725>`_
+     - AntipiracySuite
+
+       (``evo_tools/droid/application/java/src/com/nds/droid/app/testcases/Antipiracy/AntipiracySuite.java``)
+     - 2 tests
+     - • S27_T1_AntipiracyEnable
+
+       • S27_T2_AntipiracyNotification
+     - FP monitoring diagnostics and enablement/timeout validation; sanction OSD
+       notification and reported auto-tune timeout validation when monitoring is
+       enabled. Requires configured SD clear and scrambled services.
 
 ----
 

@@ -63,10 +63,10 @@
   <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY"/>
 
   <link name="config/TestRuns/HdmiCec.xml" desc="HDMI CEC test cases" enable="true" run="All" if="FEATURE_HDMI_CEC_SUPPORT_ON"/>
-  
+
+  <link name="config/TestRuns/Antipiracy.xml" desc="Antipiracy test cases" enable="true" run="Daily" if="FEATURE_FP_MONITORING_ON"/>
+
 </project>
-
-
 
 
 

@@ -1,0 +1,7 @@
+<!-- Antipiracy.xml: Test run configuration for Antipiracy test cases -->
+<project name="EPG Engine">
+		<suite name="Antipiracy" desc="Test cases for Antipiracy" enable="true">
+			<testcase name="S27_T1_AntipiracyEnable" enable="true" desc="Validate Antipiracy enabled/disable and time out for FP Monitor" />
+			<testcase name="S27_T2_AntipiracyNotification" enable="true" desc="Validate Antipiracy notification on FP Monitoring time out" />
+		</suite>
+</project>

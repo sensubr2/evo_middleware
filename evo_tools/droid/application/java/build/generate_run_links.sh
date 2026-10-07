@@ -198,6 +198,12 @@ else
     FEATURE_HDMI_CEC_SUPPORT_ON=false
 fi
 
+if [[ "${FEATURE_FP_MONITORING,,}" == "on" ]]; then
+    FEATURE_FP_MONITORING_ON=true
+else
+    FEATURE_FP_MONITORING_ON=false
+fi
+
 # Normalize FEATURE_APPSTORE to boolean
 if [[ "${FEATURE_APPSTORE,,}" == "on" ]]; then
     FEATURE_APPSTORE=true
@@ -357,6 +363,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$HEVC_ON"
                 elif [ "$cond2" = "FEATURE_HDMI_CEC_SUPPORT_ON" ]; then
                     cond_value="$FEATURE_HDMI_CEC_SUPPORT_ON"
+                elif [ "$cond2" = "FEATURE_FP_MONITORING_ON" ]; then
+                    cond_value="$FEATURE_FP_MONITORING_ON"
                 elif [ "$cond2" = "GLOBAL_SEARCH_ON_TATAPLAY" ]; then
                     cond_value="$GLOBAL_SEARCH_ON_TATAPLAY"
                 elif [ "$cond2" = "FEATURE_APPSTORE" ]; then

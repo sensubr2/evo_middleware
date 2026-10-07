@@ -9,6 +9,23 @@ This document lists the test suites and their associated test files, with indexi
    :depth: 2
 
 
+Antipiracy
+==========
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Suite Name
+     - Test Files
+
+   * - Antipiracy
+     - 1. S27_T1_AntipiracyEnable
+       2. S27_T2_AntipiracyNotification
+
+**Documentation:** `AntipiracySuite.rst <../Antipiracy/docs/AntipiracySuite.rst>`_
+
+
 AspectRatio
 ===========
 

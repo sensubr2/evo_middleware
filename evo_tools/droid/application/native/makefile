@@ -446,6 +446,12 @@ else
 	export JAVA_FEATURE_HDMI_CEC_SUPPORT:=off
 endif
 
+ifeq ($(FEATURE_FP_MONITORING), used)
+	export JAVA_FEATURE_FP_MONITORING:=on
+else
+	export JAVA_FEATURE_FP_MONITORING:=off
+endif
+
 # Set FEATURE_SD_PORT_SUPPORT based on TARGET
 # When used: code between markers is INCLUDED (has SD/composite ports)
 # When unused: code between markers is EXCLUDED (HD ports only, no SD/composite)
@@ -504,6 +510,12 @@ ifeq ($(FEATURE_HDMI_CEC_SUPPORT), used)
 	DROID_FEATURE_DEFINES += FEATURE_HDMI_CEC_SUPPORT:=used
 else
 	DROID_FEATURE_DEFINES += FEATURE_HDMI_CEC_SUPPORT:=unused
+endif
+
+ifeq ($(FEATURE_FP_MONITORING), used)
+	DROID_FEATURE_DEFINES += FEATURE_FP_MONITORING:=used
+else
+	DROID_FEATURE_DEFINES += FEATURE_FP_MONITORING:=unused
 endif
 
 export DROID_FEATURE_DEFINES
