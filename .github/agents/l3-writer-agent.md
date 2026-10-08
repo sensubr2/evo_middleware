@@ -22,6 +22,7 @@ When creating pull requests, the PR title should start with one of the following
 - [ ] Analyse test requirements and scope
 - [ ] Write/update L3 test code (Java)
 - [ ] Update documentation (RST)
+- [ ] Update L3_Suites_and_TestList.rst if suites/test files were added, removed, or renamed
 - [ ] Verify PR workflow L3 jobs pass (L3_Tataplay, L3_Bein, L3_Airtel)
 ```
 
@@ -37,6 +38,21 @@ L3 tests run on hardware via the PR workflow (`.github/workflows/pull_request_wo
 2. Monitor the `L3_Tataplay`, `L3_Bein`, and `L3_Airtel` GitHub Actions jobs.
 3. Use the `github-mcp-server-list_workflow_jobs` and `github-mcp-server-get_job_logs` tools to check job status and logs.
 4. **All L3 jobs must pass** before the PR can be merged. Investigate and fix any failures.
+
+### Step 0c — Keep the Consolidated L3 Test Index in Sync
+
+Whenever a task adds, removes, or renames an L3 test case or test suite, the consolidated index file **must** be checked and updated:
+
+`evo_tools/droid/application/java/src/com/nds/droid/app/testcases/L3_Suites_and_TestList/L3_Suites_and_TestList.rst`
+
+This file is separate from, and in addition to, each suite's own `docs/[Component]Suite.rst`. Updating the per-suite doc alone is **not** sufficient — the consolidated index is the most common thing to drift out of sync, because it's easy to add a new suite's own documentation and forget the index links to it from nowhere else.
+
+**Before completing any task that touches `testcases/`:**
+1. List every suite directory under `evo_tools/droid/application/java/src/com/nds/droid/app/testcases/` (excluding the `L3_Suites_and_TestList/` and `docs/` directories themselves), and every `.java` test file in each suite that extends `TestCase` (directly or via a `TestCase` subclass) — excluding `*Suite.java` registration classes and non-test helper/utility classes (e.g. constants, setup helpers).
+2. Compare that list against the suites and test files currently documented in `L3_Suites_and_TestList.rst`.
+3. Add any missing suite sections, following the existing format exactly (a `list-table` with Suite Name / Test Files, placed in alphabetical order, plus a `**Documentation:**` link to that suite's own docs file) and add any missing test file entries to existing sections.
+4. Remove or update entries for test files that have been renamed or deleted.
+5. Do this cross-check even when the task's own scope seems unrelated to this file — a new suite added without ever touching the index is exactly how it drifts.
 
 ---
 

@@ -465,6 +465,25 @@ StandBy
 **Documentation:** `standby.rst <../StandBy/docs/standby.rst>`_
 
 
+StatEngineWatchedChannel
+========================
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Suite Name
+     - Test Files
+
+   * - StatEngineWatchedChannel
+     - 1. S26_T0_StatEngineChannelListIntegrationHarness
+       2. S26_T1_MostWatchedOrderingAndSizeLimit
+       3. S26_T2_RecentWatchedOrderingAndSizeLimit
+       4. S26_T3_NoDataAndBackendErrorContract
+
+**Documentation:** `StatEngineWatchedChannelSuite.rst <../StatEngineWatchedChannel/docs/StatEngineWatchedChannelSuite.rst>`_
+
+
 StressTest
 ==========
 
