@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 328
+     - 317
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -23,9 +23,9 @@ The following table provides a quick overview of all components and their test c
    * - cmaf_ib
      - 27
    * - Core_4_0
-     - 326
+     - 336
       
-        * mw_cfg (client_cfg): 30 tests
+        * mw_cfg (client_cfg): 40 tests
         * voicecontroller (vc_vsk): 99 tests
         * cdb (progGrid): 22 tests
         * cdb (progGridCommon): 6 tests
@@ -48,13 +48,13 @@ The following table provides a quick overview of all components and their test c
    * - qt_plugins
      - 42
    * - MHC_ACM
-     - 7
+     - 46
    * - casm
      - 6
    * - storage_util
      - 12
    * - **Total**
-    - **1051**
+    - **1098**
 .. contents::
    :depth: 2
    :local:
@@ -219,8 +219,8 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 23
      - This test suite validates the API SVM (Service Virtualization Management) component, focusing on service status, component status retrieval, IP handler invocation, decoding component information, digital audio output preference configuration (including HDMI, PCM, AC3, AC3_PLUS formats), AUTO_EDID support scenarios, parameter validation, and comprehensive error handling.
    * - client_cfgTest.cpp
-      - 33
-      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC default retrieval with NULL checks, CLIENT_GetTPListAppInfo positive/negative paths, CLIENT_GetLinkageTypePerFeature (FP monitoring NIT linkage type retrieval with adaptive test based on CLIENT_FP_MONITOR_NIT_LINKAGE macro, NULL-pointer negative, and invalid table type negative scenarios), and CLIENT_GetFPMonitorStopCAMsgNumList (valid params returning list and size, NULL list pointer returning ERROR, and NULL size pointer returning ERROR).
+      - 40
+      - This test suite verifies client configuration handling for transient lock caching, auto-standby reboot config parsing, HDMI CEC defaults, TP list app info, startup entry-point selection, PAIT entry-point name caching and fallback, tuning data caching and fallback, FP monitoring linkage type retrieval, and PAIT fetch-state reset, repeated fetch, cache reuse, and NVRAM parse-status persistence.
 
    * - eitsc_nqTest.cpp
      - 70
@@ -235,7 +235,7 @@ This section summarizes the test cases implemented in the Core_4_0 component.
      - 6
      - This test suite validates the shared programme grid common utilities, including CDB_PG_GenerateRowId (valid bit-field packing with int64_t key, all-zero boundary case, large service_ref_index=1024 validating the 11-bit field enabled by CDB_EXTENDED_SERVICES_SUPPORT) and CDB_PG_DiscardSubtableEvents (success with DBENGINE_API_BindInt64 for service index bounds plus DBENGINE_API_BindInt for remaining parameters, error propagation when DB step fails, and graceful continuation when DBENGINE_API_BindInt64 fails for FIRST_ELEMENT returning OK because Step succeeds), covering positive and negative scenarios.
 
-**Total Core_4_0 Component Test Cases: 326**
+**Total Core_4_0 Component Test Cases: 336**
 
 .. _data_provider_component_l1_testcases_summary:
 
@@ -506,8 +506,8 @@ This section summarizes the test cases implemented in the storage_util component
 MHC_ACM Component L1 Test cases Summary
 --------------------------------------------------------
 
-This section summarizes the test cases implemented in the MHC_ACM appstore
-component to cover the EVOLUTION-80 / CR900_CR864 PR delta.
+This section summarizes the MHC_ACM appstore test cases for app catalog
+diagnostics and PAIT XML parsing.
 
 .. list-table::
    :widths: 30 15 55
@@ -519,8 +519,11 @@ component to cover the EVOLUTION-80 / CR900_CR864 PR delta.
    * - appcatalogTest.cpp
      - 7
      - This test suite covers AppCatalog_GetDiagnosticsInfo(), focussing on the PR delta: CLIENT_GetTPListAppInfo() gate and ENGAPIAppBaseConvertAnsiTimeToAnsiTM() call for DDMMYYYY,HHMMSS date formatting. Includes null/zero-size negative cases, GetStoredPAITVersion failure, CLIENT_GetTPListAppInfo failure (no tplist block), storage API failure (Not Available path), full happy path with conversion success, and boundary case where conversion fails.
+   * - parsepaitTest.cpp
+     - 39
+     - This test suite covers PAIT version-check state, stored XML FFS handling including successful XML persistence, active EPG app ID and XML storage paths, IXML node lookup, transponder name/default-index extraction, and tuning-data parsing across null, failure, empty-list, and successful cases.
 
-**Total MHC_ACM Component Test Cases: 7**
+**Total MHC_ACM Component Test Cases: 46**
 
 .. _casm_component_l1_testcases_summary:
 
@@ -544,7 +547,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **1037**.
+Total test case count is **1099**.
 
 .. note::
-   This includes test cases from all components: AppEngine (304), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (326), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+   This includes test cases from all components: AppEngine (317), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (336), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

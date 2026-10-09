@@ -72,6 +72,11 @@ int strcat_s(char *dest, size_t dmax, const char *src)
     return GetInstance<ciscosafecMock>().strcat_s(dest, dmax, src);
 }
 
+int strncat_s(char *dest, size_t dmax, const char *src, size_t slen)
+{
+    return GetInstance<ciscosafecMock>().strncat_s(dest, dmax, src, slen);
+}
+
 /* String comparison operations */
 int strcmp_s(const char *s1, size_t s1max, const char *s2, int *indicator)
 {

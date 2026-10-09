@@ -152,7 +152,6 @@ public:
     
     /* SafeC library function mocks (standard C lib implementations) */
     MOCK_METHOD(errno_t, strncasecmp_s, (const char*, rsize_t, const char*, rsize_t, int*), ());
-    MOCK_METHOD(errno_t, strncat_s, (char*, rsize_t, const char*, rsize_t), ());
     
     /* External API function mocks - corrected signatures based on actual middleware headers */
     MOCK_METHOD(STATUS, ENGAPIDiagnosticsGetEDIDDiagnostics, (DIAGNOSTIC_PARAMETER*), ());

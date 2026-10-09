@@ -26,6 +26,8 @@ This test suite validates:
   ``CLIENT_DefaultStartupEntryPointIndex`` (ACM and fallback paths)
 * PAIT entry point name caching and fallback via
   ``CLIENT_DefaultEntryPointName``
+* PAIT fetch-state reset, repeated fetch behavior, cache reuse, and parse-status
+  persistence through ``CLIENT_DefaultEntryPointName``
 * PAIT default tuning data caching and fallback via
   ``CLIENT_getDefaultTuningData``
 * FP monitoring NIT linkage type retrieval via
@@ -164,5 +166,45 @@ Test Case Details
      - ``CLIENT_GetLinkageTypePerFeature_FPMonitor_InvalidTableType_Unknown_TestNegative``
      - Invalid table_type value (99) provided for FP_MONITOR case.
      - ``NOT_OK``
+   * - 31
+     - ``CLIENT_DefaultEntryPointName_AfterResetRefetchesData_TestPositive``
+     - Resetting PAIT fetch state allows a new ACM fetch.
+     - Non-NULL
+   * - 32
+     - ``CLIENT_DefaultEntryPointName_ResetIdempotent_NoSideEffects_TestPositive``
+     - Repeated state resets remain safe and permit a later fetch.
+     - Non-NULL
+   * - 33
+     - ``CLIENT_DefaultEntryPointName_AcmEpCountMismatch_NvramUpdated_TestNegative``
+     - ACM entry-point count mismatch still persists the parse status to NVRAM.
+     - NVRAM updated
+   * - 34
+     - ``CLIENT_DefaultEntryPointName_NvramGetFails_PutNotCalled_TestNegative``
+     - NVRAM read failure prevents writing updated PAIT parse status.
+     - No NVRAM write
+   * - 35
+     - ``CLIENT_DefaultEntryPointName_BackToBackAfterAcmError_SecondSkipsAcm_TestNegative``
+     - Repeated calls after ACM failure do not repeat the ACM fetch.
+     - One ACM fetch
+   * - 36
+     - ``CLIENT_DefaultEntryPointName_MultipleBackToBackCalls_AllUseCache_TestPositive``
+     - Multiple valid indices return names from the populated cache.
+     - Cached names
+   * - 37
+     - ``CLIENT_DefaultEntryPointName_BackToBackVariousIndices_AllFromCache_TestPositive``
+     - Varied valid indices are served from the cache.
+     - Cached names
+   * - 38
+     - ``CLIENT_DefaultEntryPointName_BackToBackNvramUpdatedOnlyOnce_TestPositive``
+     - Repeated cached calls update the NVRAM parse status only once.
+     - One NVRAM update
+   * - 39
+     - ``CLIENT_DefaultEntryPointName_BackToBackBoundaryIndices_BothFromCache_TestPositive``
+     - First and last valid entry-point indices are served from cache.
+     - Cached names
+   * - 40
+     - ``CLIENT_DefaultEntryPointName_BackToBackSuperLnbCheckOnlyOnce_TestPositive``
+     - SuperLNB mode is checked only during the initial cache-populating call.
+     - One mode check
 
-Total: 30 test cases
+Total: 40 test cases

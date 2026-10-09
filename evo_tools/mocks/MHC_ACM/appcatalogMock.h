@@ -99,22 +99,18 @@ extern "C" {
  *        (specifically AppCatalog_GetDiagnosticsInfo -> CreatePaitXMLbuffer).
  *
  *        Mocked functions:
- *          - GetStoredPAITVersion()
  *          - LocalDatasource_GetAppInfos()
  *          - ENGAPIClientIsStoreFailedAppInfoEnabled()
  *          - CLIENT_GetTPListAppInfo()
  *          - STORAGE_API_GetPAITTransponderListVersionInfo()
  *          - ENGAPIAppBaseConvertAnsiTimeToAnsiTM()    [PR-added call]
- *          - APIMalloc() / APIFree() / AppInfo_Destroy()
+ *          - AppInfo_Destroy()
  */
 class MHC_ACM_appcatalogMock
     : public virtual EvoModuleMock
 {
 public:
     /* Storage functions */
-    MOCK_METHOD(STATUS,
-        GetStoredPAITVersion,
-        (UBYTE *version), ());
     MOCK_METHOD(STATUS,
         STORAGE_API_GetPAITTransponderListVersionInfo,
         (STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info), ());
@@ -137,13 +133,6 @@ public:
         ENGAPIAppBaseConvertAnsiTimeToAnsiTM,
         (ULONG ansi_time, ANSI_TIME *ansi_tm), ());
 
-    /* Memory helpers */
-    MOCK_METHOD(void *,
-        APIMalloc,
-        (unsigned int size), ());
-    MOCK_METHOD(void,
-        APIFree,
-        (void *ptr), ());
     MOCK_METHOD(STATUS,
         AppInfo_Destroy,
         (ApplicationInfo *appInfo), ());

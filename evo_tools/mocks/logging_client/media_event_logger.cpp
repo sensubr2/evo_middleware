@@ -62,12 +62,6 @@ errno_t strncasecmp_s(const char* s1, rsize_t s1max,
         .strncasecmp_s(s1, s1max, s2, s2max, indicator);
 }
 
-errno_t strncat_s(char* dest, rsize_t dmax, const char* src, rsize_t n)
-{
-    return GetInstance<Cmaf_logging_client_media_event_loggerMock>()
-        .strncat_s(dest, dmax, src, n);
-}
-
 /* External API function implementations */
 
 STATUS ENGAPIDiagnosticsGetEDIDDiagnostics(DIAGNOSTIC_PARAMETER* diagnostic_parameter)

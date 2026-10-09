@@ -106,6 +106,7 @@ extern "C" void CLIENT_SetPaitEpNamesRead(BOOLEAN value);
 extern "C" void CLIENT_SetPaitTuningDataRead(BOOLEAN value);
 extern "C" void CLIENT_SetAcmEpReadStatus(STATUS value);
 extern "C" void CLIENT_SetAcmTuningDataReadStatus(STATUS value);
+extern "C" void CLIENT_ResetPaitTransponderListFetchState(void);
 
 /* Declare CLIENT_GetLinkageTypePerFeature function under test */
 extern "C" STATUS CLIENT_GetLinkageTypePerFeature(TABLE_TYPE_LINKAGE_DESC table_type,
@@ -1644,4 +1645,326 @@ TEST_F(Core_4_0_mw_cfg_client_cfgTest,
 
     /* Assert */
     EXPECT_EQ(NOT_OK, result);
+}
+
+/**
+ * @Test Case Number: 31
+ * @brief: Resetting PAIT fetch state allows a new ACM fetch.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_AfterResetRefetchesData_TestPositive)
+{
+    CLIENT_SetPaitEpNamesRead(TRUE);
+    CLIENT_SetPaitTuningDataRead(TRUE);
+    CLIENT_SetAcmEpReadStatus(ERROR);
+    CLIENT_SetAcmTuningDataReadStatus(ERROR);
+
+    CLIENT_ResetPaitTransponderListFetchState();
+
+    BOOLEAN is_superlnb = FALSE;
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS));
+
+    EXPECT_NE(nullptr, CLIENT_DefaultEntryPointName(0U));
+}
+
+/**
+ * @Test Case Number: 32
+ * @brief: Resetting fetch state repeatedly is safe and allows a later fetch.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_ResetIdempotent_NoSideEffects_TestPositive)
+{
+    CLIENT_ResetPaitTransponderListFetchState();
+    CLIENT_ResetPaitTransponderListFetchState();
+
+    BOOLEAN is_superlnb = FALSE;
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS));
+
+    EXPECT_NE(nullptr, CLIENT_DefaultEntryPointName(0U));
+}
+
+/**
+ * @Test Case Number: 33
+ * @brief: The ACM parse status is persisted even when the ACM fetch fails.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_AcmEpCountMismatch_NvramUpdated_TestNegative)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(2)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_EP_COUNT_MISMATCH));
+    EXPECT_CALL(GetMock(), STORAGE_API_GetPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetMock(), STORAGE_API_PutPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    (void)CLIENT_DefaultEntryPointName(0U);
+}
+
+/**
+ * @Test Case Number: 34
+ * @brief: Do not write the PAIT parse status if the NVRAM read fails.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_NvramGetFails_PutNotCalled_TestNegative)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS));
+    EXPECT_CALL(GetMock(), STORAGE_API_GetPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(ERROR));
+    EXPECT_CALL(GetMock(), STORAGE_API_PutPAITTransponderListVersionInfo(_))
+        .Times(0);
+
+    (void)CLIENT_DefaultEntryPointName(0U);
+}
+
+/**
+ * @Test Case Number: 35
+ * @brief: An ACM failure prevents a redundant ACM fetch on the next call.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_BackToBackAfterAcmError_SecondSkipsAcm_TestNegative)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+    CLIENT_SetAcmTuningDataReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(3)
+        .WillRepeatedly(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Return(PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA));
+
+    (void)CLIENT_DefaultEntryPointName(0U);
+    (void)CLIENT_DefaultEntryPointName(0U);
+}
+
+/**
+ * @Test Case Number: 36
+ * @brief: Subsequent entry-point requests use the names cached by the first call.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_MultipleBackToBackCalls_AllUseCache_TestPositive)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](BOOLEAN, USHORT count, UBYTE *buffer) {
+            for (USHORT i = 0; i < count; ++i) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+                snprintf(name, sizeof(name), "EP%u-Cached", i);
+                memcpy(buffer + i * EPGE_NV_MAX_SATELLITE_NAME, name,
+                    EPGE_NV_MAX_SATELLITE_NAME);
+            }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+
+    UBYTE *name_0 = CLIENT_DefaultEntryPointName(0U);
+    ASSERT_NE(nullptr, name_0);
+    EXPECT_STREQ("EP0-Cached", reinterpret_cast<const char *>(name_0));
+    UBYTE *name_1 = CLIENT_DefaultEntryPointName(1U);
+    ASSERT_NE(nullptr, name_1);
+    EXPECT_STREQ("EP1-Cached", reinterpret_cast<const char *>(name_1));
+    UBYTE *name_2 = CLIENT_DefaultEntryPointName(2U);
+    ASSERT_NE(nullptr, name_2);
+    EXPECT_STREQ("EP2-Cached", reinterpret_cast<const char *>(name_2));
+    EXPECT_EQ(name_0, CLIENT_DefaultEntryPointName(0U));
+}
+
+/**
+ * @Test Case Number: 37
+ * @brief: Cached entry-point names remain available at varied valid indices.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_BackToBackVariousIndices_AllFromCache_TestPositive)
+{
+    BOOLEAN is_superlnb = FALSE;
+    const USHORT indices[] = {0U, 3U, 5U, 7U, 10U};
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](BOOLEAN, USHORT count, UBYTE *buffer) {
+            for (USHORT i = 0; i < count; ++i) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+                snprintf(name, sizeof(name), "EP%u", i);
+                memcpy(buffer + i * EPGE_NV_MAX_SATELLITE_NAME, name,
+                    EPGE_NV_MAX_SATELLITE_NAME);
+            }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+
+    for (USHORT index : indices) {
+        UBYTE *name = CLIENT_DefaultEntryPointName(index);
+        ASSERT_NE(nullptr, name);
+        char expected[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+        snprintf(expected, sizeof(expected), "EP%u", index);
+        EXPECT_STREQ(expected, reinterpret_cast<const char *>(name));
+    }
+}
+
+/**
+ * @Test Case Number: 38
+ * @brief: NVRAM parse status is updated only on the first, cache-populating call.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_BackToBackNvramUpdatedOnlyOnce_TestPositive)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](BOOLEAN, USHORT count, UBYTE *buffer) {
+            for (USHORT i = 0; i < count; ++i) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+                snprintf(name, sizeof(name), "NvramTest_%u", i);
+                memcpy(buffer + i * EPGE_NV_MAX_SATELLITE_NAME, name,
+                    EPGE_NV_MAX_SATELLITE_NAME);
+            }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+    EXPECT_CALL(GetMock(), STORAGE_API_GetPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Invoke([](void *transponder_list_version_info) {
+            auto *info = static_cast<
+                STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *>(
+                    transponder_list_version_info);
+            info->parse_status = PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
+            return OK;
+        }));
+    EXPECT_CALL(GetMock(), STORAGE_API_PutPAITTransponderListVersionInfo(_))
+        .Times(1)
+        .WillOnce(Return(OK));
+
+    for (USHORT index : {0U, 0U, 1U, 2U}) {
+        UBYTE *name = CLIENT_DefaultEntryPointName(index);
+        ASSERT_NE(nullptr, name);
+        char expected[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+        snprintf(expected, sizeof(expected), "NvramTest_%u", index);
+        EXPECT_STREQ(expected, reinterpret_cast<const char *>(name));
+    }
+}
+
+/**
+ * @Test Case Number: 39
+ * @brief: First and last valid entry-point indices are served from cache.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_BackToBackBoundaryIndices_BothFromCache_TestPositive)
+{
+    BOOLEAN is_superlnb = FALSE;
+    const USHORT last_index = EPGE_NV_MAX_ENTRY_POINTS - 1;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Invoke([last_index](BOOLEAN, USHORT count, UBYTE *buffer) {
+            for (USHORT i = 0; i < count; ++i) {
+                const char *name = i == 0 ? "FIRST" :
+                    (i == last_index ? "LAST" : "MID");
+                memcpy(buffer + i * EPGE_NV_MAX_SATELLITE_NAME, name,
+                    strlen(name) + 1);
+            }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+
+    UBYTE *first = CLIENT_DefaultEntryPointName(0U);
+    ASSERT_NE(nullptr, first);
+    EXPECT_STREQ("FIRST", reinterpret_cast<const char *>(first));
+    UBYTE *last = CLIENT_DefaultEntryPointName(last_index);
+    ASSERT_NE(nullptr, last);
+    EXPECT_STREQ("LAST", reinterpret_cast<const char *>(last));
+    EXPECT_EQ(first, CLIENT_DefaultEntryPointName(0U));
+}
+
+/**
+ * @Test Case Number: 40
+ * @brief: SuperLNB mode is queried only for the first cache-populating call.
+ */
+TEST_F(Core_4_0_mw_cfg_client_cfgTest,
+    CLIENT_DefaultEntryPointName_BackToBackSuperLnbCheckOnlyOnce_TestPositive)
+{
+    BOOLEAN is_superlnb = FALSE;
+    CLIENT_SetPaitEpNamesRead(FALSE);
+    CLIENT_SetAcmEpReadStatus(OK);
+
+    EXPECT_CALL(GetMock(), STORAGE_IsSuperLNBModeActive(_))
+        .Times(1)
+        .WillOnce(DoAll(SetArgPointee<0>(is_superlnb), Return(OK)));
+    EXPECT_CALL(GetMock(),
+        MhcAcmApiPaitGetDefaultEntryPointName(is_superlnb, _, _))
+        .Times(1)
+        .WillOnce(Invoke([](BOOLEAN, USHORT count, UBYTE *buffer) {
+            for (USHORT i = 0; i < count; ++i) {
+                char name[EPGE_NV_MAX_SATELLITE_NAME] = {0};
+                snprintf(name, sizeof(name), "LNBTest%u", i);
+                memcpy(buffer + i * EPGE_NV_MAX_SATELLITE_NAME, name,
+                    EPGE_NV_MAX_SATELLITE_NAME);
+            }
+            return PAIT_TRNSPONDER_PARSE_STATUS_SUCCESS;
+        }));
+
+    for (USHORT index : {0U, 1U, 2U, 0U}) {
+        EXPECT_NE(nullptr, CLIENT_DefaultEntryPointName(index));
+    }
 }

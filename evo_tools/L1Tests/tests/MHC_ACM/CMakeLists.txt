@@ -107,16 +107,21 @@ cmake_minimum_required(VERSION 3.8)
        ${INC_FILE_OFFSET}/evo_middleware/core/parambag/inc/
        ${INC_FILE_OFFSET}/evo_middleware/engine/GIRGIT_MANAGER/inc/
        ${MOCK_FILE_OFFSET}/MHC_ACM/
+       ${MOCK_FILE_OFFSET}/ciscosafec/
        ${MOCK_FILE_OFFSET})
 
    set(TEST_FILES
-       appcatalogTest.cpp)
+       appcatalogTest.cpp
+	   parsepaitTest.cpp)
 
    set(SOURCE_FILES
-       ${SRC_FILE_OFFSET}/MHC_ACM/appstore/code/appcatalog.c)
+       ${SRC_FILE_OFFSET}/MHC_ACM/appstore/code/appcatalog.c
+	   ${SRC_FILE_OFFSET}/MHC_ACM/appstore/code/parsepait.c)
 
    set(MOCK_FILES
-       ${MOCK_FILE_OFFSET}/MHC_ACM/appcatalog.cpp)
+       ${MOCK_FILE_OFFSET}/MHC_ACM/appcatalog.cpp
+	   ${MOCK_FILE_OFFSET}/MHC_ACM/parsepait.cpp
+      ${MOCK_FILE_OFFSET}/ciscosafec/ciscosafecMock.cpp)
 
    include(FetchContent)
 

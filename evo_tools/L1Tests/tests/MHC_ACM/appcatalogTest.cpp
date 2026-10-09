@@ -39,7 +39,7 @@
  *        Test cases:
  *          TC1  — Null buffer pointer → ERROR (negative)
  *          TC2  — Zero buffer size    → ERROR (negative)
- *          TC3  — GetStoredPAITVersion fails → ERROR (negative)
+ *          TC3  — stored PAIT file is missing → no local app query (negative)
  *          TC4  — CLIENT_GetTPListAppInfo fails → no tplist block appended,
  *                 returns OK (positive)
  *          TC5  — STORAGE_API_GetPAITTransponderListVersionInfo fails →
@@ -51,6 +51,7 @@
  */
 
 #include "appcatalogMock.h"
+#include "parsepaitMock.h"
 #include <cstring>
 
 /* -------------------------------------------------------------------------
@@ -58,7 +59,6 @@
  * ------------------------------------------------------------------------- */
 
 static constexpr USHORT TEST_BUF_SIZE       = 1024U;
-static constexpr UBYTE  TEST_PAIT_VERSION   = 5U;
 static constexpr UBYTE  TEST_APP_MAJOR_VER  = 3U;
 static constexpr UBYTE  TEST_APP_MINOR_VER  = 1U;
 static constexpr UBYTE  TEST_PARSE_STATUS   = 0U;
@@ -71,7 +71,8 @@ static constexpr ULONG  TEST_ANSI_TIME      = 1700000000UL;
 namespace {
 
 class MHC_ACM_AppCatalogMocks
-    : public ::testing::NiceMock<MHC_ACM_appcatalogMock>
+    : public ::testing::NiceMock<MHC_ACM_appcatalogMock>,
+      public ::testing::NiceMock<MHC_ACM_parsepaitMock>
 {
 public:
     MHC_ACM_AppCatalogMocks()  {}
@@ -90,18 +91,22 @@ public:
     {
         memset(diag_buf_, 0, sizeof(diag_buf_));
 
-        /* Default: memory helpers use real malloc/free */
-        ON_CALL(GetInstance<MHC_ACM_appcatalogMock>(),
-            APIMalloc(testing::_))
-            .WillByDefault(testing::Invoke(
-                [](unsigned int sz) -> void * { return malloc(sz); }));
-        ON_CALL(GetInstance<MHC_ACM_appcatalogMock>(),
-            APIFree(testing::_))
-            .WillByDefault(testing::Invoke(
-                [](void *p) { free(p); }));
         ON_CALL(GetInstance<MHC_ACM_appcatalogMock>(),
             AppInfo_Destroy(testing::_))
             .WillByDefault(testing::Return(OK));
+
+        ON_CALL(GetInstance<MHC_ACM_parsepaitMock>(),
+            APIMalloc(testing::_))
+            .WillByDefault(testing::Invoke(
+                [](size_t sz) -> void * { return malloc(sz); }));
+        ON_CALL(GetInstance<MHC_ACM_parsepaitMock>(),
+            APIFree(testing::_))
+            .WillByDefault(testing::Invoke(
+                [](void *p) { free(p); }));
+        ON_CALL(GetInstance<MHC_ACM_parsepaitMock>(),
+            APIFFS_Open(testing::_, testing::_, testing::_,
+                testing::_, testing::_, testing::_))
+            .WillByDefault(testing::Return(FFS_ERR_FILE_NOT_FOUND));
     }
 
     void TearDown() override {}
@@ -128,8 +133,9 @@ TEST_F(AppCatalogDiagTest,
 
     /* Arrange: none of the external APIs should be called */
     EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
+        GetInstance<MHC_ACM_parsepaitMock>(),
+        APIFFS_Open(testing::_, testing::_, testing::_,
+            testing::_, testing::_, testing::_))
         .Times(0);
 
     /* Act */
@@ -155,8 +161,9 @@ TEST_F(AppCatalogDiagTest,
 
     /* Arrange */
     EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
+        GetInstance<MHC_ACM_parsepaitMock>(),
+        APIFFS_Open(testing::_, testing::_, testing::_,
+            testing::_, testing::_, testing::_))
         .Times(0);
 
     /* Act */
@@ -169,14 +176,13 @@ TEST_F(AppCatalogDiagTest,
 /*******************************************************************************
  * TC3
  * @Test Case Number: 3
- * @brief: GetStoredPAITVersion failure — LocalDatasource not called
- * @details: When GetStoredPAITVersion() returns ERROR, the function skips
- *           LocalDatasource_GetAppInfos() but still proceeds to call
- *           ENGAPIClientIsStoreFailedAppInfoEnabled() and CreatePaitXMLbuffer()
- *           with a NULL list. The overall function returns the status from
- *           CreatePaitXMLbuffer which is OK (empty app list, tplist path
- *           also traversed).
- * @param[in]    : valid buffer, GetStoredPAITVersion returns ERROR,
+ * @brief: Missing stored PAIT file — LocalDatasource not called
+ * @details: When the production GetStoredPAITVersion() cannot open pait.xml,
+ *           the function skips LocalDatasource_GetAppInfos() but proceeds to
+ *           call ENGAPIClientIsStoreFailedAppInfoEnabled() and
+ *           CreatePaitXMLbuffer() with a NULL list. The overall function
+ *           returns OK (empty app list, tplist path also traversed).
+ * @param[in]    : valid buffer, APIFFS_Open returns FFS_ERR_FILE_NOT_FOUND,
  *                 CLIENT_GetTPListAppInfo returns ERROR
  * @return       : OK (CreatePaitXMLbuffer succeeds with null list)
  ******************************************************************************/
@@ -187,12 +193,13 @@ TEST_F(AppCatalogDiagTest,
 
     /* Arrange */
     EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
+        GetInstance<MHC_ACM_parsepaitMock>(),
+        APIFFS_Open(testing::_, testing::_, testing::_, testing::_,
+            testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::Return(ERROR));
+        .WillRepeatedly(testing::Return(FFS_ERR_FILE_NOT_FOUND));
 
-    /* LocalDatasource must NOT be called when GetStoredPAITVersion fails */
+    /* LocalDatasource must NOT be called when the stored PAIT file is missing */
     EXPECT_CALL(
         GetInstance<MHC_ACM_appcatalogMock>(),
         LocalDatasource_GetAppInfos(testing::_, testing::_))
@@ -231,8 +238,8 @@ TEST_F(AppCatalogDiagTest,
  *           function returns ERROR, neither STORAGE_API_GetPAITTransponder-
  *           ListVersionInfo() nor ENGAPIAppBaseConvertAnsiTimeToAnsiTM()
  *           should be called. The overall function still returns OK.
- * @param[in]    : GetStoredPAITVersion OK, LocalDatasource_GetAppInfos OK
- *                 (0 apps), ENGAPIClientIsStoreFailedAppInfoEnabled FALSE,
+ * @param[in]    : stored PAIT file not found,
+ *                 ENGAPIClientIsStoreFailedAppInfoEnabled FALSE,
  *                 CLIENT_GetTPListAppInfo ERROR
  * @return       : OK
  ******************************************************************************/
@@ -242,23 +249,6 @@ TEST_F(AppCatalogDiagTest,
     STATUS ret;
 
     /* Arrange */
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(TEST_PAIT_VERSION),
-            testing::Return(OK)));
-
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        LocalDatasource_GetAppInfos(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(nullptr),
-            testing::SetArgPointee<1>(0UL),
-            testing::Return(OK)));
-
     EXPECT_CALL(
         GetInstance<MHC_ACM_appcatalogMock>(),
         ENGAPIClientIsStoreFailedAppInfoEnabled())
@@ -300,7 +290,7 @@ TEST_F(AppCatalogDiagTest,
  *           CreatePaitXMLbuffer appends "Not Available" for the transponder
  *           list entry. ENGAPIAppBaseConvertAnsiTimeToAnsiTM must NOT be
  *           called.
- * @param[in]    : GetStoredPAITVersion OK, LocalDatasource 0 apps,
+ * @param[in]    : stored PAIT file not found,
  *                 ENGAPIClientIsStoreFailedAppInfoEnabled FALSE,
  *                 CLIENT_GetTPListAppInfo OK,
  *                 STORAGE_API_GetPAITTransponderListVersionInfo ERROR
@@ -312,23 +302,6 @@ TEST_F(AppCatalogDiagTest,
     STATUS ret;
 
     /* Arrange */
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(TEST_PAIT_VERSION),
-            testing::Return(OK)));
-
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        LocalDatasource_GetAppInfos(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(nullptr),
-            testing::SetArgPointee<1>(0UL),
-            testing::Return(OK)));
-
     EXPECT_CALL(
         GetInstance<MHC_ACM_appcatalogMock>(),
         ENGAPIClientIsStoreFailedAppInfoEnabled())
@@ -367,14 +340,16 @@ TEST_F(AppCatalogDiagTest,
  * TC6
  * @Test Case Number: 6
  * @brief: Happy path — ConvertAnsiTime succeeds, formatted date in buffer
- * @details: Full positive path: all APIs succeed. The PR delta formats
+ * @details: The stored PAIT file is unavailable; the transponder-list path
+ *           succeeds. The PR delta formats
  *           last_updated_time via ENGAPIAppBaseConvertAnsiTimeToAnsiTM()
  *           and writes the result in DDMMYYYY,HHMMSS format. The output
  *           buffer must contain "EPG Transponder List" and the formatted
  *           major/minor version numbers. ConvertAnsiTime must be called
  *           exactly once with the last_updated_time value from the storage
  *           info struct.
- * @param[in]    : all APIs return OK, app_major_version=TEST_APP_MAJOR_VER,
+ * @param[in]    : stored PAIT file not found, all app APIs return OK,
+ *                 app_major_version=TEST_APP_MAJOR_VER,
  *                 app_minor_version=TEST_APP_MINOR_VER,
  *                 last_updated_time=TEST_ANSI_TIME,
  *                 ansi_tm filled with representative date
@@ -404,23 +379,6 @@ TEST_F(AppCatalogDiagTest,
     ansi_tm_result.tm_sec   = 0;
 
     /* Arrange */
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(TEST_PAIT_VERSION),
-            testing::Return(OK)));
-
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        LocalDatasource_GetAppInfos(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(nullptr),
-            testing::SetArgPointee<1>(0UL),
-            testing::Return(OK)));
-
     EXPECT_CALL(
         GetInstance<MHC_ACM_appcatalogMock>(),
         ENGAPIClientIsStoreFailedAppInfoEnabled())
@@ -472,7 +430,8 @@ TEST_F(AppCatalogDiagTest,
  *           stays as an empty array (zeroed).  The snprintf for the tplist
  *           block is still executed (with the empty string_date).  The
  *           function must still return OK and append the end marker.
- * @param[in]    : all APIs return OK except ConvertAnsiTime which returns ERROR
+ * @param[in]    : stored PAIT file not found; app APIs return OK except
+ *                 ConvertAnsiTime which returns ERROR
  * @return       : OK, "EPG Transponder List" in buffer (with empty date)
  ******************************************************************************/
 TEST_F(AppCatalogDiagTest,
@@ -489,23 +448,6 @@ TEST_F(AppCatalogDiagTest,
     tplist_info.last_updated_time = TEST_ANSI_TIME;
 
     /* Arrange */
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        GetStoredPAITVersion(testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(TEST_PAIT_VERSION),
-            testing::Return(OK)));
-
-    EXPECT_CALL(
-        GetInstance<MHC_ACM_appcatalogMock>(),
-        LocalDatasource_GetAppInfos(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(nullptr),
-            testing::SetArgPointee<1>(0UL),
-            testing::Return(OK)));
-
     EXPECT_CALL(
         GetInstance<MHC_ACM_appcatalogMock>(),
         ENGAPIClientIsStoreFailedAppInfoEnabled())

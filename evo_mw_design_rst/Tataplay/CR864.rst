@@ -29,10 +29,11 @@ Index
 14. `Story: EVOLUTION-80 <#story-cr864-s12>`_ - [CR900_CR864] [MW] PAIT Data Support from MW for Diagnostics
 15. `Story: EVOLUTION-81 <#story-cr864-s13>`_ - [CR900_CR864] [MW] HDI Branch Porting (Glass EPG) (Client Config, MHC_ACM, AppEngine, Storage_Util)
 16. `Story: EVOLUTION-82 <#story-cr864-s14>`_ - [CR900_CR864] [MW] Bug Fixing and Stabilization both Twilite & Glass
-17. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-18. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-19. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-20. `Change History`_ - Version history of this design document
+17. `Story: EVOLUTION-576 <#story-cr864-s15>`_ - TP List CR L1 and L2
+18. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
+19. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+20. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+21. `Change History`_ - Version history of this design document
 
 ----
 
@@ -135,6 +136,12 @@ Stories
      - TBD
      - TBD
      - `Story: EVOLUTION-82 <#story-cr864-s14>`_
+   * - 15
+     - `TP List CR L1 and L2 <https://jira01.engit.synamedia.com/browse/EVOLUTION-576>`_
+     - Copilot
+     - https://github.com/synamedia-evo-sw/evo_middleware/pull/1843
+     - TBD
+     - `Story: EVOLUTION-576 <#story-cr864-s15>`_
 
 ----
 
@@ -1268,6 +1275,34 @@ TBD
 
 ----
 
+.. _story-cr864-s15:
+
+Story: EVOLUTION-576 - TP List CR L1 and L2
+===========================================
+
+This story adds L1 test coverage for the TP List changes in client configuration
+and MHC_ACM PAIT parsing. The tests exercise PAIT fetch-state reset, entry-point
+name cache behavior, and NVRAM parse-status persistence, together with PAIT XML
+loading and transponder name, default-index, and tuning-data parsing. The L2
+coverage is unchanged.
+
+Test Coverage
+-------------
+
+* ``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp`` — 10 tests
+  (TC31–TC40) covering PAIT fetch-state reset, repeat-call handling, cache
+  behavior across entry-point indices, and NVRAM parse-status updates.
+* ``evo_tools/L1Tests/tests/MHC_ACM/parsepaitTest.cpp`` — 38 tests (TC1–TC38)
+  covering PAIT version state, stored XML and FFS handling, active EPG app ID,
+  IXML node selection, transponder-name extraction, default-index attributes,
+  and tuning-data parsing.
+
+Detailed test cases are listed in
+``evo_tools/L1Tests/tests/core_4_0/docs/client_cfg_testcases_summary.rst`` and
+``evo_tools/L1Tests/tests/MHC_ACM/docs/parsepait_test_summary.rst``.
+
+----
+
 .. _L1 Test Coverage Summary:
 
 L1 Test Coverage Summary
@@ -1396,8 +1431,8 @@ Story EVOLUTION-73. All tests are located in
 EVOLUTION-74 — ``AppCatalog_GetPait*`` and ``MhcAcmApiPait*`` (``appcatalog.c`` / ``acmpaitdata.c``)
 ------------------------------------------------------------------------------------------------------
 
-L1 and L2 test cases covering the PAIT XML parsing layer introduced in EVOLUTION-74
-will be added in a follow-up story. The integration test log
+The PAIT XML parsing L1 tests are documented in
+`EVOLUTION-576 - TP List CR L1 and L2`_. The integration test log
 ``ivy_EVO74_Full.txt`` (attached to PR #1702) validates end-to-end PAIT data
 retrieval on hardware.
 
@@ -1508,6 +1543,188 @@ EVOLUTION-80.  All tests are located in
      - Positive (boundary)
      - ``ENGAPIAppBaseConvertAnsiTimeToAnsiTM()`` returns ERROR → empty date
        string used; ``snprintf`` still called; function returns OK
+
+EVOLUTION-576 - TP List CR L1 and L2
+------------------------------------
+
+The following L1 tests add coverage for PAIT fetch state and cache behavior in
+``client_cfg.c`` and PAIT XML parsing and transponder extraction in
+``parsepait.c``. Detailed test summaries are also available in
+``evo_tools/L1Tests/tests/core_4_0/docs/client_cfg_testcases_summary.rst`` and
+``evo_tools/L1Tests/tests/MHC_ACM/docs/parsepait_test_summary.rst``. No L2
+test changes are included in this PR.
+
+**``client_cfgTest.cpp`` — PAIT fetch-state and cache tests (TC31–TC40)**
+
+All tests are in
+``evo_tools/L1Tests/tests/core_4_0/mw_cfg/client_cfgTest.cpp``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 65 30
+
+   * - TC #
+     - Test Name
+     - Scenario / Expected Result
+   * - 31
+     - ``CLIENT_DefaultEntryPointName_AfterResetRefetchesData_TestPositive``
+     - Reset fetch state and verify a new ACM fetch succeeds.
+   * - 32
+     - ``CLIENT_DefaultEntryPointName_ResetIdempotent_NoSideEffects_TestPositive``
+     - Repeated state resets are safe and allow a subsequent fetch.
+   * - 33
+     - ``CLIENT_DefaultEntryPointName_AcmEpCountMismatch_NvramUpdated_TestNegative``
+     - ACM entry-point count mismatch still persists parse status to NVRAM.
+   * - 34
+     - ``CLIENT_DefaultEntryPointName_NvramGetFails_PutNotCalled_TestNegative``
+     - NVRAM read failure prevents a parse-status write.
+   * - 35
+     - ``CLIENT_DefaultEntryPointName_BackToBackAfterAcmError_SecondSkipsAcm_TestNegative``
+     - Repeated call after ACM failure does not issue another ACM fetch.
+   * - 36
+     - ``CLIENT_DefaultEntryPointName_MultipleBackToBackCalls_AllUseCache_TestPositive``
+     - Multiple entry-point requests return names from the populated cache.
+   * - 37
+     - ``CLIENT_DefaultEntryPointName_BackToBackVariousIndices_AllFromCache_TestPositive``
+     - Varied valid indices are served from the cache.
+   * - 38
+     - ``CLIENT_DefaultEntryPointName_BackToBackNvramUpdatedOnlyOnce_TestPositive``
+     - Repeated cached calls persist NVRAM parse status only once.
+   * - 39
+     - ``CLIENT_DefaultEntryPointName_BackToBackBoundaryIndices_BothFromCache_TestPositive``
+     - First and last valid entry-point indices are returned from cache.
+   * - 40
+     - ``CLIENT_DefaultEntryPointName_BackToBackSuperLnbCheckOnlyOnce_TestPositive``
+     - SuperLNB mode is checked only during initial cache population.
+
+**``parsepaitTest.cpp`` — PAIT XML and transponder parsing (TC1–TC38)**
+
+All tests are in
+``evo_tools/L1Tests/tests/MHC_ACM/parsepaitTest.cpp``.
+
+.. list-table::
+   :header-rows: 1
+   :widths: 5 65 30
+
+   * - TC #
+     - Test Name
+     - Scenario / Expected Result
+   * - 1
+     - ``PAIT_updatePaitVersionCheckStatus_Equal_CheckVersionReturnsTrue_TestPositive``
+     - Equal version status makes ``PAIT_checkVersion`` return TRUE.
+   * - 2
+     - ``PAIT_updatePaitVersionCheckStatus_NotEqual_CheckVersionReturnsFalse_TestPositive``
+     - Not-equal version status makes ``PAIT_checkVersion`` return FALSE.
+   * - 3
+     - ``PAIT_checkVersion_NullDataPointer_ReturnsFalse_TestNegative``
+     - A null PAIT data pointer returns FALSE.
+   * - 4
+     - ``PAIT_getNumberOfAppsInPAIT_ReturnsDefaultZero_TestPositive``
+     - The initial number of apps in PAIT is zero.
+   * - 5
+     - ``ReadStoredPaitXmlData_NullXmlDataPointer_ReturnsError_TestNegative``
+     - A null XML data output pointer returns ERROR.
+   * - 6
+     - ``ReadStoredPaitXmlData_NullXmlLengthPointer_ReturnsError_TestNegative``
+     - A null XML length output pointer returns ERROR.
+   * - 7
+     - ``ReadStoredPaitXmlData_FileNotFound_ReturnsError_TestNegative``
+     - Missing PAIT XML file returns ERROR.
+   * - 8
+     - ``ReadStoredPaitXmlData_MallocFails_ReturnsError_TestNegative``
+     - Allocation failure after opening the file returns ERROR.
+   * - 9
+     - ``ReadStoredPaitXmlData_ZeroFileSize_ReturnsError_TestNegative``
+     - Zero-length PAIT XML file returns ERROR.
+   * - 10
+     - ``ReadStoredPaitXmlData_AllFfsSucceeds_ReturnsOk_TestPositive``
+     - Successful FFS operations read and return the XML data.
+   * - 11
+     - ``PAIT_getActiveEpgAppID_FileNotFound_ReturnsError_TestNegative``
+     - Missing PAIT XML file returns ERROR when the active app ID is unset.
+   * - 12
+     - ``PAIT_getActiveEpgAppID_MallocForFilenameFails_ReturnsError_TestNegative``
+     - Filename-buffer allocation failure returns ERROR.
+   * - 13
+     - ``PAIT_storePAITXml_CreateDirectoryFails_NoWrite_TestNegative``
+     - Directory-creation failure prevents writing PAIT XML.
+   * - 14
+     - ``PAIT_storePAITXml_DirectoryAlreadyExists_AttemptsMalloc_TestPositive``
+     - Existing directory is non-fatal and processing continues.
+   * - 15
+     - ``FindTranspondersNode_NullNodePointer_ReturnsNull_TestNegative``
+     - A null node pointer returns NULL.
+   * - 16
+     - ``FindTranspondersNode_NullTargetType_ReturnsNull_TestNegative``
+     - A null target type returns NULL.
+   * - 17
+     - ``FindTranspondersNode_NoChildren_ReturnsNull_TestNegative``
+     - A node with no children returns NULL.
+   * - 18
+     - ``FindFirstTranspondersNode_NullNodePointer_ReturnsNull_TestNegative``
+     - A null node pointer returns NULL.
+   * - 19
+     - ``FindFirstTranspondersNode_NoTranspondersNode_ReturnsNull_TestNegative``
+     - No matching transponders child returns NULL.
+   * - 20
+     - ``FindApplicationNode_NullApplicationsNode_ReturnsNull_TestNegative``
+     - A null applications node returns NULL.
+   * - 21
+     - ``FindApplicationNode_NoChildNodes_ReturnsNull_TestNegative``
+     - No matching application child returns NULL.
+   * - 22
+     - ``ExtractTransponderNames_NullTranspondersNode_ReturnsError_TestNegative``
+     - A null transponders node returns ERROR.
+   * - 23
+     - ``ExtractTransponderNames_NullNamesBuf_ReturnsError_TestNegative``
+     - A null entry-point names buffer returns ERROR.
+   * - 24
+     - ``ExtractTransponderNames_ZeroEntryPointSize_ReturnsError_TestNegative``
+     - A zero entry-point size returns ERROR.
+   * - 25
+     - ``ExtractTransponderNames_ZeroCapacity_ReturnsError_TestNegative``
+     - A zero output capacity returns ERROR.
+   * - 26
+     - ``ExtractTransponderNames_NullOutCount_ReturnsError_TestNegative``
+     - A null output-count pointer returns ERROR.
+   * - 27
+     - ``ExtractTransponderNames_EmptyNodeList_ReturnsError_TestNegative``
+     - An empty transponders child list returns ERROR.
+   * - 28
+     - ``ExtractTransponderDefaultIndex_NullNode_ReturnsError_TestNegative``
+     - A null transponders node returns ERROR.
+   * - 29
+     - ``ExtractTransponderDefaultIndex_NullOutputPointer_ReturnsError_TestNegative``
+     - A null default-index output pointer returns ERROR.
+   * - 30
+     - ``ExtractTransponderDefaultIndex_NoAttributes_ReturnsError_TestNegative``
+     - A node with no attribute map returns ERROR.
+   * - 31
+     - ``ExtractTransponderDefaultIndex_AttributeNotFound_ReturnsError_TestNegative``
+     - Missing ``default_index`` attribute returns ERROR.
+   * - 32
+     - ``ExtractTransponderDefaultIndex_AttributeFound_ReturnsOk_TestPositive``
+     - Numeric ``default_index`` attribute is parsed and returned.
+   * - 33
+     - ``ExtractTransponderTuningData_NullTranspondersNode_ReturnsError_TestNegative``
+     - A null transponders node returns the error parse status.
+   * - 34
+     - ``ExtractTransponderTuningData_NullEntryPoint_ReturnsError_TestNegative``
+     - A null tuning-data output array returns the error parse status.
+   * - 35
+     - ``ExtractTransponderTuningData_ZeroCapacity_ReturnsError_TestNegative``
+     - Zero tuning-data capacity returns the error parse status.
+   * - 36
+     - ``ExtractTransponderTuningData_EmptyNodeList_ReturnsCountMismatch_TestNegative``
+     - Empty child list returns the entry-point count-mismatch status.
+   * - 37
+     - ``ExtractTransponderNames_SingleTransponderAllProps_ReturnsOk_TestPositive``
+     - Complete transponder node yields its name and count.
+   * - 38
+     - ``ExtractTransponderTuningData_SingleTransponderAllFields_ReturnsSuccess_TestPositive``
+     - Complete transponder node yields parsed tuning data.
+
+**Total TP List L1 test cases: 48** (10 ``client_cfg`` and 38 ``parsepait``)
 
 ----
 

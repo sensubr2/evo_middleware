@@ -68,6 +68,9 @@ using namespace ::testing;
 #ifdef strcat_s
 #undef strcat_s
 #endif
+#ifdef strncat_s
+#undef strncat_s
+#endif
 #ifdef strcmp_s
 #undef strcmp_s
 #endif
@@ -102,6 +105,7 @@ public:
     MOCK_METHOD(int, strcpy_s, (char *dest, size_t dmax, const char *src), ());
     MOCK_METHOD(int, strncpy_s, (char *dest, size_t dmax, const char *src, size_t n), ());
     MOCK_METHOD(int, strcat_s, (char *dest, size_t dmax, const char *src), ());
+    MOCK_METHOD(int, strncat_s, (char *dest, size_t dmax, const char *src, size_t slen), ());
     
     /* String comparison operations */
     MOCK_METHOD(int, strcmp_s, (const char *s1, size_t s1max, const char *s2, int *indicator), ());

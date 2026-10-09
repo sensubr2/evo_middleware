@@ -48,16 +48,6 @@ STATUS STORAGE_API_GetPAITTransponderListVersionInfo(
 }
 
 /* -------------------------------------------------------------------------
- * PAIT version storage mock
- * ------------------------------------------------------------------------- */
-
-STATUS GetStoredPAITVersion(UBYTE *version)
-{
-    return GetInstance<MHC_ACM_appcatalogMock>()
-        .GetStoredPAITVersion(version);
-}
-
-/* -------------------------------------------------------------------------
  * Local datasource mock
  * ------------------------------------------------------------------------- */
 
@@ -95,24 +85,6 @@ STATUS ENGAPIAppBaseConvertAnsiTimeToAnsiTM(
         .ENGAPIAppBaseConvertAnsiTimeToAnsiTM(ansi_time, ansi_tm);
 }
 
-/* -------------------------------------------------------------------------
- * Memory management stubs
- * Implemented as real malloc/free so AppCatalog_GetDiagnosticsInfo can
- * allocate the ApplicationInfo list without requiring mock setup for every
- * diagnostic path test case.
- * ------------------------------------------------------------------------- */
-
-void *APIMalloc(size_t size)
-{
-    return GetInstance<MHC_ACM_appcatalogMock>()
-        .APIMalloc((unsigned int)size);
-}
-
-void APIFree(void *ptr)
-{
-    GetInstance<MHC_ACM_appcatalogMock>().APIFree(ptr);
-}
-
 STATUS AppInfo_Destroy(ApplicationInfo *appInfo)
 {
     return GetInstance<MHC_ACM_appcatalogMock>().AppInfo_Destroy(appInfo);
@@ -130,15 +102,6 @@ STATUS APPMGRInvokeOperation(ULONG opId, void *data)
 }
 
 /* -------------------------------------------------------------------------
- * PAIT_updatePaitVersionCheckStatus stub
- * ------------------------------------------------------------------------- */
-
-void PAIT_updatePaitVersionCheckStatus(PaitVersionCheckStatus status)
-{
-    (void)status;
-}
-
-/* -------------------------------------------------------------------------
  * AppInfoList stubs
  * ------------------------------------------------------------------------- */
 
@@ -149,15 +112,6 @@ ListError AppInfoList_GetElementAtIndex(AppInfoList *list, LONG indx,
     (void)indx;
     (void)appInfo;
     return LIST_OK;
-}
-
-/* -------------------------------------------------------------------------
- * PAIT stubs
- * ------------------------------------------------------------------------- */
-
-int PAIT_getNumberOfAppsInPAIT(void)
-{
-    return 0;
 }
 
 /* -------------------------------------------------------------------------
@@ -223,16 +177,6 @@ STATUS HTTPDataSource_Destroy(HTTPDataSource *ds)
  * LocalDataSource stubs
  * ------------------------------------------------------------------------- */
 
-STATUS LocalDataSource_Open(void)
-{
-    return ERROR;
-}
-
-STATUS LocalDataSource_Close(void)
-{
-    return ERROR;
-}
-
 STATUS LocalDataSource_Read(struct _appCatalog *catalog,
     LONG startRecordIndex, ULONG numRecords, ULONG *numInvalidApps)
 {
@@ -243,105 +187,9 @@ STATUS LocalDataSource_Read(struct _appCatalog *catalog,
     return ERROR;
 }
 
-STATUS LocalDataSource_DeleteOrphanFiles(void)
-{
-    return ERROR;
-}
-
 STATUS LocalDataSource_DestroyFilteredCache(LocalDataSource *source)
 {
     (void)source;
-    return ERROR;
-}
-
-/* -------------------------------------------------------------------------
- * XML parsing stubs
- * ------------------------------------------------------------------------- */
-
-void iengine_ixmlRelaxParser(char errorChar)
-{
-    (void)errorChar;
-}
-
-int iengine_ixmlParseBufferEx(const char *buffer, IXML_Document **doc)
-{
-    (void)buffer;
-    (void)doc;
-    return -1;
-}
-
-IXML_Node *iengine_ixmlNode_getFirstChild(IXML_Node *nodeptr)
-{
-    (void)nodeptr;
-    return NULL;
-}
-
-void iengine_ixmlDocument_free(IXML_Document *doc)
-{
-    (void)doc;
-}
-
-/* -------------------------------------------------------------------------
- * XML app/transponder helper stubs (defined extern in appcatalog.c)
- * ------------------------------------------------------------------------- */
-
-STATUS ReadStoredPaitXmlData(UBYTE **xml_data, ULONG *xml_length)
-{
-    (void)xml_data;
-    (void)xml_length;
-    return ERROR;
-}
-
-IXML_Node *FindApplicationNode(IXML_Node *applications_node,
-    UBYTE app_type, UBYTE app_id)
-{
-    (void)applications_node;
-    (void)app_type;
-    (void)app_id;
-    return NULL;
-}
-
-IXML_Node *FindTranspondersNode(IXML_Node *app_node,
-    const char *target_type)
-{
-    (void)app_node;
-    (void)target_type;
-    return NULL;
-}
-
-IXML_Node *FindFirstTranspondersNode(IXML_Node *app_node)
-{
-    (void)app_node;
-    return NULL;
-}
-
-STATUS ExtractTransponderNames(IXML_Node *transponders_node,
-    UBYTE *entry_point_names, USHORT entry_point_size,
-    USHORT capacity, USHORT *out_count)
-{
-    (void)transponders_node;
-    (void)entry_point_names;
-    (void)entry_point_size;
-    (void)capacity;
-    (void)out_count;
-    return ERROR;
-}
-
-PAIT_TRNSPONDER_PARSE_STATUS ExtractTransponderTuningData(
-    IXML_Node *transponders_node,
-    SATELLITE_DELIVERY *default_entry_point, USHORT capacity)
-{
-    (void)transponders_node;
-    (void)default_entry_point;
-    (void)capacity;
-    return PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER;
-}
-
-STATUS ExtractTransponderDefaultIndex(IXML_Node *transponders_node,
-    USHORT *default_index)
-{
-    (void)transponders_node;
-    (void)default_index;
     return ERROR;
 }
 
@@ -362,50 +210,6 @@ STATUS DSMCCDataSource_DestroyFilteredCache(DSMCCDataSource *ds)
 {
     (void)ds;
     return ERROR;
-}
-
-STATUS APISendSelfEvent(ULONG event, void *payload, int payload_length)
-{
-    (void)event;
-    (void)payload;
-    (void)payload_length;
-    return ERROR;
-}
-
-/* -------------------------------------------------------------------------
- * FFS (Flash File System) stubs
- * Required by the static GetPaitXmlFileSize() function inside appcatalog.c.
- * Returning FFS_ERR_FILE_NOT_FOUND causes GetPaitXmlFileSize() to return 0,
- * which is the safe/default behaviour for unit tests that do not exercise
- * the PAIT file-size path.
- * ------------------------------------------------------------------------- */
-
-FFS_ERROR APIFFS_Open(const UBYTE *filename, OPEN_MODE open_mode,
-    const ULONG file_size, const BOOLEAN create,
-    ULONG *file_id, const ULONG open_flag)
-{
-    (void)filename;
-    (void)open_mode;
-    (void)file_size;
-    (void)create;
-    (void)file_id;
-    (void)open_flag;
-    return FFS_ERR_FILE_NOT_FOUND;
-}
-
-FFS_ERROR APIFFS_GetFileInfo(const UBYTE *filename, ULONG *file_id,
-    ULONG *file_size)
-{
-    (void)filename;
-    (void)file_id;
-    (void)file_size;
-    return FFS_ERR_FILE_NOT_FOUND;
-}
-
-FFS_ERROR APIFFS_Close(const ULONG file_id)
-{
-    (void)file_id;
-    return FFS_ERR_OK;
 }
 
 } /* extern "C" */
