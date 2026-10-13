@@ -32,7 +32,7 @@ The following table provides a quick overview of all components and their test c
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 63
+     - 84
    * - HDI_CDI_SHIM_2_0
      - 69
    * - logging_client
@@ -281,13 +281,16 @@ This section summarizes the test cases implemented in the EpgEngine component.
       - 6
       - This test suite validates the native HDMI CEC JNI bridge APIs, covering enabled/disabled mappings, JNI_TRUE/JNI_FALSE conversion, setter/getter success paths, and JNI_ERROR handling on ENGAPI failures for CEC and One-Touch Play. CEC and OTP bridge functions follow the same mapping logic; each scenario pair is validated in a single test.
    * - natdiagnosticsTest.cpp
-      - 11
-      - This test suite validates HDMI CEC diagnostics JNI plumbing in ``natGetHDMICECDiagInfo``: NULL ``env`` and NULL Java object guards, ENGAPI failure handling, NULL object reference handling after ``NatGetObjRef``, and success-path mapping of ``cec_opcode`` and ``cec_write_error_status`` into Java long fields.
+    - 17
+      - This test suite covers HDMI CEC and FP monitor diagnostics JNI handling, plus subscriber-management network status retrieval. It validates null inputs and object references, API errors, timestamp/status/error-code propagation for not-available, success, failure, and boundary results, full error-buffer conversion length, ordered cleanup, and setter arguments.
+   * - natmostvieweduserdataTest.cpp
+     - 15
+     - This test suite validates channel-list allocation, statistics queries, cleanup on failures, most-viewed data retrieval, JNI result conversion, and invalid-input handling.
    * - natvideoguardTest.cpp
      - 10
      - This test suite validates the FP monitoring (EVOLUTION-321) additions to natvideoguard.c: ``NATVIDEOGUARD_natSetFPSanctionOSDListener`` registration/deregistration (NULL env, zero callback object, clearing a previously-persisted object, NAT_GET_OBJCLASSREF returning NULL aborting registration, successful and repeated registrations), ``NotifyJava_FPSanctionOSD`` callback invocation with and without a registered method, and ``NATVIDEOGUARD_natFPMonitorClearSanctionState`` unconditionally calling ENGAPIFPMonitorClearSanctionState with valid and NULL env.
 
-**Total EpgEngine Component Test Cases: 63**
+**Total EpgEngine Component Test Cases: 84**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
@@ -550,4 +553,4 @@ Total Test Case Count
 Total test case count is **1099**.
 
 .. note::
-   This includes test cases from all components: AppEngine (317), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (336), Data_Provider (10), EpgEngine (63), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+    This includes test cases from all components: AppEngine (304), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (326), Data_Provider (10), EpgEngine (84), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

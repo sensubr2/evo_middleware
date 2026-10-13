@@ -46,19 +46,6 @@ const void    *epgEngine_natdiagnosticsTest::VALID_OBJREF =
     reinterpret_cast<void *>(0xCAFEBABE);
 
 /* ------------------------------------------------------------------ */
-/* Helper: declare the function under test in C linkage                */
-/* ------------------------------------------------------------------ */
-extern "C" {
-extern jint Java_com_nds_core_epg_diagnostics_HDMICecDiagnosticsInfoImpl_natGetHDMICecDiagInfo(
-    void *env, jclass thisClass, jobject jHDMICecDiagImplObj);
-
-#ifdef FEATURE_FP_MONITORING
-extern jint Java_com_nds_core_epg_diagnostics_FPMonitoringDiagnosticsInfoImpl_natGetFPMonitorDiagInfo(
-    void *env, jclass thisClass, jobject jFPMonitorDiagImplObj);
-#endif
-}
-
-/* ------------------------------------------------------------------ */
 /* Test cases                                                          */
 /* ------------------------------------------------------------------ */
 
@@ -394,3 +381,362 @@ TEST_F(epgEngine_natdiagnosticsTest,
     EXPECT_EQ(JNI_OK, result);
 }
 #endif /* FEATURE_FP_MONITORING */
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+/**
+ * @Test Case Number: 11
+ * @brief:   Null env returns JNI_ERROR without report retrieval
+ * @details: A null JNI environment is rejected before querying subscriber
+ *           report data, converting strings, looking up the Java object, or
+ *           writing fields.
+ * @param[in]  env = NULL, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_NullEnv_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPISubscrMgmtGetReportNetworkStatusResult(
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, JavaStringFromCDataArray(
+                          ::testing::_, ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetPersistObject(
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatGetObjRef(
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetLongFromCInt(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetInt(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetObject(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatClearPersistObject(
+                          ::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            NULL, (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 12
+ * @brief:   Null Java object returns JNI_ERROR without report retrieval
+ * @details: A valid JNI environment with a null Java result object is
+ *           rejected before querying report data or invoking JNI helpers.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = NULL
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_NullJavaObj_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPISubscrMgmtGetReportNetworkStatusResult(
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, JavaStringFromCDataArray(
+                          ::testing::_, ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetPersistObject(
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatGetObjRef(
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetLongFromCInt(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetInt(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetObject(
+                          ::testing::_, ::testing::_, ::testing::_,
+                          ::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatClearPersistObject(
+                          ::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, (jobject)0);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 13
+ * @brief:   Null native object reference returns JNI_ERROR and clears string
+ * @details: The report API succeeds and string conversion returns a valid
+ *           handle, but NatGetObjRef returns NULL. The persistent string must
+ *           be cleared and no result fields may be written.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_NullObjRef_TestNegative)
+{
+    const jstring ERROR_CODE = static_cast<jstring>(0x2);
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+    ::testing::Sequence sequence;
+
+    EXPECT_CALL(mock, ENGAPISubscrMgmtGetReportNetworkStatusResult(
+                          ::testing::_))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Invoke(
+            [](REPORT_NETWORK_STATUS_RESULT *result) {
+                result->timestamp = 1720000100UL;
+                result->status = SBS_STATUS_FAILED;
+                result->error_code[0] = '5';
+                result->error_code[1] = '0';
+                result->error_code[2] = '0';
+                result->error_code[3] = '\0';
+            }));
+
+    EXPECT_CALL(mock, JavaStringFromCDataArray(
+                          const_cast<void *>(VALID_ENV), ::testing::_,
+                          static_cast<ULONG>(RENEWAL_ERROR_CODE_LEN)))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Return(ERROR_CODE));
+
+    EXPECT_CALL(mock, NatSetPersistObject(
+                          const_cast<void *>(VALID_ENV),
+                          static_cast<jobject>(ERROR_CODE)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatGetObjRef(
+                          const_cast<void *>(VALID_ENV), VALID_JOBJ))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Return(static_cast<void *>(NULL)));
+
+    EXPECT_CALL(mock, NatClearPersistObject(
+                          const_cast<void *>(VALID_ENV),
+                          static_cast<jobject>(ERROR_CODE)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatSetLongFromCInt(::testing::_, ::testing::_,
+                                         ::testing::_, ::testing::_))
+        .Times(0);
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_,
+                                ::testing::_, ::testing::_))
+        .Times(0);
+    EXPECT_CALL(mock, NatSetObject(::testing::_, ::testing::_,
+                                   ::testing::_, ::testing::_,
+                                   ::testing::_))
+        .Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+static void ExpectSubscriberNetworkStatusResult(
+    epgEngine_natdiagnosticsMock& mock, void *env,
+    jobject java_status_object, void *object_ref, ULONG timestamp,
+    SBS_STATUS status, const char *error_code, jstring java_error_code)
+{
+    const ULONG error_code_buffer_size =
+        sizeof(((REPORT_NETWORK_STATUS_RESULT *)0)->error_code);
+    ::testing::Sequence sequence;
+
+    EXPECT_CALL(mock, ENGAPISubscrMgmtGetReportNetworkStatusResult(
+                          ::testing::_))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Invoke(
+            [=](REPORT_NETWORK_STATUS_RESULT *result) {
+                result->timestamp = timestamp;
+                result->status = status;
+                for (ULONG index = 0; ; ++index)
+                {
+                    result->error_code[index] =
+                        static_cast<UBYTE>(error_code[index]);
+                    if (error_code[index] == '\0')
+                    {
+                        break;
+                    }
+                }
+            }));
+
+    EXPECT_CALL(mock, JavaStringFromCDataArray(
+                          env, ::testing::_, error_code_buffer_size))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Invoke(
+            [=](void *, UBYTE *buffer, ULONG length) -> jstring {
+                EXPECT_STREQ(error_code,
+                             reinterpret_cast<const char *>(buffer));
+                EXPECT_EQ(error_code_buffer_size, length);
+                return java_error_code;
+            }));
+
+    EXPECT_CALL(mock, NatSetPersistObject(
+                          env, static_cast<jobject>(java_error_code)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatGetObjRef(
+                          env, java_status_object))
+        .Times(1)
+        .InSequence(sequence)
+        .WillOnce(::testing::Return(object_ref));
+
+    EXPECT_CALL(mock, NatSetLongFromCInt(
+                          env, object_ref,
+                          ::testing::StrEq("timestamp"),
+                          static_cast<jlong>(timestamp)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatSetInt(
+                          env, object_ref,
+                          ::testing::StrEq("status"),
+                          static_cast<jint>(status)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatSetObject(
+                          env, object_ref,
+                          ::testing::StrEq("errorCode"),
+                          ::testing::StrEq("Ljava/lang/String;"),
+                          static_cast<jobject>(java_error_code)))
+        .Times(1)
+        .InSequence(sequence);
+
+    EXPECT_CALL(mock, NatClearPersistObject(
+                          env, static_cast<jobject>(java_error_code)))
+        .Times(1)
+        .InSequence(sequence);
+}
+
+/**
+ * @Test Case Number: 14
+ * @brief:   Not-available result is copied into the Java status object
+ * @details: The initial report state has timestamp zero, invalid status, and
+ *           an empty error code. All fields are written and the string is
+ *           cleared after population.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_OK (0)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_NotAvailable_TestPositive)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+    const jstring ERROR_CODE = static_cast<jstring>(0x3);
+
+    ExpectSubscriberNetworkStatusResult(
+        mock, const_cast<void *>(VALID_ENV), VALID_JOBJ,
+        const_cast<void *>(VALID_OBJREF), 0, SBS_STATUS_INVALID,
+        "", ERROR_CODE);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_OK, result);
+}
+
+/**
+ * @Test Case Number: 15
+ * @brief:   Successful report result is copied into the Java status object
+ * @details: The timestamp, successful status, and HTTP response code are
+ *           written to their corresponding fields before string cleanup.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_OK (0)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_Success_TestPositive)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+    const jstring ERROR_CODE = static_cast<jstring>(0x4);
+
+    ExpectSubscriberNetworkStatusResult(
+        mock, const_cast<void *>(VALID_ENV), VALID_JOBJ,
+        const_cast<void *>(VALID_OBJREF), 1720000000UL,
+        SBS_STATUS_SUCCESS, "200", ERROR_CODE);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_OK, result);
+}
+
+/**
+ * @Test Case Number: 16
+ * @brief:   Failed report result is copied into the Java status object
+ * @details: The failed status, failure timestamp, and HTTP response code are
+ *           propagated; a failed report still returns JNI_OK when copying
+ *           its result succeeds.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_OK (0)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_Failure_TestPositive)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+    const jstring ERROR_CODE = static_cast<jstring>(0x5);
+
+    ExpectSubscriberNetworkStatusResult(
+        mock, const_cast<void *>(VALID_ENV), VALID_JOBJ,
+        const_cast<void *>(VALID_OBJREF), 1720000100UL,
+        SBS_STATUS_FAILED, "500", ERROR_CODE);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_OK, result);
+}
+
+/**
+ * @Test Case Number: 17
+ * @brief:   Maximum contract timestamp and error code are propagated
+ * @details: Uses the 32-bit ULONG contract maximum independently of the host
+ *           unsigned long width, and a maximum-length null-terminated error
+ *           code that fits the native buffer. Setter assertions check bridge
+ *           arguments, not actual JVM field conversion.
+ * @param[in]  env = valid, thisClass = 0, jNetworkStatus = valid
+ * @return  JNI_OK (0)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus_BoundaryValues_TestPositive)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+    const ULONG MAX_CONTRACT_TIMESTAMP = static_cast<ULONG>(0xFFFFFFFFUL);
+    char error_code[RENEWAL_ERROR_CODE_LEN];
+    const jstring ERROR_CODE = static_cast<jstring>(0x6);
+
+    for (ULONG index = 0;
+         index < static_cast<ULONG>(RENEWAL_ERROR_CODE_LEN - 1); ++index)
+    {
+        error_code[index] = '9';
+    }
+    error_code[RENEWAL_ERROR_CODE_LEN - 1] = '\0';
+
+    ExpectSubscriberNetworkStatusResult(
+        mock, const_cast<void *>(VALID_ENV), VALID_JOBJ,
+        const_cast<void *>(VALID_OBJREF), MAX_CONTRACT_TIMESTAMP,
+        SBS_STATUS_FAILED, error_code, ERROR_CODE);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_OK, result);
+}
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */

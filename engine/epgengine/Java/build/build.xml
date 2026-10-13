@@ -63,6 +63,7 @@
 
     <property name="FEATURE_SYSTEM_HEALTH_REPORT" value="${buildenvironment.JAVA_FEATURE_SYSTEM_HEALTH_REPORT}" />
     <property name="FEATURE_TEVEL_SENSOR_SUPPORT" value="${buildenvironment.JAVA_FEATURE_TEVEL_SENSOR_SUPPORT}" />
+    <property name="FEATURE_REPORT_STB_PUBLIC_IP" value="${buildenvironment.JAVA_FEATURE_REPORT_STB_PUBLIC_IP}" />
 
     <condition property="feature_all_off">
         <and>
@@ -133,6 +134,12 @@
     <condition property="feature_enable_tevel_sensor_off">
 	  <and>
 		 <equals arg1="${FEATURE_TEVEL_SENSOR_SUPPORT}" arg2="off" casesensitive="false" trim="true"/>
+        </and>
+    </condition>
+
+    <condition property="feature_report_stb_public_ip_off">
+	  <and>
+		 <equals arg1="${FEATURE_REPORT_STB_PUBLIC_IP}" arg2="off" casesensitive="false" trim="true"/>
         </and>
     </condition>
 
@@ -682,6 +689,12 @@
         <echo message="Deleting dda package after preprocessing!!!!" />
     </target>
 
+    <target name="exclude_report_stb_public_ip" depends="preprocess" if="feature_report_stb_public_ip_off">
+        <delete file="${tempbuild}/preprocessed/com/nds/epg/diagnostics/SubscriberMgmtNWStatus.java"/>
+        <delete file="${tempbuild}/preprocessed/com/nds/core/epg/diagnostics/SubscriberMgmtNWStatusImpl.java"/>
+        <echo message="Deleting FEATURE_REPORT_STB_PUBLIC_IP files after preprocessing!!!!"/>
+    </target>
+
     <target name="exclude_gprs" depends="preprocess" if="feature_gprs_proximity_off">
        <delete>
             <fileset dir="${tempbuild}/preprocessed/com/nds/core/epg/gprs" includes="**/*" />
@@ -741,7 +754,7 @@
        	<echo message="Deleting URCM packages after preprocessing!!!!" />
     </target>
 
-    <target name="preprocess2" depends="preprocess, createconfigdir, releasebuild, debugbuild, exclude_remote_action, include_for_fusion,exclude_profiling, exclude_player_context_support, exclude_gateway_client_support, exclude_section_filter,exclude_gprs, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support, exclude_hdmi_cec_support, exclude_fp_monitoring" if="feature_all_on">
+    <target name="preprocess2" depends="preprocess, createconfigdir, releasebuild, debugbuild, exclude_remote_action, include_for_fusion,exclude_profiling, exclude_player_context_support, exclude_gateway_client_support, exclude_section_filter,exclude_gprs, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support, exclude_hdmi_cec_support, exclude_fp_monitoring, exclude_report_stb_public_ip" if="feature_all_on">
             <echo message="WARNING :: Feature ALL is enabled" />
              <java jar="${build}/Preprocessor.jar" fork="true" failonerror="true">
              <arg value="${boxtype}"/>
@@ -757,7 +770,7 @@
            </java>
     </target>
 
-    <target name="preprocess3" depends="preprocess2, exclude_droid, exclude_remote_action, exclude_for_fusion_interactive,exclude_profiling,exclude_profiling, exclude_folder, feature_jvm_for_cmaf_interactive_only, exclude_player_context_support, exclude_gateway_client_support, exclude_gprs,exclude_section_filter, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support, exclude_hdmi_cec_support, exclude_fp_monitoring" if="feature_all_off">
+    <target name="preprocess3" depends="preprocess2, exclude_droid, exclude_remote_action, exclude_for_fusion_interactive,exclude_profiling,exclude_profiling, exclude_folder, feature_jvm_for_cmaf_interactive_only, exclude_player_context_support, exclude_gateway_client_support, exclude_gprs,exclude_section_filter, exclude_unified_planner_support, exclude_unified_conflict_handling, exclude_unit_test_framework, exclude_genie_support,exclude_performance_analysis,exclude_rf_rcu, exclude_remote_quickset, exclude_voice_recognition,exclude_moca_support,exclude_software_update, exclude_system_history_support, exclude_system_health_report_support, exclude_tevel_sensor_report_support, exclude_hdmi_cec_support, exclude_fp_monitoring, exclude_report_stb_public_ip" if="feature_all_off">
             <java jar="${build}/Preprocessor.jar" fork="true" failonerror="true">
              <arg value="${boxtype}"/>
              <arg value="${ndsbuildroot}"/>

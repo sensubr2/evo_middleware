@@ -34,6 +34,19 @@
  */
 extern "C" {
 #include "natdiagnostics_stub.h"
+
+jint Java_com_nds_core_epg_diagnostics_HDMICecDiagnosticsInfoImpl_natGetHDMICecDiagInfo(
+    void *env, jclass thisClass, jobject jHDMICecDiagImplObj);
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+jint Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus(
+    void *env, jclass thisClass, jobject jNetworkStatus);
+#endif
+
+#ifdef FEATURE_FP_MONITORING
+jint Java_com_nds_core_epg_diagnostics_FPMonitoringDiagnosticsInfoImpl_natGetFPMonitorDiagInfo(
+    void *env, jclass thisClass, jobject jFPMonitorDiagImplObj);
+#endif
 }
 
 /*
@@ -75,6 +88,21 @@ public:
     MOCK_METHOD(void, NatSetLongFromCInt,
                 (void *env, void *ref,
                  const char *field, jlong value), ());
+    MOCK_METHOD(void, NatSetInt,
+                (void *env, void *ref,
+                 const char *field, jint value), ());
+    MOCK_METHOD(void, NatSetObject,
+                (void *env, void *ref, const char *field,
+                 const char *signature, jobject value), ());
+    MOCK_METHOD(void, NatSetPersistObject,
+                (void *env, jobject obj), ());
+    MOCK_METHOD(void, NatClearPersistObject,
+                (void *env, jobject obj), ());
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+    MOCK_METHOD(void, ENGAPISubscrMgmtGetReportNetworkStatusResult,
+                (REPORT_NETWORK_STATUS_RESULT *result), ());
+#endif
 
     /* ---- Java array / string helper functions (from natutil.h) ---- */
     MOCK_METHOD(jbyteArray, JavaByteArrayFromCByteArray,

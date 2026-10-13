@@ -123,6 +123,14 @@
 #define REF_DEVICES_DEVICE_STATUS_AD_DIAGNOSTICS                "linearAdDiagnostics"
 #define REF_DEVICES_DEVICE_STATUS_AD_DIAGNOSTICS_TYPE                "type"
 
+/* Device Status - reportNetworkStatus (last ReportNetworkStatus() call diagnostics) */
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#define REF_DEVICES_DEVICE_STATUS_REPORT_NETWORK_STATUS           "reportNetworkStatus"
+#define JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_REPORT_TIME         "lastReportTime"
+#define JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_REPORT_STATUS       "lastReportStatus"
+#define JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_ERROR_CODE          "lastReportErrorCode"
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
+
 /* Device Status - siDiagnostics */
 #define REF_DEVICES_DEVICE_STATUS_SI_DIAGNOSTICS                "siDiagnostics"
 

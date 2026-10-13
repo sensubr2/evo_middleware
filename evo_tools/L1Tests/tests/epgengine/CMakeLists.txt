@@ -189,6 +189,14 @@ cmake_minimum_required(VERSION 3.8)
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_stub.h -include ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics_macros_fixup.h"
     )
 
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
+        ${CMAKE_CURRENT_SOURCE_DIR}/diagnostics/natdiagnosticsTest.cpp
+        ${CMAKE_CURRENT_SOURCE_DIR}/${MOCK_FILE_OFFSET}/epgengine/diagnostics/natdiagnostics.cpp
+        PROPERTIES
+        COMPILE_DEFINITIONS FEATURE_REPORT_STB_PUBLIC_IP
+    )
+
     # Force include natvideoguard_stub.h for the videoguard source file.
     # The stub blocks natvideoguard.c's very heavy header dependency
     # chain (apitype.h, apisvm.h, videoguard.h, appbase.h, ...) via

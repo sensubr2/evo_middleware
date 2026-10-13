@@ -74,6 +74,9 @@
 #include "onsim.h"
 #include "eitschscanstore.h"
 #include "diagnostics.h"
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#include "subscribermanagement.h"
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
 #include "girgit.h"
 #include "dcssprgm.h"
 #ifdef FEATURE_GIRGIT_MANAGER
@@ -652,6 +655,37 @@ static STATUS
 #endif
 
 /* JNI functions */
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus(
+    NatEnv *env, jclass thisClass, jobject jNetworkStatus)
+{
+    REPORT_NETWORK_STATUS_RESULT network_status = {0};
+    JNI_SUBSCRIBER_MGMT_NW_STATUS_REF target = NULLVAL;
+    jstring error_code = 0;
+
+    if ((env == NULL) || (jNetworkStatus == 0))
+    {
+        return JNI_ERROR;
+    }
+    ENGAPISubscrMgmtGetReportNetworkStatusResult(&network_status);
+    error_code = JavaStringFromCDataArray(env, network_status.error_code,
+            sizeof(network_status.error_code));
+    NAT_SET_PERSIST_OBJECT(env, error_code);
+    target = (JNI_SUBSCRIBER_MGMT_NW_STATUS_REF) NAT_GET_OBJREF(env, jNetworkStatus);
+    if (target == NULLVAL)
+    {
+        NAT_CLEAR_PERSIST_OBJECT(env, error_code);
+        return JNI_ERROR;
+    }
+
+    NAT_SET_LONG_FROM_CINT(env, target, timestamp, network_status.timestamp);
+    NAT_SET_INT(env, target, status, (jint)network_status.status);
+    NAT_SET_OBJECT(env, target, errorCode, "Ljava/lang/String;", error_code);
+    NAT_CLEAR_PERSIST_OBJECT(env, error_code);
+    return JNI_OK;
+}
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
 
 /* Get the CA Diagnostics Data */
 NATEXPORT jint NATCALL NATDIAGNOSTICS_natGetCADiagnostics(NatEnv *env, jclass thisClass, jobject jCADiagnostics)

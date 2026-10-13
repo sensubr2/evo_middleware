@@ -230,6 +230,9 @@
 #ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
 #include "preintottapp.h"
 #endif /* FEATURE_PRE_INTEGRATED_OTT_APPS */
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#include "subscribermanagement.h"
+#endif
 
 /***************Static Macros*****************************************/
 #ifdef FEATURE_PRE_INTEGRATED_OTT_APPS
@@ -790,6 +793,11 @@ static SYSTEM_STATUS GetEmmCallbackDataAndFrameJson(VWS_JSON_Context_t *json_res
 static SYSTEM_STATUS ParseVGVExtDiagCallBackInfo(ULONG vgv_info_str_len,UBYTE *vgv_callback_info,UBYTE *time_str,UBYTE *status_info);
 static SYSTEM_STATUS GetStbDiagnosticsInfo(VWS_JSON_Context_t *json_resp);
 static SYSTEM_STATUS GetCaDiagnosticsInfo(VWS_JSON_Context_t *json_resp);
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+static SYSTEM_STATUS GetReportNetworkStatusAndFrameJson(VWS_JSON_Context_t *json_resp);
+static int32_t MapReportNetworkDiagStatusToInt(SBS_STATUS status);
+static SYSTEM_STATUS FormatReportNetworkTimeAndFrameJson(VWS_JSON_Context_t *json_resp, ULONG epoch_timestamp);
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
 static SYSTEM_STATUS GetCaDiagnosticsDataModel(DIAGNOSTICS_CA  *ca_diag);
 
 static SYSTEM_STATUS GetDeviceStatusRemoteInfoAndFrameJson(VWS_JSON_Context_t *json_resp);
@@ -12904,6 +12912,12 @@ static SYSTEM_STATUS GetDeviceStatusInfoAndFrameJson(SP_REF_DEVICES_CONTEXT *ctx
     {
         VWSS_LOG_ERROR(("GetStbDiagnosticsInfo failed, status[%X]", status));
     }
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+    else if (!SYSTEM_STATUS_IS_OK(status = GetReportNetworkStatusAndFrameJson(&ctx->json_resp)))
+    {
+        VWSS_LOG_ERROR(("GetReportNetworkStatusAndFrameJson failed, status[%X]", status));
+    }
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
     else{
 #if !defined(ENABLE_IP_CLIENT_ONEWAY)
         GetEntryPointsInfoAndFrameJson(ctx, VWSS_QUERY_CURRENT_ENTRY_POINT_INFO);
@@ -13355,6 +13369,101 @@ static SYSTEM_STATUS GetDeviceStatusSDLMPackageInfoAndFrameJson(SP_REF_DEVICES_C
     VWSS_LOG_FN_EXIT(status);
     return status;
 }
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+/* Maps the engine's DIAGNOSTIC_STATUS enum onto the REST contract's 0/1/2 values */
+static int32_t MapReportNetworkDiagStatusToInt(SBS_STATUS status)
+{
+    int32_t rest_status;
+
+    switch (status)
+    {
+        case SBS_STATUS_SUCCESS:
+            rest_status = 1;
+            break;
+        case SBS_STATUS_FAILED:
+            rest_status = 2;
+            break;
+        case SBS_STATUS_INVALID:
+        default:
+            rest_status = 0;
+            break;
+    }
+
+    return rest_status;
+}
+
+/* epoch_timestamp of 0 means "never called"; leaves an empty ISO string in that case */
+static SYSTEM_STATUS FormatReportNetworkTimeAndFrameJson(VWS_JSON_Context_t *json_resp, ULONG epoch_timestamp)
+{
+    SYSTEM_STATUS status = VWSS_API_STATUS_ERROR;
+    char           iso_time[VWS_TEMP_STRING_LENGTH_32B] = {0};
+    time_t         epoch_time = (time_t)epoch_timestamp;
+    struct tm      utc_tm = {0};
+
+    VWSS_LOG_FN_ENTRY();
+
+    if ((epoch_timestamp != 0) && (gmtime_r(&epoch_time, &utc_tm) != NULL))
+    {
+        (void)strftime(iso_time, sizeof(iso_time), "%Y-%m-%dT%H:%M:%SZ", &utc_tm);
+    }
+
+    if (!SYSTEM_STATUS_IS_OK(status = VWS_Format_String_Property_To_JSON(json_resp,
+                             JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_REPORT_TIME, iso_time)))
+    {
+        VWSS_LOG_ERROR(("VWS_Format_String_Property_To_JSON for lastReportTime failed.."));
+    }
+
+    VWSS_LOG_FN_EXIT(status);
+    return status;
+}
+
+static SYSTEM_STATUS GetReportNetworkStatusAndFrameJson(VWS_JSON_Context_t *json_resp)
+{
+    SYSTEM_STATUS status = VWSS_API_STATUS_ERROR;
+    REPORT_NETWORK_STATUS_RESULT  diagnostics = {0};
+
+    VWSS_LOG_FN_ENTRY();
+
+    ENGAPISubscrMgmtGetReportNetworkStatusResult(&diagnostics);
+
+    if (!SYSTEM_STATUS_IS_OK(status = VWS_JSON_AddItem(json_resp, REF_DEVICES_DEVICE_STATUS_REPORT_NETWORK_STATUS)))
+    {
+        VWSS_LOG_ERROR(("VWS_JSON_AddItem for reportNetworkStatus failed.."));
+    }
+    else if (!SYSTEM_STATUS_IS_OK(status = VWS_JSON_StartObject(json_resp)))
+    {
+        VWSS_LOG_ERROR(("VWS_JSON_StartObject for reportNetworkStatus failed.."));
+    }
+    else if (!SYSTEM_STATUS_IS_OK(status = FormatReportNetworkTimeAndFrameJson(json_resp, diagnostics.timestamp)))
+    {
+        VWSS_LOG_ERROR(("FormatReportNetworkTimeAndFrameJson for lastReportTime failed.."));
+    }
+    else if (!SYSTEM_STATUS_IS_OK(status = VWS_Format_Int32_Property_To_JSON(json_resp,
+                                  JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_REPORT_STATUS,
+                                  MapReportNetworkDiagStatusToInt(diagnostics.status))))
+    {
+        VWSS_LOG_ERROR(("VWS_Format_Int32_Property_To_JSON for lastReportStatus failed.."));
+    }
+    else if (!SYSTEM_STATUS_IS_OK(status = VWS_Format_String_Property_To_JSON(json_resp,
+                                  JSON_REF_DEVICE_STATUS_REPORT_NW_LAST_ERROR_CODE,
+                                  (const char *)diagnostics.error_code)))
+    {
+        VWSS_LOG_ERROR(("VWS_Format_String_Property_To_JSON for lastReportErrorCode failed.."));
+    }
+    else if (!SYSTEM_STATUS_IS_OK(status = VWS_JSON_EndObject(json_resp)))
+    {
+        VWSS_LOG_ERROR(("VWS_JSON_EndObject for reportNetworkStatus failed.."));
+    }
+    else
+    {
+        VWSS_LOG_INFO(("GetReportNetworkStatusAndFrameJson success"));
+    }
+
+    VWSS_LOG_FN_EXIT(status);
+    return status;
+}
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
 
 static SYSTEM_STATUS GetAdDiagnosticsAndFrameJson(SP_REF_DEVICES_CONTEXT *ctx)
 {

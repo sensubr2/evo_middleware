@@ -41,6 +41,40 @@ void NatSetLongFromCInt(void *env, void *ref,
         .NatSetLongFromCInt(env, ref, field, value);
 }
 
+void NatSetInt(void *env, void *ref, const char *field, jint value)
+{
+    GetInstance<epgEngine_natdiagnosticsMock>()
+        .NatSetInt(env, ref, field, value);
+}
+
+void NatSetObject(void *env, void *ref, const char *field,
+                  const char *signature, jobject value)
+{
+    GetInstance<epgEngine_natdiagnosticsMock>()
+        .NatSetObject(env, ref, field, signature, value);
+}
+
+void NatDiagnosticsSetPersistObject(void *env, jobject obj)
+{
+    GetInstance<epgEngine_natdiagnosticsMock>()
+        .NatSetPersistObject(env, obj);
+}
+
+void NatDiagnosticsClearPersistObject(void *env, jobject obj)
+{
+    GetInstance<epgEngine_natdiagnosticsMock>()
+        .NatClearPersistObject(env, obj);
+}
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+void ENGAPISubscrMgmtGetReportNetworkStatusResult(
+    REPORT_NETWORK_STATUS_RESULT *result)
+{
+    GetInstance<epgEngine_natdiagnosticsMock>()
+        .ENGAPISubscrMgmtGetReportNetworkStatusResult(result);
+}
+#endif
+
 /* ---- Java array / string helpers (from natutil.h) ---- */
 /*
  * NOTE: JavaByteArrayFromCDataArray, JavaStringFromCByteArray, and

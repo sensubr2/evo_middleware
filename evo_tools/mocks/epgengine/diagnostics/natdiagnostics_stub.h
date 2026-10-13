@@ -142,6 +142,10 @@ typedef void        *jarray;
 typedef void        *jmethodID;
 typedef int          jsize;
 
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#include "subscribermanagement.h"
+#endif
+
 /* NAT abstractions */
 typedef void        *NAT_METHOD;
 typedef jclass       NAT_CLASSREF;
@@ -372,10 +376,16 @@ typedef struct {
 extern "C" {
 #endif
 
-/* These two are the mockable functions */
+/* Mockable NAT helper functions */
 extern void *NatGetObjRef(void *env, jobject obj);
 extern void  NatSetLongFromCInt(void *env, void *ref,
                                 const char *field, jlong value);
+extern void  NatSetInt(void *env, void *ref,
+                       const char *field, jint value);
+extern void  NatSetObject(void *env, void *ref, const char *field,
+                          const char *signature, jobject value);
+extern void  NatDiagnosticsSetPersistObject(void *env, jobject obj);
+extern void  NatDiagnosticsClearPersistObject(void *env, jobject obj);
 
 #ifdef __cplusplus
 }
@@ -391,9 +401,13 @@ extern void  NatSetLongFromCInt(void *env, void *ref,
 
 /* All other NAT macros are harmless no-ops */
 #define NAT_SET_BOOLEAN(e, r, f, v)         ((void)(e),(void)(r),(void)(v))
-#define NAT_SET_INT(e, r, f, v)             ((void)(e),(void)(r),(void)(v))
+#define NAT_SET_INT(e, r, f, v)             \
+    NatSetInt((void *)(uintptr_t)(e), (void *)(uintptr_t)(r), \
+              #f, (jint)(v))
 #define NAT_SET_LONG(e, r, f, v)            ((void)(e),(void)(r),(void)(v))
-#define NAT_SET_OBJECT(e, r, f, s, v)       ((void)(e),(void)(r),(void)(v))
+#define NAT_SET_OBJECT(e, r, f, s, v)       \
+    NatSetObject((void *)(uintptr_t)(e), (void *)(uintptr_t)(r), \
+                 #f, (s), (jobject)(uintptr_t)(v))
 #define NAT_GET_OBJECT(e, r, f, s)          ((jobject)0)
 #define NAT_GET_INT(e, r, f)                (0)
 #define NAT_GET_ARRAY_LEN(e, a)             (0)
@@ -404,8 +418,12 @@ extern void  NatSetLongFromCInt(void *env, void *ref,
 #define NAT_SET_OBJECTARRAY_ELEMENT(e,a,i,v) ((void)0)
 #define NAT_GET_METHOD(e,c,i,n,s)          ((jmethodID)0)
 #define NAT_GET_OBJCLASSREF(e, o)           ((jclass)0)
-#define NAT_SET_PERSIST_OBJECT(e, o)        ((void)0)
-#define NAT_CLEAR_PERSIST_OBJECT(e, o)      ((void)0)
+#define NAT_SET_PERSIST_OBJECT(e, o)        \
+    NatDiagnosticsSetPersistObject((void *)(uintptr_t)(e), \
+                                   (jobject)(uintptr_t)(o))
+#define NAT_CLEAR_PERSIST_OBJECT(e, o)      \
+    NatDiagnosticsClearPersistObject((void *)(uintptr_t)(e), \
+                                    (jobject)(uintptr_t)(o))
 #define NAT_SET_LONG_VAL(ref, hi, lo)       ((void)0)
 #define NAT_SET_LONG_HI(e, r, f, v)        ((void)0)
 #define NAT_SET_LONG_LO(e, r, f, v)        ((void)0)

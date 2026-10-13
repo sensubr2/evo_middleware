@@ -29,6 +29,16 @@
 #define _NAT_NATDIAGNOSTICS_H_
 /* JNI structures */
 
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+typedef struct _JNI_SUBSCRIBER_MGMT_NW_STATUS
+{
+        jstring errorCode;
+        jlong timestamp;
+        jint status;
+} JNI_SUBSCRIBER_MGMT_NW_STATUS;
+typedef JNI_SUBSCRIBER_MGMT_NW_STATUS* JNI_SUBSCRIBER_MGMT_NW_STATUS_REF;
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
+
 /* Represents VideoGuardDiagnostics Object of Java Layer */
 typedef struct
 	_JNI_CA_DIAGNOSTICS
@@ -517,6 +527,11 @@ typedef jobject JNI_CS_DIAGNOSTICS_INFO_REF;
 
 
 /* XTV SI Manager */
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#define NATDIAGNOSTICS_natGetSubscriberMgmtNWStatus \
+        Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscriberMgmtNWStatus
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
+
 #define NATDIAGNOSTICS_natGetCADiagnostics						\
 		Java_com_nds_core_epg_diagnostics_VideoGuardDiagnosticsImpl_natGetCADiagnostics
 

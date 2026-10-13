@@ -35,6 +35,9 @@ import com.nds.epg.diagnostics.DcssReprogramDiagnostics;
 import com.nds.epg.diagnostics.DiagnosticComponents;
 import com.nds.epg.diagnostics.DiagnosticsException;
 import com.nds.epg.diagnostics.DiagnosticsManager;
+//[FEATURE_REPORT_STB_PUBLIC_IP_START]//
+import com.nds.epg.diagnostics.SubscriberMgmtNWStatus;
+//[FEATURE_REPORT_STB_PUBLIC_IP_END]//
 import com.nds.epg.diagnostics.DriverDiagnostics;
 import com.nds.epg.diagnostics.EDIDDiagnostics;
 import com.nds.epg.diagnostics.FrontEndDiagnostics;
@@ -229,6 +232,13 @@ public final class DiagnosticsManagerImpl extends DiagnosticsManager {
 			throws DiagnosticsException {
 		return new VideoGuardDiagnosticsImpl();
 	}
+
+//[FEATURE_REPORT_STB_PUBLIC_IP_START]//
+	public SubscriberMgmtNWStatus getSubscriberMgmtNWStatus()
+			throws DiagnosticsException {
+		return new SubscriberMgmtNWStatusImpl();
+	}
+//[FEATURE_REPORT_STB_PUBLIC_IP_END]//
 
 	/**
 	 * Get access to the software download related dignostics information

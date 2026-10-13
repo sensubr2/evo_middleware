@@ -1,0 +1,23 @@
+#ifndef _SUBSCRIBERMANAGEMENT_H_
+#define _SUBSCRIBERMANAGEMENT_H_
+
+typedef enum _SBS_STATUS
+{
+    SBS_STATUS_INVALID = 0,
+    SBS_STATUS_SUCCESS = 1,
+    SBS_STATUS_FAILED = 2
+} SBS_STATUS;
+
+#define RENEWAL_ERROR_CODE_LEN 64
+
+typedef struct _REPORT_NETWORK_STATUS_RESULT
+{
+    ULONG timestamp;
+    SBS_STATUS status;
+    UBYTE error_code[RENEWAL_ERROR_CODE_LEN];
+} REPORT_NETWORK_STATUS_RESULT;
+
+void ENGAPISubscrMgmtGetReportNetworkStatusResult(
+    REPORT_NETWORK_STATUS_RESULT *result);
+
+#endif /* _SUBSCRIBERMANAGEMENT_H_ */

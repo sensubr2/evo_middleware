@@ -261,6 +261,17 @@ public abstract class DiagnosticsManager {
 	public abstract VideoGuardDiagnostics getVideoGuardDiagnostics()
 			throws DiagnosticsException;
 
+	//[FEATURE_REPORT_STB_PUBLIC_IP_START]//
+	 /**
+	  * Returns the last subscriber-management network report diagnostics.
+	  *
+	  * @return a snapshot of the report timestamp, outcome and HTTP status code
+	  * @throws DiagnosticsException if retrieval fails or returned data is invalid
+	  */
+	public abstract SubscriberMgmtNWStatus getSubscriberMgmtNWStatus()
+					 throws DiagnosticsException;
+	//[FEATURE_REPORT_STB_PUBLIC_IP_END]//
+
 	/**
 	 * @deprecated. New method is {@link #getSoftwareDownloadDiagnostics(byte downloadSoftwareID)}
 	 * Gets the software download related dignostics information through the
