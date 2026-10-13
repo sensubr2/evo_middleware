@@ -31,9 +31,10 @@ Index
 16. `Story: EVOLUTION-82 <#story-cr864-s14>`_ - [CR900_CR864] [MW] Bug Fixing and Stabilization both Twilite & Glass
 17. `Story: EVOLUTION-576 <#story-cr864-s15>`_ - TP List CR L1 and L2
 18. `L1 Test Coverage Summary`_ - Consolidated L1 unit test coverage across all stories
-19. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
-20. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
-21. `Change History`_ - Version history of this design document
+19. `L2 Test Coverage Summary`_ - Consolidated L2 component test coverage across all stories
+20. `L3 Integration Test Coverage Summary`_ - Consolidated L3 integration test scenarios across all stories
+21. `L4 Validation Use Cases`_ - Detailed L4 system-level validation test cases
+22. `Change History`_ - Version history of this design document
 
 ----
 
@@ -1283,8 +1284,9 @@ Story: EVOLUTION-576 - TP List CR L1 and L2
 This story adds L1 test coverage for the TP List changes in client configuration
 and MHC_ACM PAIT parsing. The tests exercise PAIT fetch-state reset, entry-point
 name cache behavior, and NVRAM parse-status persistence, together with PAIT XML
-loading and transponder name, default-index, and tuning-data parsing. The L2
-coverage is unchanged.
+loading and transponder name, default-index, and tuning-data parsing. This story
+also adds the MHC_ACM L2 suite, which covers the corresponding component
+integration paths across AppCatalog, PAIT parsing, and the public PAIT data APIs.
 
 Test Coverage
 -------------
@@ -1296,10 +1298,21 @@ Test Coverage
   covering PAIT version state, stored XML and FFS handling, active EPG app ID,
   IXML node selection, transponder-name extraction, default-index attributes,
   and tuning-data parsing.
+* ``evo_tools/L2Tests/tests/MHC_ACM/appcatalogTest.cpp`` — 20 tests covering
+  AppCatalog creation and destruction, PAIT query validation and load failures,
+  and successful retrieval of transponder names, tuning data, and default index.
+* ``evo_tools/L2Tests/tests/MHC_ACM/parsepaitTest.cpp`` — 26 tests covering
+  stored PAIT version/XML FFS handling, application and XML processing, and
+  positive/negative transponder tuning, name, and default-index parsing.
+* ``evo_tools/L2Tests/tests/MHC_ACM/acmpaitdataTest.cpp`` — 11 tests covering
+  public PAIT API parameter/load/allocation failures and successful retrieval
+  of tuning data, entry-point names, and default index.
 
-Detailed test cases are listed in
+Detailed L1 test cases are listed in
 ``evo_tools/L1Tests/tests/core_4_0/docs/client_cfg_testcases_summary.rst`` and
-``evo_tools/L1Tests/tests/MHC_ACM/docs/parsepait_test_summary.rst``.
+``evo_tools/L1Tests/tests/MHC_ACM/docs/parsepait_test_summary.rst``. Detailed
+L2 test cases are listed in
+``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``.
 
 ----
 
@@ -1725,6 +1738,164 @@ All tests are in
      - Complete transponder node yields parsed tuning data.
 
 **Total TP List L1 test cases: 48** (10 ``client_cfg`` and 38 ``parsepait``)
+
+----
+
+.. _L2 Test Coverage Summary:
+
+L2 Test Coverage Summary
+========================
+
+.. list-table:: L2 Component Test Coverage by Story
+   :header-rows: 1
+   :widths: 14 22 10 32 22
+
+   * - Story
+     - Test Suite
+     - Test Count
+     - Test Names
+     - Coverage Areas
+   * - EVOLUTION-576
+     - ``acmpaitdataTest.cpp``
+
+       (``evo_tools/L2Tests/tests/MHC_ACM/acmpaitdataTest.cpp``)
+     - 11 tests
+     - • ``MhcAcmApiPaitGetDefaultTuningData_NullBufferTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultTuningData_ZeroCountTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultTuningData_LoadFailTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointName_NullBufferTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointName_ZeroCountTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointName_AllocFailTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointIndex_NullParamTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointIndex_LoadFailTestNegative``
+
+       • ``MhcAcmApiPaitGetDefaultTuningData_ValidDataTestPositive``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointName_ValidDataTestPositive``
+
+       • ``MhcAcmApiPaitGetDefaultEntryPointIndex_ValidIndexTestPositive``
+     - Public PAIT API parameter and load/allocation failures; successful tuning
+       data, entry-point name, and default-index retrieval through the real
+       AppCatalog and PAIT parser paths.
+   * - EVOLUTION-576
+     - ``appcatalogTest.cpp``
+
+       (``evo_tools/L2Tests/tests/MHC_ACM/appcatalogTest.cpp``)
+     - 20 tests
+     - • ``AppCatalog_Create_ZeroSourcesTestNegative``
+
+       • ``AppCatalog_Create_AllocFailCatalogTestNegative``
+
+       • ``AppCatalog_Create_AllocFailSourcesTestNegative``
+
+       • ``AppCatalog_Create_ValidTestPositive``
+
+       • ``AppCatalog_Destroy_NullCatalogTestNegative``
+
+       • ``AppCatalog_SetEventHandler_ValidHandlerTestPositive``
+
+       • ``AppCatalog_GetPaitTransponderNames_NullBufferTestNegative``
+
+       • ``AppCatalog_GetPaitTransponderNames_ZeroSizeTestNegative``
+
+       • ``AppCatalog_GetPaitTransponderNames_NullCountPtrTestNegative``
+
+       • ``AppCatalog_GetPaitTransponderNames_ZeroCountTestNegative``
+
+       • ``AppCatalog_GetPaitTransponderNames_LoadFailTestNegative``
+
+       • ``AppCatalog_GetPaitDefaultTuningData_NullBufferTestNegative``
+
+       • ``AppCatalog_GetPaitDefaultTuningData_ZeroCountTestNegative``
+
+       • ``AppCatalog_GetPaitDefaultTuningData_LoadFailTestNegative``
+
+       • ``AppCatalog_GetPaitDefaultEntryPointIndex_NullParamTestNegative``
+
+       • ``AppCatalog_GetPaitDefaultEntryPointIndex_LoadFailTestNegative``
+
+       • ``AppCatalog_Destroy_ValidCatalogTestPositive``
+
+       • ``AppCatalog_GetPaitTransponderNames_ValidDataTestPositive``
+
+       • ``AppCatalog_GetPaitDefaultTuningData_ValidDataTestPositive``
+
+       • ``AppCatalog_GetPaitDefaultEntryPointIndex_ValidIndexTestPositive``
+     - Catalog creation/destruction and handler registration; PAIT query
+       parameter/load failures and successful extraction of transponder names,
+       tuning data, and default index from a matching application.
+   * - EVOLUTION-576
+     - ``parsepaitTest.cpp``
+
+       (``evo_tools/L2Tests/tests/MHC_ACM/parsepaitTest.cpp``)
+     - 26 tests
+     - • ``GetStoredPAITVersion_NullVersionTestNegative``
+
+       • ``GetStoredPAITVersion_AllocFailTestNegative``
+
+       • ``GetStoredPAITVersion_FileOpenFailTestNegative``
+
+       • ``GetStoredPAITVersion_SuccessTestPositive``
+
+       • ``ProcessPAITXMLVersion_ValidVersionTestPositive``
+
+       • ``ReadStoredPaitXmlData_NullXmlDataTestNegative``
+
+       • ``ReadStoredPaitXmlData_NullXmlLengthTestNegative``
+
+       • ``ReadStoredPaitXmlData_OpenFailTestNegative``
+
+       • ``ReadStoredPaitXmlData_FileInfoFailTestNegative``
+
+       • ``ReadStoredPaitXmlData_EmptyFileTestNegative``
+
+       • ``ReadStoredPaitXmlData_AllocFailTestNegative``
+
+       • ``ReadStoredPaitXmlData_ReadFailTestNegative``
+
+       • ``ReadStoredPaitXmlData_ShortReadTestNegative``
+
+       • ``ReadStoredPaitXmlData_SuccessTestPositive``
+
+       • ``ProcessApplicationList_EmptyApplicationsTestPositive``
+
+       • ``ProcessApplicationList_ListAllocationFailTestNegative``
+
+       • ``ProcessApplicationDesc_ValidAttributesTestPositive``
+
+       • ``ProcessApplicationDesc_MissingAttributesTestNegative``
+
+       • ``ExtractTransponderTuningData_CompleteEntryTestPositive``
+
+       • ``ExtractTransponderTuningData_MissingPropertyTestNegative``
+
+       • ``ExtractTransponderDefaultIndex_ValidAttributeTestPositive``
+
+       • ``ExtractTransponderDefaultIndex_MissingAttributeTestNegative``
+
+       • ``ExtractTransponderNames_CompleteEntryTestPositive``
+
+       • ``ExtractTransponderNames_MissingPropertyTestNegative``
+
+       • ``ProcessXMLData_ValidEmptyDocumentTestPositive``
+
+       • ``ProcessXMLData_ParseFailTestNegative``
+     - Stored PAIT version and XML/FFS success/failure; application-list and
+       descriptor parsing; positive and negative transponder tuning, name, and
+       default-index extraction; XML-to-application-list processing.
+
+The rows above list every test name from the three requested suites (57 tests
+total). The complete MHC_ACM L2 suite contains 61 tests, including four
+``downloadmanagerTest.cpp`` cases not detailed here. Detailed descriptions and
+build instructions are in
+``evo_tools/L2Tests/tests/MHC_ACM/docs/MHC_ACM_L2_testcases.rst``.
 
 ----
 

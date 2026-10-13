@@ -37,8 +37,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - MHC_ACM
-     - 33
-     - 33
+     - 61
+     - 61
      - 0
      - 100%
      - 🟢 PASS
@@ -61,8 +61,8 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **218**
-     - **218**
+     - **272**
+     - **272**
      - **0**
      - **100%**
      - **🟢 ALL PASSING**
@@ -196,16 +196,16 @@ This section summarizes the L2 component-level test cases implemented for the MH
      - 4
      - Tests for ``downloadmanager.c``. Covers ``DownloadManager_SetEventHandler`` (valid handler, NULL handler) and ``DownloadManager_SetComponetHandler`` (valid handler, NULL handler). No external API calls are needed — the functions perform pure state assignment.
    * - appcatalogTest.cpp
-     - 16
-     - Tests for ``appcatalog.c``. Covers ``AppCatalog_Create`` (zero sources, APIMalloc failures, success), ``AppCatalog_Destroy`` NULL guard, ``AppCatalog_SetEventHandler`` registration, ``AppCatalog_GetPaitTransponderNames`` (NULL buffer, zero size, NULL count ptr, zero count, LoadPaitAppNode failure), ``AppCatalog_GetPaitDefaultTuningData`` (NULL buffer, zero count, LoadPaitAppNode failure), and ``AppCatalog_GetPaitDefaultEntryPointIndex`` (NULL param, LoadPaitAppNode failure).
+     - 20
+     - Tests for ``appcatalog.c``. Covers ``AppCatalog_Create`` (zero sources, APIMalloc failures, success), ``AppCatalog_Destroy`` (NULL guard and successful cleanup), ``AppCatalog_SetEventHandler`` registration, and the PAIT query APIs with positive and negative scenarios. Positive PAIT cases extract four independent transponders' fixed-width names and all seven tuning fields per record, and preserve default index zero through the real parser paths.
    * - parsepaitTest.cpp
-     - 5
-     - Tests for ``parsepait.c``. Covers ``GetStoredPAITVersion`` (NULL version guard, APIMalloc failure, APIFFS_Open failure, full success path) and ``ProcessPAITXMLVersion`` (valid version extraction via iengine XML stubs).
+     - 26
+     - Tests for ``parsepait.c``. Covers stored PAIT version/XML loading, application list/descriptor and XML document processing, plus transponder tuning data, names, and default-index extraction with positive and negative scenarios.
    * - acmpaitdataTest.cpp
-     - 8
-     - Tests for ``acmpaitdata.c``. Covers ``MhcAcmApiPaitGetDefaultTuningData`` (NULL buffer, zero count, LoadPaitAppNode failure), ``MhcAcmApiPaitGetDefaultEntryPointName`` (NULL buffer, zero count, APIMalloc failure), and ``MhcAcmApiPaitGetDefaultEntryPointIndex`` (NULL param, LoadPaitAppNode failure).
+     - 11
+     - Tests for ``acmpaitdata.c``. Covers negative parameter/load/allocation cases and successful extraction of four independent transponders' tuning data and entry-point names, plus the default index, through the real AppCatalog and PAIT parser paths.
 
-**Total MHC_ACM Component Test Cases: 33**
+**Total MHC_ACM Component Test Cases: 61**
 **Detailed Documentation:**
 
 For detailed test case information, build configuration, test execution results, and coverage analysis, see:

@@ -81,7 +81,7 @@ downloadmanagerTest.cpp (4 tests)
      - PASS
      - Registers a NULL component handler. Verifies ``DownloadManager_SetComponetHandler`` accepts NULL and returns ``OK``.
 
-appcatalogTest.cpp (16 tests)
+appcatalogTest.cpp (20 tests)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
@@ -139,8 +139,20 @@ appcatalogTest.cpp (16 tests)
    * - ``AppCatalog_GetPaitDefaultEntryPointIndex_LoadFailTestNegative``
      - PASS
      - Calls ``AppCatalog_GetPaitDefaultEntryPointIndex`` with a valid pointer when ``APIFFS_Open`` fails. Verifies ``ERROR`` return (PR #1702).
+   * - ``AppCatalog_Destroy_ValidCatalogTestPositive``
+     - PASS
+     - Creates an idle catalog successfully, then destroys it. Verifies ``OK`` and one ``APIFree`` each for its source array and catalog structure.
+   * - ``AppCatalog_GetPaitTransponderNames_ValidDataTestPositive``
+     - PASS
+     - Loads a matching application with four independent universal transponders and complete property sets. Requests four names with ``entry_point_size=EPGE_NV_MAX_SATELLITE_NAME`` and a buffer of four slots. Verifies ``OK``, returned count four, and ``TestSat``, ``EastSat``, ``WestSat``, and ``NorthSat`` at their fixed-width offsets.
+   * - ``AppCatalog_GetPaitDefaultTuningData_ValidDataTestPositive``
+     - PASS
+     - Loads a matching application with four independent universal transponders and distinct complete tuning properties. Requests four records and verifies success and seven literal fields independently for each record: frequency, symbol rate, modulation, FEC inner, orbital position, west/east flag, and polarisation.
+   * - ``AppCatalog_GetPaitDefaultEntryPointIndex_ValidIndexTestPositive``
+     - PASS
+     - Loads a matching application with four independent universal transponders and ``default_index="0"``. Verifies ``OK`` and returned index zero.
 
-parsepaitTest.cpp (5 tests)
+parsepaitTest.cpp (26 tests)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
@@ -165,8 +177,71 @@ parsepaitTest.cpp (5 tests)
    * - ``ProcessPAITXMLVersion_ValidVersionTestPositive``
      - PASS
      - Calls ``ProcessPAITXMLVersion`` with the iengine XML stubs configured for success (``g_ixmlStubs.parseSucceed = true``, ``nodeName = "PAIT"``, ``verNodeValue = "7"``). Verifies ``OK`` return and ``version == 7``.
+   * - ``ReadStoredPaitXmlData_NullXmlDataTestNegative``
+     - PASS
+     - Calls ``ReadStoredPaitXmlData`` with a NULL XML output pointer. Verifies ``ERROR``, preserves the other output parameter, and makes no external API calls.
+   * - ``ReadStoredPaitXmlData_NullXmlLengthTestNegative``
+     - PASS
+     - Calls ``ReadStoredPaitXmlData`` with a NULL length output pointer. Verifies ``ERROR``, preserves the XML pointer, and makes no external API calls.
+   * - ``ReadStoredPaitXmlData_OpenFailTestNegative``
+     - PASS
+     - Simulates ``APIFFS_Open`` returning ``FFS_ERR_FILE_NOT_FOUND``. Verifies ``ERROR`` and both valid output parameters are reset.
+   * - ``ReadStoredPaitXmlData_FileInfoFailTestNegative``
+     - PASS
+     - Simulates ``APIFFS_GetFileInfo`` returning an I/O error. Verifies the file is closed and ``ERROR`` is returned with empty outputs.
+   * - ``ReadStoredPaitXmlData_EmptyFileTestNegative``
+     - PASS
+     - Reports a zero-byte file. Verifies the file is closed without allocating or reading, and the outputs remain empty.
+   * - ``ReadStoredPaitXmlData_AllocFailTestNegative``
+     - PASS
+     - Simulates allocation failure for the file buffer. Verifies the file is closed, no read is attempted, and ``ERROR`` is returned.
+   * - ``ReadStoredPaitXmlData_ReadFailTestNegative``
+     - PASS
+     - Simulates a read I/O error. Verifies the file is closed, the allocated buffer is freed, and the outputs remain empty.
+   * - ``ReadStoredPaitXmlData_ShortReadTestNegative``
+     - PASS
+     - Simulates a successful but incomplete read. Verifies the file is closed, the allocated buffer is freed, and ``ERROR`` is returned.
+   * - ``ReadStoredPaitXmlData_SuccessTestPositive``
+     - PASS
+     - Reads a complete PAIT XML payload. Verifies the returned pointer, exact byte count and payload, zeroed termination space, and that ownership of the buffer remains with the caller.
+   * - ``ProcessApplicationList_EmptyApplicationsTestPositive``
+     - PASS
+     - Parses a valid empty ``applications`` element with a count of zero. Verifies a successful, empty ``AppInfoList`` is returned and destroyed.
+   * - ``ProcessApplicationList_ListAllocationFailTestNegative``
+     - PASS
+     - Simulates failure to allocate the component's application list. Verifies ``ERROR`` and a NULL output list before XML or client dependencies are accessed.
+   * - ``ProcessApplicationDesc_ValidAttributesTestPositive``
+     - PASS
+     - Parses application type, provider ID, application ID, version, and genre attributes. Verifies converted values and cloned strings.
+   * - ``ProcessApplicationDesc_MissingAttributesTestNegative``
+     - PASS
+     - Exercises a descriptor with no attributes. The parser has no failure return path and treats missing values as empty; verifies the zeroed fields and NULL optional strings.
+   * - ``ExtractTransponderTuningData_CompleteEntryTestPositive``
+     - PASS
+     - Parses four independent transponders, each containing all required tuning properties and a distinct name. Requests four entries and verifies decimal/hex conversion into all seven expected tuning fields for each output structure.
+   * - ``ExtractTransponderTuningData_MissingPropertyTestNegative``
+     - PASS
+     - Omits a required tuning property. Verifies ``PAIT_TRNSPONDER_PARSE_STATUS_MISSING_EP_DATA`` and that partially parsed output is cleared.
+   * - ``ExtractTransponderDefaultIndex_ValidAttributeTestPositive``
+     - PASS
+     - Reads ``default_index="2"`` and verifies ``OK`` with the output index set to 2.
+   * - ``ExtractTransponderDefaultIndex_MissingAttributeTestNegative``
+     - PASS
+     - Omits ``default_index``. Verifies ``ERROR`` and confirms the caller's output value remains unchanged.
+   * - ``ExtractTransponderNames_CompleteEntryTestPositive``
+     - PASS
+     - Parses four independent transponders, each containing all eight required properties. Requests four names with 32-byte slots and verifies ``OK``, an extracted count of four, and ``LivingRoom``, ``EastSat``, ``WestSat``, and ``NorthSat`` in their respective slots.
+   * - ``ExtractTransponderNames_MissingPropertyTestNegative``
+     - PASS
+     - Provides a transponder name but omits required tuning properties. Verifies ``ERROR`` and no reported extracted entries.
+   * - ``ProcessXMLData_ValidEmptyDocumentTestPositive``
+     - PASS
+     - Parses a PAIT document containing an empty applications list. Verifies successful document-to-list integration and list cleanup.
+   * - ``ProcessXMLData_ParseFailTestNegative``
+     - PASS
+     - Simulates an XML parser failure. Verifies ``ERROR``, resets the output list to NULL, and frees the document handle.
 
-acmpaitdataTest.cpp (8 tests)
+acmpaitdataTest.cpp (11 tests)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 .. list-table::
@@ -185,6 +260,9 @@ acmpaitdataTest.cpp (8 tests)
    * - ``MhcAcmApiPaitGetDefaultTuningData_LoadFailTestNegative``
      - PASS
      - Calls ``MhcAcmApiPaitGetDefaultTuningData`` with valid parameters when ``APIFFS_Open`` fails. Verifies ``PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER`` return (PR #1702).
+   * - ``MhcAcmApiPaitGetDefaultTuningData_ValidDataTestPositive``
+     - PASS
+     - Loads a PAIT XML document containing four complete universal-LNB transponder entries, each with eight properties. Requests four entry points and independently verifies success and all seven tuning fields for each caller structure.
    * - ``MhcAcmApiPaitGetDefaultEntryPointName_NullBufferTestNegative``
      - PASS
      - Calls ``MhcAcmApiPaitGetDefaultEntryPointName`` with a NULL ``entry_point_names``. Verifies ``PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER`` return (PR #1702).
@@ -194,14 +272,20 @@ acmpaitdataTest.cpp (8 tests)
    * - ``MhcAcmApiPaitGetDefaultEntryPointName_AllocFailTestNegative``
      - PASS
      - Calls ``MhcAcmApiPaitGetDefaultEntryPointName`` with valid parameters when ``APIMalloc`` for the internal ``ep_buffer`` returns NULL. Verifies ``PAIT_TRNSPONDER_PARSE_STATUS_ERROR_OTHER`` return without reaching ``AppCatalog_GetPaitTransponderNames`` (PR #1702).
+   * - ``MhcAcmApiPaitGetDefaultEntryPointName_ValidDataTestPositive``
+     - PASS
+     - Loads a PAIT XML document containing four complete transponder entries. Requests four names and verifies success and the literal names ``TestSat``, ``EastSat``, ``WestSat``, and ``NorthSat`` in separate ``EPGE_NV_MAX_SATELLITE_NAME`` slots.
    * - ``MhcAcmApiPaitGetDefaultEntryPointIndex_NullParamTestNegative``
      - PASS
      - Calls ``MhcAcmApiPaitGetDefaultEntryPointIndex(NULL)``. Verifies immediate ``ERROR`` return (PR #1702).
    * - ``MhcAcmApiPaitGetDefaultEntryPointIndex_LoadFailTestNegative``
      - PASS
      - Calls ``MhcAcmApiPaitGetDefaultEntryPointIndex`` with a valid pointer when ``APIFFS_Open`` fails. Verifies ``ERROR`` return (PR #1702).
+   * - ``MhcAcmApiPaitGetDefaultEntryPointIndex_ValidIndexTestPositive``
+     - PASS
+     - Loads a PAIT XML document containing four transponders with ``default_index="0"``. Verifies success and the parsed index is returned.
 
-**Total Test Cases: 33** (downloadmanager: 4, appcatalog: 16, parsepait: 5, acmpaitdata: 8)
+**Total Test Cases: 61** (downloadmanager: 4, appcatalog: 20, parsepait: 26, acmpaitdata: 11)
 
 Build Configuration
 -------------------

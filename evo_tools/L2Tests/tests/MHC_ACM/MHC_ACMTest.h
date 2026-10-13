@@ -9,7 +9,14 @@
  *                       AppCatalog_Create, AppCatalog_Destroy,
  *                       AppCatalog_SetEventHandler,
  *                       GetStoredPAITVersion,
- *                       ProcessPAITXMLVersion
+ *                       ProcessPAITXMLVersion,
+ *                       ReadStoredPaitXmlData,
+ *                       ProcessApplicationList,
+ *                       ProcessApplicationDesc,
+ *                       ProcessXMLData,
+ *                       ExtractTransponderTuningData,
+ *                       ExtractTransponderDefaultIndex,
+ *                       ExtractTransponderNames
  *
  * L2 Framework:
  *   All MHC_ACM appstore source files are compiled directly.
@@ -52,6 +59,19 @@ extern "C" {
  * extern "C" { } block, so C++ name mangling is suppressed correctly. */
 STATUS GetStoredPAITVersion(UBYTE *version);
 STATUS ProcessPAITXMLVersion(UBYTE *xmlData, UBYTE *version);
+STATUS ReadStoredPaitXmlData(UBYTE **xml_data, ULONG *xml_length);
+STATUS ProcessApplicationList(IXML_Node *node, AppInfoList **appList);
+STATUS ProcessApplicationDesc(IXML_Node *node,
+    ApplicationDescriptor *appDesc);
+STATUS ProcessXMLData(AppInfoList **appList, UBYTE *xmlData);
+STATUS ExtractTransponderNames(IXML_Node *transponders_node,
+    UBYTE *entry_point_names, USHORT entry_point_size, USHORT capacity,
+    USHORT *out_count);
+PAIT_TRNSPONDER_PARSE_STATUS ExtractTransponderTuningData(
+    IXML_Node *transponders_node, SATELLITE_DELIVERY *default_entry_point,
+    USHORT capacity);
+STATUS ExtractTransponderDefaultIndex(IXML_Node *transponders_node,
+    USHORT *default_index);
 
 #include "acmpaitdata.h"
 
