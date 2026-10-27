@@ -265,6 +265,10 @@ public:
     MOCK_METHOD(ObjRef, set_persistent_flag, (Globals *gp, ObjRef o), ());
     MOCK_METHOD(void, ENGAPICSSetSwitchedServiceData, (_in_ SWITCHED_SERVICE_INFO *switched_service_info), ());
     MOCK_METHOD(STATUS, ENGAPICSGetSwitchedServiceInfo, (_in_ LOCATOR *serv_loc, _out_ SWITCHED_SERVICE_INFO *switched_serv_info), ());
+#ifdef FEATURE_CHANNEL_SEGMENTATION
+    MOCK_METHOD(STATUS, ENGAPICSGetCampaignPromoTextInfo, (_out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info), ());
+    MOCK_METHOD(jstring, allocateJavaStringFromUTF8ByteArray, (NatEnv *env, u8 *UTF8String), ());
+#endif /* FEATURE_CHANNEL_SEGMENTATION */
     MOCK_METHOD(i32, CallVoidMethod, (FDMethod *methp, jobject o, unsigned long ref_flags, int num_params), ());
     MOCK_METHOD(UBYTE, CheckCallVoidMethodReturn, (i32 retValueOfCallVoidMethod), ());
     MOCK_METHOD(void, JavaStringToCDataArray, (NatEnv *env, jstring javaString, UBYTE *cPtr, USHORT max_len), ());

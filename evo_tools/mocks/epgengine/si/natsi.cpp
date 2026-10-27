@@ -396,6 +396,16 @@ STATUS ENGAPICSGetSwitchedServiceInfo(_in_ LOCATOR *serv_loc, _out_ SWITCHED_SER
 {
     return (GetInstance<epgEngine_natsiMock>().ENGAPICSGetSwitchedServiceInfo(serv_loc, switched_serv_info));
 }
+#ifdef FEATURE_CHANNEL_SEGMENTATION
+STATUS ENGAPICSGetCampaignPromoTextInfo(_out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info)
+{
+    return (GetInstance<epgEngine_natsiMock>().ENGAPICSGetCampaignPromoTextInfo(campaign_promotext_info));
+}
+jstring allocateJavaStringFromUTF8ByteArray(NatEnv *env, u8 *UTF8String)
+{
+    return (GetInstance<epgEngine_natsiMock>().allocateJavaStringFromUTF8ByteArray(env, UTF8String));
+}
+#endif /* FEATURE_CHANNEL_SEGMENTATION */
 i32 CallVoidMethod(FDMethod *methp, jobject o, unsigned long ref_flags, int num_params, ...)
 {
     return (GetInstance<epgEngine_natsiMock>().CallVoidMethod(methp, o, ref_flags, num_params));

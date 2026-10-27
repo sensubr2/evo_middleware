@@ -445,6 +445,21 @@ typedef struct _JNI_SI_METEDATA
 #else
     typedef jobject JNI_SWITCHED_SERVICE_INFO_REF;
 #endif
+
+    /* Represents PromoTextInfoImpl Object of Java Layer */
+    typedef struct _JNI_PROMO_TEXT_INFO
+    {
+        jstring promoText;
+        jstring langCode;
+        jint    isPaymentDueDateEnabled;
+        jint    isBalanceEnabled;
+    } JNI_PROMO_TEXT_INFO;
+
+#ifndef FEATURE_STANDARD_JNI
+    typedef JNI_PROMO_TEXT_INFO* JNI_PROMO_TEXT_INFO_REF;
+#else
+    typedef jobject JNI_PROMO_TEXT_INFO_REF;
+#endif
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
 
 STATUS NATSI_SerialiseGenericEventCategoryImplObj(NatEnv *env, jobject jObjEventCategoryImpl, UBYTE *genre_data);
@@ -482,6 +497,9 @@ STATUS NATSI_DeSerialiseDVBEventImplObj(NatEnv *env, jobject jDVBEventImpl,
 
 #define NATSI_natSetSwitchedServiceData \
         Java_com_nds_core_epg_si_SIManagerImpl_natSetSwitchedServiceData
+
+#define NATSI_natGetPromoTextInfo \
+        Java_com_nds_core_epg_si_PromoTextInfoImpl_natGetPromoTextInfo
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
 
 #define NATSI_natGetServiceLocatorFromChannelNumber             \

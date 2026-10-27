@@ -55,12 +55,18 @@ public class ChannelSegmentationDiagnosticsInfoImpl implements ChannelSegmentati
 	private int campaignVersion;
 
 	/**
+	 * Schema version information of the Campaign file
+	 */
+	private int schemaVersion;
+
+	/**
 	 * Constucts a <code>ChannelSegmentationDiagnosticsInfo</code>
 	 */
 	public ChannelSegmentationDiagnosticsInfoImpl() throws DiagnosticsException {
 		this.profileVersion = 0;
 		this.profileFileName = null;
 		this.campaignVersion = 0;
+		this.schemaVersion = 0;
 		this.campaignFileName = null;
 		this.applicableProfilesArray = null;
 		if (JNI.OK != natGetChannelSegmentationDiagnosticsInfo(this)) {
@@ -78,6 +84,10 @@ public class ChannelSegmentationDiagnosticsInfoImpl implements ChannelSegmentati
 
 	public int getCampaignVersion() {
 		return this.campaignVersion;
+	}
+
+	public int getSchemaVersion() {
+		return this.schemaVersion;
 	}
 
 	public String getCampaignFilename() {

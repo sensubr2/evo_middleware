@@ -904,6 +904,20 @@ public abstract class SIManager {
 	*              SwitchedServiceInfo object where the tuneback monitor to happen.
 	*/
   	public abstract void setSwitchedServiceData(SwitchedServiceInfo switchSerInfo);
+
+	/**
+	* Method to get the currently applicable campaign promo text (schema-2
+	* PromoText block), already pre-filtered natively by applicable profile
+	* id, box language and active time window.
+	*
+	* @return PromoTextInfo object containing the matching promo text.
+	*
+	* @throws DataNotAvailableException if no promo text block is applicable.
+	*
+	* @see com.nds.epg.si.PromoTextInfo
+	*/
+	public abstract PromoTextInfo getPromoTextInfo()
+			throws DataNotAvailableException;
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
 
 	/**

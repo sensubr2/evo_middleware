@@ -94,6 +94,7 @@ import com.nds.epg.appbase.JNI;
 //[FEATURE_CHANNEL_SEGMENTATION_START]//
 import com.nds.epg.si.service.SwitchedServiceInfo;
 import com.nds.epg.si.service.ServiceTunebackStatusListener;
+import com.nds.epg.si.PromoTextInfo;
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
 
 
@@ -978,6 +979,13 @@ public class SIManagerImpl extends SIManager {
 					"switchSerInfo object is null");
 		}
 		natSetSwitchedServiceData(switchSerInfo);
+	}
+
+	/**
+	 * @see <code>SIManager</code> for more information.
+	 */
+	public PromoTextInfo getPromoTextInfo() throws DataNotAvailableException {
+		return new PromoTextInfoImpl();
 	}
 //[FEATURE_CHANNEL_SEGMENTATION_END]//
 

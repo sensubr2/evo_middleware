@@ -46,6 +46,13 @@ public interface ChannelSegmentationDiagnosticsInfo {
 	 */
 	public int getCampaignVersion();
 
+	/**
+	 * Get the campaign schema version
+	 *
+	 * @return an int value denoting the campaign schema version
+	 */
+	public int getSchemaVersion();
+
 	 /**
 	 * Get the campaign version
 	 *

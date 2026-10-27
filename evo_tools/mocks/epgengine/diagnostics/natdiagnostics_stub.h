@@ -346,6 +346,7 @@ typedef struct {
     UBYTE  profile_file_name[CS_MAX_FILE_NAME_SIZE + 1];
     USHORT campaign_version;
     UBYTE  campaign_file_name[CS_MAX_FILE_NAME_SIZE + 1];
+    USHORT schema_version;
     UBYTE  num_profile;
     UBYTE  applicable_profiles[EPGE_NV_MAX_CS_APPLICABLE_PROFILES];
 } CS_DIAGNOSTICS_INFO;

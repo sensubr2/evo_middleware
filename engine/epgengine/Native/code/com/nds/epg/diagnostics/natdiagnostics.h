@@ -511,6 +511,7 @@ typedef struct
         jshortArray applicable_profiles;
         jint profile_version;
         jint campaign_version;
+        jint schema_version;
     } JNI_CS_DIAGNOSTICS_INFO;
 #ifndef FEATURE_STANDARD_JNI
 typedef JNI_CS_DIAGNOSTICS_INFO* JNI_CS_DIAGNOSTICS_INFO_REF;

@@ -2413,6 +2413,7 @@ static STATUS SerialiseChannelSegmentationDiagnosticsInfo(
         {
             NAT_SET_INT(env, jni_channel_seg_diag_info, profile_version, cs_diagnostics->profile_version);
             NAT_SET_INT(env, jni_channel_seg_diag_info, campaign_version, cs_diagnostics->campaign_version);
+            NAT_SET_INT(env, jni_channel_seg_diag_info, schema_version, cs_diagnostics->schema_version);
 
             jprofileFileName = JavaStringFromCByteArray (env, (UBYTE *)cs_diagnostics->profile_file_name);
             jcampaignFileName = JavaStringFromCByteArray (env, (UBYTE *)cs_diagnostics->campaign_file_name);

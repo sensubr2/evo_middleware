@@ -2640,6 +2640,92 @@ NATEXPORT void NATCALL NATSI_natSetSwitchedServiceData(NatEnv *env, jclass thisC
     }
 }
 
+NATEXPORT jint NATCALL NATSI_natGetPromoTextInfo(NatEnv *env, jclass thisClass,
+            jobject jObjPromoTextInfoImpl)
+{
+    STATUS status = ERROR;
+    CAMPAIGN_PROMOTEXT_INFO promotext_info = {0};
+    UBYTE lang[LANG_CODE_STR_LEN + 1] = {0};
+    UBYTE *promo_text_buf = NULL;
+    jstring jPromoText = 0;
+    jstring jLangCode = 0;
+    JNI_PROMO_TEXT_INFO_REF jni_promo_text_info = NULLVAL;
+
+    if ((NULL == env) || (jObjPromoTextInfoImpl == NULLVAL))
+    {
+        return JNI_ERROR;
+    }
+
+    status = ENGAPICSGetCampaignPromoTextInfo(&promotext_info);
+    if ((OK != status) || (NULL == promotext_info.text) ||
+        (0 == promotext_info.length) ||
+        (promotext_info.length >= MAX_MALLOC_SIZE))
+    {
+        return JNI_ERROR;
+    }
+
+    jni_promo_text_info = (JNI_PROMO_TEXT_INFO_REF) NAT_GET_OBJREF(
+            env, jObjPromoTextInfoImpl);
+    if (jni_promo_text_info == NULLVAL)
+    {
+        return JNI_ERROR;
+    }
+
+    /* The cache-backed UTF-8 text is length-delimited, so copy it into a
+     * NUL-terminated buffer for the UTF-8 conversion helper. */
+    promo_text_buf = (UBYTE*)APIMalloc((size_t)promotext_info.length + 1U);
+    if (NULL == promo_text_buf)
+    {
+        return JNI_ERROR;
+    }
+
+    memcpy(promo_text_buf, promotext_info.text, (size_t)promotext_info.length);
+    promo_text_buf[promotext_info.length] = '\0';
+    jPromoText = allocateJavaStringFromUTF8ByteArray(env, promo_text_buf);
+    APIFree((void*)promo_text_buf);
+
+    if (0 == jPromoText)
+    {
+        return JNI_ERROR;
+    }
+
+    /* String allocation can move the object in MChai. */
+    jni_promo_text_info = (JNI_PROMO_TEXT_INFO_REF) NAT_GET_OBJREF(
+            env, jObjPromoTextInfoImpl);
+    if (jni_promo_text_info == NULLVAL)
+    {
+        return JNI_ERROR;
+    }
+
+    NAT_SET_OBJECT(env, jni_promo_text_info, promoText, NAT_SIG_JSTRING, jPromoText);
+
+    if (0 != promotext_info.lang_code.lang[0])
+    {
+        memcpy(lang, promotext_info.lang_code.lang, LANG_CODE_STR_LEN);
+        jLangCode = allocateJavaStringFromUTF8ByteArray(env, lang);
+        if (0 == jLangCode)
+        {
+            return JNI_ERROR;
+        }
+
+        jni_promo_text_info = (JNI_PROMO_TEXT_INFO_REF) NAT_GET_OBJREF(
+                env, jObjPromoTextInfoImpl);
+        if (jni_promo_text_info == NULLVAL)
+        {
+            return JNI_ERROR;
+        }
+
+        NAT_SET_OBJECT(env, jni_promo_text_info, langCode, NAT_SIG_JSTRING, jLangCode);
+    }
+
+    NAT_SET_BOOLEAN(env, jni_promo_text_info, isPaymentDueDateEnabled,
+            promotext_info.showDueDate);
+    NAT_SET_BOOLEAN(env, jni_promo_text_info, isBalanceEnabled,
+            promotext_info.showBalance);
+
+    return JNI_OK;
+}
+
 #endif /*FEATURE_CHANNEL_SEGMENTATION*/
 
 NATEXPORT jint NATCALL NATSI_natGetMaxServiceGenreListSize(NatEnv *env, jclass thisClass)
