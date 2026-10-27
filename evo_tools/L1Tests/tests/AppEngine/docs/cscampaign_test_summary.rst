@@ -15,7 +15,8 @@ Test Suite Overview
 
 The test suite for `cscampaign` targets the public interfaces of the channel segmentation campaign parser. These interfaces are responsible for reading and parsing the campaign binary file, caching the parsed campaign data, exposing enhanced segmented service lookups, and resolving the switched service campaign that applies to a given segmented service for a set of user profiles. The tests aim to ensure the robustness and correctness of these interfaces by covering:
 
-The current checked-in suite comprises 26 test cases in total.
+The current checked-in suite comprises 108 expanded test cases: 26 existing
+campaign tests and 82 promo-text tests, including parameterized cases.
 
 *   **Campaign File Information Retrieval (`CSCAMPAIGN_GetCampaignFileInfo`):**
     *   NULL output pointer validation for both the version and file-name parameters.
@@ -32,6 +33,25 @@ The current checked-in suite comprises 26 test cases in total.
     *   Early-exit when the campaign file read fails.
     *   Early-exit when the campaign file read returns a NULL data buffer.
     *   Early-exit when the campaign data size is zero, ensuring the returned buffer is released.
+    *   Header and service-campaign parsing, cache commit, enhanced-service capacity,
+      malformed service-campaign fields and exact/trailing-data offset checks.
+  *   **Optional Promo Text Parsing and Retrieval:**
+    *   Promo payload is parsed only for campaign schema 2; schema 1 campaign-only
+      binaries remain valid and schema 1 with appended promo bytes is rejected.
+    *   Schema 2 with and without the optional promo block, including cache replacement
+      by a newer campaign that omits promo data.
+    *   Global blocks with no profile IDs, profile-restricted blocks, matching and
+      nonmatching profiles, profile refresh/removal, and empty profile lists.
+    *   Supported languages, UTF-8 text, English fallback, start-inclusive/end-exclusive
+      time boundaries, and `show_balance` / `show_due_date` flags.
+    *   Optional-payload framing, block and field parsing, malformed cached content,
+      allocation failures, profile-storage failures, and fixed-capacity boundaries.
+
+  The promo tests use one fixed raw campaign binary with the alternate mock payload
+  appended directly after valid service-campaign data. The payload is schema 2 and
+  contains global English fallback plus Hindi, Tamil, Telugu, Kannada, Malayalam and
+  Bengali localized text, followed by a separate Hindi block restricted to profiles
+  0xD2 and 0x64. No vectors or runtime language-tag rewrites are used.
 
 Test Case Details
 -----------------
@@ -104,7 +124,7 @@ The following table provides a detailed breakdown of the test cases, their objec
      - `ParseCampaignHeader` returns `NOT_OK`; no memory allocated; binary freed.
    * - 15
      - ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderSchema_TestNegative``
-     - Campaign binary has a valid `record_type` but an invalid `schema` byte (not ``0x01``). `APPLICABLE_CAMPAIGN` check fails.
+    - Campaign binary has a valid `record_type` but an unsupported `schema` byte (0x03; supported schemas are 0x01 and 0x02). `APPLICABLE_CAMPAIGN` check fails.
      - `ParseCampaignHeader` returns `NOT_OK`; no memory allocated; binary freed.
    * - 16
      - ``CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCampaigns_TestPositive``
@@ -150,5 +170,60 @@ The following table provides a detailed breakdown of the test cases, their objec
      - ``CSCAMPAIGN_GenerateSegmentedServiceList_NoTrailingCampaignData_ExactOffset_TestPositive``
      - Matching minimal valid single-campaign payload with no trailing bytes.
      - Parse completes with exact offset match, returns OK, commits parsed data to cache, and enhanced segmented service 100 is discoverable.
+   * - 27
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_PromoWithoutMatchingProfiles_TestPositive``
+     - Parses the schema-2 combined raw binary with the restricted promo profile unmatched.
+     - The global Hindi block is cached and retrievable after the input binary has been freed; service campaign remains cached.
+   * - 28
+     - Parameterized ``CSCAMPAIGN_GetPromoTextInfo_ParsedCampaignSelection_TestPositive`` (12 cases)
+     - Fetches supported-language localized data, English fallback, profile matches, global scope, last active second and restricted profile intervals.
+     - Each positive case returns exact non-NULL text bytes, language code, length and expected display flags.
+   * - 29
+     - Parameterized ``CSCAMPAIGN_GetPromoTextInfo_IneligibleSelection_TestNegative`` (6 cases)
+     - Covers before-start, exact global end, after-end and empty/nonmatching applicable profiles.
+     - Returns NOT_OK with cleared text and length; service campaign cache is preserved.
+   * - 30
+     - Parameterized ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidOptionalPromo_TestNegative`` (29 cases)
+     - Mutates promo count, block sizes, mandatory times, fields, localized text lengths, profile counts and trailing bytes, including errors after a valid first block.
+     - Optional content failure does not discard valid service-campaign data or expose partially parsed promo text.
+   * - 31
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_NoOptionalPromo_TestPositive``
+     - Loads campaign-only binaries for schema 1 and schema 2.
+     - Both supported schemas parse successfully; no promo profile reads occur and no promo text is returned.
+   * - 32
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_RamPromo_TestPositive``
+     - Loads the combined schema-2 campaign and promo binary from RAM storage.
+     - Real parser caches Hindi text and service data; retrieval remains valid after input release.
+   * - 33-39
+     - Promo profile and cache lifecycle tests (7 cases)
+     - Covers adding/removing profiles, explicit profile-driven re-population, cached-profile retrieval without a storage reread, profile storage failures, newer campaign without promo, and payload replacement.
+     - A getter uses the matched-block cache from the last parse/re-population; explicit re-population applies profile changes. New campaign data replaces old promo while service campaign data remains intact.
+   * - 40
+     - Parameterized ``CSCAMPAIGN_GenerateSegmentedServiceList_InvalidPromoFraming_TestPositive`` (9 cases)
+     - Corrupt schema-2 optional promo tag/header, payload size, or truncate/omit optional promo bytes.
+     - Invalid optional promo is discarded; valid service-campaign data remains cached and promo retrieval returns NOT_OK with empty text.
+   * - 40b
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_SchemaOneWithPromoTag_TestNegative``
+     - Append a promo block to a schema-1 campaign, where the promo format is unsupported.
+     - Campaign is rejected and no service-campaign cache is committed.
+   * - 41-49
+     - Promo allocation, empty payload, profile/language capacity and getter dependency tests (9 cases)
+     - Covers promo allocation failure, zero blocks, zero/max profile IDs, max blocks/languages, NULL language, profile-read failure and unavailable current time.
+    - Valid service-campaign data is retained when optional promo allocation fails; getter errors return empty text as specified.
+   * - 50
+     - Parameterized ``CSCAMPAIGN_GenerateSegmentedServiceList_PromoRequiredTimes_TestNegative`` (4 cases)
+     - Checks blocks missing both/start/end time and a valid textless block.
+     - Required-time validation rejects malformed promo content; valid textless content exposes no promo text.
+   * - 51
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_SchemaTwoPromoThenSchemaOneClearsPromo_TestPositive``
+     - Loads schema 2 with active promo and then a newer schema-1 campaign-only binary.
+     - Hindi promo is returned before replacement; schema 1 is committed and the old promo returns NOT_OK afterwards.
+   * - 52
+     - ``CSCAMPAIGN_GenerateSegmentedServiceList_MalformedNewPromoClearsPreviousCache_TestPositive``
+     - After valid promo is cached, loads newer schema-2 campaigns with a corrupted promo tag and an invalid payload size.
+     - Each newer service campaign is committed, the previous promo cache is freed/reset, and promo retrieval returns NOT_OK with empty text.
 
-**Total Test Cases: 26**
+**Total Test Cases: 108 expanded cases**
+
+Test count: 47 standalone test bodies plus 61 parameterized instances. The promo
+suite contributes 21 standalone tests and 61 parameterized instances (82 total).

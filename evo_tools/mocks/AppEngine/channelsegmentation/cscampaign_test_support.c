@@ -44,6 +44,12 @@ void CSCAMPAIGN_ResetForTest(void)
         FreeServiceCampaignData(f_campaign_data.service_campaign_data,
                                 f_campaign_data.num_campaigns);
     }
+    if (f_promotext.user_data.promo_blob_cache_ptr != NULL)
+    {
+        APPBASE_Free((void **)&f_promotext.user_data.promo_blob_cache_ptr);
+    }
+    memset(&f_promotext, 0, sizeof(f_promotext));
+    f_campaign_binary_data_size = 0;
     memset(&f_campaign_data, 0, sizeof(f_campaign_data));
     memset(&f_enhanced_seg_srvs_list, 0, sizeof(f_enhanced_seg_srvs_list));
 }

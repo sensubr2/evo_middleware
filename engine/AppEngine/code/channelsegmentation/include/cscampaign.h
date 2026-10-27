@@ -25,6 +25,9 @@
 #ifndef _CSCAMPAIGN_H_
 #define _CSCAMPAIGN_H_
 
+#define PROMO_TXT_MAX_LANGUAGE_SUPPORTED (7)
+#define PROMO_TXT_MAX_PROFILE_ID_SUPPORTED (20)
+
 /************ Enums definations ******************************/
 
 typedef enum _CAMPAIGN_HEADER_FIELD
@@ -42,7 +45,11 @@ typedef enum _CAMPAIGN_DATA_FIELDS
     CAMPAIGN_DATA_FIELDS_START_TIME = 0x02,
     CAMPAIGN_DATA_FIELDS_END_TIME = 0x03,
     CAMPAIGN_DATA_FIELDS_PROFILE_ID = 0x04,
-    CAMPAIGN_DATA_FIELDS_AUDIO = 0x05
+    CAMPAIGN_DATA_FIELDS_AUDIO = 0x05,
+    CAMPAIGN_DATA_FIELDS_PROMOTEXT = 0x06,
+    CAMPAIGN_DATA_FIELDS_LOCALIZED_TEXTS = 0x07,
+    CAMPAIGN_DATA_FIELDS_SHOW_BALANCE = 0x08,
+    CAMPAIGN_DATA_FIELDS_SHOW_DUE_DATE = 0x09
 }CAMPAIGN_DATA_FIELDS;
 
 typedef enum  _STORAGE_TYPE
@@ -83,6 +90,26 @@ typedef struct _SERVICE_CAMPAIGN_SCRIPTS
     SERVICE_CAMPAIGNS *serv_campaigns;
 }SERVICE_CAMPAIGN_SCRIPTS;
 
+typedef struct _LOCALIZED_TEXTS
+{
+    ISO639 lang_code;
+    USHORT ltext_len;
+    UBYTE *ltext_str;
+}LOCALIZED_TEXTS;
+
+typedef struct _CAMPAIGN_PROMO_BLOCK
+{
+    USHORT promo_text_block_size;
+    ULONG start_time;
+    ULONG end_time;
+    UBYTE num_profile_ids;
+    UBYTE *profile_ids_start_ptr;
+    UBYTE num_localized_texts;
+    UBYTE *localized_texts_start_ptr;
+    BOOLEAN show_balance;
+    BOOLEAN show_due_date;
+}CAMPAIGN_PROMO_BLOCK;
+
 /**********************************************************************/
 /* Function: CSCAMPAIGN_GenerateSegmentedserviceList                  */
 /*                                                                    */
@@ -93,7 +120,6 @@ typedef struct _SERVICE_CAMPAIGN_SCRIPTS
 /* Return    : STATUS                                              */
 /**********************************************************************/
 STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type);
-
 
 /**********************************************************************/
 /* Function: CSCAMPAIGN_IsEnhancedSegmentedservice                    */
@@ -130,5 +156,41 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT seg_service_id,
 /**********************************************************************/
 STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
     _out_ UBYTE *file_name);
+
+/**********************************************************************/
+/* Function: CSCAMPAIGN_GetSchemaVersion                              */
+/*                                                                    */
+/* Description: return the schema version of the parsed campaign.     */
+/*                                                                    */
+/* Parameters: _out_ schema_version                                   */
+/* Return    : STATUS - OK/NOT_OK                                     */
+/**********************************************************************/
+STATUS CSCAMPAIGN_GetSchemaVersion(_out_ UBYTE *schema_version);
+
+
+/**********************************************************************/
+/* Function: CSCAMPAIGN_ParsePromoBlockAndPopulateData                  */
+/*                                                                    */
+/* Description: parse cached promo binary data and populate the fixed  */
+/*             array with applicable-profile matches and blocks with   */
+/*             no profile IDs, without allocating block storage.       */
+/*                                                                    */
+/* Parameters: void                                                   */
+/* Return    : void                                                   */
+/**********************************************************************/
+void CSCAMPAIGN_ParsePromoBlockAndPopulateData(void);
+
+/**********************************************************************/
+/* Function: CSCAMPAIGN_GetPromoTextInfo                              */
+/*                                                                    */
+/* Description:function to get campaign promo text information        */
+/*             matching the applicable profiles and box language      */
+/*                                                                    */
+/* Parameters: _in_ box_language                                      */
+/*             _out_ campaign_promotext_info                          */
+/* Return    : STATUS - OK/NOT_OK                                     */
+/**********************************************************************/
+STATUS CSCAMPAIGN_GetPromoTextInfo(_in_ const ISO639 *box_language,
+    _out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info);
 
 #endif /*_CSCAMPAIGN_H_*/

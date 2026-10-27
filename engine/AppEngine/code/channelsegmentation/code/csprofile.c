@@ -76,6 +76,7 @@
 #include "dvbsim.h"
 #include "caservicemapping.h"
 #include "csacquisition.h"
+#include "cscampaign.h"
 #include "csutil.h"
 #include "appenglog.h"
 
@@ -702,6 +703,7 @@ static void PopulateApplicableProfiles(void)
         f_cs_profile_data_status = CS_PROFILE_DATA_STATUS_READY;
         f_profile_update_status = CS_PROFILE_STATUS_AP_UPDATE_COMPLETE;
         StoreProfileInfo();
+        CSCAMPAIGN_ParsePromoBlockAndPopulateData();
         EPGE_DBG(("PopulateApplicableProfiles completed: f_ap_profile_id_counter = %d",f_ap_profile_id_counter));
         f_profile_id_counter = 0; f_ap_profile_id_counter = 0;
     }

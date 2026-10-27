@@ -108,6 +108,7 @@ public:
     MOCK_METHOD(void, APPBASE_GetLongFromByteArray, (UBYTE *array, ULONG *value), ());
     MOCK_METHOD(void, CSACQUISITION_AcquisitionStart, (), ());
     MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileDataFromRAM, (UBYTE **binary_data, ULONG *ffs_data_size), ());
+	MOCK_METHOD(STATUS, STORAGE_API_GetGeneralSettings, (NVRAM_GENERAL_SETTINGS *general_settings), ());
 };
 
 #endif /* CSCAMPAIGN_MOCK_HEADER */

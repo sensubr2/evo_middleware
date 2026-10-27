@@ -58,9 +58,20 @@ typedef struct _CS_DIAGNOSTICS_INFO
     UBYTE profile_file_name[CS_MAX_FILE_NAME_SIZE+1]; /* Name of the profile file*/
     USHORT campaign_version; /* Version of profile file */
     UBYTE campaign_file_name[CS_MAX_FILE_NAME_SIZE+1]; /* Name of the campaign file */
+    UBYTE schema_version; /* Version of the campaign schema */
     UBYTE num_profile; /*number of applicable_profiles*/
     UBYTE applicable_profiles[EPGE_NV_MAX_CS_APPLICABLE_PROFILES]; /* Applicable profiles of user */
 }CS_DIAGNOSTICS_INFO;
+
+typedef struct _CAMPAIGN_PROMOTEXT_INFO
+{
+    ISO639 lang_code;
+    USHORT length;
+    UBYTE *text;
+    BOOLEAN showDueDate;
+    BOOLEAN showBalance;
+}CAMPAIGN_PROMOTEXT_INFO;
+
 
 typedef void (*ServiceTunebackStatusListener)(_in_ LOCATOR *serv_loc);
 
@@ -154,5 +165,16 @@ void CS_HandleCardStaus(UBYTE card_status);
 /* Return :void                                                       */
 /**********************************************************************/
 void CS_HandleStreamEvent(void);
+
+/**********************************************************************/
+/* Function: ENGAPICSGetCampaignPromoTextInfo                           */
+/*                                                                    */
+/* Description:function to get campaign promo text information        */
+/*        matching the applicable profiles and box language           */
+/*                                                                    */
+/* Parameters: OUT -campaign_promotext_info                           */
+/* Return :STATUS OK/NOT_OK                                           */
+/**********************************************************************/
+STATUS ENGAPICSGetCampaignPromoTextInfo(_out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info);
 
 #endif /*_CHANNEL_SEGMENTATION_H_*/

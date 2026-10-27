@@ -201,6 +201,7 @@ STATUS ENGAPICSGetDiagnosticsInfo(_out_ CS_DIAGNOSTICS_INFO *diagnostics)
     if (NULL != diagnostics)
     {
         status = CSCAMPAIGN_GetCampaignFileInfo(&diagnostics->campaign_version, diagnostics->campaign_file_name);
+        status |= CSCAMPAIGN_GetSchemaVersion(&diagnostics->schema_version);
         status |= CSPROFILE_GetProfileFileInfo(&diagnostics->profile_version, diagnostics->profile_file_name);
         status |= GetUserProfiles(&diagnostics->num_profile, diagnostics->applicable_profiles);
     }
@@ -262,6 +263,66 @@ void CS_HandleStreamEvent(void)
         StopTuneBackTimer();
     }
     EPGE_EXIT_DBG(("CS_HandleStreamEvent: Exit"));
+}
+
+STATUS ENGAPICSGetCampaignPromoTextInfo(_out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info)
+{
+    STATUS status = NOT_OK;
+    NVRAM_GENERAL_SETTINGS general_settings = {0};
+#ifdef CS_DBUG_PRINT
+    USHORT text_index = 0;
+    const UBYTE *promo_text_bytes = NULL;
+#endif
+    EPGE_DBG(("ENGAPICSGetCampaignPromoTextInfo: entry, output = %p", (void *)campaign_promotext_info));
+    do
+    {
+        if (NULL == campaign_promotext_info)
+        {
+            EPGE_ERROR_DBG(("ENGAPICSGetCampaignPromoTextInfo: output argument is NULL"));
+            break;
+        }
+
+        campaign_promotext_info->length = 0;
+        campaign_promotext_info->text = NULL;
+
+        status = STORAGE_API_GetGeneralSettings(&general_settings);
+        EPGE_DBG(("ENGAPICSGetCampaignPromoTextInfo: STORAGE_API_GetGeneralSettings status = %d", (int)status));
+        if (OK != status)
+        {
+            EPGE_ERROR_DBG(("ENGAPICSGetCampaignPromoTextInfo: cannot retrieve box language, status = %d", (int)status));
+            break;
+        }
+        EPGE_DBG(("ENGAPICSGetCampaignPromoTextInfo: box language = %c%c%c",
+            general_settings.box_language.lang[0], general_settings.box_language.lang[1],
+            general_settings.box_language.lang[2]));
+
+        status = CSCAMPAIGN_GetPromoTextInfo(&general_settings.box_language, campaign_promotext_info);
+        if (OK == status)
+        {
+            EPGE_DBG(("ENGAPICSGetCampaignPromoTextInfo: language = %c%c%c, length = %u, showBalance = %u, showDueDate = %u",
+                campaign_promotext_info->lang_code.lang[0], campaign_promotext_info->lang_code.lang[1],
+                campaign_promotext_info->lang_code.lang[2], (unsigned int)campaign_promotext_info->length,
+                (unsigned int)campaign_promotext_info->showBalance, (unsigned int)campaign_promotext_info->showDueDate));
+#ifdef CS_DBUG_PRINT
+            promo_text_bytes = campaign_promotext_info->text;
+            if (NULL != promo_text_bytes)
+            {
+                printf("\n ENGAPICSGetCampaignPromoTextInfo: promo text bytes of length [%u]=", campaign_promotext_info->length);
+                for (text_index = 0; text_index < campaign_promotext_info->length; text_index++)
+                {
+                    printf(" %02X", (unsigned int)promo_text_bytes[text_index]);
+                }
+                printf("\n");
+            }
+#endif
+        }
+        else
+        {
+            EPGE_DBG(("ENGAPICSGetCampaignPromoTextInfo: no applicable promo text returned , status = %d", (int)status));
+        }
+    } while (FALSE);
+
+    return status;
 }
 
 /*********************** static function implementation *******************/

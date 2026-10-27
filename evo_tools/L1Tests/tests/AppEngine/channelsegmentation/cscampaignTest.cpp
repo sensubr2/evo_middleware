@@ -69,6 +69,8 @@ public:
     void SetUp()
     {
         CSCAMPAIGN_ResetForTest();
+        profiles_.profiles_count = 1;
+        profiles_.profile_ids_list[0] = 0x64;
     }
 
     void TearDown()
@@ -96,6 +98,16 @@ public:
         CSCAMPAIGN_ResetForTest();
     }
 
+protected:
+    STORAGE_CHANNEL_SEGMENTATION_INFO profiles_ = {};
+    ULONG now_ = 0x6ACF8018;
+    bool promo_mocks_initialized_ = false;
+    void InitializePromoMocks();
+    STATUS LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage = STORAGE_TYPE_FFS);
+    void ExpectCampaignCached();
+    void ExpectText(const char *language, const UBYTE *expected, USHORT length,
+        BOOLEAN balance = FALSE, BOOLEAN due_date = FALSE, const char *expected_language = NULL);
+    void ExpectNoText(const char *box_language = "hin");
 };
 
 /**************************************************************************************************
@@ -608,16 +620,16 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
 /**
 * @Test Case Number: 13
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when the binary has an invalid schema byte
-* @details: Verify that when the campaign binary's schema byte is not CAMPAIGN_SCHEMA_VERSION
-*           (0x01) the APPLICABLE_CAMPAIGN check fails and the function exits without allocating
+* @details: Verify that when the campaign binary's schema byte is neither supported version
+*           (0x01 or 0x02) the APPLICABLE_CAMPAIGN check fails without allocating
 *           any campaign data.  The loaded binary must still be released.
 * @param[in]    :  None
 * @return       :  None
 **/
 TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidHeaderSchema_TestNegative)
 {
-    /* Binary: 12 bytes — byte[0]=0xFB (valid record_type), byte[11]=0x02 (invalid schema) */
-    UBYTE raw[] = {0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x02};
+    /* Schema 3 is unsupported; schemas 1 and 2 are valid. */
+    UBYTE raw[] = {0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x03};
     ULONG data_size = sizeof(raw);
     UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
     memcpy(bin_ptr, raw, data_size);
@@ -852,7 +864,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
     /* Function entry unconditionally zeroes the local campaign working structs. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(3)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -940,7 +952,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_
     /* Function entry unconditionally zeroes local working structs before parsing. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(3)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -1034,7 +1046,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
     /* Function entry unconditionally zeroes local working structs before parsing. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(3)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -1137,7 +1149,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Enhanced
      * assert that exact count to keep the test deterministic. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(3)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -1544,7 +1556,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(3)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -1576,6 +1588,923 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
 
     EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
     EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
+}
+
+static const UBYTE kPromoCampaignRaw[] = {
+    0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0xFF,
+    0xFF, 0xFF, 0xFF, 0x02, 0x00, 0x01, 0x01, 0x00,
+    0x64, 0x00, 0x01, 0x00,
+    0x06, 0x00, 0x00, 0x00, 0xC8, 0x02,
+    0x00, 0x5D, 0x03,
+    0x02, 0x6A, 0xA7, 0xF3, 0x18,
+    0x03, 0x6A, 0xE2, 0x9A, 0x91,
+    0x07, 0x03,
+    0x65, 0x6E, 0x67, 0x00, 0x0C,
+    0x45, 0x6E, 0x67, 0x6C, 0x69, 0x73, 0x68, 0x20, 0x74, 0x65, 0x78, 0x74,
+    0x68, 0x69, 0x6E, 0x00, 0x19,
+    0xE0, 0xA4, 0xB9, 0xE0, 0xA4, 0xBF, 0xE0, 0xA4, 0x82, 0xE0, 0xA4, 0xA6,
+    0xE0, 0xA5, 0x80, 0x20, 0xE0, 0xA4, 0xAA, 0xE0, 0xA4, 0xBE, 0xE0, 0xA4, 0xA0,
+    0x6B, 0x61, 0x6E, 0x00, 0x1C,
+    0xE0, 0xB2, 0x95, 0xE0, 0xB2, 0xA8, 0xE0, 0xB3, 0x8D, 0xE0, 0xB2, 0xA8,
+    0xE0, 0xB2, 0xA1, 0x20, 0xE0, 0xB2, 0xAA, 0xE0, 0xB2, 0xA0, 0xE0, 0xB3, 0x8D,
+    0xE0, 0xB2, 0xAF,
+    0x00, 0x66, 0x06,
+    0x02, 0x6A, 0xCF, 0x80, 0x18,
+    0x03, 0x6A, 0xFA, 0x55, 0x90,
+    0x07, 0x03,
+    0x65, 0x6E, 0x67, 0x00, 0x0C,
+    0x45, 0x6E, 0x67, 0x6C, 0x69, 0x73, 0x68, 0x20, 0x74, 0x65, 0x78, 0x74,
+    0x68, 0x69, 0x6E, 0x00, 0x19,
+    0xE0, 0xA4, 0xB9, 0xE0, 0xA4, 0xBF, 0xE0, 0xA4, 0x82, 0xE0, 0xA4, 0xA6,
+    0xE0, 0xA5, 0x80, 0x20, 0xE0, 0xA4, 0xAA, 0xE0, 0xA4, 0xBE, 0xE0, 0xA4, 0xA0,
+    0x6B, 0x61, 0x6E, 0x00, 0x1C,
+    0xE0, 0xB2, 0x95, 0xE0, 0xB2, 0xA8, 0xE0, 0xB3, 0x8D, 0xE0, 0xB2, 0xA8,
+    0xE0, 0xB2, 0xA1, 0x20, 0xE0, 0xB2, 0xAA, 0xE0, 0xB2, 0xA0, 0xE0, 0xB3, 0x8D,
+    0xE0, 0xB2, 0xAF,
+    0x08, 0x01, 0x09, 0x01, 0x04, 0x03, 0xD2, 0x7D, 0x64
+};
+
+    void AppEngineCsCampaignTest::InitializePromoMocks()
+    {
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+            .WillByDefault(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+                *ptr = calloc(1, size);
+                return *ptr != NULL ? OK : NOT_OK;
+            }));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .WillByDefault(testing::Invoke([](void **ptr) -> STATUS {
+                if (ptr != NULL) { free(*ptr); *ptr = NULL; }
+                return OK;
+            }));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_GetShortFromByteArray(testing::_, testing::_))
+            .WillByDefault(testing::Invoke(CsCampaignReadBigEndianShort));
+        ON_CALL(GetInstance<AppEngine_cscampaignMock>(), APPBASE_GetLongFromByteArray(testing::_, testing::_))
+            .WillByDefault(testing::Invoke([](UBYTE *data, ULONG *value) {
+                *value = ((ULONG)data[0] << 24) | ((ULONG)data[1] << 16) |
+                    ((ULONG)data[2] << 8) | (ULONG)data[3];
+            }));
+        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, testing::_, testing::_))
+            .WillByDefault(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
+                memset(dest, value, count);
+                return 0;
+            }));
+        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memcpy_s(testing::_, testing::_, testing::_, testing::_))
+            .WillByDefault(testing::Invoke([](void *dest, rsize_t, const void *src, rsize_t count) {
+                memcpy(dest, src, count);
+                return 0;
+            }));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+            .WillByDefault(testing::Invoke([this](STORAGE_CHANNEL_SEGMENTATION_INFO *info) -> STATUS {
+                *info = profiles_;
+                return OK;
+            }));
+        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+            .WillByDefault(testing::Invoke([this](ULONG *value) -> STATUS {
+                *value = now_;
+                return OK;
+            }));
+    }
+
+    STATUS AppEngineCsCampaignTest::LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage)
+    {
+        if (!promo_mocks_initialized_)
+        {
+            InitializePromoMocks();
+            promo_mocks_initialized_ = true;
+        }
+        UBYTE *binary = (UBYTE *)malloc(size);
+        if (binary == NULL) { ADD_FAILURE() << "Cannot allocate campaign input"; return NOT_OK; }
+        memcpy(binary, raw, size);
+        if (storage == STORAGE_TYPE_RAM)
+        {
+            EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileDataFromRAM(testing::_, testing::_))
+                .Times(1)
+                .WillOnce(testing::DoAll(testing::SetArgPointee<0>(binary),
+                    testing::SetArgPointee<1>(size), testing::Return(OK)));
+        }
+        else
+        {
+            EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileData(testing::_, testing::_))
+                .Times(1)
+                .WillOnce(testing::DoAll(testing::SetArgPointee<0>(binary),
+                    testing::SetArgPointee<1>(size), testing::Return(OK)));
+        }
+        return CSCAMPAIGN_GenerateSegmentedServiceList(storage);
+    }
+
+    void AppEngineCsCampaignTest::ExpectCampaignCached()
+    {
+        EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
+        const SERVICE_CAMPAIGN_SCRIPTS *campaign =
+            static_cast<const SERVICE_CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+        ASSERT_NE(nullptr, campaign);
+        EXPECT_EQ((UBYTE)1, campaign->num_enhanced_seg_srvs);
+        ASSERT_NE(nullptr, campaign->enhanced_seg_srvs);
+        EXPECT_EQ((USHORT)100, campaign->enhanced_seg_srvs[0]);
+        EXPECT_EQ((USHORT)1, campaign->num_serv_campaigns);
+        EXPECT_NE(nullptr, campaign->serv_campaigns);
+        EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    }
+
+    void AppEngineCsCampaignTest::ExpectText(const char *language, const UBYTE *expected, USHORT length,
+        BOOLEAN balance, BOOLEAN due_date, const char *expected_language)
+    {
+        ISO639 box_language = {};
+        memcpy(box_language.lang, language, 3);
+        CAMPAIGN_PROMOTEXT_INFO info = {};
+        EXPECT_EQ((STATUS)OK, CSCAMPAIGN_GetPromoTextInfo(&box_language, &info));
+        ASSERT_NE(nullptr, info.text);
+        ASSERT_EQ(length, info.length);
+        EXPECT_EQ(0, memcmp(expected, info.text, length));
+        EXPECT_EQ(0, memcmp(expected_language != NULL ? expected_language : language,
+            info.lang_code.lang, 3));
+        EXPECT_EQ(balance, info.showBalance);
+        EXPECT_EQ(due_date, info.showDueDate);
+    }
+
+    void AppEngineCsCampaignTest::ExpectNoText(const char *box_language)
+    {
+        ISO639 language = {};
+        memcpy(language.lang, box_language, 3);
+        CAMPAIGN_PROMOTEXT_INFO info = {};
+        info.text = const_cast<UBYTE *>(kPromoCampaignRaw);
+        info.length = 99;
+        EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_GetPromoTextInfo(&language, &info));
+        EXPECT_EQ(nullptr, info.text);
+        EXPECT_EQ(0, info.length);
+    }
+
+/**
+* @Test Case Number: 27
+* @brief: Cache optional multilingual promo data with a nonmatching applicable profile.
+* @details: The unrestricted first block remains available after the input binary is freed.
+* @param[in]    : Schema-2 service campaign followed by alternate mock promo bytes.
+* @return       : Campaign and unrestricted Hindi text are available, flags default false.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_PromoWithoutMatchingProfiles_TestPositive)
+{
+    ASSERT_EQ((UBYTE)2, kPromoCampaignRaw[11]);
+    profiles_.profile_ids_list[0] = 0xEE;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(4);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_)).Times(1);
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE schema = 0;
+    ASSERT_EQ((STATUS)OK, CSCAMPAIGN_GetSchemaVersion(&schema));
+    EXPECT_EQ((UBYTE)2, schema);
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+struct PromoSelectionCase
+{
+    const char *name;
+    ULONG time;
+    UBYTE profile;
+    UBYTE profile_count;
+    const char *language;
+    USHORT text_offset;
+    USHORT text_length;
+    BOOLEAN flags;
+};
+
+class AppEngineCsCampaignPromoSelectionTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<PromoSelectionCase> {};
+
+INSTANTIATE_TEST_SUITE_P(ParsedCampaign, AppEngineCsCampaignPromoSelectionTest,
+    testing::Values(
+        PromoSelectionCase{"GlobalKannadaUtf8", 0x6ACF8018, 0xEE, 1, "kan", 93, 28, FALSE},
+        PromoSelectionCase{"GlobalTamilEnglishFallback", 0x6ACF8018, 0xEE, 1, "tam", 46, 12, FALSE},
+        PromoSelectionCase{"GlobalTeluguEnglishFallback", 0x6ACF8018, 0xEE, 1, "tel", 46, 12, FALSE},
+        PromoSelectionCase{"GlobalMalayalamEnglishFallback", 0x6ACF8018, 0xEE, 1, "mal", 46, 12, FALSE},
+        PromoSelectionCase{"GlobalBengaliEnglishFallback", 0x6ACF8018, 0xEE, 1, "ben", 46, 12, FALSE},
+        PromoSelectionCase{"GlobalEmptyProfiles", 0x6ACF8018, 0, 0, "hin", 63, 25, FALSE},
+        PromoSelectionCase{"GlobalStartInclusive", 0x6AA7F318, 0xEE, 1, "hin", 63, 25, FALSE},
+        PromoSelectionCase{"GlobalLastActiveSecond", 0x6AE29A90, 0xEE, 1, "hin", 63, 25, FALSE},
+        PromoSelectionCase{"RestrictedFirstProfile", 0x6AE29A92, 0xD2, 1, "hin", 158, 25, TRUE},
+        PromoSelectionCase{"RestrictedMiddleProfile", 0x6AE29A92, 0x7D, 1, "hin", 158, 25, TRUE},
+        PromoSelectionCase{"RestrictedHindiUtf8", 0x6AE29A92, 0x64, 1, "hin", 158, 25, TRUE},
+        PromoSelectionCase{"RestrictedLastActiveSecond", 0x6AFA558F, 0x64, 1, "hin", 158, 25, TRUE}),
+    [](const testing::TestParamInfo<PromoSelectionCase> &info) { return info.param.name; });
+
+/**
+* @Test Case Number: 29
+* @brief: Select parsed promo text by language, time and applicable profile.
+* @details: Exercise UTF-8 text, fallback, global scope, matching positions and time boundaries.
+* @param[in]    : Combined campaign binary and table-specified language/time/profiles.
+* @return       : Non-NULL text with the expected bytes, language and display flags.
+**/
+TEST_P(AppEngineCsCampaignPromoSelectionTest, CSCAMPAIGN_GetPromoTextInfo_ParsedCampaignSelection_TestPositive)
+{
+    const PromoSelectionCase &scenario = GetParam();
+    now_ = scenario.time;
+    profiles_.profiles_count = scenario.profile_count;
+    profiles_.profile_ids_list[0] = scenario.profile;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+    ASSERT_GT(scenario.text_length, 0);
+    ExpectText(scenario.language, kPromoCampaignRaw + scenario.text_offset,
+        scenario.text_length, scenario.flags, scenario.flags,
+        scenario.text_length == 12 ? "eng" : scenario.language);
+}
+
+
+class AppEngineCsCampaignPromoUnavailableTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<PromoSelectionCase> {};
+
+INSTANTIATE_TEST_SUITE_P(IneligibleCampaign, AppEngineCsCampaignPromoUnavailableTest,
+    testing::Values(
+        PromoSelectionCase{"BeforeAllBlocks", 0x6AA7F317, 0x64, 1, "hin", 0, 0, FALSE},
+        PromoSelectionCase{"GlobalEndExclusiveKannada", 0x6AE29A91, 0xEE, 1, "kan", 0, 0, FALSE},
+        PromoSelectionCase{"GlobalEndExclusiveTamil", 0x6AE29A91, 0xEE, 1, "tam", 0, 0, FALSE},
+        PromoSelectionCase{"GlobalAfterEnd", 0x6AE29A92, 0xEE, 1, "tam", 0, 0, FALSE},
+        PromoSelectionCase{"RestrictedEmptyProfilesAfterGlobalEnd", 0x6AE29A92, 0, 0, "tel", 0, 0, FALSE},
+        PromoSelectionCase{"RestrictedAfterEnd", 0x6AFA5591, 0x64, 1, "kan", 0, 0, FALSE}),
+    [](const testing::TestParamInfo<PromoSelectionCase> &info) { return info.param.name; });
+
+/**
+* @brief: Reject promo retrieval outside active times or without an applicable profile.
+* @details: These negative selection cases preserve the valid service campaign cache.
+* @param[in]: Combined campaign binary, supported box language and ineligible time/profile.
+* @return: NOT_OK with cleared promo text and length.
+**/
+TEST_P(AppEngineCsCampaignPromoUnavailableTest, CSCAMPAIGN_GetPromoTextInfo_IneligibleSelection_TestNegative)
+{
+    const PromoSelectionCase &scenario = GetParam();
+    now_ = scenario.time;
+    profiles_.profiles_count = scenario.profile_count;
+    profiles_.profile_ids_list[0] = scenario.profile;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+    ExpectNoText(scenario.language);
+}
+
+
+struct PromoMalformedCase
+{
+    const char *name;
+    USHORT offset;
+    UBYTE value;
+};
+
+class AppEngineCsCampaignPromoMalformedTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<PromoMalformedCase> {};
+
+INSTANTIATE_TEST_SUITE_P(CachedPayload, AppEngineCsCampaignPromoMalformedTest,
+    testing::Values(
+        PromoMalformedCase{"ZeroCountWithTrailingBlocks", 25, 0},
+        PromoMalformedCase{"TooFewBlocks", 25, 1},
+        PromoMalformedCase{"TooManyBlocks", 25, 11},
+        PromoMalformedCase{"MaximumCountByte", 25, 255},
+        PromoMalformedCase{"ZeroBlockSize", 27, 0},
+        PromoMalformedCase{"BlockSizeTooLarge", 26, 1},
+        PromoMalformedCase{"BlockSizeTooShort", 27, 92},
+        PromoMalformedCase{"BlockSizeTrailingByte", 27, 94},
+        PromoMalformedCase{"MissingBothTimes", 28, 0},
+        PromoMalformedCase{"UnconsumedLocalizedField", 28, 2},
+        PromoMalformedCase{"UnknownStartField", 29, 0xFF},
+        PromoMalformedCase{"DuplicateEndTime", 29, 3},
+        PromoMalformedCase{"DuplicateStartTime", 34, 2},
+        PromoMalformedCase{"UnknownLocalizedField", 39, 0xFF},
+        PromoMalformedCase{"TooManyLanguages", 40, 8},
+        PromoMalformedCase{"ZeroLanguagesWithTrailingText", 40, 0},
+        PromoMalformedCase{"OversizedEnglishText", 44, 0xFF},
+        PromoMalformedCase{"OversizedHindiText", 61, 0xFF},
+        PromoMalformedCase{"OversizedKannadaText", 92, 29},
+        PromoMalformedCase{"SecondBlockZeroSize", 122, 0},
+        PromoMalformedCase{"SecondBlockPastPayload", 122, 103},
+        PromoMalformedCase{"SecondBlockMissingFields", 123, 0},
+        PromoMalformedCase{"SecondBlockUnknownField", 124, 0xFF},
+        PromoMalformedCase{"SecondBlockTooManyLanguages", 135, 8},
+        PromoMalformedCase{"DuplicateShowBalance", 218, 8},
+        PromoMalformedCase{"DuplicateShowDueDate", 216, 9},
+        PromoMalformedCase{"DuplicateLocalizedTexts", 220, 7},
+        PromoMalformedCase{"TooManyPromoProfiles", 221, 21},
+        PromoMalformedCase{"UnconsumedProfileIds", 221, 0}),
+    [](const testing::TestParamInfo<PromoMalformedCase> &info) { return info.param.name; });
+
+/**
+* @Test Case Number: 30
+* @brief: Reject malformed cached optional promo data without losing service campaigns.
+* @details: Mutate a single byte of the combined binary, including errors after one valid block.
+* @param[in]    : Alternate promo bytes with the table-specified count, field or length mutation.
+* @return       : Campaign load succeeds but incomplete or invalid promo blocks are not exposed.
+**/
+TEST_P(AppEngineCsCampaignPromoMalformedTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidOptionalPromo_TestNegative)
+{
+    const PromoMalformedCase &scenario = GetParam();
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[scenario.offset] = scenario.value;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectNoText();
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(profiles_), testing::Return(OK)));
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectNoText();
+}
+
+
+/**
+* @Test Case Number: 31
+* @brief: Parse campaign-only data for schemas 1 and 2.
+* @details: Schema 1 has no promo block; schema 2 may omit its optional promo block.
+* @param[in]    : Each supported schema ending after its service campaign record.
+* @return       : Service campaign is cached; promo retrieval and re-population produce no text.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoOptionalPromo_TestPositive)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(6);
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    for (UBYTE schema = 1; schema <= 2; ++schema)
+    {
+        SCOPED_TRACE((unsigned int)schema);
+        raw[11] = schema;
+        raw[2] = schema;
+        ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+        UBYTE parsed_schema = 0;
+        ASSERT_EQ((STATUS)OK, CSCAMPAIGN_GetSchemaVersion(&parsed_schema));
+        EXPECT_EQ(schema, parsed_schema);
+        ExpectCampaignCached();
+        ExpectNoText();
+        CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    }
+}
+
+/**
+* @Test Case Number: 32
+* @brief: Read combined campaign and promo binary from RAM.
+* @details: Confirm the RAM dependency is used and text remains valid after input release.
+* @param[in]    : Alternate mock promo data appended to the service campaign binary in RAM.
+* @return       : Service campaign and multilingual promo text are cached successfully.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_RamPromo_TestPositive)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileData(testing::_, testing::_)).Times(0);
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM));
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+/**
+* @Test Case Number: 33
+* @brief: Re-populate cached promo blocks after applicable profiles change.
+* @details: Match a later user-profile entry without re-reading or allocating the campaign binary.
+* @param[in]    : Initially nonmatching profile followed by user profiles 0xEE and 0x7D.
+* @return       : Re-population exposes the previously filtered restricted promo block.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_ParsePromoBlockAndPopulateData_ProfileAdded_TestPositive)
+{
+    profiles_.profile_ids_list[0] = 0xEE;
+    now_ = 0x6AE29A92;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectNoText();
+    profiles_.profiles_count = 2;
+    profiles_.profile_ids_list[1] = 0x7D;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectText("hin", kPromoCampaignRaw + 158, 25, TRUE, TRUE);
+    ExpectCampaignCached();
+}
+
+/**
+* @Test Case Number: 34
+* @brief: Re-population removes restricted blocks after profile removal.
+* @details: Retain the unrestricted block and do not expose a previously matched restricted block.
+* @param[in]    : A cached combined binary followed by an empty applicable-profile list.
+* @return       : Global text remains available; restricted text disappears after global expiry.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_ParsePromoBlockAndPopulateData_ProfileRemoved_TestPositive)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    profiles_.profiles_count = 0;
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    now_ = 0x6AE29A92;
+    ExpectNoText();
+    ExpectCampaignCached();
+}
+
+/**
+* @Test Case Number: 35
+* @brief: Refresh cached promo profile matches after applicable profiles change.
+* @details: The getter uses matches cached during parsing; explicit re-population applies profile updates.
+* @param[in]    : Initially matching profile 0x64, then nonmatching profile 0xEE.
+* @return       : Cached restricted text is available before refresh and unavailable after refresh.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_ParsePromoBlockAndPopulateData_ProfileChanged_TestPositive)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    profiles_.profile_ids_list[0] = 0xEE;
+    now_ = 0x6AE29A92;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(2).WillRepeatedly(testing::Invoke([this](ULONG *value) -> STATUS {
+            *value = now_;
+            return OK;
+        }));
+    ExpectText("hin", kPromoCampaignRaw + 158, 25, TRUE, TRUE);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(profiles_), testing::Return(OK)));
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 36
+* @brief: Reject promo population when stored applicable profiles cannot be read.
+* @details: The optional failure must not prevent valid service-campaign caching.
+* @param[in]    : Combined binary and a failed profile storage read during parsing.
+* @return       : Campaign load succeeds, promo remains unavailable and cannot be re-populated.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_PromoProfilesUnavailable_TestNegative)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(2).WillRepeatedly(testing::Return(NOT_OK));
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+    ExpectNoText();
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 37
+* @brief: Invalidate ready promo blocks when re-population cannot read profiles.
+* @details: A failed refresh must not retain previously exposed promo text.
+* @param[in]    : Successfully cached promo binary followed by a failed storage read.
+* @return       : No promo text is returned, while service campaigns remain intact.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_ParsePromoBlockAndPopulateData_ProfileReadFails_TestNegative)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(1).WillOnce(testing::Return(NOT_OK));
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectNoText();
+    ExpectCampaignCached();
+}
+
+/**
+* @Test Case Number: 38
+* @brief: Clear old promo data when a later schema-2 campaign omits it.
+* @details: Load full combined data and then a newer service campaign with no optional bytes.
+* @param[in]    : Version 1 combined binary followed by version 2 campaign-only data.
+* @return       : New service campaign remains cached and stale promo text is unavailable.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NewCampaignWithoutPromoClearsCache_TestPositive)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 39
+* @brief: Replace cached promo bytes without retaining pointers into the old cache.
+* @details: A newer combined campaign changes Hindi text and clears both display flags.
+* @param[in]    : Two successive combined campaign binaries with different versions/text/flags.
+* @return       : Retrieval uses only the replacement payload and updated flags.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ReplacePromoCache_TestPositive)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    raw[158] = 'N';
+    raw[217] = 0;
+    raw[219] = 0;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    now_ = 0x6AE29A92;
+    ExpectText("hin", raw + 158, 25);
+    ExpectCampaignCached();
+}
+
+struct PromoHeaderCase
+{
+    const char *name;
+    USHORT offset;
+    UBYTE value;
+    USHORT size;
+};
+
+class AppEngineCsCampaignPromoHeaderTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<PromoHeaderCase> {};
+
+INSTANTIATE_TEST_SUITE_P(PayloadFraming, AppEngineCsCampaignPromoHeaderTest,
+    testing::Values(
+        PromoHeaderCase{"WrongTag", 20, 0xFF, 225},
+        PromoHeaderCase{"TagOnly", 20, 6, 21},
+        PromoHeaderCase{"TruncatedSize", 20, 6, 24},
+        PromoHeaderCase{"ZeroPayload", 24, 0, 225},
+        PromoHeaderCase{"PayloadTooShort", 24, 199, 225},
+        PromoHeaderCase{"PayloadTooLong", 24, 201, 225},
+        PromoHeaderCase{"OversizedPayload", 21, 0xFF, 225},
+        PromoHeaderCase{"MissingPayload", 20, 6, 25},
+        PromoHeaderCase{"TruncatedPayload", 20, 6, 224}),
+    [](const testing::TestParamInfo<PromoHeaderCase> &info) { return info.param.name; });
+
+/**
+* @Test Case Number: 40
+* @brief: Ignore invalid schema-2 optional-promo framing while retaining service campaign data.
+* @details: Corrupt tag/header/size bytes; malformed optional framing must not reject the valid campaign.
+* @param[in]    : Schema-2 campaign with corrupt optional promo tag, header or payload size.
+* @return       : OK with service campaign cached and promo retrieval returning NOT_OK.
+**/
+TEST_P(AppEngineCsCampaignPromoHeaderTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidPromoFraming_TestPositive)
+{
+    const PromoHeaderCase &scenario = GetParam();
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[scenario.offset] = scenario.value;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = calloc(1, size);
+            return *ptr != NULL ? OK : NOT_OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(4)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
+            memset(dest, value, count);
+            return 0;
+        }));
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, scenario.size));
+    ExpectCampaignCached();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 40b
+* @brief: Reject schema-1 campaign data with an appended promo tag.
+* @details: Promo payload syntax is available only in schema 2; schema 1 trailing bytes remain invalid.
+* @param[in]    : Valid schema-1 service campaign followed by schema-2 promo bytes.
+* @return       : NOT_OK and no campaign cache commit.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SchemaOneWithPromoTag_TestNegative)
+{
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[11] = 1;
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = calloc(1, size);
+            return *ptr != NULL ? OK : NOT_OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(3)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
+            memset(dest, value, count);
+            return 0;
+        }));
+
+    EXPECT_EQ((STATUS)NOT_OK, LoadCampaign(raw, sizeof(raw)));
+    EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 41
+* @brief: Fail safely when the optional promo cache cannot be allocated.
+* @details: Only the fourth allocation fails, after all service-campaign allocations succeed.
+* @param[in]    : Valid combined campaign binary with promo allocation returning NOT_OK.
+* @return       : OK with service campaign cached and no promo text exposed.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_PromoAllocationFails_TestNegative)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .Times(4)
+        .WillOnce(testing::DoDefault())
+        .WillOnce(testing::DoDefault())
+        .WillOnce(testing::DoDefault())
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>((void *)NULL), testing::Return(NOT_OK)));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 42
+* @brief: Accept a present optional payload containing zero promo blocks.
+* @details: The one-byte payload is consumed exactly without retaining stale promo entries.
+* @param[in]    : Service campaign followed by tag 0x06, payload size 1 and block count 0.
+* @return       : Valid campaign is cached and no promo text is returned.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroPromoBlocks_TestPositive)
+{
+    UBYTE raw[26];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[24] = 1;
+    raw[25] = 0;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 43
+* @brief: Accept explicit zero promo profile IDs as global scope.
+* @details: Remove only profile bytes from the final block, retaining its profile field tag.
+* @param[in]    : Combined binary with zero applicable profiles and a zero-ID restricted block.
+* @return       : The second block is treated as unrestricted with both flags preserved.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ExplicitZeroPromoProfiles_TestPositive)
+{
+    UBYTE raw[222];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[24] = 197;
+    raw[122] = 99;
+    raw[221] = 0;
+    profiles_.profiles_count = 0;
+    now_ = 0x6AE29A92;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectText("hin", raw + 158, 25, TRUE, TRUE);
+}
+
+/**
+* @Test Case Number: 44
+* @brief: Accept the maximum supported 20 promo profiles and match the last one.
+* @details: Extend the fixed raw array by 17 profile bytes and update binary lengths.
+* @param[in]    : Combined campaign with 20 signalled profiles and only the last matching.
+* @return       : The bounded profile list is parsed and matching promo text is populated.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MaximumPromoProfiles_TestPositive)
+{
+    UBYTE raw[242];
+    memcpy(raw, kPromoCampaignRaw, sizeof(kPromoCampaignRaw));
+    raw[24] = 217;
+    raw[122] = 119;
+    raw[221] = 20;
+    memset(raw + 222, 0xEE, 20);
+    raw[241] = 0x64;
+    now_ = 0x6AE29A92;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectText("hin", raw + 158, 25, TRUE, TRUE);
+}
+
+/**
+* @Test Case Number: 45
+* @brief: Populate all ten supported promo block slots.
+* @details: Append ten copies of the global alternate block to the service-campaign prefix.
+* @param[in]    : Fixed-size combined campaign binary with ten valid multilingual blocks.
+* @return       : No fixed-array overflow occurs and the first applicable text is returned.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MaximumPromoBlocks_TestPositive)
+{
+    UBYTE raw[976];
+    memcpy(raw, kPromoCampaignRaw, 26);
+    raw[23] = 0x03;
+    raw[24] = 0xB7;
+    raw[25] = 10;
+    for (USHORT block_index = 0; block_index < 10; ++block_index)
+    {
+        memcpy(raw + 26 + block_index * 95, kPromoCampaignRaw + 26, 95);
+    }
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(4);
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    ExpectText("hin", raw + 63, 25);
+}
+
+/**
+* @Test Case Number: 46
+* @brief: Fetch valid text for all six supported box languages at the seven-language limit.
+* @details: Build one global block with English and hin/tam/tel/kan/mal/ben localized strings.
+* @param[in]    : Fixed combined binary with localized count 7 and each supported box language.
+* @return       : Each supported language returns its exact non-NULL text and language code.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MaximumPromoLanguages_TestPositive)
+{
+    const char *languages[] = {"eng", "hin", "tam", "tel", "kan", "mal", "ben"};
+    UBYTE raw[83] = {
+        0xFB, 0, 1, 0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, 2,
+        0, 1, 1, 0, 0x64, 0, 1, 0,
+        6, 0, 0, 0, 58, 1, 0, 55, 3,
+        2, 0, 0, 0, 0, 3, 0xFF, 0xFF, 0xFF, 0xFF, 7, 7
+    };
+    for (USHORT language_index = 0; language_index < 7; ++language_index)
+    {
+        ULONG offset = 41 + language_index * 6;
+        memcpy(raw + offset, languages[language_index], 3);
+        raw[offset + 3] = 0;
+        raw[offset + 4] = 1;
+        raw[offset + 5] = (UBYTE)('A' + language_index);
+    }
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, sizeof(raw)));
+    ExpectCampaignCached();
+    for (USHORT language_index = 1; language_index < 7; ++language_index)
+    {
+        SCOPED_TRACE(languages[language_index]);
+        ExpectText(languages[language_index], raw + 46 + language_index * 6, 1);
+    }
+}
+
+/**
+* @Test Case Number: 47
+* @brief: Reject a NULL language without reading current profiles or time.
+* @details: Valid combined binary is cached before testing the public getter's input guard.
+* @param[in]    : NULL box language and valid promo output pointer.
+* @return       : NOT_OK and cleared text pointer/length.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetPromoTextInfo_NullLanguage_TestNegative)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    CAMPAIGN_PROMOTEXT_INFO info = {};
+    EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_GetPromoTextInfo(NULL, &info));
+    EXPECT_EQ(nullptr, info.text);
+    EXPECT_EQ(0, info.length);
+}
+
+/**
+* @Test Case Number: 48
+* @brief: Retrieve promo text using the profile match cached during campaign parsing.
+* @details: The latest getter does not reread profile storage; it uses the parsed matched-block cache.
+* @param[in]    : Schema-2 campaign parsed with matching profile 0x64 and active Hindi promo.
+* @return       : Restricted Hindi text is returned with both display flags enabled.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetPromoTextInfo_UsesCachedProfileMatch_TestPositive)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    now_ = 0x6AE29A92;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(1).WillOnce(testing::Invoke([this](ULONG *value) -> STATUS {
+            *value = now_;
+            return OK;
+        }));
+    ExpectText("hin", kPromoCampaignRaw + 158, 25, TRUE, TRUE);
+    ExpectCampaignCached();
+}
+
+/**
+* @Test Case Number: 49
+* @brief: Do not populate text when the current UTC time is unavailable.
+* @details: The getter propagates the failed time read and clears the output text.
+* @param[in]    : Valid combined binary and failed current-time dependency.
+* @return       : Text pointer and length remain empty; service campaign cache is unaffected.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetPromoTextInfo_CurrentTimeUnavailable_TestNegative)
+{
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(1).WillOnce(testing::Return(NOT_OK));
+    ISO639 language = {};
+    memcpy(language.lang, "hin", 3);
+    CAMPAIGN_PROMOTEXT_INFO info = {};
+    info.text = const_cast<UBYTE *>(kPromoCampaignRaw);
+    info.length = 99;
+    EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_GetPromoTextInfo(&language, &info));
+    EXPECT_EQ(nullptr, info.text);
+    EXPECT_EQ(0, info.length);
+    ExpectCampaignCached();
+}
+
+struct PromoRequiredFieldCase
+{
+    const char *name;
+    UBYTE fields[11];
+    UBYTE size;
+};
+
+class AppEngineCsCampaignPromoRequiredFieldTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<PromoRequiredFieldCase> {};
+
+INSTANTIATE_TEST_SUITE_P(RequiredTimes, AppEngineCsCampaignPromoRequiredFieldTest,
+    testing::Values(
+        PromoRequiredFieldCase{"MissingBothTimes", {0}, 1},
+        PromoRequiredFieldCase{"MissingStartTime", {1, 3, 0xFF, 0xFF, 0xFF, 0xFF}, 6},
+        PromoRequiredFieldCase{"MissingEndTime", {1, 2, 0, 0, 0, 0}, 6},
+        PromoRequiredFieldCase{"ValidTimesWithoutText", {2, 2, 0, 0, 0, 0, 3, 0xFF, 0xFF, 0xFF, 0xFF}, 11}),
+    [](const testing::TestParamInfo<PromoRequiredFieldCase> &info) { return info.param.name; });
+
+/**
+* @Test Case Number: 50
+* @brief: Validate required times independently of optional localized text.
+* @details: Exercise exactly bounded blocks missing one/both times, and valid textless blocks.
+* @param[in]    : Service campaign plus one table-defined promo block in a fixed raw array.
+* @return       : Service campaign is retained; no text is exposed from any textless block.
+**/
+TEST_P(AppEngineCsCampaignPromoRequiredFieldTest, CSCAMPAIGN_GenerateSegmentedServiceList_PromoRequiredTimes_TestNegative)
+{
+    const PromoRequiredFieldCase &scenario = GetParam();
+    UBYTE raw[39] = {};
+    memcpy(raw, kPromoCampaignRaw, 20);
+    raw[20] = 6;
+    raw[24] = (UBYTE)(scenario.size + 3);
+    raw[25] = 1;
+    raw[27] = scenario.size;
+    memcpy(raw + 28, scenario.fields, scenario.size);
+    ASSERT_EQ((STATUS)OK, LoadCampaign(raw, 28 + scenario.size));
+    ExpectCampaignCached();
+    ExpectNoText();
+}
+
+/**
+* @Test Case Number: 51
+* @brief: Clear cached promo text when schema 2 is replaced by a schema-1 campaign.
+* @details: Load schema 2 with promo, fetch its active Hindi text, then load a newer schema-1
+*           campaign-only binary and verify the schema-2 promo cache is discarded.
+* @param[in]    : Schema-2 campaign with promo followed by schema-1 campaign-only data.
+* @return       : First retrieval returns Hindi text; second retrieval returns NOT_OK with no text.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SchemaTwoPromoThenSchemaOneClearsPromo_TestPositive)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(profiles_), testing::Return(OK)));
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+
+    ULONG current_time = 0x6AE29A92;
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), ENGAPIAppBaseGetCurrentUTCTimeAsLong(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(current_time), testing::Return(OK)));
+    ExpectText("hin", kPromoCampaignRaw + 158, 25, TRUE, TRUE);
+
+    UBYTE schema_one_campaign[20];
+    memcpy(schema_one_campaign, kPromoCampaignRaw, sizeof(schema_one_campaign));
+    schema_one_campaign[2] = 2;
+    schema_one_campaign[11] = 1;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(schema_one_campaign, sizeof(schema_one_campaign)));
+
+    UBYTE schema_version = 0;
+    ASSERT_EQ((STATUS)OK, CSCAMPAIGN_GetSchemaVersion(&schema_version));
+    EXPECT_EQ((UBYTE)1, schema_version);
+    ExpectNoText();
+    EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+}
+
+/**
+* @Test Case Number: 52
+* @brief: Clear cached promo text when a newer schema-2 campaign has a malformed promo header.
+* @details: Load valid schema-2 promo data, then replace it with campaigns containing a bad promo
+*           tag and an invalid payload size; each campaign commits while the invalid update clears
+*           the previous promo cache.
+* @param[in]    : Valid campaign followed by version 2 with bad tag and version 3 with bad size.
+* @return       : Service campaign data updates and promo retrieval returns NOT_OK with empty text.
+**/
+TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MalformedNewPromoClearsPreviousCache_TestPositive)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .Times(10)
+        .WillRepeatedly(testing::Invoke([](ULONG size, void **ptr) -> STATUS {
+            *ptr = calloc(1, size);
+            return *ptr != NULL ? OK : NOT_OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(12)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
+            memset(dest, value, count);
+            return 0;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(7)
+        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, const void *src, rsize_t count) {
+            memcpy(dest, src, count);
+            return 0;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(1)
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(profiles_), testing::Return(OK)));
+
+    ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+
+    UBYTE malformed_campaign[sizeof(kPromoCampaignRaw)];
+    memcpy(malformed_campaign, kPromoCampaignRaw, sizeof(malformed_campaign));
+    malformed_campaign[2] = 2;
+    malformed_campaign[20] = 0xFF;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(malformed_campaign, sizeof(malformed_campaign)));
+    ExpectCampaignCached();
+    ExpectNoText();
+
+    memcpy(malformed_campaign, kPromoCampaignRaw, sizeof(malformed_campaign));
+    malformed_campaign[2] = 3;
+    malformed_campaign[24] = 0xC7;
+    ASSERT_EQ((STATUS)OK, LoadCampaign(malformed_campaign, sizeof(malformed_campaign)));
+    ExpectCampaignCached();
+    ExpectNoText();
 }
 
 }  // namespace

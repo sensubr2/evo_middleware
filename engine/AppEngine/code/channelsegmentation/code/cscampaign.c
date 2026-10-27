@@ -110,20 +110,24 @@
 #endif
 
 /********************** defines ***************************/
-
-#define CAMPAIGN_SCHEMA_VERSION             (0x01)
+#define CAMPAIGN_SCHEMA_VERSION_1           (0x01)
+#define CAMPAIGN_SCHEMA_VERSION_2           (0x02)
 #define CAMPAIGN_RECORD_TYPE                (0xFB)
 #define MAX_ENHANCED_SEGMENTED_SERVICES     (64)
 #define APPLICABLE_CAMPAIGN(header_data) \
-    ((CAMPAIGN_RECORD_TYPE == header_data.record_type) && (CAMPAIGN_SCHEMA_VERSION == header_data.schema))
-
+    ((CAMPAIGN_RECORD_TYPE == (header_data).record_type) && \
+     ((CAMPAIGN_SCHEMA_VERSION_1 == (header_data).schema) || (CAMPAIGN_SCHEMA_VERSION_2 == (header_data).schema)))
+#define PROMO_TXT_MAX_BLOCK_SUPPORTED (10)
+#define PTEXT_PYLD_HEADER_SIZE (ONE_BYTE + FOUR_BYTES)
+#define LANG_CODE_BYTES (3)
+#define STRING_LENGTH_BYTES (2)
 /********************* structures *****************************/
 
 typedef struct _SEGMENTATION_CAMPAIGN_DATA
 {
-  CAMPAIGN_HEADER header;
-  USHORT num_campaigns;
-  SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data;
+    CAMPAIGN_HEADER header;
+    USHORT num_campaigns;
+    SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data;
 }SEGMENTATION_CAMPAIGN_DATA;
 
 typedef struct _SEGMENTED_SERVICE_NODE {
@@ -139,14 +143,28 @@ typedef struct _ENHANCED_SEGMENTED_SERVICES
     USHORT enhanced_seg_srvs[MAX_ENHANCED_SEGMENTED_SERVICES];
 }ENHANCED_SEGMENTED_SERVICES;
 
+typedef struct _PROMOTEXT_USER_DATA
+{
+    UBYTE *promo_blob_cache_ptr;
+    ULONG promo_blob_cache_size;
+    UBYTE num_matched_promo_blocks; /* Includes promo block with wilcard or global scope profile_ids*/
+    UBYTE promo_block_is_ready;
+}PROMOTEXT_USER_DATA;
+
+typedef struct _PROMOTEXT
+{
+    PROMOTEXT_USER_DATA user_data;
+    CAMPAIGN_PROMO_BLOCK promo_block[PROMO_TXT_MAX_BLOCK_SUPPORTED];
+}PROMOTEXT;
+
 /****************Global variables *****************************************/
 /* Global Cache of parsed campaign data */
 SEGMENTATION_CAMPAIGN_DATA f_campaign_data;
 
 /* Cache of Enhanced segemented services (total services, Service ID array) */
 ENHANCED_SEGMENTED_SERVICES f_enhanced_seg_srvs_list;
+static PROMOTEXT f_promotext;
 static ULONG f_campaign_binary_data_size = 0;
-
 
 /********************* static function prototyes *****************************/
 static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset, _out_ CAMPAIGN_HEADER *header);
@@ -170,6 +188,15 @@ static void Swap(USHORT* a, USHORT* b);
 static SHORT Partition(USHORT arr[], SHORT low, SHORT high);
 static void QuickSort(USHORT arr[], SHORT low, SHORT high);
 static BOOLEAN IsCampaignActive(void);
+static STATUS ParseAndPopulateMatchingPromoBlockData(void);
+static STATUS DeserialisePromoTextData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_PROMO_BLOCK *promo_block);
+static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, _in_out_ ULONG *current_offset);
+static STATUS CompareLanguageCodeAndFindMatchingPromoText(_in_ UBYTE promo_block_index,
+    _in_ const ISO639 *box_language, _out_ LOCALIZED_TEXTS *matched_text);
+static BOOLEAN IsMatchingProfile(_in_ const STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info,
+    _in_ const CAMPAIGN_PROMO_BLOCK *promo_block);
+
 /********************************** Interfaces ******************************************/
 STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
 {
@@ -183,6 +210,7 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
     SEGMENTATION_CAMPAIGN_DATA campaign_data = {0};
     ENHANCED_SEGMENTED_SERVICES enhanced_seg_srvs_list = {0};
     ULONG  ffs_data_size = 0;
+    PROMOTEXT *ptext =&f_promotext;
 
     memset_s(&campaign_data, sizeof(campaign_data), 0x00, sizeof(campaign_data));
     memset_s(&enhanced_seg_srvs_list, sizeof(enhanced_seg_srvs_list), 0x00, sizeof(enhanced_seg_srvs_list));
@@ -294,6 +322,43 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
             QuickSort(enhanced_seg_srvs_list.enhanced_seg_srvs, 0, enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
         }
 
+        if ((OK == status) && (campaign_data.header.schema == CAMPAIGN_SCHEMA_VERSION_1) &&
+            (offset == f_campaign_binary_data_size))
+        {
+             if (NULL != ptext->user_data.promo_blob_cache_ptr)
+             {
+                 APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
+             }
+             memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
+        }
+        else if ((OK == status) && (campaign_data.header.schema == CAMPAIGN_SCHEMA_VERSION_2))
+        {
+            status = CheckForPromoTextBlockAndCache(campaign_binary_data, &offset);
+            if (OK == status)
+            {
+                if (NULL != ptext->user_data.promo_blob_cache_ptr)
+                {
+                    status = ParseAndPopulateMatchingPromoBlockData();
+                    if (OK != status)
+                    {
+                        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: optional promotext parsing failed"));
+                        status = OK;
+                    }
+                }
+            }
+            else
+            {
+                EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: invalid optional promotext block; retaining campaign data"));
+                if (NULL != ptext->user_data.promo_blob_cache_ptr)
+                {
+                    APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
+                }
+                memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
+                offset = f_campaign_binary_data_size;
+                status = OK;
+            }
+        }
+
         if (OK == status)
         {
             if (offset != f_campaign_binary_data_size)
@@ -326,7 +391,7 @@ STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
                 sizeof(enhanced_seg_srvs_list));
         }
     }while (FALSE);
-    
+
     if (NULL != campaign_binary_data)
     {
         /* Free the campaign binary data loaded to RAM */
@@ -545,6 +610,101 @@ STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
     EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: status = %d",status));
     EPGE_EXIT_DBG(("CSCAMPAIGN_GetCampaignFileInfo"));
     return status;
+}
+
+STATUS CSCAMPAIGN_GetSchemaVersion(_out_ UBYTE *schema_version)
+{
+    if (NULL == schema_version)
+    {
+        EPGE_ERROR_DBG(("CSCAMPAIGN_GetSchemaVersion: output pointer is NULL"));
+        return NOT_OK;
+    }
+
+    *schema_version = f_campaign_data.header.schema;
+    return OK;
+}
+
+
+STATUS CSCAMPAIGN_GetPromoTextInfo(_in_ const ISO639 *box_language,
+    _out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info)
+{
+    STATUS status = NOT_OK;
+    ULONG current_utc_time = 0;
+    UBYTE promo_block_index = 0;
+    LOCALIZED_TEXTS matched_text;
+    PROMOTEXT *ptxt = &f_promotext;
+
+    EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: entry, cached payload_size = %lu, blocks = %u, promo_data_present = %u",
+        f_promotext.user_data.promo_blob_cache_size,
+        (unsigned int)ptxt->user_data.num_matched_promo_blocks,
+        (unsigned int)(0 != ptxt->user_data.num_matched_promo_blocks)));
+
+    do{
+
+        if ((NULL == campaign_promotext_info) || (NULL == box_language))
+        {
+            EPGE_ERROR_DBG(("CSCAMPAIGN_GetPromoTextInfo: output argument is NULL"));
+            break;
+        }
+        memset_s(&matched_text, sizeof(matched_text), 0, sizeof(matched_text));
+        campaign_promotext_info->text = NULL;
+        campaign_promotext_info->length = 0;
+
+        if ((ptxt->user_data.promo_block_is_ready == FALSE) || (0 == ptxt->user_data.num_matched_promo_blocks))
+        {
+            EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: promo_block_is_ready = FALSE/num_matched_promo_blocks is zero"));
+            break;
+        }
+
+        status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_utc_time);
+        if (OK != status)
+        {
+            EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: ENGAPIAppBaseGetCurrentUTCTimeAsLong failed"));
+            break;
+        }
+        EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: current_utc_time = %lu, box language = %c%c%c",
+            current_utc_time, box_language->lang[0], box_language->lang[1], box_language->lang[2]));
+
+        for (promo_block_index = 0; promo_block_index < ptxt->user_data.num_matched_promo_blocks; promo_block_index++)
+        {
+            if ((current_utc_time >= ptxt->promo_block[promo_block_index].start_time) &&
+                (current_utc_time < ptxt->promo_block[promo_block_index].end_time))
+            {
+                status = CompareLanguageCodeAndFindMatchingPromoText(promo_block_index,
+                                box_language, &matched_text);
+                if (OK == status)
+                {
+                    campaign_promotext_info->text = matched_text.ltext_str;
+                    campaign_promotext_info->lang_code = matched_text.lang_code;
+                    campaign_promotext_info->length = matched_text.ltext_len;
+                    campaign_promotext_info->showDueDate = ptxt->promo_block[promo_block_index].show_due_date;
+                    campaign_promotext_info->showBalance = ptxt->promo_block[promo_block_index].show_balance;
+                    break;
+                }
+            }
+        }
+    }while(FALSE);
+
+    if ((NULL != campaign_promotext_info) &&
+        (NULL == campaign_promotext_info->text) && (0 == campaign_promotext_info->length))
+    {
+        status = NOT_OK;
+        EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: no matching promo text found"));
+    }
+
+    return status;
+}
+
+void CSCAMPAIGN_ParsePromoBlockAndPopulateData(void)
+{
+    if (f_promotext.user_data.promo_blob_cache_ptr != NULL)
+    {
+        ParseAndPopulateMatchingPromoBlockData();
+    }
+    else
+    {
+        EPGE_DBG(("CSCAMPAIGN_ParsePromoBlockAndPopulateData:Promotext block not present in campaign binary data"));
+    }
 }
 
 /************************ static functions **********************************/
@@ -955,6 +1115,453 @@ static BOOLEAN IsCampaignActive(void)
 
     return active;
 }
+
+static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, _in_out_ ULONG *current_offset)
+{
+    STATUS status = NOT_OK;
+    ULONG ptext_pyld_size = 0;
+    ULONG payload_offset = 0;
+    UBYTE *new_cache_ptr = NULL;
+    PROMOTEXT *ptext = &f_promotext;
+    PROMOTEXT_USER_DATA *user_data = &ptext->user_data;
+    do{
+        if ((NULL == binary_data_ptr) || (NULL == current_offset))
+        {
+            EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: Invalid Input"));
+            break;
+        }
+        user_data->promo_block_is_ready = FALSE;
+        user_data->num_matched_promo_blocks = 0;
+        if (*current_offset == f_campaign_binary_data_size)
+        {
+            if (NULL != user_data->promo_blob_cache_ptr)
+            {
+                APPBASE_Free((void **)&user_data->promo_blob_cache_ptr);
+            }
+            user_data->promo_blob_cache_size = 0;
+            status = OK;
+            break;
+        }
+        if ((*current_offset > f_campaign_binary_data_size) ||
+            (PTEXT_PYLD_HEADER_SIZE > f_campaign_binary_data_size - *current_offset) ||
+            (CAMPAIGN_DATA_FIELDS_PROMOTEXT != binary_data_ptr[*current_offset]))
+        {
+            EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: insufficient header or invalid promo tag"));
+            break;
+        }
+        APPBASE_GetLongFromByteArray((UBYTE *)&binary_data_ptr[*current_offset + ONE_BYTE], &ptext_pyld_size);
+        payload_offset = *current_offset + PTEXT_PYLD_HEADER_SIZE;
+        if ((0 == ptext_pyld_size) ||
+            (ptext_pyld_size != f_campaign_binary_data_size - payload_offset))
+        {
+            EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: invalid promo payload size"));
+            break;
+        }
+        if (NULL != user_data->promo_blob_cache_ptr)
+        {
+            APPBASE_Free((void **)&user_data->promo_blob_cache_ptr);
+        }
+        user_data->promo_blob_cache_size = 0;
+        status = APPBASE_Malloc(ptext_pyld_size, (void **)&new_cache_ptr);
+        if (OK != status)
+        {
+            EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: APPBASE_Malloc failed"));
+            break;
+        }
+        memcpy_s(new_cache_ptr, ptext_pyld_size, &binary_data_ptr[payload_offset], ptext_pyld_size);
+        user_data->promo_blob_cache_ptr = new_cache_ptr;
+        user_data->promo_blob_cache_size = ptext_pyld_size;
+        *current_offset = payload_offset + ptext_pyld_size;
+    }while(FALSE);
+
+    return status;
+}
+
+static STATUS ParseAndPopulateMatchingPromoBlockData(void)
+{
+    ULONG offset = 0;
+    ULONG payload_end = 0;
+    USHORT promo_block_index = 0;
+    UBYTE num_promo_blocks = 0;
+    STATUS status = NOT_OK;
+    CAMPAIGN_PROMO_BLOCK promo_block = {0};
+    STORAGE_CHANNEL_SEGMENTATION_INFO channel_seg_info = {0};
+    PROMOTEXT *ptext = &f_promotext;
+
+    ptext->user_data.promo_block_is_ready = FALSE;
+    ptext->user_data.num_matched_promo_blocks = 0;
+    if (NULL == ptext->user_data.promo_blob_cache_ptr)
+    {
+        return NOT_OK;
+    }
+    do{
+        status = STORAGE_API_GetChannelSegmentationInfo(&channel_seg_info);
+        if (OK != status)
+        {
+            EPGE_DBG(("ParseAndPopulateMatchingPromoBlockData: applicable profiles unavailable or invalid, status = %d", (int)status));
+            break;
+        }
+        payload_end = ptext->user_data.promo_blob_cache_size;
+
+        num_promo_blocks = ptext->user_data.promo_blob_cache_ptr[offset++];
+        if (num_promo_blocks > PROMO_TXT_MAX_BLOCK_SUPPORTED)
+        {
+            EPGE_ERROR_DBG(("ParseAndPopulateMatchingPromoBlockData: promo block count=%u exceeds maximum=%u",
+            (unsigned int)num_promo_blocks, (unsigned int)PROMO_TXT_MAX_BLOCK_SUPPORTED));
+            status = NOT_OK;
+            break;
+        }
+
+        for (promo_block_index = 0; promo_block_index < num_promo_blocks; promo_block_index++)
+        {
+            if ((offset > payload_end) || (payload_end - offset < TWO_BYTES))
+            {
+                status = NOT_OK;
+                break;
+            }
+            APPBASE_GetShortFromByteArray(&ptext->user_data.promo_blob_cache_ptr[offset],
+                &promo_block.promo_text_block_size);
+            offset += TWO_BYTES;
+            if ((promo_block.promo_text_block_size < ONE_BYTE) ||
+                (offset > payload_end) ||
+                (promo_block.promo_text_block_size > payload_end - offset))
+            {
+                status = NOT_OK;
+                break;
+            }
+            status = DeserialisePromoTextData(ptext->user_data.promo_blob_cache_ptr,
+                &offset, &promo_block);
+            if (OK != status)
+            {
+                break;
+            }
+            if ((0 == promo_block.num_profile_ids) ||
+                (TRUE == IsMatchingProfile(&channel_seg_info, &promo_block)))
+            {
+                ptext->promo_block[ptext->user_data.num_matched_promo_blocks] = promo_block;
+                ptext->user_data.num_matched_promo_blocks++;
+            }
+        }
+        if (offset != payload_end)
+        {
+            status = NOT_OK;
+        }
+        if (OK == status)
+        {
+            ptext->user_data.promo_block_is_ready = TRUE;
+        }
+    }while(FALSE);
+
+    return status;
+}
+
+static STATUS DeserialisePromoTextData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_PROMO_BLOCK *promo_block)
+{
+    STATUS status = OK;
+    ULONG local_offset = 0;
+    ULONG block_end = 0;
+    USHORT promo_text_block_size = 0;
+    USHORT field_index = 0;
+    USHORT text_index = 0;
+    USHORT ltext_len = 0;
+    UBYTE field_count = 0;
+    BOOLEAN start_time_present = FALSE;
+    BOOLEAN end_time_present = FALSE;
+    BOOLEAN show_balance_present = FALSE;
+    BOOLEAN show_due_date_present = FALSE;
+    CAMPAIGN_DATA_FIELDS field_type = CAMPAIGN_DATA_FIELDS_PROMOTEXT;
+
+    do{
+        if ((NULL == campaign_binary_data) || (NULL == offset) || (NULL == promo_block))
+        {
+            EPGE_ERROR_DBG(("DeserialisePromoTextData: invalid input"));
+            status = NOT_OK;
+            break;
+        }
+
+        local_offset = *offset;
+        promo_text_block_size = promo_block->promo_text_block_size;
+        block_end = local_offset + promo_text_block_size;
+        memset_s(promo_block, sizeof(CAMPAIGN_PROMO_BLOCK), 0, sizeof(CAMPAIGN_PROMO_BLOCK));
+
+        promo_block->promo_text_block_size = promo_text_block_size;
+
+        if ((local_offset > block_end) || (block_end - local_offset < ONE_BYTE))
+        {
+            status = NOT_OK;
+            break;
+        }
+        field_count = campaign_binary_data[local_offset++];
+
+        for (field_index = 0; field_index < field_count && OK == status; field_index++)
+        {
+            if ((local_offset > block_end) || (block_end - local_offset < ONE_BYTE))
+            {
+                status = NOT_OK;
+                break;
+            }
+            field_type = (CAMPAIGN_DATA_FIELDS)campaign_binary_data[local_offset++];
+
+            switch (field_type)
+            {
+                case CAMPAIGN_DATA_FIELDS_START_TIME:
+                    if (TRUE == start_time_present)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if ((local_offset > block_end) || (block_end - local_offset < FOUR_BYTES))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    APPBASE_GetLongFromByteArray((UBYTE *)&campaign_binary_data[local_offset], &promo_block->start_time);
+                    local_offset += FOUR_BYTES;
+                    start_time_present = TRUE;
+                    break;
+
+                case CAMPAIGN_DATA_FIELDS_END_TIME:
+                    if (TRUE == end_time_present)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if ((local_offset > block_end) || (block_end - local_offset < FOUR_BYTES))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    APPBASE_GetLongFromByteArray((UBYTE *)&campaign_binary_data[local_offset], &promo_block->end_time);
+                    local_offset += FOUR_BYTES;
+                    end_time_present = TRUE;
+                    break;
+
+                case CAMPAIGN_DATA_FIELDS_PROFILE_ID:
+                    if (NULL != promo_block->profile_ids_start_ptr)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if ((local_offset > block_end) || (block_end - local_offset < ONE_BYTE))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    promo_block->num_profile_ids = campaign_binary_data[local_offset++];
+                    if (promo_block->num_profile_ids > PROMO_TXT_MAX_PROFILE_ID_SUPPORTED)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if ((local_offset > block_end) ||
+                        (promo_block->num_profile_ids > block_end - local_offset))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+
+                    promo_block->profile_ids_start_ptr = (UBYTE *)&campaign_binary_data[local_offset];
+                    local_offset += promo_block->num_profile_ids;
+                    break;
+
+                case CAMPAIGN_DATA_FIELDS_LOCALIZED_TEXTS:
+                    if (NULL != promo_block->localized_texts_start_ptr)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+
+                    if ((local_offset > block_end) || (block_end - local_offset < ONE_BYTE))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    promo_block->num_localized_texts = campaign_binary_data[local_offset++];
+                    if (promo_block->num_localized_texts > PROMO_TXT_MAX_LANGUAGE_SUPPORTED)
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    promo_block->localized_texts_start_ptr = (UBYTE *)&campaign_binary_data[local_offset];
+                    for (text_index = 0; (text_index < promo_block->num_localized_texts) && OK == status; text_index++)
+                    {
+                        if ((local_offset > block_end) ||
+                            (block_end - local_offset < LANG_CODE_BYTES + STRING_LENGTH_BYTES))
+                        {
+                            status = NOT_OK;
+                            break;
+                        }
+                        local_offset += LANG_CODE_BYTES;
+                        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[local_offset],
+                            &ltext_len);
+                        local_offset += STRING_LENGTH_BYTES;
+                        if (ltext_len > block_end - local_offset)
+                        {
+                            status = NOT_OK;
+                            break;
+                        }
+                        local_offset += ltext_len;
+                    }
+                    break;
+
+                case CAMPAIGN_DATA_FIELDS_SHOW_BALANCE:
+                case CAMPAIGN_DATA_FIELDS_SHOW_DUE_DATE:
+                    if (((CAMPAIGN_DATA_FIELDS_SHOW_BALANCE == field_type) &&
+                            (TRUE == show_balance_present)) ||
+                        ((CAMPAIGN_DATA_FIELDS_SHOW_DUE_DATE == field_type) &&
+                            (TRUE == show_due_date_present)))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if ((local_offset > block_end) || (block_end - local_offset < ONE_BYTE))
+                    {
+                        status = NOT_OK;
+                        break;
+                    }
+                    if (CAMPAIGN_DATA_FIELDS_SHOW_BALANCE == field_type)
+                    {
+                        promo_block->show_balance = (campaign_binary_data[local_offset] != 0);
+                        show_balance_present = TRUE;
+                    }
+                    else
+                    {
+                        promo_block->show_due_date = (campaign_binary_data[local_offset] != 0);
+                        show_due_date_present = TRUE;
+                    }
+                    local_offset++;
+                    break;
+
+                default:
+                    EPGE_ERROR_DBG(("DeserialisePromoTextData: unsupported field [%u]", (unsigned int)field_type));
+                    status = NOT_OK;
+                    break;
+            }
+        }
+
+        if (OK == status)
+        {
+            if ((FALSE == start_time_present) || (FALSE == end_time_present))
+            {
+                EPGE_ERROR_DBG(("DeserialisePromoTextData: promo block missing required time field: start_present=%u end_present=%u",
+                    (unsigned int)start_time_present, (unsigned int)end_time_present));
+                status = NOT_OK;
+            }
+            else if (local_offset != block_end)
+            {
+                status = NOT_OK;
+            }
+            else
+            {
+                *offset = block_end;
+            }
+        }
+    }while(FALSE);
+
+    if (OK != status)
+    {
+        EPGE_ERROR_DBG(("DeserialisePromoTextData: parsing failed at offset=%lu block_end=%lu",
+            local_offset, block_end));
+    }
+    return status;
+}
+
+static STATUS CompareLanguageCodeAndFindMatchingPromoText(_in_ UBYTE promo_block_index,
+    _in_ const ISO639 *box_language, _out_ LOCALIZED_TEXTS *matched_text)
+{
+    STATUS status = NOT_OK;
+    USHORT text_index = 0;
+    USHORT ltext_len = 0;
+    UBYTE *localized_start_ptr = NULL;
+    ULONG offset = 0;
+    ISO639 lang_code = {0};
+
+    PROMOTEXT *ptxt = &f_promotext;
+    CAMPAIGN_PROMO_BLOCK *ptxt_block = &ptxt->promo_block[promo_block_index];
+
+    if ((NULL == box_language) || (NULL == matched_text) ||
+        (NULL == ptxt_block->localized_texts_start_ptr))
+    {
+        return NOT_OK;
+    }
+    localized_start_ptr = ptxt_block->localized_texts_start_ptr;
+
+    for (text_index = 0; text_index < ptxt_block->num_localized_texts; text_index++)
+    {
+        lang_code.lang[0] = localized_start_ptr[offset];
+        lang_code.lang[1] = localized_start_ptr[offset + 1];
+        lang_code.lang[2] = localized_start_ptr[offset + 2];
+        offset += LANG_CODE_BYTES;
+
+        APPBASE_GetShortFromByteArray(localized_start_ptr + offset, &ltext_len);
+        offset += STRING_LENGTH_BYTES;
+
+        if((lang_code.lang[0] == box_language->lang[0])
+          && (lang_code.lang[1] == box_language->lang[1])
+          && (lang_code.lang[2] == box_language->lang[2])
+          )
+        {
+            matched_text->lang_code = lang_code;
+            matched_text->ltext_len = ltext_len;
+            matched_text->ltext_str = localized_start_ptr + offset;
+            status = OK;
+            break;
+        }
+        else if((lang_code.lang[0] == 'e')
+          && (lang_code.lang[1] == 'n')
+          && (lang_code.lang[2] == 'g')
+          )
+        {
+            matched_text->lang_code = lang_code;
+            matched_text->ltext_len = ltext_len;
+            matched_text->ltext_str = localized_start_ptr + offset;
+            status = OK;
+        }
+        else
+        {
+            /* do nothing */
+        }
+
+        offset += ltext_len;
+    }
+
+    return status;
+}
+
+static BOOLEAN IsMatchingProfile(_in_ const STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info,
+    _in_ const CAMPAIGN_PROMO_BLOCK *promo_block)
+{
+    USHORT user_idx = 0;
+    USHORT promo_block_idx = 0;
+    UBYTE count = 0;
+
+    if (NULL == promo_block)
+    {
+        return FALSE;
+    }
+
+    if ((NULL == channel_seg_info) || (NULL == promo_block->profile_ids_start_ptr) ||
+        (promo_block->num_profile_ids > PROMO_TXT_MAX_PROFILE_ID_SUPPORTED))
+    {
+        return FALSE;
+    }
+    count = (channel_seg_info->profiles_count > EPGE_NV_MAX_CS_APPLICABLE_PROFILES) ?
+              EPGE_NV_MAX_CS_APPLICABLE_PROFILES : channel_seg_info->profiles_count;
+
+    for (user_idx = 0; user_idx < count; user_idx++)
+    {
+        for (promo_block_idx = 0; promo_block_idx < promo_block->num_profile_ids; promo_block_idx++)
+        {
+            if (channel_seg_info->profile_ids_list[user_idx] == promo_block->profile_ids_start_ptr[promo_block_idx])
+            {
+                return TRUE;
+            }
+        }
+    }
+    return FALSE;
+}
+
 
 /*
 static SEGMENTED_SERVICE_NODE* InsertSegmenteServicedNode(_in_ SEGMENTED_SERVICE_NODE* node, _in_ USHORT value)

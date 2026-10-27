@@ -42,3 +42,8 @@ STATUS CSUTIL_GetCampaignFileDataFromRAM(UBYTE **binary_data, ULONG *ffs_data_si
 {
     return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileDataFromRAM(binary_data, ffs_data_size));
 }
+
+STATUS STORAGE_API_GetGeneralSettings(NVRAM_GENERAL_SETTINGS *general_settings)
+{
+    return GetInstance<AppEngine_cscampaignMock>().STORAGE_API_GetGeneralSettings(general_settings);
+}

@@ -10,6 +10,7 @@ Welcome to EVO Platform L1 test cases Documentation!
    :maxdepth: 2
    :caption: Contents:
 
+   cscampaign_promotext_tests
 
 
 Indices and tables
