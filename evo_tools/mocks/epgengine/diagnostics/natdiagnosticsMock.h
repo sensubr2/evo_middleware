@@ -47,6 +47,11 @@ jint Java_com_nds_core_epg_diagnostics_SubscriberMgmtNWStatusImpl_natGetSubscrib
 jint Java_com_nds_core_epg_diagnostics_FPMonitoringDiagnosticsInfoImpl_natGetFPMonitorDiagInfo(
     void *env, jclass thisClass, jobject jFPMonitorDiagImplObj);
 #endif
+
+#ifdef FEATURE_CHANNEL_SEGMENTATION
+jint Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+    void *env, jclass thisClass, jobject jChannelSegmentationDiagnostics);
+#endif
 }
 
 /*

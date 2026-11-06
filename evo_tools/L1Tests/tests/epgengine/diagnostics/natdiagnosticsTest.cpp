@@ -10,6 +10,8 @@
  *   engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c
  */
 
+#include <cstring>
+#include <stdexcept>
 #include "natdiagnosticsMock.h"
 
 /* ------------------------------------------------------------------ */
@@ -360,7 +362,8 @@ TEST_F(epgEngine_natdiagnosticsTest,
         .Times(1)
         .WillOnce(::testing::Invoke(
             [&](void *p) -> STATUS {
-                FP_MONITOR_DIAGNOSTICS_INFO *fp = (FP_MONITOR_DIAGNOSTICS_INFO *)p;
+                FP_MONITOR_DIAGNOSTICS_INFO *fp =
+                    static_cast<FP_MONITOR_DIAGNOSTICS_INFO *>(p);
                 fp->fp_monitor_control           = FP_CONTROL;
                 fp->min_overt_fp_reception_time  = MIN_OVERT;
                 fp->threshold_time               = THRESHOLD;
@@ -546,7 +549,7 @@ static void ExpectSubscriberNetworkStatusResult(
     SBS_STATUS status, const char *error_code, jstring java_error_code)
 {
     const ULONG error_code_buffer_size =
-        sizeof(((REPORT_NETWORK_STATUS_RESULT *)0)->error_code);
+        sizeof(REPORT_NETWORK_STATUS_RESULT::error_code);
     ::testing::Sequence sequence;
 
     EXPECT_CALL(mock, ENGAPISubscrMgmtGetReportNetworkStatusResult(
@@ -740,3 +743,209 @@ TEST_F(epgEngine_natdiagnosticsTest,
     EXPECT_EQ(JNI_OK, result);
 }
 #endif /* FEATURE_REPORT_STB_PUBLIC_IP */
+
+#ifdef FEATURE_CHANNEL_SEGMENTATION
+/**
+ * @Test Case Number: 18
+ * @brief:   NULL env returns JNI_ERROR without querying diagnostics info
+ * @details: When env is NULL the function must return JNI_ERROR without
+ *           calling ENGAPICSGetDiagnosticsInfo or any NAT helper used by
+ *           SerialiseChannelSegmentationDiagnosticsInfo.
+ * @param[in]  env = NULL, thisClass = 0, jChannelSegmentationDiagnostics = valid
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullEnv_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPICSGetDiagnosticsInfo(::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatGetObjRef(::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_, ::testing::_,
+                                 ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetObject(::testing::_, ::testing::_, ::testing::_,
+                                    ::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+            NULL, (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 19
+ * @brief:   NULL Java object returns JNI_ERROR without querying diagnostics info
+ * @details: A valid JNI environment with a null Java result object is
+ *           rejected before ENGAPICSGetDiagnosticsInfo is called or any NAT
+ *           helper is invoked.
+ * @param[in]  env = valid, thisClass = 0, jChannelSegmentationDiagnostics = NULL
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullJavaObj_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPICSGetDiagnosticsInfo(::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatGetObjRef(::testing::_, ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_, ::testing::_,
+                                 ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetObject(::testing::_, ::testing::_, ::testing::_,
+                                    ::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+            const_cast<void *>(VALID_ENV), (jclass)0, (jobject)0);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 20
+ * @brief:   ENGAPICSGetDiagnosticsInfo failure returns JNI_ERROR
+ * @details: When the campaign/profile diagnostics query fails, the function
+ *           must not attempt to serialise a result into the Java object.
+ * @param[in]  env = valid, thisClass = 0, jChannelSegmentationDiagnostics = valid
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_QueryFails_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPICSGetDiagnosticsInfo(::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(ERROR));
+    EXPECT_CALL(mock, NatGetObjRef(::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 21
+ * @brief:   NatGetObjRef returning NULL causes JNI_ERROR
+ * @details: ENGAPICSGetDiagnosticsInfo succeeds but the Java object
+ *           reference cannot be resolved, so no fields are written and the
+ *           function returns JNI_ERROR.
+ * @param[in]  env = valid, thisClass = 0, jChannelSegmentationDiagnostics = valid
+ * @return  JNI_ERROR (-1)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_ObjRefNull_TestNegative)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    EXPECT_CALL(mock, ENGAPICSGetDiagnosticsInfo(::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(OK));
+    EXPECT_CALL(mock, NatGetObjRef(::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(static_cast<void *>(NULL)));
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_, ::testing::_,
+                                 ::testing::_)).Times(0);
+    EXPECT_CALL(mock, NatSetObject(::testing::_, ::testing::_, ::testing::_,
+                                    ::testing::_, ::testing::_)).Times(0);
+
+    jint result =
+        Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ);
+
+    EXPECT_EQ(JNI_ERROR, result);
+}
+
+/**
+ * @Test Case Number: 22
+ * @brief:   Successful query serialises every field, including schema_version
+ * @details: ENGAPICSGetDiagnosticsInfo returns OK and populates
+ *           profile_version, campaign_version, and schema_version.
+ *           NatGetObjRef resolves the Java object and each numeric
+ *           NAT_SET_INT field write (profile_version, campaign_version,
+ *           schema_version -- the field added by #1854) is asserted
+ *           individually, genuinely exercising the production
+ *           SerialiseChannelSegmentationDiagnosticsInfo code path up to
+ *           that point.
+ *
+ *           Per the pre-existing comment in natdiagnostics.cpp,
+ *           JavaStringFromCByteArray/JavaShortArrayFromCUByteArray are
+ *           strong symbols already defined in natsi.cpp that forward to
+ *           GetInstance<epgEngine_natsiMock>(), not to the
+ *           epgEngine_natdiagnosticsMock singleton this fixture
+ *           provides. Once the function reaches the first of those
+ *           calls (needed to marshal profile_file_name), GetInstance<>
+ *           throws std::runtime_error because no natsi mock is
+ *           registered here -- the identical shared-symbol limitation
+ *           already documented for natsi.c's APIMalloc/APIFree in
+ *           natsiTest.cpp.
+ *
+ *           TODO(SKrishnaKishore review on #1856): making
+ *           NatdiagnosticsMock also derive from
+ *           NiceMock<epgEngine_natsiMock> (as natvideoguardTest.cpp does
+ *           for epgEngine_natvideoguardMock/epgEngine_natqrcodeMock) was
+ *           attempted, but natsiMock.h unconditionally includes natsi.h's
+ *           entire real SDK header tree (api_eve.h, apicdb.h, apidbm.h,
+ *           etc.), none of which natdiagnosticsTest.cpp's lightweight
+ *           natdiagnostics_stub.h provides -- it stubs only the handful
+ *           of types natdiagnostics.c itself needs. Pulling in
+ *           natsiMock.h therefore cascades into dozens of unrelated
+ *           undeclared-type errors across headers this test has no
+ *           reason to depend on; genuinely fixing it would mean either
+ *           making natdiagnostics_stub.h declare most of natsi's real
+ *           header surface, or reworking natsiMock.h/CMakeLists so this
+ *           binary can safely include the real headers -- both are
+ *           shared mock/build infrastructure changes out of scope for a
+ *           test-only change without explicit sign-off.
+ * @param[in]  env = valid, thisClass = 0, jChannelSegmentationDiagnostics = valid
+ * @return  N/A (std::runtime_error propagates past the known shared-symbol
+ *           limitation before the function can return)
+ */
+TEST_F(epgEngine_natdiagnosticsTest,
+       DISABLED_NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_Success_TestPositive)
+{
+    epgEngine_natdiagnosticsMock& mock =
+        GetInstance<epgEngine_natdiagnosticsMock>();
+
+    const USHORT PROFILE_VERSION  = 3;
+    const USHORT CAMPAIGN_VERSION = 7;
+    const USHORT SCHEMA_VERSION   = 2;
+
+    EXPECT_CALL(mock, ENGAPICSGetDiagnosticsInfo(::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Invoke(
+            [&](CS_DIAGNOSTICS_INFO *diag) -> STATUS {
+                diag->profile_version  = PROFILE_VERSION;
+                diag->campaign_version = CAMPAIGN_VERSION;
+                diag->schema_version   = SCHEMA_VERSION;
+                diag->num_profile      = 1;
+                diag->applicable_profiles[0] = 5;
+                std::strcpy(reinterpret_cast<char *>(diag->profile_file_name), "profile.xml");
+                std::strcpy(reinterpret_cast<char *>(diag->campaign_file_name), "campaign.xml");
+                return OK;
+            }));
+    EXPECT_CALL(mock, NatGetObjRef(::testing::_, ::testing::_))
+        .Times(1)
+        .WillOnce(::testing::Return(const_cast<void *>(VALID_OBJREF)));
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_,
+                                 ::testing::StrEq("profile_version"),
+                                 static_cast<jint>(PROFILE_VERSION))).Times(1);
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_,
+                                 ::testing::StrEq("campaign_version"),
+                                 static_cast<jint>(CAMPAIGN_VERSION))).Times(1);
+    EXPECT_CALL(mock, NatSetInt(::testing::_, ::testing::_,
+                                 ::testing::StrEq("schema_version"),
+                                 static_cast<jint>(SCHEMA_VERSION))).Times(1);
+
+    EXPECT_THROW(
+        Java_com_nds_core_epg_diagnostics_ChannelSegmentationDiagnosticsInfoImpl_natGetChannelSegmentationDiagnosticsInfo(
+            const_cast<void *>(VALID_ENV), (jclass)0, VALID_JOBJ),
+        std::runtime_error);
+}
+#endif /* FEATURE_CHANNEL_SEGMENTATION */

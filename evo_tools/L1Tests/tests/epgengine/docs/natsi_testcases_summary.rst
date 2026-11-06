@@ -13,7 +13,14 @@ Component Under Test
 Test Suite Overview
 -------------------
 
-The test suite for `natsi` focuses on verifying the correct operation of the `NATSI_natGetSITableLoadStatus` function, which is responsible for checking the load status of SI tables. This includes:
+The suite contains 16 tests: eight for ``NATSI_natGetSITableLoadStatus`` and
+eight for ``NATSI_natGetPromoTextInfo``. It covers API interactions, input
+validation, campaign-text validation, JNI object-reference lookup, and error
+handling. The promo-text validation-through-allocation-boundary test is
+disabled because the shared ``APIMalloc`` mock wiring cannot be composed with
+the NATSI mock without conflicting SDK/stub headers.
+
+The ``NATSI_natGetSITableLoadStatus`` tests include:
 
 *   **Table Load Status Verification:** Testing the function's ability to correctly determine if a given SI table is loaded or not.
 *   **API Interaction:** Validating the interaction with the `ENGAPIDvbSimGetSITableLoadStatus` API.
@@ -75,3 +82,35 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Verify that `NATSI_natGetSITableLoadStatus` returns correct value when multiple calls are made with different `siTableId` values.
        Multiple calls with different `siTableId` values, some loaded and some not loaded.
      - `JNI_TRUE`/`JNI_FALSE` based on the mocked behavior for each `siTableId`.
+   * - 9
+     - ``NATSI_natGetPromoTextInfo_NullEnvTestNegative``
+     - Null JNI environment; campaign-info API is not called.
+     - ``JNI_ERROR``
+   * - 10
+     - ``NATSI_natGetPromoTextInfo_NullPromoTextInfoObjTestNegative``
+     - Null promo-text Java object; campaign-info API is not called.
+     - ``JNI_ERROR``
+   * - 11
+     - ``NATSI_natGetPromoTextInfo_CampaignInfoStatusErrorTestNegative``
+     - Campaign-info API returns ``ERROR`` with otherwise valid data and a mapped result object.
+     - ``JNI_ERROR``
+   * - 12
+     - ``NATSI_natGetPromoTextInfo_CampaignInfoNullTextTestNegative``
+     - Campaign-info API returns ``OK`` with a null text pointer.
+     - ``JNI_ERROR``
+   * - 13
+     - ``NATSI_natGetPromoTextInfo_CampaignInfoZeroLengthTestNegative``
+     - Campaign-info API returns ``OK`` with a valid text pointer and zero length.
+     - ``JNI_ERROR``
+   * - 14
+     - ``NATSI_natGetPromoTextInfo_CampaignInfoLengthAtMaxMallocSizeTestNegative``
+     - Campaign-info API returns ``OK`` with a length equal to ``MAX_MALLOC_SIZE``.
+     - ``JNI_ERROR``
+   * - 15
+     - ``NATSI_natGetPromoTextInfo_ObjRefNotFoundTestNegative``
+     - Valid campaign data is returned, but the real object-reference lookup resolves to null.
+     - ``JNI_ERROR``
+   * - 16
+     - ``DISABLED_NATSI_natGetPromoTextInfo_ValidationSucceedsThenReachesApiMallocTestPositive``
+     - Valid input and object lookup reach the shared ``APIMalloc`` mock boundary; disabled pending compatible mock wiring.
+     - Disabled

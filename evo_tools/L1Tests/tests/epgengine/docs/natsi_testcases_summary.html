@@ -46,7 +46,13 @@
 </section>
 <section id="test-suite-overview">
 <h2>Test Suite Overview<a class="headerlink" href="#test-suite-overview" title="Permalink to this heading">¶</a></h2>
-<p>The test suite for <cite>natsi</cite> focuses on verifying the correct operation of the <cite>NATSI_natGetSITableLoadStatus</cite> function, which is responsible for checking the load status of SI tables. This includes:</p>
+<p>The suite contains 16 tests: eight for <code class="docutils literal notranslate"><span class="pre">NATSI_natGetSITableLoadStatus</span></code> and
+eight for <code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo</span></code>. It covers API interactions, input
+validation, campaign-text validation, JNI object-reference lookup, and error
+handling. The promo-text validation-through-allocation-boundary test is
+disabled because the shared <code class="docutils literal notranslate"><span class="pre">APIMalloc</span></code> mock wiring cannot be composed with
+the NATSI mock without conflicting SDK/stub headers.</p>
+<p>The <code class="docutils literal notranslate"><span class="pre">NATSI_natGetSITableLoadStatus</span></code> tests include:</p>
 <ul class="simple">
 <li><p><strong>Table Load Status Verification:</strong> Testing the function’s ability to correctly determine if a given SI table is loaded or not.</p></li>
 <li><p><strong>API Interaction:</strong> Validating the interaction with the <cite>ENGAPIDvbSimGetSITableLoadStatus</cite> API.</p></li>
@@ -121,6 +127,46 @@ JNI environment is <cite>NULL</cite>.</p></td>
 <td><p>Verify that <cite>NATSI_natGetSITableLoadStatus</cite> returns correct value when multiple calls are made with different <cite>siTableId</cite> values.
 Multiple calls with different <cite>siTableId</cite> values, some loaded and some not loaded.</p></td>
 <td><p><cite>JNI_TRUE</cite>/<cite>JNI_FALSE</cite> based on the mocked behavior for each <cite>siTableId</cite>.</p></td>
+</tr>
+<tr class="row-even"><td><p>9</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_NullEnvTestNegative</span></code></p></td>
+<td><p>Null JNI environment; campaign-info API is not called.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>10</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_NullPromoTextInfoObjTestNegative</span></code></p></td>
+<td><p>Null promo-text Java object; campaign-info API is not called.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>11</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_CampaignInfoStatusErrorTestNegative</span></code></p></td>
+<td><p>Campaign-info API returns <code class="docutils literal notranslate"><span class="pre">ERROR</span></code> with otherwise valid data and a mapped result object.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>12</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_CampaignInfoNullTextTestNegative</span></code></p></td>
+<td><p>Campaign-info API returns <code class="docutils literal notranslate"><span class="pre">OK</span></code> with a null text pointer.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>13</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_CampaignInfoZeroLengthTestNegative</span></code></p></td>
+<td><p>Campaign-info API returns <code class="docutils literal notranslate"><span class="pre">OK</span></code> with a valid text pointer and zero length.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>14</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_CampaignInfoLengthAtMaxMallocSizeTestNegative</span></code></p></td>
+<td><p>Campaign-info API returns <code class="docutils literal notranslate"><span class="pre">OK</span></code> with a length equal to <code class="docutils literal notranslate"><span class="pre">MAX_MALLOC_SIZE</span></code>.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-even"><td><p>15</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">NATSI_natGetPromoTextInfo_ObjRefNotFoundTestNegative</span></code></p></td>
+<td><p>Valid campaign data is returned, but the real object-reference lookup resolves to null.</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">JNI_ERROR</span></code></p></td>
+</tr>
+<tr class="row-odd"><td><p>16</p></td>
+<td><p><code class="docutils literal notranslate"><span class="pre">DISABLED_NATSI_natGetPromoTextInfo_ValidationSucceedsThenReachesApiMallocTestPositive</span></code></p></td>
+<td><p>Valid input and object lookup reach the shared <code class="docutils literal notranslate"><span class="pre">APIMalloc</span></code> mock boundary; disabled pending compatible mock wiring.</p></td>
+<td><p>Disabled</p></td>
 </tr>
 </tbody>
 </table>

@@ -14,12 +14,15 @@ Component Under Test
 Test Suite Overview
 -------------------
 
-The suite contains 17 tests covering HDMI CEC diagnostics, FP monitor
-diagnostics, and subscriber-management network status retrieval. Coverage
-includes null inputs, API errors, null Java object references, successful
-field propagation, report states, error-code conversion, and persistent-string
-cleanup. Subscriber result tests check the JNI bridge arguments through mocks;
-they do not exercise Java VM field conversion.
+The suite contains 22 tests: 21 enabled and one disabled. It covers HDMI CEC
+diagnostics, FP monitor diagnostics, subscriber-management network status
+retrieval, and channel-segmentation diagnostics. Coverage includes null inputs,
+API errors, null Java object references, field propagation, report states,
+error-code conversion, and persistent-string cleanup. The channel-segmentation
+success test is disabled because its required string/array helpers are bound to
+a separate mock whose headers conflict with this test's stubs.
+Subscriber result tests check the JNI bridge arguments through mocks; they do
+not exercise Java VM field conversion.
 
 Test Case Details
 -----------------
@@ -118,3 +121,28 @@ Test Case Details
      - Checks the 32-bit ``ULONG`` contract maximum and a 63-character null-terminated error code in the 64-byte native buffer. The converter receives ``sizeof(error_code)``; mocked setters verify forwarded arguments only.
      - ``JNI_OK``
      - Boundary
+   * - 18
+     - ``NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullEnv_TestNegative``
+     - Null JNI environment; diagnostics query and JNI setters are not called.
+     - ``JNI_ERROR``
+     - Negative
+   * - 19
+     - ``NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullJavaObj_TestNegative``
+     - Null Java result object; diagnostics query and JNI setters are not called.
+     - ``JNI_ERROR``
+     - Negative
+   * - 20
+     - ``NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_QueryFails_TestNegative``
+     - Diagnostics query returns ``ERROR``.
+     - ``JNI_ERROR``
+     - Negative
+   * - 21
+     - ``NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_ObjRefNull_TestNegative``
+     - Diagnostics query succeeds, but Java object reference lookup returns null.
+     - ``JNI_ERROR``
+     - Negative
+   * - 22
+     - ``DISABLED_NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_Success_TestPositive``
+     - Successful query and object lookup verify numeric field setters; execution stops at the shared string-helper mock boundary.
+     - Not run
+     - Disabled

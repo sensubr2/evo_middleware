@@ -32,7 +32,7 @@ The following table provides a quick overview of all components and their test c
    * - Data_Provider
      - 10
    * - EpgEngine
-     - 84
+     - 95
    * - HDI_CDI_SHIM_2_0
      - 69
    * - logging_client
@@ -54,7 +54,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 12
    * - **Total**
-    - **1180**
+     - **1213**
 .. contents::
    :depth: 2
    :local:
@@ -278,17 +278,17 @@ This section summarizes the test cases implemented in the EpgEngine component.
      - Test Case Count
      - Test Case File Summary
    * - natsiTest.cpp
-     - 8
-     - This test suite validates the NATSI_natGetSITableLoadStatus function, covering table load status verification, API interaction, error handling, JNI environment handling, input validation, and multiple call scenarios.
+     - 16
+     - This suite covers eight NATSI_natGetSITableLoadStatus cases and eight NATSI_natGetPromoTextInfo cases for input validation, campaign text, object-reference lookup, and API error handling; one promo-text case is disabled at the shared APIMalloc mock boundary.
    * - natqrcodeTest.cpp
      - 28
      - This comprehensive test suite covers QR code request handling (8 tests), listener registration and callback management including clearing previous persist objects when re-registering for same request type (8 tests), canvas reference operations (3 tests), and shutdown procedures with various request types and listener counts including critical NatClearPersistObject behavior validation (9 tests). Includes error handling, parameter validation, boundary conditions, and edge cases.
    * - nathdmicecTest.cpp
-      - 6
-      - This test suite validates the native HDMI CEC JNI bridge APIs, covering enabled/disabled mappings, JNI_TRUE/JNI_FALSE conversion, setter/getter success paths, and JNI_ERROR handling on ENGAPI failures for CEC and One-Touch Play. CEC and OTP bridge functions follow the same mapping logic; each scenario pair is validated in a single test.
+     - 6
+     - This test suite validates the native HDMI CEC JNI bridge APIs, covering enabled/disabled mappings, JNI_TRUE/JNI_FALSE conversion, setter/getter success paths, and JNI_ERROR handling on ENGAPI failures for CEC and One-Touch Play. CEC and OTP bridge functions follow the same mapping logic; each scenario pair is validated in a single test.
    * - natdiagnosticsTest.cpp
-    - 17
-      - This test suite covers HDMI CEC and FP monitor diagnostics JNI handling, plus subscriber-management network status retrieval. It validates null inputs and object references, API errors, timestamp/status/error-code propagation for not-available, success, failure, and boundary results, full error-buffer conversion length, ordered cleanup, and setter arguments.
+     - 22
+     - This suite covers HDMI CEC, FP monitor, subscriber-management network status, and channel-segmentation diagnostics. It has 21 enabled tests and one disabled channel-segmentation success-path test due to the shared JNI helper mock boundary.
    * - natmostvieweduserdataTest.cpp
      - 15
      - This test suite validates channel-list allocation, statistics queries, cleanup on failures, most-viewed data retrieval, JNI result conversion, and invalid-input handling.
@@ -296,7 +296,7 @@ This section summarizes the test cases implemented in the EpgEngine component.
      - 10
      - This test suite validates the FP monitoring (EVOLUTION-321) additions to natvideoguard.c: ``NATVIDEOGUARD_natSetFPSanctionOSDListener`` registration/deregistration (NULL env, zero callback object, clearing a previously-persisted object, NAT_GET_OBJCLASSREF returning NULL aborting registration, successful and repeated registrations), ``NotifyJava_FPSanctionOSD`` callback invocation with and without a registered method, and ``NATVIDEOGUARD_natFPMonitorClearSanctionState`` unconditionally calling ENGAPIFPMonitorClearSanctionState with valid and NULL env.
 
-**Total EpgEngine Component Test Cases: 84**
+**Total EpgEngine Component Test Cases: 95 enabled + 2 disabled (97 defined)**
 
 .. _hdi_cdi_shim_2_0_component_l1_testcases_summary:
 
@@ -556,7 +556,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total test case count is **1099**.
+Total enabled test case count is **1213** (plus 2 disabled EpgEngine cases).
 
 .. note::
-    This includes test cases from all components: AppEngine (304), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (326), Data_Provider (10), EpgEngine (84), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (7), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+    This includes enabled test cases from all components: AppEngine (399), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (336), Data_Provider (10), EpgEngine (95 enabled, 2 disabled), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
