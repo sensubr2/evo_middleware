@@ -35,9 +35,18 @@ jobs:
       - name: Install Python dependencies
         run: python -m pip install --upgrade pip python-jenkins requests
 
+      - name: Diagnose Jenkins connectivity
+        continue-on-error: true
+        run: |
+          J=https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/login
+          getent hosts jenkins-bgl.engit.synamedia.com || echo "DNS: cannot resolve"
+          curl -sSv -m 20 -o /dev/null "$J" 2>&1 | grep -E "Connected|SSL|certificate|HTTP/|error|timed out|resolve" || true
+          REQUESTS_CA_BUNDLE=/etc/ssl/certs/ca-certificates.crt python -c "import requests,sys; print('requests status:', requests.get(sys.argv[1], timeout=20).status_code)" "$J" || true
+
       - name: Trigger EvoC Sandbox Jenkins Job
         id: trigger_sandbox
         env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
@@ -73,6 +82,7 @@ jobs:
 
       - name: Trigger EvoC Sandbox Selenium Jenkins Job - Astro
         env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
@@ -110,6 +120,7 @@ jobs:
 
       - name: Trigger EvoC Sandbox Selenium Jenkins Job - Bein
         env:
+          REQUESTS_CA_BUNDLE: /etc/ssl/certs/ca-certificates.crt
           JENKINS_URL: "https://jenkins-bgl.engit.synamedia.com/jenkins/infiniteodci/"
           JENKINS_USERNAME: ${{ secrets.JENKINS_USER }}
           JENKINS_API_TOKEN: ${{ secrets.JENKINS_API_TOKEN }}
