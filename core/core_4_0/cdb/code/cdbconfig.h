@@ -34,6 +34,11 @@ from flash to Inmemory, as the schema in stored files and InMemory would be diff
 #define CDB_MAX_NUM_SERVICES                    (NUM_OF_EIT_SC_SUB_TABLES / 2)
 #endif /* !CDB_MAX_NUM_SERVICES */
 
+/* cdb threshold free memory */
+#ifdef CDB_THRESHOLD_FREE_MEMORY
+#define THRESHOLD_FREE_MEMORY                    (CDB_THRESHOLD_FREE_MEMORY)
+#endif /* CDB_THRESHOLD_FREE_MEMORY */
+
 #ifndef CDB_DB_FILE_NAME_MAX_LENGTH
 /* File name max length */
 #define CDB_DB_FILE_NAME_MAX_LENGTH             (31 + FS_NAME_LENGTH_MAX )  /* FS_NAME_LENGTH_MAX is filesystem identifier 'bfs://' */

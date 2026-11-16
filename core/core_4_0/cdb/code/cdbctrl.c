@@ -544,7 +544,7 @@ void ActionCDBEitScAcquisitionStopped(void *payload)
         case CDB_HALT_ON_MEM_RELEASE:
             CDBSetDBAccessState(TRUE);
             break;
-#endif 
+#endif
         default:
             break;
     }
@@ -845,7 +845,7 @@ STATUS CDB_CCI_UpdateBATServiceList(SERVICE_REF *start_p, SERVICE_REF *end_p, TA
     }
     else
     {
-#ifdef THIRD_PARTY    
+#ifdef THIRD_PARTY
         status = CDB_FC_ConsolidateServiceList(start_p, end_p, table_type);
 #endif
         CDB_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CDB_CCI_UpdateBATServiceList","BAT is updated!"));
@@ -1067,10 +1067,10 @@ static void CDB_CCI_PostResultToApp(CDB_SEARCH_PARAMS_EX *search_params, CDB_SEA
 			{
 			   status = search_params->search_callback(adv_search_pl.search_handle,
 			   	                                (CDB_SEARCH_STATUS)CDB_SEARCH_STATUS_COMPLETED,
-                                                (USHORT)adv_search_pl.result_count, 
+                                                (USHORT)adv_search_pl.result_count,
                                                 (ULONG)search_params->user_ctx);
 			}
-			
+
 			break;
 		default:
 			break;
@@ -2503,7 +2503,14 @@ static void CDB_CC_IsMemoryRecoveryRequired( )
 
     f_cdb_ctrl.schema_methods->CDB_GetMemoryStatus(&free_mem, &overhead_memory, f_cdb_ctrl.day_indx_with_ei);
 
+    /* The existing check is for MHSI, where free memory is required to download a new MHSI DB version before replacing old MHSI DB.
+       In DVBSI, event information is stored per event in the CDB DB, so significant free memory is not required. So THRESHOLD_FREE_MEMORY
+       is introduced before going for mem recovery */
+#ifdef THRESHOLD_FREE_MEMORY
+    if(free_mem <= THRESHOLD_FREE_MEMORY)
+#else
     if (free_mem <= (f_cdb_ctrl.largest_db_size + overhead_memory))
+#endif
     {
         CDB_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE, "CDB_CC_IsMemoryRecoveryRequired",
                  "Try Memory Recovery (mem left out %u, largest %u)",
@@ -4453,7 +4460,7 @@ STATUS CDB_FC_StoreThirdPartyEITInFlash(void)
         }
     }
 
-    PseudoFree(service_list); 
+    PseudoFree(service_list);
     CDB_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CDB_FC_StoreThirdPartyEITInFlash","storing eit in flash, status=%d", status));
     return status;
 }
@@ -4477,14 +4484,14 @@ STATUS CDB_FC_StoreThirdPartyServiceListHeaderInFlash(SERVICE_REF* service_list,
     ULONG list_size = 0;
 
     CDB_MSG((CORE_SEVERITY_NONE, INS_FILE_LINE,"CDB_FC_StoreThirdPartyServiceListHeaderInFlash","Entering"));
-    
+
     for (i = 0; i < f_cdb_flash_ctrl.num_of_cons_serv ; i ++)
     {
         if ((f_cdb_flash_ctrl.consolidated_serv_list[i].presence & CDB_SERVICE_THIRD_PARTY) == CDB_SERVICE_THIRD_PARTY)
         {
-            memcpy(&(service_list[list_size]),&f_cdb_flash_ctrl.consolidated_serv_list[i].serv_ref,sizeof(SERVICE_REF));         
-            list_size++;            
-        }            
+            memcpy(&(service_list[list_size]),&f_cdb_flash_ctrl.consolidated_serv_list[i].serv_ref,sizeof(SERVICE_REF));
+            list_size++;
+        }
     }
 
     file_size = (list_size * sizeof(SERVICE_REF)) + sizeof(FLASH_EIT_HEADER);
@@ -4517,8 +4524,8 @@ STATUS CDB_FC_StoreThirdPartyServiceListHeaderInFlash(SERVICE_REF* service_list,
 
                 status |= COREFFS_Write(file_id, sizeof(FLASH_EIT_HEADER),(const UBYTE *)service_list,
                                         sizeof(SERVICE_REF) * list_size,0);
-        
-             
+
+
                 (void)COREFFS_Close(file_id);
             }
         }
@@ -4865,14 +4872,14 @@ static  STATUS CDB_FC_ConsolidateServiceList(SERVICE_REF *start_p, SERVICE_REF *
                 else if (memcmp(&f_cdb_flash_ctrl.consolidated_serv_list[serv_index].serv_ref,
                         curr_p,
                         sizeof (SERVICE_REF)) == 0)
-                {                
+                {
 #ifdef THIRD_PARTY
                     if (TRUE == IsService3rdParty(f_cdb_flash_ctrl.consolidated_serv_list[serv_index].serv_ref.original_network_id))
                     {
                         f_cdb_flash_ctrl.consolidated_serv_list[serv_index].presence = CDB_SERVICE_IN_FLASH|CDB_SERVICE_THIRD_PARTY;
-                    } else 
-#endif               
-                    {                 
+                    } else
+#endif
+                    {
                     /* BAT service is found in flash service list. so just update the presence in bat */
                         f_cdb_flash_ctrl.consolidated_serv_list[serv_index].presence = CDB_SERVICE_IN_FLASH| CDB_SERVICE_IN_BAT;
                     }
@@ -4906,7 +4913,7 @@ static  STATUS CDB_FC_ConsolidateServiceList(SERVICE_REF *start_p, SERVICE_REF *
                         f_cdb_flash_ctrl.consolidated_serv_list[serv_index].presence = CDB_SERVICE_THIRD_PARTY;
                     }
                     else
-#endif 
+#endif
                     {
                         f_cdb_flash_ctrl.consolidated_serv_list[next_free_index].presence = CDB_SERVICE_IN_BAT;
                     }
