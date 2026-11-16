@@ -1145,6 +1145,9 @@ void VGSS_ProcessStreamOperationStatus (VG_SESSION_RESPONSE_INFO *response_info,
     SERVICE *pservice = NULL;
     UBYTE err;
     UBYTE indx = 0;
+#ifdef ENABLE_FP_MONITORING	
+    PL_CA_PMT_RESPONSE_STATUS ca_pmt_response_status = {0};	
+#endif
 
     CASM_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE, "VGSS_ProcessStreamOperationStatus", "ENTRY"));
 
@@ -1177,6 +1180,10 @@ void VGSS_ProcessStreamOperationStatus (VG_SESSION_RESPONSE_INFO *response_info,
                     }
 #endif
                     HandleCAAuthorizationStatus (response_info, &pmt_resp[indx], pservice);
+#ifdef ENABLE_FP_MONITORING	
+               ca_pmt_response_status.reserved = 0;
+               CORE_PostApplicationEvent(EV_CA_PMT_RESPONSE_STATUS,&ca_pmt_response_status,sizeof(PL_CA_PMT_RESPONSE_STATUS));
+#endif
                 }
 
         }

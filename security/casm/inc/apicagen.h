@@ -175,6 +175,8 @@ typedef int GCA_STATUS;
 #define	EV_CADRM_VIEWING_STATUS		        (0x00061302UL)
 
 #define EV_CADRM_DSAM_INIT_STATUS           (0x00061303UL)
+
+#define EV_CA_PMT_RESPONSE_STATUS           (0x00061304UL)
 /*!< Event for Application to notify the DSAM init status*/
 
 /*
@@ -1070,6 +1072,12 @@ typedef struct pl_ca_personal_bit
                                             Currently, this is not required */
 }PL_CA_PERSONAL_BIT;
 
+#ifdef ENABLE_FP_MONITORING
+typedef struct pl_ca_pmt_response_status	
+{
+  UBYTE reserved;           /* This bit is reserved for future use.Currently, this is not required */
+}PL_CA_PMT_RESPONSE_STATUS;	
+#endif
 
 /*! \brief Payload for notifying application if service is non NDS scrambled */
 typedef struct pl_ca_non_nds_scrambled

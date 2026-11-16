@@ -208,6 +208,7 @@ STATUS FPMONITOR_HandleEvent(_in_ FP_MONITOR_EVENT event, _in_ FP_MONITOR_EVENT_
             break;
 
         case FP_MONITOR_EVENT_PMT_UPDATE:
+        case FP_MONITOR_EVENT_PMT_RESPONSE_STATUS:
             /* PMT update indicates channel change - check service type and scrambling */
             EPGE_DBG(("FPMONITOR_HandleEvent: processing FP_MONITOR_EVENT_PMT_UPDATE"));
             HandleNewPMTUpdate();

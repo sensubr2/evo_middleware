@@ -4135,7 +4135,7 @@ static STATUS HandleCAStatus_CA_NEW_PMT_UPDATE(_in_ PL_CA_NEW_PMT_UPDATE * paylo
 
                 status = VIDEOGUARD_HandleParentalRatingEvent(&parental_payload);
 
-#ifdef ENABLE_FP_MONITORING
+#if defined (ENABLE_FP_MONITORING) && !defined (ENABLE_VG_SESSION_SUPPORT)
                 /* Handle PMT update for FP monitoring using event-based architecture */
                 FPMONITOR_HandleEvent(FP_MONITOR_EVENT_PMT_UPDATE, NULL);
 #endif
@@ -11823,6 +11823,14 @@ static STATUS HandleCAStatusEvents(_in_ ULONG event, _in_ void* payload, BOOLEAN
             status = HandleCAStatus_CA_OVERT_FINGER_PRINT_DISPLAY_STATUS(fp_msg);
         }
         break;
+#ifdef ENABLE_VG_SESSION_SUPPORT
+        case EV_CA_PMT_RESPONSE_STATUS:
+        {
+            PL_CA_PMT_RESPONSE_STATUS *ca_pmt_response_status = (PL_CA_PMT_RESPONSE_STATUS *)payload;
+            status = FPMONITOR_HandleEvent(FP_MONITOR_EVENT_PMT_RESPONSE_STATUS,NULL);
+        }
+        break;
+#endif /* ENABLE_VG_SESSION_SUPPORT */
 #endif /* ENABLE_FP_MONITORING */
 
         default:

@@ -38,6 +38,7 @@ typedef enum _FP_MONITOR_EVENT
     FP_MONITOR_EVENT_PMT_UPDATE,               /* PMT update - channel change (FTA and third party) */
     FP_MONITOR_EVENT_SIGNAL_STATUS,            /* Signal lock status change */
     FP_MONITOR_EVENT_CA_PROBLEM,               /* CA viewing problem */
+    FP_MONITOR_EVENT_PMT_RESPONSE_STATUS,      /* VGV PMT Response */
     FP_MONITOR_EVENT_MAX
 } FP_MONITOR_EVENT;
 
