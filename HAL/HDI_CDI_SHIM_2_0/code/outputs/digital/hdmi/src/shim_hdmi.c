@@ -307,6 +307,7 @@ static SHIM_HDMI_t g_Hdmi[SHIM_HDMI_MAX_DEVICES];
 extern DECODER_OUTPUT_CAPABILITY g_SHIM_decOpCaps;
 #ifdef SHIM_HDMI_CEC_SUPPORT
 SHIM_HDMI_CEC g_hdmicec;
+static BOOLEAN f_is_cec_logical_address_set = FALSE;
 /* Skip sending HDMI-CEC standby commands during STB bootup. */
 #ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
 BOOLEAN skip_cec_cmd_on_bootup = TRUE;
@@ -327,7 +328,7 @@ static HDMI_CEC_DIAG_OPCODE SHIM_hdmiCEC_MapOpcodeToDiagOpcode(uint8_t opcode);
 static HDMI_CEC_DIAG_WRITE_ERROR_STATUS SHIM_hdmiCEC_MapErrnoToDiagStatus(int errno_val);
 static void SHIM_hdmiCEC_StoreDiagInfo(uint8_t opcode, int result_code);
 #endif /* SHIM_HDMI_CEC_DIAGNOSTICS */
-
+static HDI_STATUS SHIM_HDMICecSetLogicalAddrAndReportPhyAddr(void);
 extern OPERATING_MODES f_operatingMode;
 HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value);
 HDI_STATUS SHIM_hdmiCEC_standby(BOOLEAN val);
@@ -593,6 +594,13 @@ HDI_STATUS SHIM_hdmiCECOneTouchPlay(BOOLEAN value)
     HDMI_DBG(ALL_FEATURES,SHIM_LOG_INTERNAL_ENTRY, "value is %d", value);
     if(g_hdmicec.oneTouchPlay && g_hdmicec.cecEnable)
     {
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+    if(f_is_cec_logical_address_set == FALSE)
+    {
+        SHIM_HDMICecSetLogicalAddrAndReportPhyAddr();
+        f_is_cec_logical_address_set = TRUE;
+    }
+#endif
     switch(value)
     {
         case TRUE:
@@ -1466,8 +1474,126 @@ static void SHIM_hdmiCEC_UpdateTvActiveSourceStatus(SHIM_HDMI_t *pHdmi,
 }
 #endif /* SHIM_HDMI_CEC_MONITOR_TV_ACTIVE_SOURCE */
 
+static HDI_STATUS SHIM_HDMICecSetLogicalAddrAndReportPhyAddr(void)
+{
+    SHIM_HDMI_t *pHdmi = &g_Hdmi[0];
+    int rv = 0;
+    HDI_STATUS retVal=OK;
 
+    if (g_hdmicec.cecEnable != TRUE)
+    {
+        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                    "CEC not enabled, skipping set logical address");
+        retVal = NOT_OK;
+        return retVal;
+    }
 
+    if (!(pHdmi->status.attached && pHdmi->status.powered && pHdmi->edidRetrieval))
+    {
+        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                 "CEC skipped: HDMI not attached/powered/edidRetriveal returning error");
+        retVal = NOT_OK;
+        return retVal;
+    }
+
+    HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+             " CEC ==> physical address detected: %x.%x.%x.%x ",
+             ((pHdmi->cec_src_physical_addr[0] & 0xF0u) >> 4),
+             (pHdmi->cec_src_physical_addr[0] & 0x0Fu),
+             ((pHdmi->cec_src_physical_addr[1] & 0xF0u) >> 4),
+             (pHdmi->cec_src_physical_addr[1] & 0x0Fu));
+
+    {
+        HDMICECMessage hdmi_cec_message;
+        (void)memset(hdmi_cec_message.message, 0, sizeof(hdmi_cec_message.message));
+
+        hdmi_cec_message.messageLength = 0u;
+        /* first 4 bits: initiator */
+        hdmi_cec_message.header = (uint8_t)(3u << 4);
+        /* last 4 bits: destination */
+        hdmi_cec_message.header += 3u;
+
+        HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
+                 " Negotiating logical address success   hdmi_cec_message.header  is 0x%x",
+                 hdmi_cec_message.header);
+
+        rv = cecWriteIoctl(&hdmi_cec_message);
+        if (rv < 0)
+        {
+            if (errno == ETIMEDOUT)
+            {
+                HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_LOW, " got ETIMEDOUT ");
+            }
+            pHdmi->cec_logical_address = 3u;
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                     " Error in HDMI_CEC_WRITE , errno = %d, (%s)",
+                     errno, strerror(errno));
+        }
+        else
+        {
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, " HDMI_CEC_WRITE success ");
+        }
+    }
+
+    pHdmi->cec_logical_address = 3u;
+    {
+        uint8_t logicalAddress = pHdmi->cec_logical_address & 0xF;
+        HDMICECLogicalAddresses cecLogicalAddress_cdi = { 1, &logicalAddress };
+
+        /* Set the CEC logical address */
+        rv = ioctl(pHdmi->fd, HDMI_CEC_SET_LOGICAL_ADDRESSES, &cecLogicalAddress_cdi);
+        if (rv < 0)
+        {
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                     " HDMI_CEC_SET_LOGICAL_ADDRESSES() failed ");
+            retVal = NOT_OK;
+        }
+    }
+    /* Report Physical Address*/
+    {
+        HDMICECMessage hdmi_cec_message;
+        /* first 4 bits: initiator */
+        hdmi_cec_message.header = (uint8_t)(pHdmi->cec_logical_address << 4);
+        /* last 4 bits: destination */
+        hdmi_cec_message.header += 0x0FU;
+
+        hdmi_cec_message.messageLength = 0U;
+        hdmi_cec_message.message[hdmi_cec_message.messageLength++] = HDMI_CEC_OPCODE_REPORT_PHYSICAL_ADDRESS;
+
+        (void)memcpy(&hdmi_cec_message.message[hdmi_cec_message.messageLength], pHdmi->cec_src_physical_addr, (2 * sizeof(uint8_t)));
+        hdmi_cec_message.messageLength += (2 * (uint8_t)sizeof(uint8_t));
+
+        /* device type: tuner */
+        hdmi_cec_message.message[hdmi_cec_message.messageLength] = 3u;
+        hdmi_cec_message.messageLength++;
+
+        hdmi_cec_message.messageLength *= 8;
+
+        rv = cecWriteIoctl(&hdmi_cec_message);
+        if (rv < 0)
+        {
+            if (errno == ETIMEDOUT)
+            {
+                HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_LOW, " got ETIMEDOUT ");
+                sleep(1);
+
+                rv = cecWriteIoctl(&hdmi_cec_message);
+                if (rv < 0)
+                {
+                    HDMI_DBG(ALL_FEATURES, SHIM_LOG_ERROR,
+                             " Error in HDMI_CEC_WRITE , errno = %d ", errno);
+                    retVal = NOT_OK;
+                }
+            }
+        }
+        else
+        {
+            HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH, " HDMI_CEC_WRITE success ");
+        }
+    }
+
+    return retVal;
+}
 
 #ifdef SHIM_HDMI_L1_TEST
 /*
@@ -1619,6 +1745,14 @@ HDI_STATUS HDISHIM_HDMICEC_Control(HDISHIM_HDMI_CEC_CONTROL_TYPE hdmi_cec_contro
             HDMI_DBG(ALL_FEATURES, SHIM_LOG_DEBUG_HIGH,
                      "user_cec_enable=%d (HW cecEnable=%d)",
                      g_hdmicec.user_cec_enable, g_hdmicec.cecEnable);
+            if(g_hdmicec.user_cec_enable == TRUE)
+            {
+                if(f_is_cec_logical_address_set == FALSE)
+                {
+                    SHIM_HDMICecSetLogicalAddrAndReportPhyAddr();
+                    f_is_cec_logical_address_set = TRUE;
+                }
+            }
             status = OK;
             break;
 
@@ -4995,6 +5129,12 @@ static HDI_STATUS SHIM_HDMI_Configure(SHIM_HDMI_t *pHdmi)
                     /* Continue even if the EDID Retrieval failed */
                    usRetVal = OK;
                 }
+#ifdef SHIM_HDMI_CEC_SUPPORT
+                if(pHdmi->edidRetrieval)
+                {
+                    f_is_cec_logical_address_set = FALSE;
+                }
+#endif
 #ifndef SHIM_HDMI_HDCP_CTS_COMPLIANCE
                 if(!pHdmi->bcapsRetrieval)
                 {
@@ -5098,7 +5238,6 @@ static HDI_STATUS SHIM_HDMI_Configure(SHIM_HDMI_t *pHdmi)
 
 
 #endif /* SHIM_HDMI_HDCP_CTS_COMPLIANCE */
-
 
                 SHIM_GetBlenderDimension(pHdmi->attachments.blenderId,&dimension,&scan_param);
 
@@ -5258,6 +5397,7 @@ static HDI_STATUS SHIM_HDMI_Configure(SHIM_HDMI_t *pHdmi)
 #ifdef SHIM_HDMI_CEC_SUPPORT
                             if(g_hdmicec.cecEnable == TRUE)
                             {
+#ifndef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
                                 HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," CEC ==> New physical address detected: %x.%x.%x.%x ",
                                                       ((pHdmi->cec_src_physical_addr[0] & 0xF0u) >> 4),
                                                        (pHdmi->cec_src_physical_addr[0] & 0x0Fu),
@@ -5265,86 +5405,9 @@ static HDI_STATUS SHIM_HDMI_Configure(SHIM_HDMI_t *pHdmi)
                                                        (pHdmi->cec_src_physical_addr[1] & 0x0Fu));
 
                                 sleep(2);
-                                {
-
-                                    HDMICECMessage hdmi_cec_message;
-                                    (void)memset(hdmi_cec_message.message, 0, sizeof(hdmi_cec_message.message));
-
-                                    hdmi_cec_message.messageLength = 0u;
-                                    /* first 4 bits: initiator */
-                                    hdmi_cec_message.header = (uint8_t)(3u << 4);
-                                    /* last 4 bits: destination */
-                                    hdmi_cec_message.header += 3u;
-
-                                    HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," Negotiating logical address success   hdmi_cec_message.header  is 0x%x",  hdmi_cec_message.header );
-
-                                    rv = cecWriteIoctl(&hdmi_cec_message);
-                                    if (rv < 0)
-                                    {
-                                        if (errno == ETIMEDOUT)
-                                        {
-                                            HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_LOW," got ETIMEDOUT ");
-                                        }
-                                        pHdmi->cec_logical_address = 3u;
-                                        HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR," Error in HDMI_CEC_WRITE , errno = %d, (%s)", errno,strerror(errno));
-                                    }
-                                    else
-                                    {
-                                        HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," HDMI_CEC_WRITE success ");
-                                    }
-                                }
-
-                                pHdmi->cec_logical_address = 3u;
-                                {
-                                    uint8_t         logicalAddress = pHdmi->cec_logical_address & 0xF;
-                                    HDMICECLogicalAddresses cecLogicalAddress_cdi = { 1, &logicalAddress };
-
-                                    // Set the CEC logical address
-                                    rv = ioctl (pHdmi->fd, HDMI_CEC_SET_LOGICAL_ADDRESSES, &cecLogicalAddress_cdi);
-                                    if (rv < 0)
-                                    {
-                                        HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR," HDMI_CEC_SET_LOGICAL_ADDRESSES() failed ");
-                                    }
-                                }
-                                {
-                                    HDMICECMessage hdmi_cec_message;
-                                    /* first 4 bits: initiator */
-                                    hdmi_cec_message.header = (uint8_t)(pHdmi->cec_logical_address << 4);
-                                    /* last 4 bits: destination */
-                                    hdmi_cec_message.header += 0x0FU;
-
-                                    hdmi_cec_message.messageLength = 0U;
-                                    hdmi_cec_message.message[hdmi_cec_message.messageLength++] = HDMI_CEC_OPCODE_REPORT_PHYSICAL_ADDRESS;
-
-                                    (void)memcpy(&hdmi_cec_message.message[hdmi_cec_message.messageLength], pHdmi->cec_src_physical_addr, (2 * sizeof(uint8_t)));
-                                    hdmi_cec_message.messageLength += (2 * (uint8_t)sizeof(uint8_t));
-
-                                    /* device type: tuner */
-                                    hdmi_cec_message.message[hdmi_cec_message.messageLength] = 3u;
-                                    hdmi_cec_message.messageLength++;
-
-                                    hdmi_cec_message.messageLength *= 8;
-
-                                    rv = cecWriteIoctl(&hdmi_cec_message);
-                                    if (rv < 0)
-                                    {
-                                        if (errno == ETIMEDOUT)
-                                        {
-                                            HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_LOW," got ETIMEDOUT ");
-                                            sleep(1);
-
-                                            rv = cecWriteIoctl(&hdmi_cec_message);
-                                            if (rv < 0)
-                                            {
-                                                HDMI_DBG(ALL_FEATURES,SHIM_LOG_ERROR," Error in HDMI_CEC_WRITE , errno = %d ", errno);
-                                            }
-                                        }
-                                    }
-                                    else
-                                    {
-                                        HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," HDMI_CEC_WRITE success ");
-                                    }
-                                }
+                                SHIM_HDMICecSetLogicalAddrAndReportPhyAddr();
+                                f_is_cec_logical_address_set = TRUE;
+#endif /* SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP */
                             }
 #endif /* SHIM_HDMI_CEC_SUPPORT */
                         }
@@ -6583,7 +6646,13 @@ static void SHIM_HDMI_EventHandlerTask(void *pdata)
                                 HDMICECMessage msg;
                                 uint8_t i;
                                 uint8_t opcode;
-
+#ifdef SHIM_HDMI_CEC_SKIP_CMD_ON_BOOTUP
+                                if(f_is_cec_logical_address_set == FALSE)
+                                {
+                                    SHIM_HDMICecSetLogicalAddrAndReportPhyAddr();
+                                    f_is_cec_logical_address_set = TRUE;
+                                }
+#endif
                                 HDMI_DBG(ALL_FEATURES,SHIM_LOG_DEBUG_HIGH," CEC => Got HDMI_EVENT_CEC_RECEIVED event ");
                                 cec_msgs_read.messages = &msg;
                                 cec_msgs_read.numMessages = 1U;
