@@ -39,6 +39,7 @@
   <property name="FEATURE_GENERIC_QR_CODE_SUPPORT" value="${buildenvironment.JAVA_FEATURE_GENERIC_QR_CODE_SUPPORT}" />
   <property name="FEATURE_HDMI_CEC_SUPPORT" value="${buildenvironment.JAVA_FEATURE_HDMI_CEC_SUPPORT}" />
   <property name="FEATURE_FP_MONITORING" value="${buildenvironment.JAVA_FEATURE_FP_MONITORING}" />
+  <property name="FEATURE_CHANNEL_SEGMENTATION" value="${buildenvironment.JAVA_FEATURE_CHANNEL_SEGMENTATION}" />
   <property name="FEATURE_APPSTORE" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
 
   <!-- Feature-based conditional properties (used for feature-specific exclusions/inclusions) -->
@@ -155,6 +156,12 @@
    <condition property="FEATURE_APPSTORE_ON">
     <and>
       <equals arg1="${FEATURE_APPSTORE}" arg2="on" casesensitive="false" trim="true" />
+    </and>
+   </condition>
+
+   <condition property="FEATURE_CHANNEL_SEGMENTATION_ON">
+    <and>
+      <equals arg1="${FEATURE_CHANNEL_SEGMENTATION}" arg2="on" casesensitive="false" trim="true" />
     </and>
    </condition>
    
@@ -308,6 +315,7 @@
     <env key="FEATURE_FP_MONITORING" value="${buildenvironment.JAVA_FEATURE_FP_MONITORING}" />
     <env key="GLOBAL_SEARCH_ON_TATAPLAY" value="${GLOBAL_SEARCH_ON_TATAPLAY}" />
     <env key="FEATURE_APPSTORE" value="${buildenvironment.JAVA_FEATURE_APPSTORE}" />
+    <env key="FEATURE_CHANNEL_SEGMENTATION" value="${buildenvironment.JAVA_FEATURE_CHANNEL_SEGMENTATION}" />
     <env key="STATENGINE_WATCHED_CHANNEL_SUPPORTED" value="${STATENGINE_WATCHED_CHANNEL_SUPPORTED}" />
     <!-- Argument to execute the shell script -->
     <arg value="generate_run_links.sh"/>
@@ -387,6 +395,7 @@
       <include name="**/testcases/GlobalSearchHistory/**" if="FEATURE_GSA_ON" />
       <include name="**/testcases/HdmiCec/**" if="FEATURE_HDMI_CEC_SUPPORT_ON" />
       <include name="**/testcases/Antipiracy/**" if="FEATURE_FP_MONITORING_ON" />
+      <include name="**/testcases/ChannelSegmentation/**" if="FEATURE_CHANNEL_SEGMENTATION_ON" />
 
     </javac>
 

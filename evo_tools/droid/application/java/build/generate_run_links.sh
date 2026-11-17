@@ -211,6 +211,13 @@ else
     FEATURE_APPSTORE=false
 fi
 
+# Normalize FEATURE_CHANNEL_SEGMENTATION to boolean
+if [[ "${FEATURE_CHANNEL_SEGMENTATION,,}" == "on" ]]; then
+    FEATURE_CHANNEL_SEGMENTATION_ON=true
+else
+    FEATURE_CHANNEL_SEGMENTATION_ON=false
+fi
+
 # Configuration: Test cases to disable for specific targets and run types
 # Format: "TARGET_PATTERN|RUN_TYPE|TEST_CASE_NAME"
 # - TARGET_PATTERN: Pattern to match against TARGET variable (supports wildcards, e.g., tsppb2*)
@@ -371,6 +378,8 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$FEATURE_APPSTORE"
                 elif [ "$cond2" = "STATENGINE_WATCHED_CHANNEL_SUPPORTED" ]; then
                     cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
+                elif [ "$cond2" = "FEATURE_CHANNEL_SEGMENTATION_ON" ]; then
+                    cond_value="$FEATURE_CHANNEL_SEGMENTATION_ON"
                 fi
                 if [ "$cond_value" != "true" ]; then
                     include_link=false
