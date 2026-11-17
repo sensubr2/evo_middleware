@@ -34,7 +34,7 @@
  * It is compiled INSTEAD OF the production csacquisition.c (see CMakeLists.txt).
  */
 
-/* Redirect the MHC client calls made inside the compiled-in production source
+/* Redirect the MHC client and Profile-generation calls inside the production source
  * to the gmock-backed test wrappers (defined in csacquisition.cpp). This
  * affects only this translation unit; the production csacquisition.c is not
  * modified. */
@@ -43,6 +43,12 @@
 #define MHCCLIENT_GetModuleInfo CSACQUISITION_Test_MHCCLIENT_GetModuleInfo
 #define MHCCLIENT_AcquireModule CSACQUISITION_Test_MHCCLIENT_AcquireModule
 #define MHCCLIENT_DeleteModule  CSACQUISITION_Test_MHCCLIENT_DeleteModule
+#define MHCCLIENT_DeleteModuleSync CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync
+#define CSPROFILE_IsProcessing CSACQUISITION_Test_CSPROFILE_IsProcessing
+#define CSPROFILE_RetryCleanup CSACQUISITION_Test_CSPROFILE_RetryCleanup
+#define CSPROFILE_GenerateProfileIdList CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList
+
+void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void);
 
 #include "../../../../engine/AppEngine/code/channelsegmentation/code/csacquisition.c"  /* NOLINT */
 
@@ -51,6 +57,23 @@
 #undef MHCCLIENT_GetModuleInfo
 #undef MHCCLIENT_AcquireModule
 #undef MHCCLIENT_DeleteModule
+#undef MHCCLIENT_DeleteModuleSync
+#undef CSPROFILE_IsProcessing
+#undef CSPROFILE_RetryCleanup
+#undef CSPROFILE_GenerateProfileIdList
+
+STATUS CSACQUISITION_CompleteCampaignForTest(void)
+{
+    APPENG_MHC_MODULE_PAYLOAD payload = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, 0xC501, TRUE, 0, 0, NULL};
+    CS_ACQUISITION_CONTEXT *acq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_ACQUISITION_MODULE *module = &acq_ctx->modules[CS_MHC_CLIENT_CAMPAIGN];
+
+    memset(module, 0, sizeof(*module));
+    module->module_handle = payload.handle;
+    strcpy((char *)module->module_info.module_name, CAMPAIGN_BINARY_FILE);
+    return CSHandleMHCModuleAcquire(AP_EV_MHC_CLIENT_MODULE_ACQUIRE, &payload);
+}
 
 /**
  * @brief Backwards-compatible hook API retained for the existing test fixtures.
@@ -77,4 +100,5 @@ void CSACQUISITION_SetMHCClientHooksForTest(
 
 void CSACQUISITION_ResetMHCClientHooksForTest(void)
 {
+    memset(CSACQUISITION_GET_CONTEXT(), 0, sizeof(CS_ACQUISITION_CONTEXT));
 }

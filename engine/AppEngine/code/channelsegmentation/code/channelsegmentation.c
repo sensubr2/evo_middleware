@@ -216,6 +216,7 @@ void CS_HandleTableUpdate(_in_ USHORT table_id)
 {
     STATUS status = NOT_OK;
     BOOLEAN is_loaded = FALSE;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
 
     EPGE_ENTRY_DBG(("CS_HandleTableUpdate: Entry"));
     EPGE_DBG(("CS_HandleTableUpdate: table_id = %d, f_bootup_cs_generate_list = %d",table_id, f_bootup_cs_generate_list));
@@ -234,7 +235,7 @@ void CS_HandleTableUpdate(_in_ USHORT table_id)
         if (OK == status && TRUE == is_loaded)
         {
             CSPROFILE_LoadApplicableProfileList();
-            CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+            CSCAMPAIGN_ProcessStoredCampaignFile(&result);
             f_bootup_cs_generate_list = FALSE;
         }
     }

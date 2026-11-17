@@ -28,7 +28,7 @@
  *        real code from src.mk.
  *        External APIs mocked: APIOfsObjectOpen (core_4_0), EngineDebug /
  *        EngineDebugHeader (AppEngineCommonMock), memset_s / memcpy_s /
- *        strcpy_s (ciscosafec).
+ *        strcpy_s (ciscosafec), MHC module deletion (MhcApiMock).
  */
 
 #ifndef CHANNELSEGMENTATION_TEST_H
@@ -37,6 +37,7 @@
 #include "core_4_0CommonMock.h"
 #include "AppEngineCommonMock.h"
 #include "ciscosafecCommonMock.h"
+#include "mhcApiCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -51,11 +52,23 @@ extern "C" {
 #include "apitype.h"
 #include "xtv1_037.h"
 #include "appbase.h"
+#include "appevent.h"
 #include "appdebug.h"
 #include "channelsegmentation.h"
 #include "csacquisition.h"
 #include "cscampaign.h"
 #include "csprofile.h"
+#include "caservicemapping.h"
+#include "mhcclient.h"
+#include "csutil.h"
+
+void CSCAMPAIGN_ResetForL2Test(void);
+STATUS CSCAMPAIGN_ParseAcquiredDataForL2Test(const UBYTE *data, ULONG size,
+    CS_CAMPAIGN_UPDATE_RESULT *result);
+void CSPROFILE_ResetForL2Test(void);
+STATUS CSACQUISITION_CompleteCampaignForL2Test(void);
+void CSACQUISITION_SeedProfileCleanupForL2Test(void);
+STATUS CSACQUISITION_ReleaseProfileForL2Test(void);
 
 #ifdef __cplusplus
 }
@@ -63,6 +76,8 @@ extern "C" {
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
+#include <map>
+#include <vector>
 
 /*
  * Multi-mock class for AppEngine ChannelSegmentation L2 component tests.
@@ -71,7 +86,8 @@ extern "C" {
  */
 class AppEngineChannelSegmentationMocks : public Core_4_0CommonMock,
                                           public AppEngineCommonMock,
-                                          public ciscosafecCommonMock
+                                          public ciscosafecCommonMock,
+                                          public MhcApiMock
 {
 public:
     AppEngineChannelSegmentationMocks();
@@ -80,7 +96,7 @@ public:
 
 /*
  * L2 Component Test Fixture for AppEngine ChannelSegmentation module.
- * Tests component-level integration with real cscampaign.c / csprofile.c.
+ * Tests real Campaign/Profile parsing, file utilities and acquisition processing.
  * Mocking: APIOfsObjectOpen, EngineDebug/Header, safe-C string/mem functions.
  */
 class AppEngineChannelSegmentationTest :
@@ -89,6 +105,20 @@ class AppEngineChannelSegmentationTest :
 public:
     void SetUp() override;
     void TearDown() override;
+
+protected:
+    CS_CAMPAIGN_UPDATE_RESULT campaign_result_ = CS_CAMPAIGN_REJECTED;
+    OBJ_TAG next_file_tag_ = 1;
+    const UBYTE *acquired_input_ = NULL;
+    std::map<ULONG, TAG> pending_timers_;
+    ULONG next_timer_id_ = 0;
+    void DrainProfileProcessing();
+    std::vector<UBYTE> CampaignBinary(USHORT version = 1,
+        const std::vector<USHORT> &services = {100});
+    void ExpectFileRead(const std::vector<UBYTE> &data, const char *path = CS_CAMPAIGN_FFS_PATH,
+        ULONG requested_size = 0, STATUS read_status = OK, STATUS close_status = OK,
+        int read_count_delta = 0);
+    void ExpectAcquisitionCleanup();
 };
 
 #endif /* CHANNELSEGMENTATION_TEST_H */

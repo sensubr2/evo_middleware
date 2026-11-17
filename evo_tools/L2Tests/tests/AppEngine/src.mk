@@ -198,9 +198,10 @@ set( SOURCE_FILES
     ${SRC_FILE_OFFSET}/AppEngine/code/httpclient/device_activation.c
     ${SRC_FILE_OFFSET}/AppEngine/code/appe_sysutil.c
     ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/channelsegmentation.c
-    ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csprofile.c
-    ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/cscampaign.c
-    ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csacquisition.c
+    # These adapters include the real sources; only state reset/event entry is test-specific.
+    ${CMAKE_CURRENT_SOURCE_DIR}/csprofile_test_support.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/cscampaign_test_support.c
+    ${CMAKE_CURRENT_SOURCE_DIR}/csacquisition_test_support.c
     ${SRC_FILE_OFFSET}/AppEngine/code/channelsegmentation/code/csutil.c
     ${SRC_FILE_OFFSET}/AppEngine/code/diagnostics.c
     ${SRC_FILE_OFFSET}/AppEngine/code/ppm_client/code/ppm.c

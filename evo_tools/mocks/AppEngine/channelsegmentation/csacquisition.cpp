@@ -33,6 +33,28 @@ extern "C" STATUS CLIENT_GetCSProfileMHCAppInfo(void *app_info)
     return (GetInstance<AppEngine_csacquisitionMock>().CLIENT_GetCSProfileMHCAppInfo(app_info));
 }
 
+extern "C" void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void)
+{
+    GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_GenerateProfileIdList();
+}
+
+extern "C" BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void)
+{
+    return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_IsProcessing();
+}
+
+extern "C" void CSACQUISITION_Test_CSPROFILE_RetryCleanup(void)
+{
+    GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_RetryCleanup();
+}
+
+extern "C" STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id,
+    ULONG module_handle)
+{
+    return GetInstance<AppEngine_csacquisitionMock>().MHCCLIENT_DeleteModuleSync(
+        client_id, module_handle);
+}
+
 extern "C" STATUS CLIENT_GetCSCampaignMHCAppInfo(void *app_info)
 {
     return (GetInstance<AppEngine_csacquisitionMock>().CLIENT_GetCSCampaignMHCAppInfo(app_info));
@@ -45,7 +67,7 @@ extern "C" void CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_TYPE storage_ty
         storage_type, file_name, src_file_path);
 }
 
-extern "C" STATUS CSUTIL_GetFileData(UBYTE *file_path, UBYTE **file_data,
+extern "C" STATUS CSUTIL_GetFileData(const UBYTE *file_path, UBYTE **file_data,
     ULONG *file_data_size)
 {
     return (GetInstance<AppEngine_csacquisitionMock>().CSUTIL_GetFileData(
@@ -55,6 +77,18 @@ extern "C" STATUS CSUTIL_GetFileData(UBYTE *file_path, UBYTE **file_data,
 extern "C" STATUS APPBASE_OFSDelete(const UBYTE *file_name)
 {
     return (GetInstance<AppEngine_csacquisitionMock>().APPBASE_OFSDelete(file_name));
+}
+
+extern "C" STATUS APIOfsObjectRemove(const UBYTE *object_name)
+{
+    return GetInstance<AppEngine_csacquisitionMock>().APIOfsObjectRemove(object_name);
+}
+
+extern "C" STATUS CSUTIL_ReadFileHeader(const UBYTE *file_path, UBYTE *header,
+    ULONG header_capacity, ULONG *file_data_size)
+{
+    return GetInstance<AppEngine_csacquisitionMock>().CSUTIL_ReadFileHeader(
+        file_path, header, header_capacity, file_data_size);
 }
 
 extern "C" STATUS APPBASE_OFSOpen(const UBYTE *file_path, ULONG *objtag, ULONG *file_size,

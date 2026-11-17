@@ -28,6 +28,11 @@
 #define PROMO_TXT_MAX_LANGUAGE_SUPPORTED (7)
 #define PROMO_TXT_MAX_PROFILE_ID_SUPPORTED (20)
 
+#define CAMPAIGN_SCHEMA_VERSION_1 (0x01)
+#define CAMPAIGN_SCHEMA_VERSION_2 (0x02)
+#define CAMPAIGN_RECORD_TYPE (0xFB)
+#define CAMPAIGN_BINARY_HEADER_SIZE (12)
+
 /************ Enums definations ******************************/
 
 typedef enum _CAMPAIGN_HEADER_FIELD
@@ -58,6 +63,13 @@ typedef enum  _STORAGE_TYPE
     STORAGE_TYPE_RAM
 } STORAGE_TYPE;
 
+typedef enum _CS_CAMPAIGN_UPDATE_RESULT
+{
+    CS_CAMPAIGN_REJECTED,
+    CS_CAMPAIGN_UNCHANGED,
+    CS_CAMPAIGN_UPDATED
+} CS_CAMPAIGN_UPDATE_RESULT;
+
 /********************* structures *****************************/
 typedef struct _PROFILE_ID
 {
@@ -82,13 +94,13 @@ typedef struct _SERVICE_CAMPAIGNS
     PROFILE_ID applicable_profile_id;
 }SERVICE_CAMPAIGNS;
 
-typedef struct _SERVICE_CAMPAIGN_SCRIPTS
+typedef struct _CAMPAIGN_SCRIPTS
 {
-    UBYTE num_enhanced_seg_srvs;
-    USHORT *enhanced_seg_srvs;
+    UBYTE num_subs_indexs;
+    USHORT *subs_index_srvs;
     USHORT num_serv_campaigns;
-    SERVICE_CAMPAIGNS *serv_campaigns;
-}SERVICE_CAMPAIGN_SCRIPTS;
+    SERVICE_CAMPAIGNS *serv_cpgns;
+}CAMPAIGN_SCRIPTS;
 
 typedef struct _LOCALIZED_TEXTS
 {
@@ -110,22 +122,30 @@ typedef struct _CAMPAIGN_PROMO_BLOCK
     BOOLEAN show_due_date;
 }CAMPAIGN_PROMO_BLOCK;
 
-/**********************************************************************/
-/* Function: CSCAMPAIGN_GenerateSegmentedserviceList                  */
-/*                                                                    */
-/* Description:function to parse campaign file and get enhananced     */
-/*             segmented service list                                 */
-/*                                                                    */
-/* Parameters: _in_ storage_type                                      */
-/* Return    : STATUS                                              */
-/**********************************************************************/
-STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type);
+/* Parsing failure leaves result REJECTED. Persistence failure after acceptance
+ * leaves result UPDATED and the accepted RAM cache available for use/retry.
+ * UNCHANGED preserves the loaded core/promo caches and must not persist input.
+ * Rejected core replacements retain the previously committed Campaign tree.
+ * Service-campaign fields are singleton; duplicate tags are rejected. */
+
+/* Read stored FFS data at boot unless a live RAM-derived cache is loaded.
+ * This wrapper owns and releases its file buffer after parsing. */
+STATUS CSCAMPAIGN_ProcessStoredCampaignFile(_out_ CS_CAMPAIGN_UPDATE_RESULT *result);
+
+/* Read acquired RAM data, parse and conditionally persist UPDATED data to FFS.
+ * This wrapper owns/releases the input buffer after parsing and persistence.
+ * Pending persistence forces full validation on redelivery; failed persistence
+ * retains the accepted RAM cache and pending state. MHC cleanup stays external. */
+STATUS CSCAMPAIGN_ProcessAcquiredCampaignData(_out_ CS_CAMPAIGN_UPDATE_RESULT *result);
+
+/* Clear pending only after the accepted RAM campaign is stored in FFS. */
+void CSCAMPAIGN_ConfirmCampaignPersisted(void);
 
 /**********************************************************************/
 /* Function: CSCAMPAIGN_IsEnhancedSegmentedservice                    */
 /*                                                                    */
 /* Description:function to check passed service_id is signalled as    */
-/*             enhananced segmented service                           */
+/*             enhanced segmented service using linear lookup        */
 /*                                                                    */
 /* Parameters: service_id                                             */
 /* Return    : BOOLEAN TRUE/FALSE                                     */
@@ -148,7 +168,9 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT seg_service_id,
 /**********************************************************************/
 /* Function: CSCAMPAIGN_GetCampaignFileInfo                           */
 /*                                                                    */
-/* Description:function to profles binary file info                   */
+/* Description: reports cached version, or stored file presence using */
+/*              a bounded header read without loading the file body. */
+/*              Without parsed data, version remains 0xFFFF.         */
 /*                                                                    */
 /* Parameters: OUT version                                            */
 /*             OUT file_name                                          */

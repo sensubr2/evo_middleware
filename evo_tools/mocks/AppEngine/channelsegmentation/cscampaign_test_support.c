@@ -18,7 +18,7 @@
  *
  * This file includes cscampaign.c directly in this translation unit so that
  * CSCAMPAIGN_ResetForTest() can access cscampaign.c's internal types/helpers
- * and module globals needed to free cached campaign allocations before
+ * and module context needed to free cached campaign allocations before
  * resetting module state.
  *
  * It is compiled INSTEAD OF the production cscampaign.c (see CMakeLists.txt).
@@ -26,12 +26,92 @@
  * as part of this translation unit.
  */
 
+#define CSUTIL_GetFileData CSCAMPAIGN_Test_GetFileData
 #include "../../../../engine/AppEngine/code/channelsegmentation/code/cscampaign.c"  /* NOLINT */
+#undef CSUTIL_GetFileData
 
 #include <string.h>
 
+STATUS CSCAMPAIGN_LoadCampaignDataForTest(const UBYTE *data, ULONG size,
+    CS_CAMPAIGN_UPDATE_RESULT *result)
+{
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    return ProcessCampaignBinaryData(data, size, result, &failure_reason);
+}
+
+STATUS CSCAMPAIGN_ParseAcquiredDataForTest(const UBYTE *data, ULONG size,
+    CS_CAMPAIGN_UPDATE_RESULT *result)
+{
+    CAMPAIGN_CONTEXT *context = CSCAMPAIGN_GET_CONTEXT();
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    STATUS status = ProcessCampaignBinaryData(data, size, result, &failure_reason);
+
+    if (OK == status)
+    {
+        context->campaign.user_data.loaded_from_ram = TRUE;
+        if (CS_CAMPAIGN_UPDATED == *result)
+        {
+            context->campaign.user_data.persistence_pending = TRUE;
+        }
+    }
+    return status;
+}
+
+/* Exercise the exact private macros in their caller's control-flow scopes. */
+STATUS CSCAMPAIGN_RequireBytesLoopForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations)
+{
+    STATUS status = OK;
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    ULONG iteration;
+
+    for (iteration = 0; iteration < 2; ++iteration)
+    {
+        if (TRUE)
+            CSCAMPAIGN_EOF_BREAK((++evaluations[0], size),
+                (++evaluations[1], offset), (++evaluations[2], need), status, &failure_reason);
+        else
+            *reached += 100;
+        ++*reached;
+    }
+    *reached += 10;
+    return status;
+}
+
+STATUS CSCAMPAIGN_RequireBytesSwitchForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations)
+{
+    STATUS status = OK;
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    ULONG iteration;
+
+    for (iteration = 0; iteration < 2; ++iteration)
+    {
+        switch (0)
+        {
+            case 0:
+                CSCAMPAIGN_EOF_BREAK((++evaluations[0], size),
+                    (++evaluations[1], offset), (++evaluations[2], need), status, &failure_reason);
+                ++*reached;
+                break;
+        }
+        *reached += 10;
+    }
+    return status;
+}
+
+STATUS CSCAMPAIGN_RequireBytesReturnForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations)
+{
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    CSCAMPAIGN_EOF_RETURN((++evaluations[0], size),
+        (++evaluations[1], offset), (++evaluations[2], need), (++evaluations[3], NOT_OK), &failure_reason);
+    ++*reached;
+    return OK;
+}
+
 /**
- * @brief Reset the cscampaign module globals to their initial values.
+ * @brief Reset the cscampaign module context to its initial value.
  *
  * Called from the test fixture SetUp() and TearDown() to ensure complete
  * test isolation without reaching into private struct definitions or
@@ -39,19 +119,17 @@
  */
 void CSCAMPAIGN_ResetForTest(void)
 {
-    if (f_campaign_data.service_campaign_data != NULL)
+    CAMPAIGN_CONTEXT *context = CSCAMPAIGN_GET_CONTEXT();
+
+    if (context->campaign.cpgns_scripts != NULL)
     {
-        FreeServiceCampaignData(f_campaign_data.service_campaign_data,
-                                f_campaign_data.num_campaigns);
+        ReleaseCampaignData(&context->campaign);
     }
-    if (f_promotext.user_data.promo_blob_cache_ptr != NULL)
+    if (context->promotext.user_data.promo_blob_cache_ptr != NULL)
     {
-        APPBASE_Free((void **)&f_promotext.user_data.promo_blob_cache_ptr);
+        APPBASE_Free((void **)&context->promotext.user_data.promo_blob_cache_ptr);
     }
-    memset(&f_promotext, 0, sizeof(f_promotext));
-    f_campaign_binary_data_size = 0;
-    memset(&f_campaign_data, 0, sizeof(f_campaign_data));
-    memset(&f_enhanced_seg_srvs_list, 0, sizeof(f_enhanced_seg_srvs_list));
+    memset(context, 0, sizeof(*context));
 }
 
 /**
@@ -63,12 +141,16 @@ void CSCAMPAIGN_ResetForTest(void)
  */
 USHORT CSCAMPAIGN_GetNumCampaignsForTest(void)
 {
-    return f_campaign_data.num_campaigns;
+    CAMPAIGN_CONTEXT *context = CSCAMPAIGN_GET_CONTEXT();
+
+    return context->campaign.num_campaign_script;
 }
 
 const void *CSCAMPAIGN_GetServiceCampaignDataForTest(void)
 {
-    return (const void *)f_campaign_data.service_campaign_data;
+    CAMPAIGN_CONTEXT *context = CSCAMPAIGN_GET_CONTEXT();
+
+    return (const void *)context->campaign.cpgns_scripts;
 }
 
 /**
@@ -80,36 +162,36 @@ const void *CSCAMPAIGN_GetServiceCampaignDataForTest(void)
  * that is applicable to profile @p profile_id, valid within [start_time,
  * end_time). The campaign header expiration_date is set so IsCampaignActive()
  * reflects @p expiration_date. All allocations use malloc so that
- * CSCAMPAIGN_ResetForTest()/FreeServiceCampaignData() release them normally.
+ * CSCAMPAIGN_ResetForTest()/ReleaseCampaignData() release them normally.
  */
 void CSCAMPAIGN_SeedSingleCampaignForTest(USHORT service_id, USHORT switched_service_id,
     UBYTE profile_id, ULONG start_time, ULONG end_time, ULONG expiration_date)
 {
-    SERVICE_CAMPAIGN_SCRIPTS *campaign = NULL;
+    CAMPAIGN_CONTEXT *context = CSCAMPAIGN_GET_CONTEXT();
+    CAMPAIGN_SCRIPTS *campaign = NULL;
     SERVICE_CAMPAIGNS *serv_campaign = NULL;
 
-    if (f_campaign_data.service_campaign_data != NULL)
+    if (context->campaign.cpgns_scripts != NULL)
     {
-        FreeServiceCampaignData(f_campaign_data.service_campaign_data,
-                                f_campaign_data.num_campaigns);
+        ReleaseCampaignData(&context->campaign);
     }
-    memset(&f_campaign_data, 0, sizeof(f_campaign_data));
-    memset(&f_enhanced_seg_srvs_list, 0, sizeof(f_enhanced_seg_srvs_list));
+    memset(&context->campaign, 0, sizeof(context->campaign));
+    memset(&context->seg_srvs_list, 0, sizeof(context->seg_srvs_list));
 
-    f_campaign_data.header.expiration_date = expiration_date;
-    f_campaign_data.num_campaigns = 1;
-    campaign = (SERVICE_CAMPAIGN_SCRIPTS *)malloc(sizeof(SERVICE_CAMPAIGN_SCRIPTS));
-    memset(campaign, 0, sizeof(SERVICE_CAMPAIGN_SCRIPTS));
-    f_campaign_data.service_campaign_data = campaign;
+    context->header.expiration_date = expiration_date;
+    context->campaign.num_campaign_script = 1;
+    campaign = (CAMPAIGN_SCRIPTS *)malloc(sizeof(CAMPAIGN_SCRIPTS));
+    memset(campaign, 0, sizeof(CAMPAIGN_SCRIPTS));
+    context->campaign.cpgns_scripts = campaign;
 
-    campaign->num_enhanced_seg_srvs = 1;
-    campaign->enhanced_seg_srvs = (USHORT *)malloc(sizeof(USHORT));
-    campaign->enhanced_seg_srvs[0] = service_id;
+    campaign->num_subs_indexs = 1;
+    campaign->subs_index_srvs = (USHORT *)malloc(sizeof(USHORT));
+    campaign->subs_index_srvs[0] = service_id;
 
     campaign->num_serv_campaigns = 1;
     serv_campaign = (SERVICE_CAMPAIGNS *)malloc(sizeof(SERVICE_CAMPAIGNS));
     memset(serv_campaign, 0, sizeof(SERVICE_CAMPAIGNS));
-    campaign->serv_campaigns = serv_campaign;
+    campaign->serv_cpgns = serv_campaign;
     serv_campaign->service_id = switched_service_id;
     serv_campaign->start_time = start_time;
     serv_campaign->end_time = end_time;
@@ -117,8 +199,8 @@ void CSCAMPAIGN_SeedSingleCampaignForTest(USHORT service_id, USHORT switched_ser
     serv_campaign->applicable_profile_id.profile_ids = (UBYTE *)malloc(sizeof(UBYTE));
     serv_campaign->applicable_profile_id.profile_ids[0] = profile_id;
 
-    /* Mirror the enhanced service into the global lookup list so
+    /* Mirror the enhanced service into the context's lookup list so
        CSCAMPAIGN_IsEnhancedSegmentedservice() finds it. */
-    f_enhanced_seg_srvs_list.num_enhanced_seg_srvs = 1;
-    f_enhanced_seg_srvs_list.enhanced_seg_srvs[0] = service_id;
+    context->seg_srvs_list.num_seg_srvs = 1;
+    context->seg_srvs_list.service_ids[0] = service_id;
 }

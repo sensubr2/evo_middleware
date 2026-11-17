@@ -32,6 +32,7 @@
  *          - STORAGE_API_GetChannelSegmentationInfo (storage_utilCommonMock)
  *          - STORAGE_API_PutChannelSegmentationInfo (storage_utilCommonMock)
  *          - Core_4_0 platform stubs              (Core_4_0CommonMock)
+ *          - Safe-C copies                       (ciscosafecCommonMock)
  */
 
 #ifndef CSPROFILE_TEST_H
@@ -41,6 +42,7 @@
 #include "Client_CfgCommonMock.h"
 #include "storage_utilCommonMock.h"
 #include "cmcf_evolutionCommonMock.h"
+#include "ciscosafecCommonMock.h"
 
 #ifdef __cplusplus
 extern "C" {
@@ -91,6 +93,8 @@ extern "C" {
 #include "csacquisition.h"
 #include "csprofile.h"
 
+void CSPROFILE_ResetForL2Test(void);
+
 #ifdef __cplusplus
 }
 #endif
@@ -108,6 +112,7 @@ extern "C" {
  *                               STORAGE_API_PutChannelSegmentationInfo
  *   - core_4_0Client_cfgMock  : client configuration stubs
  *   - cmcf_evolutionMock      : SYSTEMCONFIG_* stubs used internally
+ *   - ciscosafecCommonMock    : bounded memory-copy stubs
  *
  * AppEngine-internal functions (ENGAPIVideoguardGetCardStatus, APPBASE_Malloc,
  * TIMEUTIL_*, etc.) are compiled as real code from src.mk.
@@ -115,7 +120,8 @@ extern "C" {
 class AppEngineCsProfileL2Mocks : public Core_4_0CommonMock,
                                    public core_4_0Client_cfgMock,
                                    public storage_utilCommonMock,
-                                   public cmcf_evolutionMock
+                                   public cmcf_evolutionMock,
+                                   public ciscosafecCommonMock
 {
 public:
     AppEngineCsProfileL2Mocks();

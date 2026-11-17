@@ -39,7 +39,9 @@
  */
 
 #include "csacquisitionMock.h"
+#include "cscampaignMock.h"
 #include "periodicrebootMock.h"
+#include <vector>
 
 using ::testing::_;
 using ::testing::Return;
@@ -54,14 +56,13 @@ static void PopulateModuleInfo(APPENG_MHC_MODULE_INFO *module_info,
 }
 
 /*
- * Combined mock class for the csacquisition tests. Only the csacquisition
- * mock is required because every dependency exercised by the suite
- * (CLIENT_GetCS*MHCAppInfo, MHCCLIENT_SetMHCAppInfo, MHCCLIENT_CreateClient)
- * is provided by AppEngine_csacquisitionMock.
+ * Combined acquisition mocks, including the Campaign file reader used when
+ * module completion delegates processing to the Campaign module.
  */
 class AppEngineCsAcquisitionMocks
     : public ::testing::NiceMock<AppEngine_csacquisitionMock>,
-      public ::testing::NiceMock<AppEngine_periodicRebootMock>
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>,
+      public ::testing::NiceMock<AppEngine_cscampaignMock>
 {
 public:
     AppEngineCsAcquisitionMocks() {}
@@ -74,12 +75,15 @@ class AppEngineCsAcquisitionTest
 public:
     void SetUp()
     {
+        CSACQUISITION_ResetMHCClientHooksForTest();
         CSACQUISITION_SetMHCClientHooksForTest(
             CSACQUISITION_Test_MHCCLIENT_SetMHCAppInfo,
             CSACQUISITION_Test_MHCCLIENT_CreateClient,
             CSACQUISITION_Test_MHCCLIENT_GetModuleInfo,
             CSACQUISITION_Test_MHCCLIENT_AcquireModule,
             CSACQUISITION_Test_MHCCLIENT_DeleteModule);
+        ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+            .WillByDefault(testing::Invoke(CSACQUISITION_ProfileProcessingComplete));
     }
 
     void TearDown()
@@ -90,9 +94,445 @@ public:
     }
 };
 
+class AppEngineCsProfileAcquisitionTest : public AppEngineCsAcquisitionTest
+{
+public:
+    APPENG_MHC_CLIENT_LISTENER listener = NULL;
+    UBYTE latest_version = 7;
+    ULONG next_handle = 0x1234;
+    unsigned lookups = 0;
+    BOOLEAN processing = FALSE;
+    std::vector<UBYTE> acquired_versions;
+
+    void SetUp()
+    {
+        AppEngineCsAcquisitionTest::SetUp();
+        ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_IsProcessing())
+            .WillByDefault(testing::Invoke([this]() -> BOOLEAN { return processing; }));
+        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(_, _, _, _))
+            .WillByDefault(testing::Invoke(
+                [](void *dest, rsize_t, int value, rsize_t count) {
+                    memset(dest, value, count);
+                    return 0;
+                }));
+        ON_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+            .WillByDefault(testing::Invoke(
+                [this](ULONG, USHORT, USHORT, USHORT *count, APPENG_MHC_MODULE_INFO *info) -> STATUS {
+                    ++lookups;
+                    *count = 1;
+                    PopulateModuleInfo(info, latest_version, PROFILE_BINARY_FILE);
+                    return OK;
+                }));
+        ON_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+            .WillByDefault(testing::Invoke(
+                [this](ULONG, UBYTE *name, ULONG *handle) -> STATUS {
+                    EXPECT_STREQ(PROFILE_BINARY_FILE, reinterpret_cast<const char *>(name));
+                    acquired_versions.push_back(latest_version);
+                    *handle = next_handle++;
+                    return OK;
+                }));
+    }
+
+    void Start()
+    {
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CLIENT_GetCSProfileMHCAppInfo(_))
+            .WillOnce(Return(OK));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CLIENT_GetCSCampaignMHCAppInfo(_))
+            .WillOnce(Return(ERROR));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_SetMHCAppInfo(APPENG_MHC_CLIENT_CS_PROFILE, _))
+            .WillOnce(testing::Invoke(
+                [this](APPENG_MHC_CLIENT_ID, APPENG_MHC_APP_INFO *info) -> STATUS {
+                    listener = info->listener;
+                    return OK;
+                }));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_CreateClient(APPENG_MHC_CLIENT_CS_PROFILE)).WillOnce(Return(OK));
+        CSACQUISITION_AcquisitionStart();
+        ASSERT_NE(nullptr, listener);
+    }
+
+    void Request()
+    {
+        APPENG_MHC_SESSION_PAYLOAD payload = {APPENG_MHC_CLIENT_CS_PROFILE, TRUE};
+        listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &payload);
+    }
+
+    void Notify(UBYTE version)
+    {
+        latest_version = version;
+        APPENG_MHC_MODULE_PAYLOAD payload = {
+            APPENG_MHC_CLIENT_CS_PROFILE, 0, TRUE, version, 0, NULL};
+        listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED, &payload);
+    }
+
+    void Complete(ULONG handle = 0x1234, BOOLEAN success = TRUE)
+    {
+        APPENG_MHC_MODULE_PAYLOAD payload = {
+            APPENG_MHC_CLIENT_CS_PROFILE, handle, success, 7, 0, NULL};
+        listener(AP_EV_MHC_CLIENT_MODULE_ACQUIRE, &payload);
+    }
+
+    void Finish()
+    {
+        processing = FALSE;
+        CSACQUISITION_ProfileProcessingComplete();
+    }
+};
+
+TEST_F(AppEngineCsProfileAcquisitionTest, NotificationsDuringAcquisitionDoNotRestartDownload)
+{
+    Start();
+    Request();
+    Notify(8);
+    Notify(9);
+    Request();
+    EXPECT_EQ(1u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({7}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, ProcessingRetainsInputThenAcquiresOnlyCurrentLatest)
+{
+    Start();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .WillOnce(testing::Invoke([this]() { processing = TRUE; }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModule(_, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModuleSync(_, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_)).Times(0);
+    Request();
+    Notify(8);
+    Complete();
+    Notify(9);
+    Request();
+    Complete();
+    Complete(0x5678);
+    EXPECT_EQ(1u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({7}), acquired_versions);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+
+    latest_version = 3;
+    {
+        testing::InSequence sequence;
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234))
+            .WillOnce(Return(OK));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_CreateFileStoragePath(_, _, _))
+            .WillOnce(testing::Invoke(
+                [](STORAGE_FILE_SYSTEM_TYPE type, UBYTE *name, UBYTE *path) {
+                    EXPECT_EQ(STORAGE_FILE_SYSTEM_RAM, type);
+                    EXPECT_STREQ(PROFILE_BINARY_FILE, reinterpret_cast<const char *>(name));
+                    strcpy(reinterpret_cast<char *>(path), reinterpret_cast<const char *>(name));
+                }));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+            .WillOnce(testing::Invoke([](const UBYTE *path) -> STATUS {
+                EXPECT_STREQ(PROFILE_BINARY_FILE, reinterpret_cast<const char *>(path));
+                return OK;
+            }));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _)).Times(1);
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _)).Times(1);
+    }
+    Finish();
+    EXPECT_EQ(2u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({7, 3}), acquired_versions);
+    Complete(0x1234);
+    EXPECT_EQ(2u, lookups);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, AttributeEvaluationDefersInitialAcquisition)
+{
+    Start();
+    processing = TRUE;
+    Request();
+    Notify(9);
+    EXPECT_EQ(0u, lookups);
+    EXPECT_TRUE(acquired_versions.empty());
+    Finish();
+    EXPECT_EQ(1u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, DeferredRequestsRetryProfileCleanupWithoutReleasingActiveInput)
+{
+    Start();
+    Request();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .WillOnce(testing::Invoke([this]() { processing = TRUE; }));
+    Complete();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_RetryCleanup()).Times(2);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModuleSync(_, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_)).Times(0);
+    Notify(8);
+    Request();
+    EXPECT_EQ(1u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({7}), acquired_versions);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    latest_version = 9;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModuleSync(_, _))
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+        .WillOnce(Return(OK));
+    Finish();
+    EXPECT_EQ(std::vector<UBYTE>({7, 9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, CompletedDownloadWaitsForAttributeEvaluation)
+{
+    Start();
+    Request();
+    processing = TRUE;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList()).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModuleSync(_, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_)).Times(0);
+    Complete();
+    Notify(9);
+    EXPECT_EQ(1u, lookups);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .WillOnce(testing::Invoke([this]() { processing = TRUE; }));
+    Finish();
+    EXPECT_EQ(TRUE, processing);
+    EXPECT_EQ(1u, lookups);
+    Finish();
+    EXPECT_EQ(std::vector<UBYTE>({7, 9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, FailedAcquisitionReleasesBeforeRetryAndIgnoresOldCompletion)
+{
+    Start();
+    Request();
+    latest_version = 9;
+    {
+        testing::InSequence sequence;
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234))
+            .WillOnce(Return(OK));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+            .WillOnce(Return(ERR_OFS_OBJECT_NOT_FOUND));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _)).Times(1);
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _)).Times(1);
+    }
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList()).Times(0);
+    Complete(0x1234, FALSE);
+    Complete(0x1234);
+    EXPECT_EQ(std::vector<UBYTE>({7, 9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, CleanupFailuresKeepOwnershipUntilSuccessfulRetry)
+{
+    Start();
+    Request();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .WillOnce(testing::Invoke([this]() { processing = TRUE; }));
+    Complete();
+    Notify(8);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234))
+        .WillOnce(Return(ERROR)).WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+        .WillOnce(Return(ERROR)).WillOnce(Return(OK));
+    Finish();
+    EXPECT_EQ(1u, lookups);
+    Notify(8);
+    EXPECT_EQ(1u, lookups);
+    Notify(9);
+    EXPECT_EQ(2u, lookups);
+    EXPECT_EQ(std::vector<UBYTE>({7, 9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, LookupAndStartFailuresRemainRetryable)
+{
+    Start();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .WillOnce(Return(ERROR))
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *count, APPENG_MHC_MODULE_INFO *) -> STATUS {
+                *count = 0;
+                return OK;
+            }))
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *count, APPENG_MHC_MODULE_INFO *info) -> STATUS {
+                *count = 1;
+                memset(info, 0, sizeof(*info));
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_AcquireModule(_, _, _)).Times(0);
+    Request();
+    Request();
+    Request();
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .WillOnce(Return(ERROR));
+    Request();
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    Request();
+    EXPECT_EQ(std::vector<UBYTE>({7}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, ProfileModuleInitializationFailureCannotStartAcquisition)
+{
+    Start();
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(_, _, _, _))
+        .WillOnce(Return(1));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_AcquireModule(_, _, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_)).Times(0);
+    Request();
+    EXPECT_TRUE(acquired_versions.empty());
+    EXPECT_EQ(1u, lookups);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
+    Notify(9);
+    EXPECT_EQ(std::vector<UBYTE>({9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, ProfileModuleClearFailureKeepsCleanupPendingUntilRetry)
+{
+    Start();
+    Request();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .WillOnce(testing::Invoke([this]() { processing = TRUE; }));
+    Complete();
+    Notify(8);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModuleSync(_, _))
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+        .WillOnce(Return(OK)).WillOnce(Return(ERR_OFS_OBJECT_NOT_FOUND));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(_, _, _, _))
+        .WillOnce(Return(1));
+    Finish();
+    EXPECT_EQ(std::vector<UBYTE>({7}), acquired_versions);
+    EXPECT_EQ(1u, lookups);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
+    Notify(9);
+    EXPECT_EQ(std::vector<UBYTE>({7, 9}), acquired_versions);
+}
+
+TEST_F(AppEngineCsProfileAcquisitionTest, FailedStartWithHandleIsReleasedBeforeAnotherRequest)
+{
+    Start();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<2>((ULONG)0x7777), Return(ERROR)));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x7777))
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+        .WillOnce(Return(ERR_OFS_OBJECT_NOT_FOUND));
+    Request();
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+    Notify(9);
+    EXPECT_EQ(std::vector<UBYTE>({9}), acquired_versions);
+}
+
 /**************************************************************************************************
 * Unit Test functions for CSACQUISITION_AcquisitionStart
 **************************************************************************************************/
+
+TEST_F(AppEngineCsAcquisitionTest, ClientStateIsIndependentAndFailedLookupRetainsAcquiredModule)
+{
+    APPENG_MHC_CLIENT_LISTENER profile_listener = NULL;
+    APPENG_MHC_CLIENT_LISTENER campaign_listener = NULL;
+    APPENG_MHC_SESSION_PAYLOAD profile_session = {APPENG_MHC_CLIENT_CS_PROFILE, TRUE};
+    APPENG_MHC_SESSION_PAYLOAD campaign_session = {APPENG_MHC_CLIENT_CS_CAMPAIGN, TRUE};
+    APPENG_MHC_MODULE_PAYLOAD profile_module = {
+        APPENG_MHC_CLIENT_CS_PROFILE, 0x1234, TRUE, 0, 0, NULL};
+    APPENG_MHC_MODULE_PAYLOAD campaign_module = {
+        APPENG_MHC_CLIENT_CS_CAMPAIGN, 0x5678, TRUE, 0, 0, NULL};
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CLIENT_GetCSProfileMHCAppInfo(_))
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CLIENT_GetCSCampaignMHCAppInfo(_))
+        .WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_SetMHCAppInfo(_, _))
+        .Times(2).WillRepeatedly(testing::Invoke(
+            [&](APPENG_MHC_CLIENT_ID client, APPENG_MHC_APP_INFO *info) -> STATUS {
+                if (client == APPENG_MHC_CLIENT_CS_PROFILE) { profile_listener = info->listener; }
+                else { campaign_listener = info->listener; }
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_CreateClient(_))
+        .Times(2).WillRepeatedly(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(_, _, _, _))
+        .Times(4).WillRepeatedly(testing::Invoke(
+            [](void *dest, rsize_t, int value, rsize_t count) {
+                memset(dest, value, count);
+                return 0;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), strcpy_s(_, _, _)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1, _, _))
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *count, APPENG_MHC_MODULE_INFO *info) -> STATUS {
+                *count = 1;
+                PopulateModuleInfo(info, 7, PROFILE_BINARY_FILE);
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1, _, _))
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *count, APPENG_MHC_MODULE_INFO *info) -> STATUS {
+                *count = 1;
+                PopulateModuleInfo(info, 8, CAMPAIGN_BINARY_FILE);
+                return OK;
+            }))
+        .WillOnce(testing::Invoke(
+            [](ULONG, USHORT, USHORT, USHORT *, APPENG_MHC_MODULE_INFO *info) -> STATUS {
+                PopulateModuleInfo(info, 9, "failed-candidate.dat");
+                return ERROR;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_AcquireModule(_, _, _))
+        .Times(2).WillRepeatedly(testing::Invoke(
+            [](ULONG client, UBYTE *name, ULONG *handle) -> STATUS {
+                const bool profile = client == APPENG_MHC_CLIENT_CS_PROFILE;
+                EXPECT_STREQ(profile ? PROFILE_BINARY_FILE : CAMPAIGN_BINARY_FILE,
+                    reinterpret_cast<const char *>(name));
+                *handle = profile ? 0x1234 : 0x5678;
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSPROFILE_GenerateProfileIdList())
+        .Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_CreateFileStoragePath(_, _, _))
+        .Times(2).WillRepeatedly(testing::Invoke(
+            [](STORAGE_FILE_SYSTEM_TYPE type, UBYTE *name, UBYTE *path) {
+                EXPECT_EQ(STORAGE_FILE_SYSTEM_RAM, type);
+                strcpy(reinterpret_cast<char *>(path), reinterpret_cast<const char *>(name));
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APIOfsObjectRemove(_))
+        .WillOnce(testing::Invoke(
+            [](const UBYTE *path) -> STATUS {
+                EXPECT_STREQ(PROFILE_BINARY_FILE, reinterpret_cast<const char *>(path));
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(_))
+        .WillOnce(testing::Invoke(
+            [](const UBYTE *path) -> STATUS {
+                EXPECT_STREQ(CAMPAIGN_BINARY_FILE, reinterpret_cast<const char *>(path));
+                return OK;
+            }));
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), _, _))
+        .WillOnce(Return(NOT_OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234)).WillOnce(Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0x5678)).WillOnce(Return(OK));
+
+    CSACQUISITION_AcquisitionStart();
+    ASSERT_NE(nullptr, profile_listener);
+    ASSERT_NE(nullptr, campaign_listener);
+    profile_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &profile_session);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED, &campaign_session);
+    campaign_listener(AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED, &campaign_module);
+    profile_listener(AP_EV_MHC_CLIENT_MODULE_ACQUIRE, &profile_module);
+    campaign_listener(AP_EV_MHC_CLIENT_MODULE_ACQUIRE, &campaign_module);
+}
 
 /**
 * @Test Case Number: 1
@@ -532,7 +972,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(1)
         .WillRepeatedly(testing::Invoke(
             [](void *dest, rsize_t destsz, int ch, rsize_t count)
             {
@@ -542,13 +982,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](char *dest, rsize_t destsz, const char *src)
-            {
-                strcpy(dest, src);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
                 MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
@@ -629,13 +1063,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](void *dest, rsize_t destsz, int ch, rsize_t count)
-            {
-                memset(dest, ch, count);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
@@ -717,7 +1145,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(1)
         .WillRepeatedly(testing::Invoke(
             [](void *dest, rsize_t destsz, int ch, rsize_t count)
             {
@@ -727,13 +1155,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](char *dest, rsize_t destsz, const char *src)
-            {
-                strcpy(dest, src);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
                 MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
@@ -815,13 +1237,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](void *dest, rsize_t destsz, int ch, rsize_t count)
-            {
-                memset(dest, ch, count);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
@@ -904,7 +1320,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(1)
         .WillRepeatedly(testing::Invoke(
             [](void *dest, rsize_t destsz, int ch, rsize_t count)
             {
@@ -914,13 +1330,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](char *dest, rsize_t destsz, const char *src)
-            {
-                strcpy(dest, src);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
                 MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE, _, _))
@@ -1001,13 +1411,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](void *dest, rsize_t destsz, int ch, rsize_t count)
-            {
-                memset(dest, ch, count);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
@@ -1089,7 +1493,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
+        .Times(1)
         .WillRepeatedly(testing::Invoke(
             [](void *dest, rsize_t destsz, int ch, rsize_t count)
             {
@@ -1099,13 +1503,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](char *dest, rsize_t destsz, const char *src)
-            {
-                strcpy(dest, src);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
                 MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, _, _))
@@ -1186,13 +1584,7 @@ TEST_F(AppEngineCsAcquisitionTest,
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [](void *dest, rsize_t destsz, int ch, rsize_t count)
-            {
-                memset(dest, ch, count);
-                return 0;
-            }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
                 strcpy_s(testing::_, testing::_, testing::_))

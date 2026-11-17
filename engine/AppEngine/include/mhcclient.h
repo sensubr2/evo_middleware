@@ -224,6 +224,9 @@ STATUS MHCCLIENT_AcquireModule(ULONG client_id, UBYTE *module_name,ULONG *module
 /*********************************************************************/
 STATUS MHCCLIENT_DeleteModule(ULONG client_id,ULONG module_handle);
 
+/* Returns only after the module has been released; no completion event is sent. */
+STATUS MHCCLIENT_DeleteModuleSync(ULONG client_id, ULONG module_handle);
+
 /*********************************************************************/
 /* Function:MHCCLIENT_DestroyClient                                  */
 /*                                                                   */

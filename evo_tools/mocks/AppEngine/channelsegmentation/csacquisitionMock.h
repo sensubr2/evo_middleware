@@ -92,6 +92,10 @@ STATUS CSACQUISITION_Test_MHCCLIENT_GetModuleInfo(ULONG client_id, USHORT module
                                 USHORT *total_count, APPENG_MHC_MODULE_INFO *module_info);
 STATUS CSACQUISITION_Test_MHCCLIENT_AcquireModule(ULONG client_id, UBYTE *module_name, ULONG *module_handle);
 STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModule(ULONG client_id, ULONG module_handle);
+STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id, ULONG module_handle);
+BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void);
+void CSACQUISITION_Test_CSPROFILE_RetryCleanup(void);
+void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void);
 void CSACQUISITION_SetMHCClientHooksForTest(
     STATUS (*set_app_info_hook)(APPENG_MHC_CLIENT_ID client_id, APPENG_MHC_APP_INFO *app_info),
     STATUS (*create_client_hook)(APPENG_MHC_CLIENT_ID client_id),
@@ -100,6 +104,7 @@ void CSACQUISITION_SetMHCClientHooksForTest(
     STATUS (*acquire_module_hook)(ULONG client_id, UBYTE *module_name, ULONG *module_handle),
     STATUS (*delete_module_hook)(ULONG client_id, ULONG module_handle));
 void CSACQUISITION_ResetMHCClientHooksForTest(void);
+STATUS CSACQUISITION_CompleteCampaignForTest(void);
 void CSPROFILE_GenerateProfileIdList(void);
 
 #ifdef __cplusplus
@@ -128,14 +133,20 @@ public:
         (ULONG client_id, UBYTE *module_name, ULONG *module_handle), ());
     MOCK_METHOD(STATUS, MHCCLIENT_DeleteModule,
         (ULONG client_id, ULONG module_handle), ());
+    MOCK_METHOD(STATUS, MHCCLIENT_DeleteModuleSync,
+        (ULONG client_id, ULONG module_handle), ());
+    MOCK_METHOD(BOOLEAN, CSPROFILE_IsProcessing, (), ());
+    MOCK_METHOD(void, CSPROFILE_RetryCleanup, (), ());
     MOCK_METHOD(void, CSPROFILE_GenerateProfileIdList, (), ());
-    MOCK_METHOD(void, CSCAMPAIGN_GenerateSegmentedServiceList, (), ());
     MOCK_METHOD(void, CSUTIL_CreateFileStoragePath,
         (STORAGE_FILE_SYSTEM_TYPE storage_type, UBYTE *file_name,
          UBYTE *src_file_path), ());
     MOCK_METHOD(STATUS, CSUTIL_GetFileData,
-        (UBYTE *file_path, UBYTE **file_data, ULONG *file_data_size), ());
+        (const UBYTE *file_path, UBYTE **file_data, ULONG *file_data_size), ());
+    MOCK_METHOD(STATUS, CSUTIL_ReadFileHeader,
+        (const UBYTE *file_path, UBYTE *header, ULONG header_capacity, ULONG *file_data_size), ());
     MOCK_METHOD(STATUS, APPBASE_OFSDelete, (const UBYTE *file_name), ());
+    MOCK_METHOD(STATUS, APIOfsObjectRemove, (const UBYTE *object_name), ());
     MOCK_METHOD(STATUS, APPBASE_OFSOpen,
         (const UBYTE *file_path, ULONG *objtag, ULONG *file_size,
          UBYTE *file_open_mode), ());

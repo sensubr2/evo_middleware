@@ -10,14 +10,99 @@ Component Under Test
 *   **Source File:** ``csacquisition.c``
 *   **Test File:** ``csacquisitionTest.cpp``
 
+Acquisition state is private to ``csacquisition.c``. ``CS_ACQUISITION_CONTEXT``
+holds separate Profile and Campaign entries, accessed through
+``CSACQUISITION_GET_CONTEXT()`` and function-local pointers. Each entry owns a
+module handle and one ``APPENG_MHC_MODULE_INFO``; the former duplicate name,
+version, size and unused module-data fields are removed.
+MHC metadata is retrieved into a local candidate before replacing that client's
+entry, so lookup failure preserves the previous acquisition state and looking
+up one client cannot overwrite the other client's metadata.
+The L1 acquisition support translation unit redirects Profile generation to
+``CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList`` so completion tests use
+the acquisition mock rather than entering the separately linked Profile module.
+
+Profile acquisition protection (Step 2)
+-------------------------------------
+
+The private acquisition context tracks IDLE, IN_PROGRESS, READY, PROCESSING and
+CLEANUP plus one pending-update flag. Initial acquisition and version-change
+notifications use the same guarded entry point. Busy notifications retain the
+active handle/name and set only the pending flag; no intermediate binaries are
+downloaded or queued.
+
+A completed Profile file/module remains owned until
+``CSACQUISITION_ProfileProcessingComplete``. A download that finishes during
+attribute-only evaluation waits in READY until that evaluation finishes.
+Duplicate, stale and wrong-handle Profile completions cannot process or release
+the active job.
+
+Profile cleanup uses ``MHCCLIENT_DeleteModuleSync`` (the existing core synchronous
+delete API through a thin client wrapper), then removes the acquired file, before
+clearing ownership and querying MHC for the latest available module. The existing
+asynchronous delete API and Campaign path are unchanged. Module-release failure
+retains the handle; file-delete failure retains the filename but does not delete
+the already released handle again. A later acquisition notification retries
+cleanup before permitting a new download. A missing file during cleanup is an
+accepted condition, including acquisition failures before file creation.
+
+Profile file removal calls the core ``APIOfsObjectRemove`` with the dynamically
+acquired RAM filename, preserving ``ERR_OFS_OBJECT_NOT_FOUND``.
+It does not depend on ``ENGAPIOfsObjectRemove``, which is available only when
+``ENABLE_OFS`` is enabled and is absent from some product builds.
+It does not use ``APPBASE_OFSDelete``, which collapses removal errors to ``ERROR``.
+Only success and not-found permit ownership to clear; all other errors are
+returned and logged. The L1 expectations mock the core removal boundary.
+Three L2 cases in ``channelsegmentationTest.cpp`` exercise real Profile cleanup
+with mocked ``APIOfsObjectRemove``: a missing RAM file, a genuine removal error
+followed by successful retry, and an already-deleted file after metadata-clear
+failure. Campaign continues to use ``APPBASE_OFSDelete`` unchanged.
+
+Module lookup/start failures are logged and leave the request retryable. Failed
+acquisition is released before retrying the latest metadata. A start failure
+that returns a nonzero handle also releases that partial ownership.
+
+Step 3 now keeps the same ownership gate active across buffered Profile parsing
+continuations. The reader closes before completion can release/delete the MHC
+input; close failure retains ownership while retrying. Notifications still
+coalesce into one pending latest request. Step 4 now retains that same gate
+across item-level evaluation continuations and a coalesced attribute follow-up
+pass. An update-binary queue and strict single-dataset memory mode remain excluded.
+
+Step 5 holds the same gate through bounded retired/rejected Profile-list cleanup.
+Deferred requests call ``CSPROFILE_RetryCleanup``; it reschedules only blocked
+cleanup, never replaces active work. Input release and the latest MHC lookup wait
+until the reader, cleanup root and Profile continuations are no longer owned.
+The test seam redirects this retry entry to the acquisition mock, preserving
+isolation from the separately linked Profile module.
+
+Profile module initialization/cleanup ``memset_s`` failures are now logged and
+remain retryable in acquisition CLEANUP instead of proceeding as successful
+acquisition/release. Cleanup skips file deletion when no filename was ever owned,
+and never repeats successful MHC handle deletion. Three regressions cover deferred
+Profile cleanup retry, failed module initialization and failed final metadata clear.
+Campaign initialization and cleanup remain unchanged.
+
+Campaign completion delegates RAM reading, parsing, conditional FFS persistence
+and input-buffer cleanup to ``CSCAMPAIGN_ProcessAcquiredCampaignData(&result)``.
+Acquisition retains RAM-file removal, module-state reset and MHC module release
+regardless of the Campaign processing result.
+
+The acquisition test and its support source both enable
+``FEATURE_TMPFS_SUPPORT`` through per-source CMake definitions so the test's
+Campaign RAM-path expectation matches the processing configuration.
+
 Test Suite Overview
 -------------------
 
-The test suite for `csacquisition` targets the only public interface of the channel segmentation acquisition module, `CSACQUISITION_AcquisitionStart`. This interface orchestrates the acquisition of the channel segmentation profile and campaign data over the MHC (Media Highway Client) transport.
+The test suite targets ``CSACQUISITION_AcquisitionStart``, its registered MHC
+listener and ``CSACQUISITION_ProfileProcessingComplete``.
+The start interface orchestrates acquisition of Profile and Campaign data over
+the MHC transport.
 
 `CSACQUISITION_AcquisitionStart` first retrieves the per-client MHC application information (`CLIENT_GetCSProfileMHCAppInfo` for the profile client and `CLIENT_GetCSCampaignMHCAppInfo` for the campaign client) and only proceeds to configure (`MHCCLIENT_SetMHCAppInfo`) and create (`MHCCLIENT_CreateClient`) the MHC client when that information is available. All of these `MHCCLIENT_*` / `CLIENT_GetCS*MHCAppInfo` dependencies are redirected to gmock wrappers, so the suite can drive both the deterministic MHC-info-unavailable path and every downstream setup/create failure and success path deterministically, without perturbing other suites in the shared test executable. `CSACQUISITION_AcquisitionStart` returns `void`, so each case is validated through the observed dependency call sequence rather than a return value.
 
-The current checked-in suite comprises 17 test cases in total.
+The current checked-in suite comprises 29 test cases in total.
 
 The tests focus on:
 
@@ -27,6 +112,9 @@ The tests focus on:
   *   Successful establishment of one client while the other's info retrieval fails, and the full happy-path where both clients are created.
 *   Listener registration through `AquisitionStartProfile` and `AquisitionStartCompaign`, with callback-driven validation of `AcquireCSProfile` via both `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`, and `AcquireCSCampaign` via both `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED` and `AP_EV_MHC_CLIENT_SESSION_VERSION_CHANGED`.
 *   Negative callback paths where the listener is captured successfully but `MHCCLIENT_GetModuleInfo` fails, preventing `MHCCLIENT_AcquireModule` from being called.
+*   Interleaved Profile/Campaign acquisition and completion, including a failed
+    Campaign metadata lookup that must not overwrite either client's active
+    handle or cleanup filename.
 
 Test Case Details
 -----------------
@@ -110,4 +198,32 @@ The following table provides a detailed breakdown of the test cases, their objec
      - The captured campaign listener is invoked with `AP_EV_MHC_CLIENT_SESSION_AC_ACQUIRED`, but `MHCCLIENT_GetModuleInfo` is forced to fail.
      - `AcquireCSCampaign` returns `ERROR`; `MHCCLIENT_AcquireModule` is not called for the campaign client.
 
-**Total Test Cases: 17**
+   * - 18
+     - ``ClientStateIsIndependentAndFailedLookupRetainsAcquiredModule``
+     - Acquire Profile and Campaign with distinct handles/names, fail the next
+       Campaign lookup after it writes candidate metadata, then complete both.
+     - Each completion retains its original handle and filename, performs RAM
+       cleanup, and deletes the correct MHC module; no string-copy call is needed.
+
+Processing-protection regressions
+--------------------------------
+
+* ``NotificationsDuringAcquisitionDoNotRestartDownload``: repeated version/session
+  notifications do not restart an active download.
+* ``ProcessingRetainsInputThenAcquiresOnlyCurrentLatest``: retain input through
+  evaluation, ignore stale/duplicate completions, release before reacquisition,
+  and re-query the latest metadata even when its version is numerically lower.
+* ``AttributeEvaluationDefersInitialAcquisition``: attribute-only work gates
+  acquisition and drains one pending request when idle.
+* ``CompletedDownloadWaitsForAttributeEvaluation``: retain a completed download
+  until the current attribute evaluation finishes.
+* ``FailedAcquisitionReleasesBeforeRetryAndIgnoresOldCompletion``: cancel/release
+  failed ownership before retry and reject the previous handle's late event.
+* ``CleanupFailuresKeepOwnershipUntilSuccessfulRetry``: module and file cleanup
+  failures cannot allow overlapping downloads or release a handle twice.
+* ``LookupAndStartFailuresRemainRetryable``: lookup error, missing module,
+  empty name and start error do not wedge acquisition.
+* ``FailedStartWithHandleIsReleasedBeforeAnotherRequest``: clean a partially
+  returned handle before accepting a new request.
+
+**Total Test Cases: 26**

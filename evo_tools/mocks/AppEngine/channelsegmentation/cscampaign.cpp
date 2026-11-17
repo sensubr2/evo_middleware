@@ -28,9 +28,9 @@
 #include "cscampaignMock.h"
 
 /* Mock Function Implementation */
-STATUS CSUTIL_GetCampaignFileData(UBYTE **binary_data, ULONG *ffs_data_size)
+extern "C" STATUS CSCAMPAIGN_Test_GetFileData(const UBYTE *path, UBYTE **binary_data, ULONG *ffs_data_size)
 {
-    return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileData(binary_data, ffs_data_size));
+    return GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetFileData(path, binary_data, ffs_data_size);
 }
 
 void APPBASE_GetLongFromByteArray(UBYTE *data, ULONG *value)
@@ -38,9 +38,10 @@ void APPBASE_GetLongFromByteArray(UBYTE *data, ULONG *value)
     GetInstance<AppEngine_cscampaignMock>().APPBASE_GetLongFromByteArray(data, value);
 }
 
-STATUS CSUTIL_GetCampaignFileDataFromRAM(UBYTE **binary_data, ULONG *ffs_data_size)
+STATUS CSUTIL_GetCampaignFileHeader(UBYTE *header, ULONG header_capacity, ULONG *file_data_size)
 {
-    return (GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileDataFromRAM(binary_data, ffs_data_size));
+    return GetInstance<AppEngine_cscampaignMock>().CSUTIL_GetCampaignFileHeader(
+        header, header_capacity, file_data_size);
 }
 
 STATUS STORAGE_API_GetGeneralSettings(NVRAM_GENERAL_SETTINGS *general_settings)

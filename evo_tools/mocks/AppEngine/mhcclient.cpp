@@ -146,6 +146,12 @@ MHC_API_STATUS MHC_API_MODULE_DeleteModule(MHC_API_HANDLE module_handle)
     return MHC_API_STATUS_OK;
 }
 
+MHC_API_STATUS MHC_API_MODULE_DeleteModuleSync(MHC_API_HANDLE module_handle)
+{
+    (void)module_handle;
+    return MHC_API_STATUS_OK;
+}
+
 /* mhcclient.c-specific stubs */
 STATUS APIMountStoragePartition(UBYTE *mount_path,
     STORAGE_PARTITIONS_INFO *partition_info,

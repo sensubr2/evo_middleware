@@ -40,6 +40,11 @@ int memcpy_s(void *dest, size_t dmax, const void *src, size_t slen)
     return GetInstance<ciscosafecMock>().memcpy_s(dest, dmax, src, slen);
 }
 
+int memmove_s(void *dest, size_t dmax, const void *src, size_t n)
+{
+    return GetInstance<ciscosafecMock>().memmove_s(dest, dmax, src, n);
+}
+
 /* Memory operations */
 int smemzero_s(void *s, size_t smax, size_t n)
 {

@@ -60,7 +60,7 @@ namespace {
  *  - AppEngine_channelsegmentationMock : empty placeholder base for this suite
  *  - AppEngine_csacquisitionMock       : CLIENT_GetCS*MHCAppInfo, reached via
  *                                        the real CSACQUISITION_AcquisitionStart
- *  - AppEngine_cscampaignMock          : CSUTIL_GetCampaignFileData, reached via
+ *  - AppEngine_cscampaignMock : CSUTIL_GetFileData, reached via
  *                                        the real CSCAMPAIGN_GetCampaignFileInfo
  *  - AppEngine_csprofileMock           : ENGAPIVideoguardGetCardStatus
  *  - AppEngine_dvbsimMock              : tune-back exit helpers
@@ -351,7 +351,7 @@ TEST_F(AppEngineChannelSegmentationTest, CS_HandleStreamEvent_TimerNotRunning_Te
 * @details: ENGAPICSGetDiagnosticsInfo combines three sub-reports via status |= ...
 *           (channelsegmentation.c L203-205). This test forces the campaign
 *           sub-report into its data-unavailable branch: no campaign is cached and
-*           CSUTIL_GetCampaignFileData returns NOT_OK, so CSCAMPAIGN_GetCampaignFileInfo
+*           CSUTIL_GetCampaignFileHeader returns NOT_OK, so CSCAMPAIGN_GetCampaignFileInfo
 *           writes the "NA" placeholder filename. Despite this failed/degraded
 *           sub-report, the aggregate status is still OK.
 *
@@ -418,7 +418,7 @@ TEST_F(AppEngineChannelSegmentationTest, ENGAPICSGetDiagnosticsInfo_ValidPointer
     /* Force the campaign sub-report to its data-unavailable branch: no cached
        campaign (reset in SetUp) and the FFS read fails, so "NA" is written. */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetCampaignFileHeader(testing::_, testing::_, testing::_))
         .WillRepeatedly(testing::Return(NOT_OK));
 
     /* Real strcpy_s so the fallback filename can be asserted. */

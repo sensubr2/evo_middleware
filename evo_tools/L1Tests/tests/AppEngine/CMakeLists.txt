@@ -165,6 +165,20 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         -DFEATURE_AUTO_STANDBY_REBOOT
         -DENABLE_FP_MONITORING)
 
+   # Keep tests and their support sources on the same TMPFS configuration
+   # without changing the real MHC client in this shared test executable.
+   set_source_files_properties(
+       channelsegmentation/csutilTest.cpp
+       channelsegmentation/csutilNoTmpfsTest.cpp
+       channelsegmentation/cscampaignTest.cpp
+       channelsegmentation/csacquisitionTest.cpp
+       channelsegmentation/csprofileTest.cpp
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csutil_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition_test_support.c
+       PROPERTIES COMPILE_DEFINITIONS FEATURE_TMPFS_SUPPORT)
+
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/ciscosafec/
@@ -235,6 +249,8 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         channelsegmentation/cscampaignTest.cpp
         channelsegmentation/channelsegmentationTest.cpp
         channelsegmentation/csacquisitionTest.cpp
+        channelsegmentation/csutilTest.cpp
+        channelsegmentation/csutilNoTmpfsTest.cpp
         recommendations/owrparserTest.cpp
         pmmTest.cpp
         statengineinitTest.cpp
@@ -251,6 +267,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign_test_support.c
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/channelsegmentation_test_support.c
         ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition_test_support.c
+        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csutil_test_support.c
         # The channel segmentation production sources (csacquisition.c,
         # csprofile.c, cscampaign.c, channelsegmentation.c) are compiled via the
         # *_test_support.c translation units above, which #include them so the

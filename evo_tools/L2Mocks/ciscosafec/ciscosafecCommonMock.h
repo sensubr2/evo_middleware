@@ -47,6 +47,7 @@ using namespace ::testing;
 #undef memzero_s
 #undef memset_s
 #undef memcpy_s
+#undef memmove_s
 #undef memcmp_s
 #undef strcpy_s
 #undef strncpy_s
@@ -66,6 +67,7 @@ public:
     /* Mock API for SafeC library functions */
     MOCK_METHOD(int, memset_s, (void *dest, size_t dmax, int c, size_t n), ());
     MOCK_METHOD(int, memcpy_s, (void *dest, size_t dmax, const void *src, size_t slen), ());
+    MOCK_METHOD(int, memmove_s, (void *dest, size_t dmax, const void *src, size_t n), ());
     
     /* Memory operations */
     MOCK_METHOD(int, smemzero_s, (void *s, size_t smax, size_t n), ());

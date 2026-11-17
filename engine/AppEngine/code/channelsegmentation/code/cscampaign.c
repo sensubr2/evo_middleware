@@ -100,6 +100,7 @@
 #include "appbase.h"
 #include "dvbsim.h"
 #include "caservicemapping.h"
+#include "mhcclient.h"
 #include "csutil.h"
 #include "appenglog.h"
 
@@ -110,10 +111,7 @@
 #endif
 
 /********************** defines ***************************/
-#define CAMPAIGN_SCHEMA_VERSION_1           (0x01)
-#define CAMPAIGN_SCHEMA_VERSION_2           (0x02)
-#define CAMPAIGN_RECORD_TYPE                (0xFB)
-#define MAX_ENHANCED_SEGMENTED_SERVICES     (64)
+#define MAX_NUM_SEGMENTED_SERVICES     (64)
 #define APPLICABLE_CAMPAIGN(header_data) \
     ((CAMPAIGN_RECORD_TYPE == (header_data).record_type) && \
      ((CAMPAIGN_SCHEMA_VERSION_1 == (header_data).schema) || (CAMPAIGN_SCHEMA_VERSION_2 == (header_data).schema)))
@@ -121,27 +119,48 @@
 #define PTEXT_PYLD_HEADER_SIZE (ONE_BYTE + FOUR_BYTES)
 #define LANG_CODE_BYTES (3)
 #define STRING_LENGTH_BYTES (2)
+
+/* Private guards: snapshot byte bounds once, without offset + length overflow.
+ * BREAK deliberately has no loop wrapper: it exits the nearest caller loop or
+ * switch, not an enclosing if. Keep that destination in mind at each call site.
+ */
+#define CSCAMPAIGN_EOF_BREAK(data_size, offset, bytes_needed, status, failure_reason) \
+    if (1) { \
+        const ULONG cscampaign_guard_size_ = (data_size); \
+        const ULONG cscampaign_guard_offset_ = (offset); \
+        const ULONG cscampaign_guard_need_ = (bytes_needed); \
+        if (FALSE == HasRequiredCampaignBytes(cscampaign_guard_size_, cscampaign_guard_offset_, \
+            cscampaign_guard_need_, (failure_reason))) { \
+            (status) = NOT_OK; \
+            break; \
+        } \
+    } else (void)0
+
+#define CSCAMPAIGN_EOF_RETURN(data_size, offset, bytes_needed, failure_value, failure_reason) \
+    do { \
+        const ULONG cscampaign_guard_size_ = (data_size); \
+        const ULONG cscampaign_guard_offset_ = (offset); \
+        const ULONG cscampaign_guard_need_ = (bytes_needed); \
+        if (FALSE == HasRequiredCampaignBytes(cscampaign_guard_size_, cscampaign_guard_offset_, \
+            cscampaign_guard_need_, (failure_reason))) { \
+            return (failure_value); \
+        } \
+    } while (0)
 /********************* structures *****************************/
 
-typedef struct _SEGMENTATION_CAMPAIGN_DATA
+typedef enum _CS_CAMPAIGN_PARSE_FAILURE
 {
-    CAMPAIGN_HEADER header;
-    USHORT num_campaigns;
-    SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data;
-}SEGMENTATION_CAMPAIGN_DATA;
+    CS_CAMPAIGN_PARSE_FAILURE_NONE,
+    CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA,
+    CS_CAMPAIGN_PARSE_FAILURE_RESOURCE,
+    CS_CAMPAIGN_PARSE_FAILURE_INTERNAL
+}CS_CAMPAIGN_PARSE_FAILURE;
 
-typedef struct _SEGMENTED_SERVICE_NODE {
-    USHORT enhanced_seg_srv;
-    struct SEGMENTED_SERVICE_NODE *left;
-    struct SEGMENTED_SERVICE_NODE *right;
-} SEGMENTED_SERVICE_NODE;
-
-/*structure to hold consolidated enhanced segmeneted services from SERVICE_CAMPAIGN_SCRIPTS*/
-typedef struct _ENHANCED_SEGMENTED_SERVICES
+typedef struct _SEGMENTED_SERVICES
 {
-    USHORT num_enhanced_seg_srvs;
-    USHORT enhanced_seg_srvs[MAX_ENHANCED_SEGMENTED_SERVICES];
-}ENHANCED_SEGMENTED_SERVICES;
+    USHORT num_seg_srvs;
+    USHORT service_ids[MAX_NUM_SEGMENTED_SERVICES];
+}SEGMENTED_SERVICES;
 
 typedef struct _PROMOTEXT_USER_DATA
 {
@@ -157,36 +176,61 @@ typedef struct _PROMOTEXT
     CAMPAIGN_PROMO_BLOCK promo_block[PROMO_TXT_MAX_BLOCK_SUPPORTED];
 }PROMOTEXT;
 
-/****************Global variables *****************************************/
-/* Global Cache of parsed campaign data */
-SEGMENTATION_CAMPAIGN_DATA f_campaign_data;
+typedef struct _CAMPAIGN_USER_DATA
+{
+    ULONG binary_data_size;
+    BOOLEAN loaded_from_ram;
+    BOOLEAN persistence_pending;
+}CAMPAIGN_USER_DATA;
 
-/* Cache of Enhanced segemented services (total services, Service ID array) */
-ENHANCED_SEGMENTED_SERVICES f_enhanced_seg_srvs_list;
-static PROMOTEXT f_promotext;
-static ULONG f_campaign_binary_data_size = 0;
+typedef struct _CAMPAIGN
+{
+    CAMPAIGN_USER_DATA user_data;
+    USHORT num_campaign_script;
+    CAMPAIGN_SCRIPTS *cpgns_scripts;
+}CAMPAIGN;
+
+typedef struct _CAMPAIGN_CONTEXT
+{
+    CAMPAIGN_HEADER header;
+    CAMPAIGN campaign;
+    PROMOTEXT promotext;
+    SEGMENTED_SERVICES seg_srvs_list; /* Aggregated substitution services for quick lookup. */
+}CAMPAIGN_CONTEXT;
+
+/****************Global variables *****************************************/
+static CAMPAIGN_CONTEXT f_campaign_context;
+#define CSCAMPAIGN_GET_CONTEXT() (&f_campaign_context)
 
 /********************* static function prototyes *****************************/
-static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset, _out_ CAMPAIGN_HEADER *header);
-static STATUS ParseCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-                _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data,
-                _in_out_ ENHANCED_SEGMENTED_SERVICES *enhanced_seg_srvs_list);
-static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data,
-            _in_out_ ENHANCED_SEGMENTED_SERVICES *enhanced_seg_srvs_list);
-static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data);
-static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-                _out_ SERVICE_CAMPAIGNS *serv_campaigns);
-static void FreeServiceCampaignData(_in_ SERVICE_CAMPAIGN_SCRIPTS *data, _in_ USHORT num_campaigns);
-#if 0
-static SEGMENTED_SERVICE_NODE* InsertSegmenteServicedNode(_in_ SEGMENTED_SERVICE_NODE* node, _in_ USHORT value);
-static void InorderTraversal(_in_ SEGMENTED_SERVICE_NODE* node, _out_ USHORT* array, _in_ USHORT* index);
-static void FreeSegmenteServiceNodeTree(_in_ SEGMENTED_SERVICE_NODE *node);
-#endif
-static void Swap(USHORT* a, USHORT* b);
-static SHORT Partition(USHORT arr[], SHORT low, SHORT high);
-static void QuickSort(USHORT arr[], SHORT low, SHORT high);
+static STATUS ProcessCampaignBinaryData(_in_ const UBYTE *campaign_binary_data,
+    _in_ ULONG campaign_binary_data_size, _out_ CS_CAMPAIGN_UPDATE_RESULT *result,
+    _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static STATUS CopyCampaignFileToFFS(_in_ const UBYTE *campaign_binary_data,
+    _in_ ULONG campaign_binary_data_size);
+static BOOLEAN IsCampaignFileHeaderValid(_in_ const UBYTE *data, _in_ ULONG size);
+static BOOLEAN HasRequiredCampaignBytes(ULONG size, ULONG offset, ULONG needed,
+    CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static void ParseCampaignBinaryHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset, _out_ CAMPAIGN_HEADER *header);
+static STATUS ParseCampaignScript(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+                _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+                _in_out_ SEGMENTED_SERVICES *seg_srvs_list,
+                _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static STATUS ParseSubstitutionIndexList(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+            _in_out_ SEGMENTED_SERVICES *seg_srvs_list,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static STATUS ParseServiceCampaignList(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+                _out_ SERVICE_CAMPAIGNS *serv_campaigns,
+                _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason);
+static void ReleaseCampaignData(_in_out_ CAMPAIGN *data);
+static void CommitCampaignData(_in_out_ CAMPAIGN *candidate,
+    _in_ const CAMPAIGN_HEADER *header,
+    _in_ const SEGMENTED_SERVICES *seg_srvs_list);
+
 static BOOLEAN IsCampaignActive(void);
 static STATUS ParseAndPopulateMatchingPromoBlockData(void);
 static STATUS DeserialisePromoTextData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
@@ -198,238 +242,134 @@ static BOOLEAN IsMatchingProfile(_in_ const STORAGE_CHANNEL_SEGMENTATION_INFO *c
     _in_ const CAMPAIGN_PROMO_BLOCK *promo_block);
 
 /********************************** Interfaces ******************************************/
-STATUS CSCAMPAIGN_GenerateSegmentedServiceList(_in_ STORAGE_TYPE storage_type)
+STATUS CSCAMPAIGN_ProcessStoredCampaignFile(_out_ CS_CAMPAIGN_UPDATE_RESULT *result)
 {
-    UBYTE *campaign_binary_data = NULL;
-    USHORT campaigns_cnt = 0;
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     STATUS status = NOT_OK;
-    ULONG offset = 0;
-    ULONG current_utc_time = 0;
-    CAMPAIGN_HEADER header_data = {0};
-    SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data  = NULL;
-    SEGMENTATION_CAMPAIGN_DATA campaign_data = {0};
-    ENHANCED_SEGMENTED_SERVICES enhanced_seg_srvs_list = {0};
-    ULONG  ffs_data_size = 0;
-    PROMOTEXT *ptext =&f_promotext;
+    UBYTE *campaign_binary_data = NULL;
+    ULONG campaign_binary_data_size = 0;
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    STATUS delete_status = OK;
 
-    memset_s(&campaign_data, sizeof(campaign_data), 0x00, sizeof(campaign_data));
-    memset_s(&enhanced_seg_srvs_list, sizeof(enhanced_seg_srvs_list), 0x00, sizeof(enhanced_seg_srvs_list));
-
-    EPGE_ENTRY_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList"));
-    
-    /*TODO?? To avoid overflow crash, 
-        ULONG binary_data_size = sizeof(campaign_binary_data), pass this size to all functions
-        and check offset < ffs_data_size */
-    do
+    if (NULL == result)
     {
-        PRINT_START_TIMESTAMP(__func__);
-        if (STORAGE_TYPE_RAM == storage_type)
+        EPGE_ERROR_DBG(("CSCAMPAIGN_ProcessStoredCampaignFile: result is NULL"));
+        return NOT_OK;
+    }
+    *result = CS_CAMPAIGN_REJECTED;
+    if (pcam_ctx->campaign.user_data.loaded_from_ram)
+    {
+        EPGE_DBG(("CSCAMPAIGN_ProcessStoredCampaignFile: retaining live RAM campaign"));
+        *result = CS_CAMPAIGN_UNCHANGED;
+        return OK;
+    }
+
+    status = LOAD_CAMPAIGN_DATA_FROM_FFS(&campaign_binary_data, &campaign_binary_data_size);
+    if (OK == status)
+    {
+        status = ProcessCampaignBinaryData(campaign_binary_data, campaign_binary_data_size,
+            result, &failure_reason);
+    }
+    if (NULL != campaign_binary_data)
+    {
+        APPBASE_Free((void **)&campaign_binary_data);
+    }
+    if ((OK != status) && (CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA == failure_reason))
+    {
+        delete_status = APPBASE_OFSDelete((const UBYTE *)CS_CAMPAIGN_FFS_PATH);
+        if ((OK == delete_status) || (ERR_OFS_OBJECT_NOT_FOUND == delete_status))
         {
-            status = CSUTIL_GetCampaignFileDataFromRAM(&campaign_binary_data, &ffs_data_size);
+            EPGE_DBG(("CSCAMPAIGN_ProcessStoredCampaignFile: invalid stored Campaign removed"));
         }
         else
         {
-            status = CSUTIL_GetCampaignFileData(&campaign_binary_data, &ffs_data_size);
+            EPGE_ERROR_DBG(("CSCAMPAIGN_ProcessStoredCampaignFile: invalid Campaign delete failed, status=%d",
+                delete_status));
         }
-        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: storage_type = %d, ffs_data_size = %d", storage_type, ffs_data_size));
-        if ((OK != status) || (campaign_binary_data == NULL) || (ffs_data_size == 0))
-        {
-            break;
-        }
-        f_campaign_binary_data_size = ffs_data_size;
+    }
+    return status;
+}
 
-        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, offset, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE)))
-        {
-            EPGE_ERROR_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient bytes for campaign header at offset=%lu, size=%lu, required=%u",
-                offset, f_campaign_binary_data_size, (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE)));
-            status = NOT_OK;
-            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: invalid header size"));
-            break;
-        }
+STATUS CSCAMPAIGN_ProcessAcquiredCampaignData(_out_ CS_CAMPAIGN_UPDATE_RESULT *result)
+{
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+    STATUS status = NOT_OK;
+    UBYTE *campaign_binary_data = NULL;
+    ULONG campaign_binary_data_size = 0;
+    CS_CAMPAIGN_PARSE_FAILURE failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
 
-        ParseCampaignHeader(campaign_binary_data, &offset, &header_data);
-        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: record_type = 0x%x, schema = %d, version = %d, expiration_date = 0x%x offset = %d",
-            header_data.record_type, header_data.schema, header_data.version, header_data.expiration_date, offset));
-        if (!APPLICABLE_CAMPAIGN(header_data))
-        {
-            status = NOT_OK;
-            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: invalid campaign"));
-            break;
-        }
-
-        /*If already parsed data is available then compare version field*/
-        if(campaign_data.num_campaigns && (campaign_data.header.version == header_data.version))
-        {
-            status = NOT_OK;
-            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: Same version, not parsing "));
-            break;
-        }
-
-        campaign_data.header.record_type = header_data.record_type;
-        campaign_data.header.version = header_data.version;
-        campaign_data.header.expiration_date = header_data.expiration_date;
-        campaign_data.header.schema = header_data.schema;
-        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, offset, TWO_BYTES))
-        {
-            EPGE_ERROR_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient bytes for campaign count at offset=%lu, size=%lu, required=%u",
-                offset, f_campaign_binary_data_size, TWO_BYTES));
-            status = NOT_OK;
-            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: insufficient data for campaign count"));
-            break;
-        }
-        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[offset], &campaign_data.num_campaigns);
-        offset+=TWO_BYTES;
-        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: num_campaigns = %d",campaign_data.num_campaigns));
-        campaign_data.service_campaign_data = NULL;
-        if (campaign_data.num_campaigns == 0)
-        {
-            EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: empty campaign list; validate EOF before commit"));
-            status = NOT_OK;
-            break;
-        }
-
-        if (campaign_data.num_campaigns > 0)
-        {
-            status = APPBASE_Malloc((campaign_data.num_campaigns * sizeof(SERVICE_CAMPAIGN_SCRIPTS)),
-                            ((void **) &campaign_data.service_campaign_data));
-            if (OK != status)
-            {
-                EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList APPBASE_Malloc failed"));
-                campaign_data.num_campaigns = 0; /*reset to zero*/
-            }
-            else
-            {
-                service_campaign_data = campaign_data.service_campaign_data; // for easy access
-                for (campaigns_cnt = 0; campaigns_cnt < campaign_data.num_campaigns && (OK == status); campaigns_cnt++)
-                {
-                    status = ParseCampaignData(campaign_binary_data, &offset, &service_campaign_data[campaigns_cnt], &enhanced_seg_srvs_list);
-                    if (OK != status)
-                    {
-                        /* Free completed campaigns and partial allocations in the failing entry. */
-                        FreeServiceCampaignData(service_campaign_data, campaigns_cnt + 1);
-                        campaign_data.service_campaign_data = NULL; /*reset pointer after free*/
-                        campaign_data.num_campaigns = 0; /*reset to zero*/
-                        break;
-                    }
-                }
-            }
-        }
-        /*As part of ParseCampaignData f_enhanced_seg_srvs_list is generated,
-        Now sort the enhanced_seg_srvs. Binary search work with sorted data only 
-        ignore sorting when 0 or 1 item present */
-        if ((OK == status) && (enhanced_seg_srvs_list.num_enhanced_seg_srvs > 1))
-        {
-            QuickSort(enhanced_seg_srvs_list.enhanced_seg_srvs, 0, enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1);
-        }
-
-        if ((OK == status) && (campaign_data.header.schema == CAMPAIGN_SCHEMA_VERSION_1) &&
-            (offset == f_campaign_binary_data_size))
-        {
-             if (NULL != ptext->user_data.promo_blob_cache_ptr)
-             {
-                 APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
-             }
-             memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
-        }
-        else if ((OK == status) && (campaign_data.header.schema == CAMPAIGN_SCHEMA_VERSION_2))
-        {
-            status = CheckForPromoTextBlockAndCache(campaign_binary_data, &offset);
-            if (OK == status)
-            {
-                if (NULL != ptext->user_data.promo_blob_cache_ptr)
-                {
-                    status = ParseAndPopulateMatchingPromoBlockData();
-                    if (OK != status)
-                    {
-                        EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: optional promotext parsing failed"));
-                        status = OK;
-                    }
-                }
-            }
-            else
-            {
-                EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: invalid optional promotext block; retaining campaign data"));
-                if (NULL != ptext->user_data.promo_blob_cache_ptr)
-                {
-                    APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
-                }
-                memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
-                offset = f_campaign_binary_data_size;
-                status = OK;
-            }
-        }
-
+    if (NULL == result)
+    {
+        EPGE_ERROR_DBG(("CSCAMPAIGN_ProcessAcquiredCampaignData: result is NULL"));
+        return NOT_OK;
+    }
+    *result = CS_CAMPAIGN_REJECTED;
+    status = LOAD_CAMPAIGN_DATA_FROM_RAM(&campaign_binary_data, &campaign_binary_data_size);
+    if (OK == status)
+    {
+        status = ProcessCampaignBinaryData(campaign_binary_data, campaign_binary_data_size,
+            result, &failure_reason);
         if (OK == status)
         {
-            if (offset != f_campaign_binary_data_size)
+            pcam_ctx->campaign.user_data.loaded_from_ram = TRUE;
+            if (CS_CAMPAIGN_UPDATED == *result)
             {
-                EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: unexpected trailing campaign data: offset = %lu, file_size = %lu, campaign_count = %u",
-                    offset, f_campaign_binary_data_size, campaign_data.num_campaigns));
-                status = NOT_OK;
-                if (NULL != campaign_data.service_campaign_data)
-                {
-                    FreeServiceCampaignData(campaign_data.service_campaign_data, campaign_data.num_campaigns);
-                    campaign_data.service_campaign_data = NULL;
-                }
-                campaign_data.num_campaigns = 0;
-            }
-            else
-            {
-                EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList: campaign file parsed successfully: offset = %lu, file_size = %lu, campaign_count = %u",
-                    offset, f_campaign_binary_data_size, campaign_data.num_campaigns));
+                pcam_ctx->campaign.user_data.persistence_pending = TRUE;
             }
         }
-
-        if (OK == status)
+    }
+    if ((OK == status) && (CS_CAMPAIGN_UPDATED == *result))
+    {
+        status = CopyCampaignFileToFFS(campaign_binary_data, campaign_binary_data_size);
+        if (OK != status)
         {
-            if (NULL != f_campaign_data.service_campaign_data)
-            {
-                FreeServiceCampaignData(f_campaign_data.service_campaign_data, f_campaign_data.num_campaigns);
-            }
-            memcpy_s(&f_campaign_data, sizeof(f_campaign_data), &campaign_data, sizeof(campaign_data));
-            memcpy_s(&f_enhanced_seg_srvs_list, sizeof(f_enhanced_seg_srvs_list), &enhanced_seg_srvs_list,
-                sizeof(enhanced_seg_srvs_list));
+            EPGE_ERROR_DBG(("CSCAMPAIGN_ProcessAcquiredCampaignData: CopyCampaignFileToFFS failed, status=%d",
+                status));
         }
-    }while (FALSE);
-
+        else
+        {
+            CSCAMPAIGN_ConfirmCampaignPersisted();
+        }
+    }
+    else if (OK != status)
+    {
+        EPGE_ERROR_DBG(("CSCAMPAIGN_ProcessAcquiredCampaignData: campaign rejected, status=%d", status));
+    }
+    else
+    {
+        EPGE_DBG(("CSCAMPAIGN_ProcessAcquiredCampaignData: campaign unchanged; skipping FFS copy"));
+    }
     if (NULL != campaign_binary_data)
     {
-        /* Free the campaign binary data loaded to RAM */
-        APPBASE_Free((void**)&campaign_binary_data);
+        APPBASE_Free((void **)&campaign_binary_data);
     }
-    PRINT_END_TIMESTAMP(__func__);
-
-    EPGE_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList status = %d",status));
-    EPGE_EXIT_DBG(("CSCAMPAIGN_GenerateSegmentedServiceList"));
     return status;
+}
+
+void CSCAMPAIGN_ConfirmCampaignPersisted(void)
+{
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+
+    pcam_ctx->campaign.user_data.persistence_pending = FALSE;
 }
 
 BOOLEAN CSCAMPAIGN_IsEnhancedSegmentedservice(_in_ USHORT service_id)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     BOOLEAN segmented_service = FALSE;
-    SHORT mid = 0;
-    SHORT left = 0;
-    SHORT right = 0;
-    USHORT *list = f_enhanced_seg_srvs_list.enhanced_seg_srvs;
+    USHORT index = 0;
+    const USHORT *list = pcam_ctx->seg_srvs_list.service_ids;
 
     EPGE_ENTRY_DBG(("CSCAMPAIGN_IsEnhancedSegmentedservice"));
 
     PRINT_START_TIMESTAMP(__func__);
 
-    if (f_enhanced_seg_srvs_list.num_enhanced_seg_srvs > 0)
+    for (index = 0; index < pcam_ctx->seg_srvs_list.num_seg_srvs; index++)
     {
-        right = f_enhanced_seg_srvs_list.num_enhanced_seg_srvs - 1;
-        /* binary search used */
-        while (left <= right) {
-            mid = left + (right - left) / 2;
-            if (list[mid] == service_id) {
-                segmented_service = TRUE;
-                break;
-            } else if (list[mid] < service_id) {
-                left = mid + 1;
-            } else {
-                right = mid - 1;
-            }
+        if (list[index] == service_id)
+        {
+            segmented_service = TRUE;
+            break;
         }
     }
     PRINT_END_TIMESTAMP(__func__);
@@ -442,9 +382,10 @@ BOOLEAN CSCAMPAIGN_IsEnhancedSegmentedservice(_in_ USHORT service_id)
 BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
     _in_ CS_PROFILE_ID_LIST *profile_id_list, _out_ SERVICE_CAMPAIGNS *switched_campaign)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     UBYTE seg_srvs_cnt = 0;
-    UBYTE num_enhanced_seg_srvs = 0;
-    USHORT *enhanced_seg_srvs = NULL;
+    UBYTE num_seg_srvs = 0;
+    USHORT *seg_srvs = NULL;
     UBYTE profiles_cnt = 0;
     UBYTE user_profiles_cnt = 0;
     UBYTE num_profiles = 0;
@@ -461,24 +402,24 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
     EPGE_ENTRY_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign"));
     
     if ((NULL != profile_id_list) &&  (NULL != switched_campaign) &&
-        (NULL != f_campaign_data.service_campaign_data) &&
+        (NULL != pcam_ctx->campaign.cpgns_scripts) &&
         (TRUE == IsCampaignActive()))
     {
         PRINT_START_TIMESTAMP(__func__);
 
         EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: original_service_id = %d",original_service_id));
         /*Loop through all campaigns, find matching substitutionIndex(Enhanced segmented service ID)*/
-        for (campaign_cnt = 0; (campaign_cnt < f_campaign_data.num_campaigns); campaign_cnt++)
+        for (campaign_cnt = 0; (campaign_cnt < pcam_ctx->campaign.num_campaign_script); campaign_cnt++)
         {
-            num_enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].num_enhanced_seg_srvs;
-            enhanced_seg_srvs = f_campaign_data.service_campaign_data[campaign_cnt].enhanced_seg_srvs;
-            if ((num_enhanced_seg_srvs > 0) && (NULL == enhanced_seg_srvs))
+            num_seg_srvs = pcam_ctx->campaign.cpgns_scripts[campaign_cnt].num_subs_indexs;
+            seg_srvs = pcam_ctx->campaign.cpgns_scripts[campaign_cnt].subs_index_srvs;
+            if ((num_seg_srvs > 0) && (NULL == seg_srvs))
             {
                 continue;
             }
-            for (seg_srvs_cnt = 0; seg_srvs_cnt < num_enhanced_seg_srvs; seg_srvs_cnt++)
+            for (seg_srvs_cnt = 0; seg_srvs_cnt < num_seg_srvs; seg_srvs_cnt++)
             {
-                if (original_service_id == enhanced_seg_srvs[seg_srvs_cnt])
+                if (original_service_id == seg_srvs[seg_srvs_cnt])
                 {
                     segmented_srv_found = TRUE;
                     break;
@@ -495,8 +436,8 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
          and find switched service ID*/
         if (TRUE == segmented_srv_found)
         {
-            num_serv_campaigns = f_campaign_data.service_campaign_data[campaign_cnt].num_serv_campaigns;
-            serv_campaigns = f_campaign_data.service_campaign_data[campaign_cnt].serv_campaigns;
+            num_serv_campaigns = pcam_ctx->campaign.cpgns_scripts[campaign_cnt].num_serv_campaigns;
+            serv_campaigns = pcam_ctx->campaign.cpgns_scripts[campaign_cnt].serv_cpgns;
             if ((num_serv_campaigns > 0) && (NULL == serv_campaigns))
             {
                 EPGE_DBG(("CSCAMPAIGN_GetSwitchedServiceCampaign: invalid serv_campaigns data"));
@@ -577,26 +518,26 @@ BOOLEAN CSCAMPAIGN_GetSwitchedServiceCampaign(_in_ USHORT original_service_id,
 STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
     _out_ UBYTE *file_name)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     STATUS status = OK;
     UBYTE campaign_file[] = CAMPAIGN_BINARY_FILE;
-    UBYTE *binary_data = NULL;
+    UBYTE header[CAMPAIGN_BINARY_HEADER_SIZE] = {0};
     ULONG ffs_data_size = 0;
 
     EPGE_ENTRY_DBG(("CSCAMPAIGN_GetCampaignFileInfo"));
     if ((NULL != version) && (NULL != file_name))
     {
         *version = 0xFFFF;
-        if (f_campaign_data.num_campaigns > 0) // parsed data available
+        if (pcam_ctx->campaign.num_campaign_script > 0) // parsed data available
         {
-            *version = f_campaign_data.header.version;
+            *version = pcam_ctx->header.version;
             strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
             EPGE_DBG(("CSCAMPAIGN_GetCampaignFileInfo: version = %d",status,*version));
         }
-        else if (OK == CSUTIL_GetCampaignFileData(&binary_data, &ffs_data_size))
+        else if (OK == CSUTIL_GetCampaignFileHeader(header, sizeof(header), &ffs_data_size))
         {
             // parsed data not available. If campaign available in FFS return file name. No version data 
             strcpy_s(file_name, CS_MAX_FILE_NAME_SIZE, campaign_file);
-            APPBASE_Free((void**)&binary_data);
         }
         else
         {
@@ -614,13 +555,15 @@ STATUS CSCAMPAIGN_GetCampaignFileInfo(_out_ USHORT *version,
 
 STATUS CSCAMPAIGN_GetSchemaVersion(_out_ UBYTE *schema_version)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+
     if (NULL == schema_version)
     {
         EPGE_ERROR_DBG(("CSCAMPAIGN_GetSchemaVersion: output pointer is NULL"));
         return NOT_OK;
     }
 
-    *schema_version = f_campaign_data.header.schema;
+    *schema_version = pcam_ctx->header.schema;
     return OK;
 }
 
@@ -628,14 +571,15 @@ STATUS CSCAMPAIGN_GetSchemaVersion(_out_ UBYTE *schema_version)
 STATUS CSCAMPAIGN_GetPromoTextInfo(_in_ const ISO639 *box_language,
     _out_ CAMPAIGN_PROMOTEXT_INFO *campaign_promotext_info)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     STATUS status = NOT_OK;
     ULONG current_utc_time = 0;
     UBYTE promo_block_index = 0;
     LOCALIZED_TEXTS matched_text;
-    PROMOTEXT *ptxt = &f_promotext;
+    PROMOTEXT *ptxt = &pcam_ctx->promotext;
 
     EPGE_DBG(("CSCAMPAIGN_GetPromoTextInfo: entry, cached payload_size = %lu, blocks = %u, promo_data_present = %u",
-        f_promotext.user_data.promo_blob_cache_size,
+        ptxt->user_data.promo_blob_cache_size,
         (unsigned int)ptxt->user_data.num_matched_promo_blocks,
         (unsigned int)(0 != ptxt->user_data.num_matched_promo_blocks)));
 
@@ -697,7 +641,9 @@ STATUS CSCAMPAIGN_GetPromoTextInfo(_in_ const ISO639 *box_language,
 
 void CSCAMPAIGN_ParsePromoBlockAndPopulateData(void)
 {
-    if (f_promotext.user_data.promo_blob_cache_ptr != NULL)
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+
+    if (pcam_ctx->promotext.user_data.promo_blob_cache_ptr != NULL)
     {
         ParseAndPopulateMatchingPromoBlockData();
     }
@@ -709,18 +655,322 @@ void CSCAMPAIGN_ParsePromoBlockAndPopulateData(void)
 
 /************************ static functions **********************************/
 
-static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+static BOOLEAN IsCampaignFileHeaderValid(_in_ const UBYTE *data, _in_ ULONG size)
+{
+    return ((NULL != data) && (size >= CAMPAIGN_BINARY_HEADER_SIZE) &&
+        (CAMPAIGN_RECORD_TYPE == data[0]) &&
+        ((CAMPAIGN_SCHEMA_VERSION_1 == data[CAMPAIGN_BINARY_HEADER_SIZE - ONE_BYTE]) ||
+         (CAMPAIGN_SCHEMA_VERSION_2 == data[CAMPAIGN_BINARY_HEADER_SIZE - ONE_BYTE])));
+}
+
+/* Borrows the accepted input; the acquired-file wrapper releases it after persistence. */
+static STATUS CopyCampaignFileToFFS(_in_ const UBYTE *campaign_binary_data,
+    _in_ ULONG campaign_binary_data_size)
+{
+    STATUS            status = OK;
+    UBYTE             ffs_header[CAMPAIGN_BINARY_HEADER_SIZE] = {0};
+    ULONG             objtag = 0;
+    USHORT            new_version = 0, old_version = 0;
+    BOOLEAN           new_data = FALSE;
+    ULONG             ffs_open_size = campaign_binary_data_size;
+    ULONG             ffs_data_size = 0;
+    STATUS close_status = ERROR;
+    STATUS delete_status = ERROR;
+
+    if (FALSE == IsCampaignFileHeaderValid(campaign_binary_data, campaign_binary_data_size))
+    {
+        EPGE_ERROR_DBG(("CopyCampaignFileToFFS: invalid RAM campaign header"));
+        status = NOT_OK;
+    }
+    if (OK == status)
+    {
+        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[ONE_BYTE], &new_version);
+        /* Only the stored header and total file size are needed for comparison. */
+        status = CSUTIL_ReadFileHeader((const UBYTE *)CS_CAMPAIGN_FFS_PATH,
+            ffs_header, sizeof(ffs_header), &ffs_data_size);
+
+        if(OK == status)
+        {
+            if (FALSE == IsCampaignFileHeaderValid(ffs_header, ffs_data_size))
+            {
+                EPGE_ERROR_DBG(("CopyCampaignFileToFFS: replacing invalid FFS campaign header"));
+                new_data = TRUE;
+            }
+            else
+            {
+                APPBASE_GetShortFromByteArray(&ffs_header[ONE_BYTE], &old_version);
+                /* HE changes the version when content changes; no body comparison is needed. */
+                new_data = ((new_version != old_version) || (ffs_data_size != campaign_binary_data_size) ||
+                    (campaign_binary_data[CAMPAIGN_BINARY_HEADER_SIZE - ONE_BYTE] !=
+                     ffs_header[CAMPAIGN_BINARY_HEADER_SIZE - ONE_BYTE]));
+            }
+        }
+        else if (ERR_OFS_OBJECT_NOT_FOUND == status) /*No previous version of file in FFS*/
+        {
+            EPGE_DBG(("CopyCampaignFileToFFS: file not present in FFS, first time"));
+            new_data = TRUE;
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("CopyCampaignFileToFFS: FFS header read failed, status=%d; attempting replacement",
+                status));
+            new_data = TRUE;
+        }
+        if (TRUE == new_data)
+        {
+            /* A missing header read needs file creation, not removal. */
+            if (ERR_OFS_OBJECT_NOT_FOUND == status)
+            {
+                status = OK;
+            }
+            else
+            {
+                status = APPBASE_OFSDelete((const UBYTE *)CS_CAMPAIGN_FFS_PATH);
+                if (ERR_OFS_OBJECT_NOT_FOUND == status)
+                {
+                    status = OK;
+                }
+                else if (OK != status)
+                {
+                    EPGE_ERROR_DBG(("CopyCampaignFileToFFS: FFS delete failed, status=%d", status));
+                }
+            }
+        }
+        /* Copy data from ram to ffs */
+        if ((OK == status) && (TRUE == new_data))
+        {
+            status = APPBASE_OFSOpen((const UBYTE *)CS_CAMPAIGN_FFS_PATH,
+                &objtag, &ffs_open_size, (UBYTE*)"w");
+            if (OK == status)
+            {
+                status = APPBASE_OFSWrite(objtag, campaign_binary_data, campaign_binary_data_size);
+                close_status = APPBASE_OFSClose(objtag);
+                if (OK == status)
+                {
+                    status = close_status;
+                }
+                else
+                {
+                    EPGE_ERROR_DBG(("CopyCampaignFileToFFS: FFS write failed, status=%d; deleting partial file",
+                        status));
+                    delete_status = APPBASE_OFSDelete((const UBYTE *)CS_CAMPAIGN_FFS_PATH);
+                    if ((OK != delete_status) && (ERR_OFS_OBJECT_NOT_FOUND != delete_status))
+                    {
+                        EPGE_ERROR_DBG(("CopyCampaignFileToFFS: partial FFS file delete failed, status=%d",
+                            delete_status));
+                    }
+                }
+            }
+            EPGE_DBG(("CopyCampaignFileToFFS: filename %s Copied to FFS, status = %d",
+                CS_CAMPAIGN_FFS_PATH, status));
+        }
+        else
+        {
+            EPGE_DBG(("CopyCampaignFileToFFS: copy not needed or failed before write, status[%d]", status));
+        }
+    }
+
+    EPGE_DBG(("CopyCampaignFileToFFS: status = %d",status));
+    return status;
+}
+
+static BOOLEAN HasRequiredCampaignBytes(ULONG size, ULONG offset, ULONG needed,
+    CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
+{
+    if (FALSE == CSUTIL_HAS_BYTES(size, offset, needed))
+    {
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
+        EPGE_ERROR_DBG(("HasRequiredCampaignBytes: insufficient bytes offset=%lu size=%lu need=%lu",
+            (unsigned long)offset, (unsigned long)size, (unsigned long)needed));
+        return FALSE;
+    }
+    return TRUE;
+}
+
+static STATUS ProcessCampaignBinaryData(_in_ const UBYTE *campaign_binary_data,
+    _in_ ULONG campaign_binary_data_size, _out_ CS_CAMPAIGN_UPDATE_RESULT *result,
+    _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
+{
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+    USHORT campaigns_cnt = 0;
+    STATUS status = NOT_OK;
+    ULONG offset = 0;
+    CAMPAIGN_HEADER header_data = {0};
+    CAMPAIGN campaign_data = {0};
+    SEGMENTED_SERVICES seg_srvs_list = {0};
+    PROMOTEXT *ptext = &pcam_ctx->promotext;
+
+    if (NULL == failure_reason)
+    {
+        EPGE_ERROR_DBG(("ProcessCampaignBinaryData: failure_reason is NULL"));
+        return NOT_OK;
+    }
+    *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_NONE;
+    if (NULL == result)
+    {
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ProcessCampaignBinaryData: result is NULL"));
+        return NOT_OK;
+    }
+    *result = CS_CAMPAIGN_REJECTED;
+    if (NULL == campaign_binary_data)
+    {
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ProcessCampaignBinaryData: input buffer is NULL or empty"));
+        return NOT_OK;
+    }
+
+    EPGE_ENTRY_DBG(("ProcessCampaignBinaryData"));
+    
+    do
+    {
+        PRINT_START_TIMESTAMP(__func__);
+        pcam_ctx->campaign.user_data.binary_data_size = campaign_binary_data_size;
+
+        CSCAMPAIGN_EOF_BREAK(campaign_binary_data_size, offset,
+            (ONE_BYTE + TWO_BYTES + FOUR_BYTES + FOUR_BYTES + ONE_BYTE), status, failure_reason);
+
+        ParseCampaignBinaryHeader(campaign_binary_data, &offset, &header_data);
+        EPGE_DBG(("ProcessCampaignBinaryData: record_type = 0x%x, schema = %d, version = %d, expiration_date = 0x%x offset = %d",
+            header_data.record_type, header_data.schema, header_data.version, header_data.expiration_date, offset));
+        if (!APPLICABLE_CAMPAIGN(header_data))
+        {
+            *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
+            status = NOT_OK;
+            EPGE_DBG(("ProcessCampaignBinaryData: invalid campaign"));
+            break;
+        }
+
+        /*If already parsed data is available then compare version field*/
+        if ((pcam_ctx->campaign.num_campaign_script > 0) &&
+            (NULL != pcam_ctx->campaign.cpgns_scripts) &&
+            (pcam_ctx->header.version == header_data.version) &&
+            (pcam_ctx->header.schema == header_data.schema) &&
+            (FALSE == pcam_ctx->campaign.user_data.persistence_pending))
+        {
+            status = OK;
+            *result = CS_CAMPAIGN_UNCHANGED;
+            EPGE_DBG(("ProcessCampaignBinaryData: Same version, not parsing "));
+            break;
+        }
+
+        CSCAMPAIGN_EOF_BREAK(campaign_binary_data_size, offset, TWO_BYTES, status, failure_reason);
+        APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[offset], &campaign_data.num_campaign_script);
+        offset+=TWO_BYTES;
+        EPGE_DBG(("ProcessCampaignBinaryData: num_campaigns = %d",campaign_data.num_campaign_script));
+        if (campaign_data.num_campaign_script == 0)
+        {
+            *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
+            EPGE_DBG(("ProcessCampaignBinaryData: empty campaign list; validate EOF before commit"));
+            status = NOT_OK;
+            break;
+        }
+
+        if (campaign_data.num_campaign_script > 0)
+        {
+            status = APPBASE_Malloc((campaign_data.num_campaign_script * sizeof(CAMPAIGN_SCRIPTS)),
+                            ((void **) &campaign_data.cpgns_scripts));
+            if (OK != status)
+            {
+                *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_RESOURCE;
+                EPGE_ERROR_DBG(("ProcessCampaignBinaryData APPBASE_Malloc failed"));
+            }
+            else
+            {
+                for (campaigns_cnt = 0; campaigns_cnt < campaign_data.num_campaign_script && (OK == status); campaigns_cnt++)
+                {
+                    status = ParseCampaignScript(campaign_binary_data, &offset,
+                        &campaign_data.cpgns_scripts[campaigns_cnt], &seg_srvs_list, failure_reason);
+                }
+                if (OK != status)
+                {
+                    campaign_data.num_campaign_script = campaigns_cnt;
+                }
+            }
+        }
+
+        if ((OK == status) && (header_data.schema == CAMPAIGN_SCHEMA_VERSION_1) &&
+            (offset == pcam_ctx->campaign.user_data.binary_data_size))
+        {
+             if (NULL != ptext->user_data.promo_blob_cache_ptr)
+             {
+                 APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
+             }
+             memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
+        }
+        else if ((OK == status) && (header_data.schema == CAMPAIGN_SCHEMA_VERSION_2))
+        {
+            status = CheckForPromoTextBlockAndCache(campaign_binary_data, &offset);
+            if (OK == status)
+            {
+                if (NULL != ptext->user_data.promo_blob_cache_ptr)
+                {
+                    status = ParseAndPopulateMatchingPromoBlockData();
+                    if (OK != status)
+                    {
+                        EPGE_DBG(("ProcessCampaignBinaryData: optional promotext parsing failed"));
+                        status = OK;
+                    }
+                }
+            }
+            else
+            {
+                EPGE_DBG(("ProcessCampaignBinaryData: invalid optional promotext block; retaining campaign data"));
+                if (NULL != ptext->user_data.promo_blob_cache_ptr)
+                {
+                    APPBASE_Free((void **)&ptext->user_data.promo_blob_cache_ptr);
+                }
+                memset_s(ptext, sizeof(*ptext), 0, sizeof(*ptext));
+                offset = pcam_ctx->campaign.user_data.binary_data_size;
+                status = OK;
+            }
+        }
+
+        if (OK == status)
+        {
+            if (offset != pcam_ctx->campaign.user_data.binary_data_size)
+            {
+                *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
+                EPGE_DBG(("ProcessCampaignBinaryData: unexpected trailing campaign data: offset = %lu, file_size = %lu, campaign_count = %u",
+                    offset, pcam_ctx->campaign.user_data.binary_data_size, campaign_data.num_campaign_script));
+                status = NOT_OK;
+            }
+            else
+            {
+                EPGE_DBG(("ProcessCampaignBinaryData: campaign file parsed successfully: offset = %lu, file_size = %lu, campaign_count = %u",
+                    offset, pcam_ctx->campaign.user_data.binary_data_size, campaign_data.num_campaign_script));
+            }
+        }
+
+        if (OK == status)
+        {
+            /* update the newly parsed campaign to global/master copy */
+            CommitCampaignData(&campaign_data, &header_data, &seg_srvs_list);
+            *result = CS_CAMPAIGN_UPDATED;
+        }
+    }while (FALSE);
+
+    /* Free up the memory allocated for the in-complete new campaign */
+    ReleaseCampaignData(&campaign_data);
+    PRINT_END_TIMESTAMP(__func__);
+
+    EPGE_DBG(("ProcessCampaignBinaryData status = %d",status));
+    EPGE_EXIT_DBG(("ProcessCampaignBinaryData"));
+    return status;
+}
+
+static void ParseCampaignBinaryHeader(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
                 _out_ CAMPAIGN_HEADER *header)
 {
     CAMPAIGN_HEADER_FIELD field = CAMPAIGN_HEADER_FIELD_RECORD_TYPE;
 
     if ((NULL == campaign_binary_data) || (NULL == offset) || (NULL == header))
     {
-        EPGE_ERROR_DBG(("ParseCampaignHeader: invalid input"));
+        EPGE_ERROR_DBG(("ParseCampaignBinaryHeader: invalid input"));
         return;
     }
 
-    EPGE_DBG(("ParseCampaignHeader *offset = %d",*offset));
+    EPGE_DBG(("ParseCampaignBinaryHeader *offset = %d",*offset));
     for (; field <= CAMPAIGN_HEADER_FIELD_SCHEMA; field++)
     {
         switch(field)
@@ -729,7 +979,7 @@ static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_
                 {
                     header->record_type = campaign_binary_data[*offset];
                     (*offset)++;
-                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_RECORD_TYPE *offset = %d",*offset));
+                    EPGE_DBG(("ParseCampaignBinaryHeader CAMPAIGN_HEADER_FIELD_RECORD_TYPE *offset = %d",*offset));
                 }
                 break;
 
@@ -737,21 +987,21 @@ static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_
                 {
                     APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[*offset], &header->version);
                     *offset += TWO_BYTES;
-                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_VERSION *offset = %d",*offset));
+                    EPGE_DBG(("ParseCampaignBinaryHeader CAMPAIGN_HEADER_FIELD_VERSION *offset = %d",*offset));
                 }
                 break;
 
             case CAMPAIGN_HEADER_FIELD_CREATION_DATE:
                 /*Skip this field */
                 *offset += FOUR_BYTES;
-                EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_CREATION_DATE *offset = %d",*offset));
+                EPGE_DBG(("ParseCampaignBinaryHeader CAMPAIGN_HEADER_FIELD_CREATION_DATE *offset = %d",*offset));
                 break;
 
             case CAMPAIGN_HEADER_FIELD_EXPIRATION_DATE:
                 {
                     APPBASE_GetLongFromByteArray((UBYTE *)&campaign_binary_data[*offset], &header->expiration_date);
                     *offset += FOUR_BYTES;
-                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_EXPIRATION_DATE *offset = %d",*offset));
+                    EPGE_DBG(("ParseCampaignBinaryHeader CAMPAIGN_HEADER_FIELD_EXPIRATION_DATE *offset = %d",*offset));
                 }
                 break;
 
@@ -759,260 +1009,280 @@ static void ParseCampaignHeader(_in_ const UBYTE *campaign_binary_data, _in_out_
                 {
                     header->schema = campaign_binary_data[*offset];
                     (*offset)++;
-                    EPGE_DBG(("ParseCampaignHeader CAMPAIGN_HEADER_FIELD_SCHEMA *offset = %d",*offset));
+                    EPGE_DBG(("ParseCampaignBinaryHeader CAMPAIGN_HEADER_FIELD_SCHEMA *offset = %d",*offset));
                 }
                 break;
         }
     }
-    EPGE_DBG(("ParseCampaignHeader exit *offset = %d",*offset));
+    EPGE_DBG(("ParseCampaignBinaryHeader exit *offset = %d",*offset));
 }
 
-static STATUS ParseCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data,
-            _in_out_ ENHANCED_SEGMENTED_SERVICES *enhanced_seg_srvs_list)
+static STATUS ParseCampaignScript(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+            _in_out_ SEGMENTED_SERVICES *seg_srvs_list,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
 {
     STATUS status = NOT_OK;
 
+    if ((NULL == campaign_binary_data) || (NULL == offset) ||
+        (NULL == service_campaign_data) || (NULL == seg_srvs_list))
+    {
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ParseCampaignScript: invalid input"));
+        return NOT_OK;
+    }
     EPGE_DBG(("\nParseCampaignData: *offset = %d",*offset));
-    status  = DeserializeEnhancedSegSrvs(campaign_binary_data, offset, service_campaign_data, enhanced_seg_srvs_list);
+    status  = ParseSubstitutionIndexList(campaign_binary_data, offset,
+        service_campaign_data, seg_srvs_list, failure_reason);
     if (OK == status)
     {
-        status = DeserializeServiceCampaigns(campaign_binary_data, offset, service_campaign_data);
-        if (OK != status)
-        {
-            APPBASE_Free((void **) &service_campaign_data->enhanced_seg_srvs);
-        }
+        status = ParseServiceCampaignList(campaign_binary_data, offset, service_campaign_data, failure_reason);
     }
 
-    EPGE_DBG(("ParseCampaignData: *offset = %d, status = %d",*offset, status));
+    EPGE_DBG(("ParseCampaignScript: *offset = %d, status = %d",*offset, status));
     return status;
 }
 
-static STATUS DeserializeEnhancedSegSrvs(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data,
-            _in_out_ ENHANCED_SEGMENTED_SERVICES *enhanced_seg_srvs_list)
+static STATUS ParseSubstitutionIndexList(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+            _in_out_ SEGMENTED_SERVICES *seg_srvs_list,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     UBYTE seg_srvs_cnt = 0;
     STATUS status = NOT_OK;
-    ULONG local_offset = *offset;
+    ULONG local_offset = 0;
 
-    if ((NULL == campaign_binary_data) || (NULL == offset) || (NULL == service_campaign_data))
+    if ((NULL == campaign_binary_data) || (NULL == offset) ||
+        (NULL == service_campaign_data) || (NULL == seg_srvs_list))
     {
-		EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: invalid input"));
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ParseSubstitutionIndexList: invalid input"));
         return NOT_OK;
     }
-    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
-    {
-        EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: insufficient bytes for enhanced service count at offset=%lu, size=%lu, required=%u",
-            local_offset, f_campaign_binary_data_size, ONE_BYTE));
-        return NOT_OK;
-    }
+    local_offset = *offset;
+    CSCAMPAIGN_EOF_RETURN(pcam_ctx->campaign.user_data.binary_data_size,
+        local_offset, ONE_BYTE, NOT_OK, failure_reason);
 
-    EPGE_DBG(("DeserializeEnhancedSegSrvs: *offset = %d",*offset));
-    service_campaign_data->num_enhanced_seg_srvs = campaign_binary_data[local_offset];
+    EPGE_DBG(("ParseSubstitutionIndexList: *offset = %d",*offset));
+    service_campaign_data->num_subs_indexs = campaign_binary_data[local_offset];
     local_offset += ONE_BYTE;
-    EPGE_DBG(("DeserializeEnhancedSegSrvs: num_enhanced_seg_srvs = %d",service_campaign_data->num_enhanced_seg_srvs));
+    EPGE_DBG(("ParseSubstitutionIndexList: num_seg_srvs = %d",service_campaign_data->num_subs_indexs));
 
-    if (service_campaign_data->num_enhanced_seg_srvs > 0)
+    if (service_campaign_data->num_subs_indexs > 0)
     {
-        status = APPBASE_Malloc((service_campaign_data->num_enhanced_seg_srvs * sizeof(USHORT)),
-                                    ((void **) &service_campaign_data->enhanced_seg_srvs));
+        status = APPBASE_Malloc((service_campaign_data->num_subs_indexs * sizeof(USHORT)),
+                                    ((void **) &service_campaign_data->subs_index_srvs));
         if (OK == status)
         {
-            for (seg_srvs_cnt = 0; seg_srvs_cnt < service_campaign_data->num_enhanced_seg_srvs; seg_srvs_cnt++)
+            for (seg_srvs_cnt = 0; seg_srvs_cnt < service_campaign_data->num_subs_indexs; seg_srvs_cnt++)
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
-                {
-                    EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: insufficient bytes for enhanced segment service id at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, TWO_BYTES));
-                    APPBASE_Free((void **) &service_campaign_data->enhanced_seg_srvs);
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, TWO_BYTES, status, failure_reason);
                 APPBASE_GetShortFromByteArray((UBYTE *)(campaign_binary_data + local_offset), 
-                    &service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt]);
-                EPGE_DBG(("DeserializeEnhancedSegSrvs: enhanced_seg_srvs = 0x%x",service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt]));
+                    &service_campaign_data->subs_index_srvs[seg_srvs_cnt]);
+                EPGE_DBG(("ParseSubstitutionIndexList: seg_srvs = 0x%x",service_campaign_data->subs_index_srvs[seg_srvs_cnt]));
                 local_offset += TWO_BYTES;
 
-                /*copy enahanced segment service id into global list, 
-                 use num_enhanced_seg_srvs as index to copy service number*/
-                 if (enhanced_seg_srvs_list->num_enhanced_seg_srvs >= MAX_ENHANCED_SEGMENTED_SERVICES)
+                /*copy segment service id into global list, 
+                 use num_seg_srvs as index to copy service number*/
+                 if (seg_srvs_list->num_seg_srvs >= MAX_NUM_SEGMENTED_SERVICES)
                 {
-                    EPGE_ERROR_DBG(("DeserializeEnhancedSegSrvs: MAX_ENHANCED_SEGMENTED_SERVICES limit reached"));
-                    APPBASE_Free((void **) &service_campaign_data->enhanced_seg_srvs);
+                    EPGE_ERROR_DBG(("ParseSubstitutionIndexList: MAX_NUM_SEGMENTED_SERVICES limit reached"));
+                    *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
                     status = NOT_OK;
                     break;
                 }
-                enhanced_seg_srvs_list->enhanced_seg_srvs[enhanced_seg_srvs_list->num_enhanced_seg_srvs] = 
-                    service_campaign_data->enhanced_seg_srvs[seg_srvs_cnt];
-                EPGE_DBG(("DeserializeEnhancedSegSrvs: global enhanced_seg_srvs = 0x%x",enhanced_seg_srvs_list->enhanced_seg_srvs[enhanced_seg_srvs_list->num_enhanced_seg_srvs]));
-                enhanced_seg_srvs_list->num_enhanced_seg_srvs += 1;
-            }
-            if (OK != status)
-            {
-                APPBASE_Free((void **)&service_campaign_data->enhanced_seg_srvs);
+                seg_srvs_list->service_ids[seg_srvs_list->num_seg_srvs] =
+                    service_campaign_data->subs_index_srvs[seg_srvs_cnt];
+                EPGE_DBG(("ParseSubstitutionIndexList: global seg_srvs = 0x%x",seg_srvs_list->service_ids[seg_srvs_list->num_seg_srvs]));
+                seg_srvs_list->num_seg_srvs += 1;
             }
         }
+        else
+        {
+            *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_RESOURCE;
+        }
+    }
+    else
+    {
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
     }
 
     *offset = local_offset; /*return back the offset to caller*/
-    EPGE_DBG(("DeserializeEnhancedSegSrvs *offset = %d, status = %d",*offset,status));
+    EPGE_DBG(("ParseSubstitutionIndexList *offset = %d, status = %d",*offset,status));
     return status;
 }
 
-static STATUS DeserializeServiceCampaigns(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGN_SCRIPTS *service_campaign_data)
+static STATUS ParseServiceCampaignList(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ CAMPAIGN_SCRIPTS *service_campaign_data,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     USHORT serv_campaigns_cnt = 0;
-    USHORT cnt = 0;
     STATUS status = OK;
-    ULONG local_offset = *offset;
+    ULONG local_offset = 0;
     if ((NULL == campaign_binary_data) || (NULL == offset) || (NULL == service_campaign_data))
     {
-		EPGE_ERROR_DBG(("DeserializeServiceCampaigns: invalid input"));
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ParseServiceCampaignList: invalid input"));
         return NOT_OK;
     }
-    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
-    {
-        EPGE_ERROR_DBG(("DeserializeServiceCampaigns: insufficient bytes for service campaign count at offset=%lu, size=%lu, required=%u",
-            local_offset, f_campaign_binary_data_size, TWO_BYTES));
-        return NOT_OK;
-    }
+    local_offset = *offset;
+    CSCAMPAIGN_EOF_RETURN(pcam_ctx->campaign.user_data.binary_data_size,
+        local_offset, TWO_BYTES, NOT_OK, failure_reason);
 
-    EPGE_DBG(("DeserializeServiceCampaigns *offset = %d",*offset));
+    EPGE_DBG(("ParseServiceCampaignList *offset = %d",*offset));
     APPBASE_GetShortFromByteArray((UBYTE *)&campaign_binary_data[local_offset], &service_campaign_data->num_serv_campaigns);
     local_offset += TWO_BYTES;
-    EPGE_DBG(("DeserializeServiceCampaigns: num_serv_campaigns = %d",service_campaign_data->num_serv_campaigns));
+    EPGE_DBG(("ParseServiceCampaignList: num_serv_campaigns = %d",service_campaign_data->num_serv_campaigns));
 
     if (service_campaign_data->num_serv_campaigns > 0)
     {
         status = APPBASE_Malloc((service_campaign_data->num_serv_campaigns * sizeof(SERVICE_CAMPAIGNS)),
-                                ((void **) &service_campaign_data->serv_campaigns));
+                                ((void **) &service_campaign_data->serv_cpgns));
         if (OK == status)
         {
             for (serv_campaigns_cnt = 0; (serv_campaigns_cnt < service_campaign_data->num_serv_campaigns) && (OK == status); 
                     serv_campaigns_cnt++)
             {
-                status = DeserializeServiceCampaignData(campaign_binary_data, &local_offset, &service_campaign_data->serv_campaigns[serv_campaigns_cnt]);
-                if (OK != status)
-                {
-                    /*Free memeory allocated for profile_ids in previous loops*/
-                    for (cnt = 0; cnt <= serv_campaigns_cnt; cnt++)
-                    {
-                        APPBASE_Free((void **)&service_campaign_data->serv_campaigns[cnt].applicable_profile_id.profile_ids);
-                    }
-                    APPBASE_Free((void **)&service_campaign_data->serv_campaigns);
-                    break;
-                }
+                status = ParseServiceCampaignEntry(campaign_binary_data, &local_offset,
+                    &service_campaign_data->serv_cpgns[serv_campaigns_cnt], failure_reason);
             }
+            if (OK != status)
+            {
+                service_campaign_data->num_serv_campaigns = serv_campaigns_cnt;
+            }
+        }
+        else
+        {
+            *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_RESOURCE;
         }
     }
 
     *offset = local_offset; /*return back the offset to caller*/
-    EPGE_DBG(("DeserializeServiceCampaigns *offset = %d, status = %d",*offset,status));
+    EPGE_DBG(("ParseServiceCampaignList *offset = %d, status = %d",*offset,status));
     return status;
 }
 
-static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
-            _out_ SERVICE_CAMPAIGNS *serv_campaigns)
+static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, _in_out_ ULONG *offset,
+            _out_ SERVICE_CAMPAIGNS *serv_campaigns,
+            _out_ CS_CAMPAIGN_PARSE_FAILURE *failure_reason)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     UBYTE field_cnt = 0;
     UBYTE num_profiles = 0;
     UBYTE profiles_cnt = 0;
     STATUS status = OK;
-    ULONG local_offset = *offset;
+    ULONG local_offset = 0;
     UBYTE num_fields = 0; /* Number of fields in service campaign */
+    UBYTE seen_fields = 0;
+    UBYTE field_bit = 0;
+    ULONG duplicate_size = 0;
     CAMPAIGN_DATA_FIELDS field_type = CAMPAIGN_DATA_FIELDS_SERVICE_ID;
     if ((NULL == campaign_binary_data) || (NULL == offset) || (NULL == serv_campaigns))
     {
-	    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: Invalid input params"));
+        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+        EPGE_ERROR_DBG(("ParseServiceCampaignEntry: Invalid input params"));
         return NOT_OK;
     }
 
-    if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
-    {
-        EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for field count at offset=%lu, size=%lu, required=%u",
-            local_offset, f_campaign_binary_data_size, ONE_BYTE));
-        return NOT_OK;
-    }
+    local_offset = *offset;
+    CSCAMPAIGN_EOF_RETURN(pcam_ctx->campaign.user_data.binary_data_size,
+        local_offset, ONE_BYTE, NOT_OK, failure_reason);
 
-    EPGE_DBG(("DeserializeServiceCampaignData *offset = %d",*offset));
+    EPGE_DBG(("ParseServiceCampaignEntry *offset = %d",*offset));
     num_fields=  campaign_binary_data[local_offset++];
-    EPGE_DBG(("DeserializeServiceCampaignData num_fields = %d",num_fields));
+    EPGE_DBG(("ParseServiceCampaignEntry num_fields = %d",num_fields));
     for (;(field_cnt < num_fields) && (OK == status); field_cnt++)
     {
-        if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
-        {
-            EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for field tag at offset=%lu, size=%lu, required=%u",
-                local_offset, f_campaign_binary_data_size, ONE_BYTE));
-            status = NOT_OK;
-            break;
-        }
+        CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+            local_offset, ONE_BYTE, status, failure_reason);
         field_type = (CAMPAIGN_DATA_FIELDS)campaign_binary_data[local_offset];
         if (field_type > CAMPAIGN_DATA_FIELDS_AUDIO)
         {
-            EPGE_DBG(("DeserializeServiceCampaignData: invalid field_type [%d] received at [%lu]", (int)field_type, local_offset));
+            EPGE_DBG(("ParseServiceCampaignEntry: invalid field_type [%d] received at [%lu]", (int)field_type, local_offset));
         }
         local_offset++;
+
+        if ((field_type >= CAMPAIGN_DATA_FIELDS_SERVICE_ID) && (field_type <= CAMPAIGN_DATA_FIELDS_AUDIO))
+        {
+            field_bit = (UBYTE)(1U << field_type);
+            if (0 != (seen_fields & field_bit))
+            {
+                EPGE_DBG(("ParseServiceCampaignEntry: ignoring duplicate field[%d]", (int)field_type));
+                switch (field_type)
+                {
+                    case CAMPAIGN_DATA_FIELDS_SERVICE_ID:
+                        duplicate_size = TWO_BYTES;
+                        break;
+                    case CAMPAIGN_DATA_FIELDS_START_TIME:
+                    case CAMPAIGN_DATA_FIELDS_END_TIME:
+                        duplicate_size = FOUR_BYTES;
+                        break;
+                    case CAMPAIGN_DATA_FIELDS_PROFILE_ID:
+                        CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                            local_offset, ONE_BYTE, status, failure_reason);
+                        duplicate_size = ONE_BYTE + (ULONG)campaign_binary_data[local_offset];
+                        break;
+                    case CAMPAIGN_DATA_FIELDS_AUDIO:
+                        duplicate_size = sizeof(ISO639);
+                        break;
+                    default:
+                        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+                        status = NOT_OK;
+                        break;
+                }
+                if (OK != status)
+                {
+                    break;
+                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, duplicate_size, status, failure_reason);
+                local_offset += duplicate_size;
+                continue;
+            }
+            seen_fields |= field_bit;
+        }
 
         switch (field_type)
         {
             case CAMPAIGN_DATA_FIELDS_SERVICE_ID:
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, TWO_BYTES))
-                {
-                    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for service id at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, TWO_BYTES));
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, TWO_BYTES, status, failure_reason);
                 APPBASE_GetShortFromByteArray((UBYTE *)(campaign_binary_data + local_offset), &serv_campaigns->service_id);
-                EPGE_DBG(("DeserializeServiceCampaignData service_id = 0x%x",serv_campaigns->service_id));
+                EPGE_DBG(("ParseServiceCampaignEntry service_id = 0x%x",serv_campaigns->service_id));
                 local_offset += TWO_BYTES;
             }
             break;
 
             case CAMPAIGN_DATA_FIELDS_START_TIME:
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
-                {
-                    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for start time at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, FOUR_BYTES));
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, FOUR_BYTES, status, failure_reason);
                 APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), &serv_campaigns->start_time);
-                EPGE_DBG(("DeserializeServiceCampaignData start_time = 0x%x",serv_campaigns->start_time));
+                EPGE_DBG(("ParseServiceCampaignEntry start_time = 0x%x",serv_campaigns->start_time));
                 local_offset += FOUR_BYTES;
             }
             break;
 
             case CAMPAIGN_DATA_FIELDS_END_TIME:
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, FOUR_BYTES))
-                {
-                    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for end time at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, FOUR_BYTES));
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, FOUR_BYTES, status, failure_reason);
                 APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), & serv_campaigns->end_time);
-                EPGE_DBG(("DeserializeServiceCampaignData end_time = 0x%x",serv_campaigns->end_time));
+                EPGE_DBG(("ParseServiceCampaignEntry end_time = 0x%x",serv_campaigns->end_time));
                 local_offset += FOUR_BYTES;
             }
             break;
 
             case CAMPAIGN_DATA_FIELDS_PROFILE_ID:
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
-                {
-                    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for profile count at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, ONE_BYTE));
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, ONE_BYTE, status, failure_reason);
                 num_profiles = campaign_binary_data[local_offset];
-                EPGE_DBG(("DeserializeServiceCampaignData num_profiles = %d",num_profiles));
+                EPGE_DBG(("ParseServiceCampaignEntry num_profiles = %d",num_profiles));
                 local_offset += ONE_BYTE;
                 serv_campaigns->applicable_profile_id.num_profiles = num_profiles;
                 
@@ -1024,27 +1294,19 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
                     {
                         for (profiles_cnt = 0; profiles_cnt < num_profiles; profiles_cnt++)
                         {
-                            if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, ONE_BYTE))
-                            {
-                                EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for profile id at offset=%lu, size=%lu, required=%u",
-                                    local_offset, f_campaign_binary_data_size, ONE_BYTE));
-                                status = NOT_OK;
-                                break;
-                            }
-                            APPBASE_MemCpy((void *)&serv_campaigns->applicable_profile_id.profile_ids[profiles_cnt], 
-                                campaign_binary_data + local_offset, sizeof(UBYTE));
-                            EPGE_DBG(("DeserializeServiceCampaignData profile_ids = 0x%x",
+                            CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                                local_offset, ONE_BYTE, status, failure_reason);
+                            serv_campaigns->applicable_profile_id.profile_ids[profiles_cnt] =
+                                campaign_binary_data[local_offset];
+                            EPGE_DBG(("ParseServiceCampaignEntry profile_ids = 0x%x",
                                 serv_campaigns->applicable_profile_id.profile_ids[profiles_cnt]));
                             local_offset += ONE_BYTE;
-                        }
-                        if (OK != status)
-                        {
-                            APPBASE_Free((void **)&serv_campaigns->applicable_profile_id.profile_ids);
                         }
                     }
                     else
                     {
-                        EPGE_DBG(("DeserializeServiceCampaignData ****APPBASE_Malloc**** Failed"));
+                        *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_RESOURCE;
+                        EPGE_ERROR_DBG(("ParseServiceCampaignEntry ****APPBASE_Malloc**** Failed"));
                     }
                 }
             }
@@ -1052,15 +1314,14 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             case CAMPAIGN_DATA_FIELDS_AUDIO:
             {
-                if (FALSE == CSUTIL_HAS_BYTES(f_campaign_binary_data_size, local_offset, sizeof(ISO639)))
-                {
-                    EPGE_ERROR_DBG(("DeserializeServiceCampaignData: insufficient bytes for audio language at offset=%lu, size=%lu, required=%u",
-                        local_offset, f_campaign_binary_data_size, (unsigned int)sizeof(ISO639)));
-                    status = NOT_OK;
-                    break;
-                }
+                CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
+                    local_offset, sizeof(ISO639), status, failure_reason);
                 status = APPBASE_MemCpy(&serv_campaigns->audio_lang, campaign_binary_data + local_offset, sizeof(ISO639));
-                EPGE_DBG(("DeserializeServiceCampaignData audio_lang = %c%c%c",serv_campaigns->audio_lang.lang[0],
+                if (OK != status)
+                {
+                    *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
+                }
+                EPGE_DBG(("ParseServiceCampaignEntry audio_lang = %c%c%c",serv_campaigns->audio_lang.lang[0],
                     serv_campaigns->audio_lang.lang[1],serv_campaigns->audio_lang.lang[2]));
                 local_offset += sizeof(ISO639);
             }
@@ -1068,7 +1329,8 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
 
             default:
             {
-                EPGE_DBG(("DeserializeServiceCampaignData: unsupported field"));
+                EPGE_DBG(("ParseServiceCampaignEntry: unsupported field"));
+                *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INVALID_DATA;
                 status = NOT_OK;
             }
             break;
@@ -1076,39 +1338,83 @@ static STATUS DeserializeServiceCampaignData(_in_ const UBYTE *campaign_binary_d
     }
 
     *offset = local_offset;
-    EPGE_DBG(("DeserializeServiceCampaignData *offset = %d, status = %d",*offset,status));
+    EPGE_DBG(("ParseServiceCampaignEntry *offset = %d, status = %d",*offset,status));
     return status;
 }
 
-void FreeServiceCampaignData(_in_ SERVICE_CAMPAIGN_SCRIPTS *data, _in_ USHORT num_campaigns)
+/* Common cleanup for the local candidate: parsing failure releases its partial
+ * tree; successful commit has detached its tree into the global cache; an
+ * unchanged version allocated nothing. The last two cases free no memory.
+ * The same helper releases the old committed tree before replacement. */
+static void ReleaseCampaignData(_in_out_ CAMPAIGN *data)
 {
     USHORT campaign_cnt = 0;
     USHORT serv_campaigns_cnt = 0;
+    CAMPAIGN_SCRIPTS *campaign = NULL;
 
-    for (campaign_cnt = 0; campaign_cnt < num_campaigns; campaign_cnt++)
+    if (NULL == data)
     {
-        APPBASE_Free((void **)&data[campaign_cnt].enhanced_seg_srvs);
-        if (data[campaign_cnt].serv_campaigns != NULL)
-        {
-            for (serv_campaigns_cnt = 0; serv_campaigns_cnt < data[campaign_cnt].num_serv_campaigns; serv_campaigns_cnt++)
-            {
-                APPBASE_Free((void **)&data[campaign_cnt].serv_campaigns[serv_campaigns_cnt].applicable_profile_id.profile_ids);
-            }
-            APPBASE_Free((void **)&data[campaign_cnt].serv_campaigns);
-        }
+        return;
     }
-    APPBASE_Free((void **)&data);
+    /* APPBASE_Malloc zero-initializes tree arrays, including partial entries. */
+    if (NULL != data->cpgns_scripts)
+    {
+        for (campaign_cnt = 0; campaign_cnt < data->num_campaign_script; campaign_cnt++)
+        {
+            campaign = &data->cpgns_scripts[campaign_cnt];
+            if (NULL != campaign->subs_index_srvs)
+            {
+                APPBASE_Free((void **)&campaign->subs_index_srvs);
+            }
+            if (NULL != campaign->serv_cpgns)
+            {
+                for (serv_campaigns_cnt = 0; serv_campaigns_cnt < campaign->num_serv_campaigns; serv_campaigns_cnt++)
+                {
+                    if (NULL != campaign->serv_cpgns[serv_campaigns_cnt].applicable_profile_id.profile_ids)
+                    {
+                        APPBASE_Free((void **)&campaign->serv_cpgns[serv_campaigns_cnt].applicable_profile_id.profile_ids);
+                    }
+                }
+                APPBASE_Free((void **)&campaign->serv_cpgns);
+            }
+        }
+        APPBASE_Free((void **)&data->cpgns_scripts);
+    }
+    data->num_campaign_script = 0;
+}
+
+static void CommitCampaignData(_in_out_ CAMPAIGN *candidate,
+    _in_ const CAMPAIGN_HEADER *header,
+    _in_ const SEGMENTED_SERVICES *seg_srvs_list)
+{
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
+    CAMPAIGN_USER_DATA user_data = pcam_ctx->campaign.user_data;
+
+    /* Free up the memory allocated for the older campaign */
+    ReleaseCampaignData(&pcam_ctx->campaign);
+
+    pcam_ctx->campaign = *candidate;
+    /* Tree replacement must retain parsing bounds and acquisition/persistence state. */
+    pcam_ctx->campaign.user_data = user_data;
+    pcam_ctx->header = *header;
+    pcam_ctx->seg_srvs_list = *seg_srvs_list;
+    /* Clear only the local candidate's reference, not the allocated memory.
+     * The global cache now owns the tree, so final candidate cleanup must not
+     * free it. */
+    candidate->cpgns_scripts = NULL;
+    candidate->num_campaign_script = 0;
 }
 
 static BOOLEAN IsCampaignActive(void)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     BOOLEAN active = FALSE;
     STATUS status = NOT_OK;
     ULONG current_utc_time = 0;
 
     status = ENGAPIAppBaseGetCurrentUTCTimeAsLong(&current_utc_time);
 
-    if ((OK == status) && (current_utc_time < f_campaign_data.header.expiration_date))
+    if ((OK == status) && (current_utc_time < pcam_ctx->header.expiration_date))
     {
         active = TRUE;
     }
@@ -1118,11 +1424,12 @@ static BOOLEAN IsCampaignActive(void)
 
 static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, _in_out_ ULONG *current_offset)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     STATUS status = NOT_OK;
     ULONG ptext_pyld_size = 0;
     ULONG payload_offset = 0;
     UBYTE *new_cache_ptr = NULL;
-    PROMOTEXT *ptext = &f_promotext;
+    PROMOTEXT *ptext = &pcam_ctx->promotext;
     PROMOTEXT_USER_DATA *user_data = &ptext->user_data;
     do{
         if ((NULL == binary_data_ptr) || (NULL == current_offset))
@@ -1132,7 +1439,7 @@ static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, 
         }
         user_data->promo_block_is_ready = FALSE;
         user_data->num_matched_promo_blocks = 0;
-        if (*current_offset == f_campaign_binary_data_size)
+        if (*current_offset == pcam_ctx->campaign.user_data.binary_data_size)
         {
             if (NULL != user_data->promo_blob_cache_ptr)
             {
@@ -1142,8 +1449,8 @@ static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, 
             status = OK;
             break;
         }
-        if ((*current_offset > f_campaign_binary_data_size) ||
-            (PTEXT_PYLD_HEADER_SIZE > f_campaign_binary_data_size - *current_offset) ||
+        if ((*current_offset > pcam_ctx->campaign.user_data.binary_data_size) ||
+            (PTEXT_PYLD_HEADER_SIZE > pcam_ctx->campaign.user_data.binary_data_size - *current_offset) ||
             (CAMPAIGN_DATA_FIELDS_PROMOTEXT != binary_data_ptr[*current_offset]))
         {
             EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: insufficient header or invalid promo tag"));
@@ -1152,7 +1459,7 @@ static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, 
         APPBASE_GetLongFromByteArray((UBYTE *)&binary_data_ptr[*current_offset + ONE_BYTE], &ptext_pyld_size);
         payload_offset = *current_offset + PTEXT_PYLD_HEADER_SIZE;
         if ((0 == ptext_pyld_size) ||
-            (ptext_pyld_size != f_campaign_binary_data_size - payload_offset))
+            (ptext_pyld_size != pcam_ctx->campaign.user_data.binary_data_size - payload_offset))
         {
             EPGE_ERROR_DBG(("CheckForPromoTextBlockAndCache: invalid promo payload size"));
             break;
@@ -1179,6 +1486,7 @@ static STATUS CheckForPromoTextBlockAndCache(_in_ const UBYTE *binary_data_ptr, 
 
 static STATUS ParseAndPopulateMatchingPromoBlockData(void)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     ULONG offset = 0;
     ULONG payload_end = 0;
     USHORT promo_block_index = 0;
@@ -1186,7 +1494,7 @@ static STATUS ParseAndPopulateMatchingPromoBlockData(void)
     STATUS status = NOT_OK;
     CAMPAIGN_PROMO_BLOCK promo_block = {0};
     STORAGE_CHANNEL_SEGMENTATION_INFO channel_seg_info = {0};
-    PROMOTEXT *ptext = &f_promotext;
+    PROMOTEXT *ptext = &pcam_ctx->promotext;
 
     ptext->user_data.promo_block_is_ready = FALSE;
     ptext->user_data.num_matched_promo_blocks = 0;
@@ -1470,6 +1778,7 @@ static STATUS DeserialisePromoTextData(_in_ const UBYTE *campaign_binary_data, _
 static STATUS CompareLanguageCodeAndFindMatchingPromoText(_in_ UBYTE promo_block_index,
     _in_ const ISO639 *box_language, _out_ LOCALIZED_TEXTS *matched_text)
 {
+    CAMPAIGN_CONTEXT *pcam_ctx = CSCAMPAIGN_GET_CONTEXT();
     STATUS status = NOT_OK;
     USHORT text_index = 0;
     USHORT ltext_len = 0;
@@ -1477,7 +1786,7 @@ static STATUS CompareLanguageCodeAndFindMatchingPromoText(_in_ UBYTE promo_block
     ULONG offset = 0;
     ISO639 lang_code = {0};
 
-    PROMOTEXT *ptxt = &f_promotext;
+    PROMOTEXT *ptxt = &pcam_ctx->promotext;
     CAMPAIGN_PROMO_BLOCK *ptxt_block = &ptxt->promo_block[promo_block_index];
 
     if ((NULL == box_language) || (NULL == matched_text) ||
@@ -1562,77 +1871,3 @@ static BOOLEAN IsMatchingProfile(_in_ const STORAGE_CHANNEL_SEGMENTATION_INFO *c
     return FALSE;
 }
 
-
-/*
-static SEGMENTED_SERVICE_NODE* InsertSegmenteServicedNode(_in_ SEGMENTED_SERVICE_NODE* node, _in_ USHORT value)
-{
-    if (node == NULL) {
-        SEGMENTED_SERVICE_NODE* temp = (SEGMENTED_SERVICE_NODE*)malloc(sizeof(SEGMENTED_SERVICE_NODE));
-        temp->enhanced_seg_srv = value;
-        temp->left = temp->right = NULL;
-        return temp;
-    }
-    if (value < node->enhanced_seg_srv) {
-        node->left = InsertSegmenteServicedNode(node->left, value);
-    } else if (value > node->enhanced_seg_srv) {
-        node->right = InsertSegmenteServicedNode(node->right, value);
-    }
-    return node;
-}
-
-static void InorderTraversal(_in_ SEGMENTED_SERVICE_NODE* node, _out_ USHORT* array, _in_ USHORT* index)
-{
-    if (node == NULL) return;
-    InorderTraversal(node->left, array, index);
-    array[*index] = node->enhanced_seg_srv;
-    (*index)++;
-    InorderTraversal(node->right, array, index);
-}
-
-static void FreeSegmenteServiceNodeTree(_in_ SEGMENTED_SERVICE_NODE *node)
-{
-    if (node == NULL) return;
-    FreeSegmenteServiceNodeTree(node->left);
-    FreeSegmenteServiceNodeTree(node->right);
-    free(node);
-}
-*/
-// Function to swap two elements
-void Swap(USHORT* a, USHORT* b)
-{
-    USHORT t = *a;
-    *a = *b;
-    *b = t;
-}
-
-// Partition function for QuickSort
-SHORT Partition(USHORT arr[], SHORT low, SHORT high)
-{
-    USHORT pivot = arr[high];
-    SHORT index1 = (low - 1);
-    SHORT index2 = 0;
-
-    for (index2 = low; index2 <= high - 1; index2++)
-    {
-        if (arr[index2] < pivot)
-        {
-            index1++;
-            Swap(&arr[index1], &arr[index2]);
-        }
-    }
-    Swap(&arr[index1 + 1], &arr[high]);
-    return (index1 + 1);
-}
-
-// QuickSort function
-void QuickSort(USHORT arr[], SHORT low, SHORT high)
-{
-    SHORT pi = 0;
-    if (low < high)
-    {
-        pi = Partition(arr, low, high);
-
-        QuickSort(arr, low, pi - 1);
-        QuickSort(arr, pi + 1, high);
-    }
-}

@@ -30,6 +30,10 @@
 #include "cscampaignMock.h"
 #include "csprofileMock.h"
 #include "periodicrebootMock.h"
+#include "csacquisitionMock.h"
+#include "owrparserMock.h"
+#include <set>
+#include <vector>
 
 /*
  * Big-endian 16-bit reader matching the production APPBASE_GetShortFromByteArray
@@ -48,7 +52,7 @@ namespace {
 
 /*
  * Combined mock class for the cscampaign tests.
- *  - AppEngine_cscampaignMock     : CSUTIL_GetCampaignFileData / APPBASE_GetLongFromByteArray
+ *  - AppEngine_cscampaignMock     : CSUTIL_GetFileData / APPBASE_GetLongFromByteArray
  *  - AppEngine_csprofileMock      : APPBASE_Malloc / APPBASE_Free / APPBASE_GetShortFromByteArray
  *  - AppEngine_periodicRebootMock : ENGAPIAppBaseGetCurrentUTCTimeAsLong (and the SafeC helpers
  *                                   via its ciscosafecMock base)
@@ -56,7 +60,9 @@ namespace {
 class AppEngineCsCampaignMocks
     : public ::testing::NiceMock<AppEngine_cscampaignMock>,
       public ::testing::NiceMock<AppEngine_csprofileMock>,
-      public ::testing::NiceMock<AppEngine_periodicRebootMock>
+      public ::testing::NiceMock<AppEngine_periodicRebootMock>,
+      public ::testing::NiceMock<AppEngine_csacquisitionMock>,
+      public ::testing::NiceMock<AppEngine_OwrParserMock>
 {
 public:
     AppEngineCsCampaignMocks() {}
@@ -82,8 +88,10 @@ public:
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_cscampaignMock>());
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_OwrParserMock>());
         /* After clearing expectations, install a real free action so that
-         * CSCAMPAIGN_ResetForTest() → FreeServiceCampaignData() actually
+         * CSCAMPAIGN_ResetForTest() -> ReleaseCampaignData() actually
          * releases cached allocations instead of silently leaking them via
          * the NiceMock no-op default. */
         ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
@@ -99,11 +107,19 @@ public:
     }
 
 protected:
+    CS_CAMPAIGN_UPDATE_RESULT result_ = CS_CAMPAIGN_REJECTED;
     STORAGE_CHANNEL_SEGMENTATION_INFO profiles_ = {};
     ULONG now_ = 0x6ACF8018;
     bool promo_mocks_initialized_ = false;
+    UBYTE *acquired_input_ = NULL;
+    unsigned acquired_reads_ = 0;
+    unsigned acquired_frees_ = 0;
+    bool acquired_header_parsed_ = false;
+    STATUS acquired_read_status_ = OK;
     void InitializePromoMocks();
-    STATUS LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage = STORAGE_TYPE_FFS);
+    STATUS LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage = STORAGE_TYPE_FFS,
+        CS_CAMPAIGN_UPDATE_RESULT *result = NULL);
+    STATUS AcquireCampaign(const UBYTE *raw, ULONG size, const UBYTE *ffs_raw = NULL, ULONG ffs_size = 0);
     void ExpectCampaignCached();
     void ExpectText(const char *language, const UBYTE *expected, USHORT length,
         BOOLEAN balance = FALSE, BOOLEAN due_date = FALSE, const char *expected_language = NULL);
@@ -130,9 +146,11 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_NullVersion_TestN
 {
     UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
 
-    /* CSUTIL_GetCampaignFileData must not be called on the NULL parameter path */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetCampaignFileHeader(testing::_, testing::_, testing::_)).Times(0);
+    /* LOAD_CAMPAIGN_DATA_FROM_FFS must not be called on the NULL parameter path */
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(0);
 
     STATUS status = CSCAMPAIGN_GetCampaignFileInfo(NULL, file_name);
@@ -153,7 +171,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_NullFileName_Test
     USHORT version = 0;
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(0);
 
     STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, NULL);
@@ -165,10 +183,8 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_NullFileName_Test
 * @Test Case Number: 3
 * @brief: Test CSCAMPAIGN_GetCampaignFileInfo when a campaign file is present in FFS
 * @details: With no parsed campaign data cached, the function queries the campaign
-*           file from FFS. When CSUTIL_GetCampaignFileData succeeds and returns a
-*           non-NULL binary buffer, the file name is populated, the version is reported
-*           as unknown (0xFFFF) and the returned buffer is released via APPBASE_Free
-*           (validates the leak-fix branch at cscampaign.c:458).
+*           prefix from FFS. A nonempty short file still reports its presence,
+*           with unknown version (0xFFFF), without allocating a full-file buffer.
 * @param[in]    :  None
 * @return       :  None
 **/
@@ -177,20 +193,18 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_FilePresentInFFS_
     USHORT version = 0;
     UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
 
-    /* Provide a real heap-allocated FFS buffer so the APPBASE_Free leak-fix branch
-     * frees an actual pointer (not NULL). */
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileHeader(testing::_, testing::_, testing::_)).Times(0);
     ULONG ffs_data_size = 8;
-    UBYTE *bin_ptr = (UBYTE *)malloc(ffs_data_size);
-    ASSERT_NE(nullptr, bin_ptr);
-    memset(bin_ptr, 0, ffs_data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetCampaignFileHeader(testing::_, CAMPAIGN_BINARY_HEADER_SIZE, testing::_))
         .Times(1)
         .WillOnce(testing::DoAll(
-            testing::SetArgPointee<0>(bin_ptr),
-            testing::SetArgPointee<1>(ffs_data_size),
+            testing::SetArgPointee<2>(ffs_data_size),
             testing::Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
 
     /* strcpy_s is mocked; install a real-copy action so file_name is actually populated */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
@@ -208,14 +222,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_FilePresentInFFS_
             return 0;
         }));
 
-    /* The returned FFS binary must be freed exactly once (leak-fix branch). */
+    /* Metadata inspection owns no heap buffer. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke([](void **ptr) -> STATUS {
-            if (ptr && *ptr) { free(*ptr); *ptr = NULL; }
-            return OK;
-        }));
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+        APPBASE_Malloc(testing::_, testing::_)).Times(0);
 
     STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
 
@@ -240,7 +252,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_FileNotAvailable_
     UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetCampaignFileHeader(testing::_, CAMPAIGN_BINARY_HEADER_SIZE, testing::_))
         .Times(1)
         .WillOnce(testing::Return(NOT_OK));
 
@@ -344,7 +356,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_NullOutput
 * @Test Case Number: 8
 * @brief: Test CSCAMPAIGN_GetSwitchedServiceCampaign when no campaign data is cached
 * @details: With valid (non-NULL) parameters but an empty campaign cache
-*           (f_campaign_data.service_campaign_data == NULL), the guard at
+*           (context->campaign.cpgns_scripts == NULL), the guard at
 *           cscampaign.c:338-340 short-circuits on the NULL cache before
 *           IsCampaignActive() is evaluated, so the current UTC time is never
 *           queried and the function returns FALSE. This exercises the
@@ -466,7 +478,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_ActiveMatc
 /**
 * @Test Case Number: 9
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign file read fails
-* @details: Verify that when CSUTIL_GetCampaignFileData returns an error the function exits
+* @details: Verify that when LOAD_CAMPAIGN_DATA_FROM_FFS returns an error the function exits
 *           without attempting to parse or free any campaign data.
 * @param[in]    :  None
 * @return       :  None
@@ -474,22 +486,22 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetSwitchedServiceCampaign_ActiveMatc
 TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_GetFileDataError_TestNegative)
 {
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::Return(NOT_OK));
+        .WillOnce(testing::WithArgs<1, 2>(testing::Return(NOT_OK)));
 
     /* No binary data was allocated, so APPBASE_Free must not be invoked */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
         .Times(0);
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**
 * @Test Case Number: 10
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign file read returns no data
-* @details: Verify that when CSUTIL_GetCampaignFileData reports success but returns a NULL
+* @details: Verify that when LOAD_CAMPAIGN_DATA_FROM_FFS reports success but returns a NULL
 *           buffer, the function exits without parsing and without freeing any buffer.
 * @param[in]    :  None
 * @return       :  None
@@ -500,24 +512,24 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NullFile
     ULONG data_size = 0;
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(null_binary),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
         .Times(0);
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**
 * @Test Case Number: 11
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList when campaign data size is zero
-* @details: Verify that when CSUTIL_GetCampaignFileData returns a non-NULL buffer but a zero
+* @details: Verify that when LOAD_CAMPAIGN_DATA_FROM_FFS returns a non-NULL buffer but a zero
 *           data size, the function exits without parsing and frees the returned buffer.
 * @param[in]    :  None
 * @return       :  None
@@ -530,12 +542,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroData
     ULONG data_size = 0;
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(binary_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* A non-NULL buffer was returned, so it must be freed on exit */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -546,7 +558,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroData
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**************************************************************************************************
@@ -575,12 +587,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* ParseCampaignHeader reads version and expiration_date through mocks */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -593,13 +605,10 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
-    /* memset_s is now called unconditionally for local working structs before
-       header validation; APPLICABLE_CAMPAIGN still fails before allocation. */
+    /* Local aggregates are initialized at declaration; invalid headers need no clear. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
-            { memset(dest, ch, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -614,7 +623,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**
@@ -635,12 +644,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -652,13 +661,10 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
-    /* memset_s is invoked for local working structs before APPLICABLE_CAMPAIGN
-       validation; schema check still fails before allocation. */
+    /* Unsupported schemas fail before allocation or promo-cache clearing. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
-            { memset(dest, ch, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -672,14 +678,14 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_InvalidH
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**
 * @Test Case Number: 14
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList with a valid header but zero campaigns
 * @details: Verify that when the binary contains a valid header and num_campaigns == 0, the cache
-*           structures are cleared (two memset_s calls), no allocation is performed, and the
+*           replacement is rejected without clearing the cache, no allocation is performed, and the
 *           binary is released.
 * @param[in]    :  None
 * @return       :  None
@@ -694,12 +700,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCamp
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* Call 1: version; Call 2: num_campaigns = 0 */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -713,12 +719,10 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCamp
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
-    /* Two memset_s calls: clear f_campaign_data and f_enhanced_seg_srvs_list */
+    /* No redundant clearing of declaration-initialized local aggregates. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
-            { memset(dest, ch, count); return 0; }));
+        .Times(0);
 
     /* num_campaigns == 0 → no allocation */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -733,7 +737,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_ZeroCamp
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 }
 
 /**
@@ -755,12 +759,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MallocFo
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* Call 1: version; Call 2: num_campaigns = 1 */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -777,9 +781,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MallocFo
     /* Cache structures are cleared before the attempted allocation */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
-            { memset(dest, ch, count); return 0; }));
+        .Times(0);
 
     /* Allocation for service_campaign_data fails */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -795,7 +797,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_MallocFo
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* Post-condition: the malloc-failure path reset the cached campaign count to
        zero (cscampaign.c:238) and left no dangling service_campaign_data, so the
@@ -840,12 +842,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* Calls: version, num_campaigns, enhanced_srv_id, num_serv_campaigns */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -861,19 +863,17 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; })); /* far-future expiry */
 
-    /* Function entry unconditionally zeroes the local campaign working structs. */
+    /* Only the existing schema-1 promo-cache clear remains. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
-    /* Successful parse commits local data into globals via memcpy_s. */
+    /* Core cache ownership is committed using structure assignment. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
-            { memcpy(dest, src, count); return 0; }));
+        .Times(0);
 
     /* Three allocations: service_campaign_data, enhanced_seg_srvs, serv_campaigns */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -885,7 +885,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
             return OK;
         }));
 
-    /* Only the loaded binary is freed during CSCAMPAIGN_GenerateSegmentedServiceList(); cached
+    /* Only the loaded binary is freed by the stored-file wrapper; cached
      * campaign allocations are released in TearDown after expectations are cleared. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
@@ -895,7 +895,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* Verify that enhanced segmented service 100 is now in the sorted cache */
     EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
@@ -910,7 +910,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SingleCa
 *           that:
 *           - The function returns OK.
 *           - The reported version matches the parsed header version (1).
-*           - CSUTIL_GetCampaignFileData is NOT called a second time (cached data is used).
+*           - LOAD_CAMPAIGN_DATA_FROM_FFS is NOT called a second time (cached data is used).
 * @param[in]    :  None
 * @return       :  None
 **/
@@ -926,15 +926,15 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_
     UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
     memcpy(bin_ptr, raw, data_size);
 
-    /* CSUTIL_GetCampaignFileData must be called exactly once (for GenerateSegmentedServiceList).
+    /* LOAD_CAMPAIGN_DATA_FROM_FFS must be called exactly once (for GenerateSegmentedServiceList).
      * GetCampaignFileInfo must use the cached data and NOT call it again. */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -949,19 +949,17 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
 
-    /* Function entry unconditionally zeroes local working structs before parsing. */
+    /* Only the existing schema-1 promo-cache clear remains. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
-    /* Successful parse commits local data into globals via memcpy_s. */
+    /* Core cache ownership is committed using structure assignment. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
-            { memcpy(dest, src, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -980,9 +978,11 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* Step 2: retrieve file info — must use cache, not FFS */
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetCampaignFileHeader(testing::_, testing::_, testing::_)).Times(0);
     USHORT version = 0;
     UBYTE  file_name[CS_MAX_FILE_NAME_SIZE] = {0};
     STATUS status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
@@ -1002,7 +1002,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GetCampaignFileInfo_ParsedDataCached_
 /**
 * @Test Case Number: 18
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList frees the FFS binary buffer after parsing
-* @details: Mock CSUTIL_GetCampaignFileData to return a campaign binary buffer successfully.
+* @details: Mock LOAD_CAMPAIGN_DATA_FROM_FFS to return a campaign binary buffer successfully.
 *           Verify the enhanced service is cached (CSCAMPAIGN_IsEnhancedSegmentedservice returns
 *           TRUE for service 100) and that APPBASE_Free is called on the returned binary so no
 *           leak path exists. This covers the buffer-free at cscampaign.c:274.
@@ -1021,14 +1021,14 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
     UBYTE *bin_ptr = (UBYTE *)malloc(data_size);
     memcpy(bin_ptr, raw, data_size);
 
-    /* CSUTIL_GetCampaignFileData returns file buffer successfully */
+    /* LOAD_CAMPAIGN_DATA_FROM_FFS returns file buffer successfully */
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1043,19 +1043,17 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
         .Times(1)
         .WillOnce(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0xFFFFFFFF; }));
 
-    /* Function entry unconditionally zeroes local working structs before parsing. */
+    /* Only the existing schema-1 promo-cache clear remains. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
-    /* Successful parse commits local data into globals via memcpy_s. */
+    /* Core cache ownership is committed using structure assignment. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
-            { memcpy(dest, src, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -1075,7 +1073,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* Verify enhanced service was cached */
     EXPECT_EQ((BOOLEAN)TRUE,  CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
@@ -1085,9 +1083,9 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
 * @Test Case Number: 18c
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList at the enhanced-segmented
 *         service list capacity boundary.
-* @details: Craft a single campaign carrying exactly MAX_ENHANCED_SEGMENTED_SERVICES
+* @details: Craft a single campaign carrying exactly MAX_NUM_SEGMENTED_SERVICES
 *           (64) enhanced-segmented services with ascending ids 100..163. This
-*           fills the global f_enhanced_seg_srvs_list exactly to capacity. The test
+*           fills context->seg_srvs_list exactly to capacity. The test
 *           asserts that the first (100), a middle (131) and the LAST (163) ids are
 *           all found, while an id just past the range (164) is not. This catches
 *           an off-by-one in the DeserializeEnhancedSegSrvs write loop / capacity
@@ -1098,7 +1096,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_FilePres
 **/
 TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_EnhancedServiceListAtCapacity_TestBoundary)
 {
-    /* MAX_ENHANCED_SEGMENTED_SERVICES is 64 in cscampaign.c. */
+    /* MAX_NUM_SEGMENTED_SERVICES is 64 in cscampaign.c. */
     const USHORT kNumEnhanced = 64;
     const USHORT kBaseId = 100;
 
@@ -1129,12 +1127,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Enhanced
     bin_ptr[serv_off + 2] = 0x00;
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1144,22 +1142,17 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Enhanced
         APPBASE_GetLongFromByteArray(testing::_, testing::_))
         .WillRepeatedly(testing::Invoke([](UBYTE *, ULONG *v) { *v = 0; }));
 
-    /* This failure path exits as soon as the unknown field type is detected.
-     * Runtime currently invokes memset_s twice for internal initialization, so
-     * assert that exact count to keep the test deterministic. */
+    /* Only the existing schema-1 promo-cache clear remains. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
-    /* On success, GenerateSegmentedServiceList commits parsed local structs into
-       module globals through two memcpy_s calls; mock must perform real copy. */
+    /* Core cache ownership is committed using structure assignment. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
-            { memcpy(dest, src, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -1179,7 +1172,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Enhanced
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* One campaign cached, and the full [100..163] range is searchable. */
     EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
@@ -1234,12 +1227,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownS
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     /* Drive num_campaigns and per-campaign counts straight from the binary. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -1277,7 +1270,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownS
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     /* Deserialize path was entered and failed safely: cache reset, not cached. */
     EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
@@ -1316,12 +1309,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownS
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1354,7 +1347,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_UnknownS
             return OK;
         }));
 
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
 
     EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
     EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
@@ -1396,12 +1389,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Malforme
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1434,7 +1427,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Malforme
             return OK;
         }));
 
-    EXPECT_EQ(CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS), (STATUS)NOT_OK);
+    EXPECT_EQ(CSCAMPAIGN_ProcessStoredCampaignFile(&result_), (STATUS)NOT_OK);
 
     EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
     EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
@@ -1446,7 +1439,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Malforme
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList rejects trailing campaign bytes.
 * @details: Provide a structurally valid single-campaign payload and append one
 *           extra trailing byte. Parsing of the campaign body succeeds, but
-*           `offset != f_campaign_binary_data_size` must trigger NOT_OK and
+*           `offset != context->campaign.user_data.binary_data_size` must trigger NOT_OK and
 *           clear the local parsed campaign before commit.
 * @param[in]    :  None
 * @return       :  None
@@ -1465,12 +1458,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Trailing
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1483,9 +1476,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Trailing
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
-            { memset(dest, ch, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -1509,7 +1500,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Trailing
             return OK;
         }));
 
-    EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS));
+    EXPECT_EQ((STATUS)NOT_OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result_));
 
     EXPECT_EQ((USHORT)0, CSCAMPAIGN_GetNumCampaignsForTest());
     EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
@@ -1520,7 +1511,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Trailing
 * @Test Case Number: 23
 * @brief: Test CSCAMPAIGN_GenerateSegmentedServiceList exact-offset success path.
 * @details: Provide the same minimal valid payload with no trailing bytes so
-*           parsing ends with `offset == f_campaign_binary_data_size`. The
+*           parsing ends with `offset == context->campaign.user_data.binary_data_size`. The
 *           function must return OK and commit one campaign with enhanced
 *           service id 100.
 * @param[in]    :  None
@@ -1538,12 +1529,12 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
     memcpy(bin_ptr, raw, data_size);
 
     EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
-        CSUTIL_GetCampaignFileData(testing::_, testing::_))
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
         .Times(1)
-        .WillOnce(testing::DoAll(
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
             testing::SetArgPointee<0>(bin_ptr),
             testing::SetArgPointee<1>(data_size),
-            testing::Return(OK)));
+            testing::Return(OK))));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_GetShortFromByteArray(testing::_, testing::_))
@@ -1556,7 +1547,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -1569,12 +1560,10 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
             return OK;
         }));
 
-    /* Success branch commits parsed local structs into global caches. */
+    /* Success commits core aggregates without calling the copy wrapper. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(2)
-        .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, const void *src, rsize_t count)
-            { memcpy(dest, src, count); return 0; }));
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Free(testing::_))
@@ -1584,7 +1573,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoTraili
             return OK;
         }));
 
-    EXPECT_EQ((STATUS)OK, CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS));
+    EXPECT_EQ((STATUS)OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result_));
 
     EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
     EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice((USHORT)100));
@@ -1632,14 +1621,23 @@ static const UBYTE kPromoCampaignRaw[] = {
                 return *ptr != NULL ? OK : NOT_OK;
             }));
         ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
-            .WillByDefault(testing::Invoke([](void **ptr) -> STATUS {
+            .WillByDefault(testing::Invoke([this](void **ptr) -> STATUS {
+                if (ptr != NULL && *ptr != NULL && *ptr == acquired_input_)
+                {
+                    ++acquired_frees_;
+                    acquired_input_ = NULL;
+                }
                 if (ptr != NULL) { free(*ptr); *ptr = NULL; }
                 return OK;
             }));
         ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_GetShortFromByteArray(testing::_, testing::_))
             .WillByDefault(testing::Invoke(CsCampaignReadBigEndianShort));
         ON_CALL(GetInstance<AppEngine_cscampaignMock>(), APPBASE_GetLongFromByteArray(testing::_, testing::_))
-            .WillByDefault(testing::Invoke([](UBYTE *data, ULONG *value) {
+            .WillByDefault(testing::Invoke([this](UBYTE *data, ULONG *value) {
+                if (acquired_input_ != NULL && data == acquired_input_ + 7)
+                {
+                    acquired_header_parsed_ = true;
+                }
                 *value = ((ULONG)data[0] << 24) | ((ULONG)data[1] << 16) |
                     ((ULONG)data[2] << 8) | (ULONG)data[3];
             }));
@@ -1665,44 +1663,43 @@ static const UBYTE kPromoCampaignRaw[] = {
             }));
     }
 
-    STATUS AppEngineCsCampaignTest::LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage)
+    STATUS AppEngineCsCampaignTest::LoadCampaign(const UBYTE *raw, ULONG size, STORAGE_TYPE storage,
+        CS_CAMPAIGN_UPDATE_RESULT *result)
     {
         if (!promo_mocks_initialized_)
         {
             InitializePromoMocks();
             promo_mocks_initialized_ = true;
         }
+        if (result == NULL)
+        {
+            result = &result_;
+        }
+        if (storage == STORAGE_TYPE_RAM)
+        {
+            return CSCAMPAIGN_ParseAcquiredDataForTest(raw, size, result);
+        }
         UBYTE *binary = (UBYTE *)malloc(size);
         if (binary == NULL) { ADD_FAILURE() << "Cannot allocate campaign input"; return NOT_OK; }
         memcpy(binary, raw, size);
-        if (storage == STORAGE_TYPE_RAM)
-        {
-            EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileDataFromRAM(testing::_, testing::_))
-                .Times(1)
-                .WillOnce(testing::DoAll(testing::SetArgPointee<0>(binary),
-                    testing::SetArgPointee<1>(size), testing::Return(OK)));
-        }
-        else
-        {
-            EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileData(testing::_, testing::_))
-                .Times(1)
-                .WillOnce(testing::DoAll(testing::SetArgPointee<0>(binary),
-                    testing::SetArgPointee<1>(size), testing::Return(OK)));
-        }
-        return CSCAMPAIGN_GenerateSegmentedServiceList(storage);
+        EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
+            .Times(1)
+            .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(testing::SetArgPointee<0>(binary),
+                testing::SetArgPointee<1>(size), testing::Return(OK))));
+        return CSCAMPAIGN_ProcessStoredCampaignFile(result);
     }
 
     void AppEngineCsCampaignTest::ExpectCampaignCached()
     {
         EXPECT_EQ((USHORT)1, CSCAMPAIGN_GetNumCampaignsForTest());
-        const SERVICE_CAMPAIGN_SCRIPTS *campaign =
-            static_cast<const SERVICE_CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+        const CAMPAIGN_SCRIPTS *campaign =
+            static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
         ASSERT_NE(nullptr, campaign);
-        EXPECT_EQ((UBYTE)1, campaign->num_enhanced_seg_srvs);
-        ASSERT_NE(nullptr, campaign->enhanced_seg_srvs);
-        EXPECT_EQ((USHORT)100, campaign->enhanced_seg_srvs[0]);
+        EXPECT_EQ((UBYTE)1, campaign->num_subs_indexs);
+        ASSERT_NE(nullptr, campaign->subs_index_srvs);
+        EXPECT_EQ((USHORT)100, campaign->subs_index_srvs[0]);
         EXPECT_EQ((USHORT)1, campaign->num_serv_campaigns);
-        EXPECT_NE(nullptr, campaign->serv_campaigns);
+        EXPECT_NE(nullptr, campaign->serv_cpgns);
         EXPECT_EQ((BOOLEAN)TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
     }
 
@@ -1936,14 +1933,14 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_NoOption
 
 /**
 * @Test Case Number: 32
-* @brief: Read combined campaign and promo binary from RAM.
-* @details: Confirm the RAM dependency is used and text remains valid after input release.
+* @brief: Parse borrowed acquired campaign and promo binary.
+* @details: The acquired-data entry point performs no file I/O and caches promo independently.
 * @param[in]    : Alternate mock promo data appended to the service campaign binary in RAM.
 * @return       : Service campaign and multilingual promo text are cached successfully.
 **/
 TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_RamPromo_TestPositive)
 {
-    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetCampaignFileData(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
     ASSERT_EQ((STATUS)OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM));
     ExpectCampaignCached();
     ExpectText("hin", kPromoCampaignRaw + 63, 25);
@@ -2136,7 +2133,7 @@ TEST_P(AppEngineCsCampaignPromoHeaderTest, CSCAMPAIGN_GenerateSegmentedServiceLi
         }));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4)
+        .Times(2)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
             memset(dest, value, count);
             return 0;
@@ -2167,7 +2164,7 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_SchemaOn
         }));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(3)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
             memset(dest, value, count);
             return 0;
@@ -2472,14 +2469,14 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Malforme
         }));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(12)
+        .Times(6)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, int value, rsize_t count) {
             memset(dest, value, count);
             return 0;
         }));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcpy_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(7)
+        .Times(1)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t, const void *src, rsize_t count) {
             memcpy(dest, src, count);
             return 0;
@@ -2506,5 +2503,1596 @@ TEST_F(AppEngineCsCampaignTest, CSCAMPAIGN_GenerateSegmentedServiceList_Malforme
     ExpectCampaignCached();
     ExpectNoText();
 }
+
+STATUS AppEngineCsCampaignTest::AcquireCampaign(const UBYTE *raw, ULONG size,
+    const UBYTE *ffs_raw, ULONG ffs_size)
+{
+    if (!promo_mocks_initialized_)
+    {
+        InitializePromoMocks();
+        promo_mocks_initialized_ = true;
+    }
+    auto read_ram = [this, raw, size](UBYTE **data, ULONG *count) -> STATUS {
+        ++acquired_reads_;
+        *data = NULL;
+        *count = 0;
+        if (acquired_read_status_ != OK) { return acquired_read_status_; }
+        if (size == 0) { return OK; }
+        EXPECT_EQ(nullptr, acquired_input_);
+        *data = static_cast<UBYTE *>(malloc(size));
+        if (*data == NULL) { return NOT_OK; }
+        memcpy(*data, raw, size);
+        *count = size;
+        acquired_input_ = *data;
+        acquired_header_parsed_ = false;
+        return OK;
+    };
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_))
+        .WillOnce(testing::WithArgs<1, 2>(testing::Invoke(read_ram)));
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_CreateFileStoragePath(testing::_, testing::_, testing::_))
+        .WillByDefault(testing::Invoke([](STORAGE_FILE_SYSTEM_TYPE type, UBYTE *, UBYTE *path) {
+            path[0] = type == STORAGE_FILE_SYSTEM_RAM ? 'r' : 'f';
+            path[1] = 0;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault(testing::Invoke([ffs_raw, ffs_size](const UBYTE *path, UBYTE *header,
+            ULONG capacity, ULONG *count) -> STATUS {
+            EXPECT_STREQ(CS_CAMPAIGN_FFS_PATH, reinterpret_cast<const char *>(path));
+            EXPECT_EQ(static_cast<ULONG>(CAMPAIGN_BINARY_HEADER_SIZE), capacity);
+            memset(header, 0, capacity);
+            *count = 0;
+            if (ffs_raw == NULL) { return ERR_OFS_OBJECT_NOT_FOUND; }
+            if (ffs_size == 0) { return NOT_OK; }
+            memcpy(header, ffs_raw, ffs_size < capacity ? ffs_size : capacity);
+            *count = ffs_size;
+            return OK;
+        }));
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault(testing::DoAll(testing::SetArgPointee<1>(static_cast<ULONG>(42)), testing::Return(OK)));
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_))
+        .WillByDefault(testing::Return(OK));
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(testing::_))
+        .WillByDefault(testing::Return(OK));
+    ON_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModule(testing::_, testing::_))
+        .WillByDefault(testing::Return(OK));
+    return CSACQUISITION_CompleteCampaignForTest();
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionCopiesNewCampaign)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Invoke([](ULONG, const UBYTE *data, ULONG size) -> STATUS {
+            EXPECT_EQ(0, memcmp(data, kPromoCampaignRaw, size));
+            return OK;
+        }));
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    ExpectCampaignCached();
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionDoesNotPersistUnchangedInput)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('r'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0xC501))
+        .WillOnce(testing::Return(OK));
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionDoesNotPersistRejectedInput)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('r'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0xC501))
+        .WillOnce(testing::Return(OK));
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, 14));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionRetriesFailedPersistenceOnSameVersion)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK))
+        .WillOnce(testing::Return(OK));
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesDifferentSchemaWithSameVersion)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[11] = 1;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('f'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('r'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionSkipsWriteForIdenticalFfsBytes)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('f'))).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('r'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesSameSizeDifferentVersion)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[1] = 1;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesDifferentSizeWithSameVersion)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw) - 1));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesShortFfsHeader)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE - 1));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesInvalidFfsRecordType)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[0] = 0;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionReplacesUnsupportedFfsSchema)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[11] = 0xFF;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AcquisitionDoesNotCompareFfsBodyWhenMetadataMatches)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[63] = 0x41;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_InitialZeroVersionIsUpdated)
+{
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 0;
+    raw[11] = 1;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    ExpectCampaignCached();
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_SameLoadedVersionSkipsCoreAndPromo)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    EXPECT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_ChangedVersionReparsesCoreAndPromo)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    raw[63] = 0x41;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    ExpectCampaignCached();
+    ExpectText("hin", raw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_SameVersionDifferentSchemaIsUpdated)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[11] = 1;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    ExpectNoText();
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_HeaderChangesOnlyWithSuccessfulCampaignCommit)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    raw[11] = 1;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    USHORT version = 0;
+    UBYTE schema = 0;
+    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+
+    EXPECT_NE(OK, LoadCampaign(raw, 14, STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+    ASSERT_EQ(OK, CSCAMPAIGN_GetCampaignFileInfo(&version, file_name));
+    ASSERT_EQ(OK, CSCAMPAIGN_GetSchemaVersion(&schema));
+    EXPECT_EQ(1, version);
+    EXPECT_EQ(CAMPAIGN_SCHEMA_VERSION_2, schema);
+
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    ASSERT_EQ(OK, CSCAMPAIGN_GetCampaignFileInfo(&version, file_name));
+    ASSERT_EQ(OK, CSCAMPAIGN_GetSchemaVersion(&schema));
+    EXPECT_EQ(2, version);
+    EXPECT_EQ(CAMPAIGN_SCHEMA_VERSION_1, schema);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_LowerVersionIsNotRejectedAsOlder)
+{
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[11] = 1;
+    raw[1] = 0xFF;
+    raw[2] = 0xFF;
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw)));
+    raw[1] = 0;
+    raw[2] = 0;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_RejectedReplacementRetainsCacheAndAllowsRetry)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, LoadCampaign(raw, 14, STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_AllocationFailureDoesNotCommitVersion)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+    ASSERT_EQ(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_ReadFailureIsRejected)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
+        .WillOnce(testing::WithArgs<1, 2>(testing::Return(NOT_OK)));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_NullResultIsRejectedWithoutReading)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(NULL));
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_CommonParserNullInputIsRejectedWithoutReading)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_)).Times(0);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, CSCAMPAIGN_LoadCampaignDataForTest(NULL, CAMPAIGN_BINARY_HEADER_SIZE, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_InvalidSameVersionHeaderIsRejected)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    UBYTE raw[sizeof(kPromoCampaignRaw)];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[0] = 0;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, LoadCampaign(raw, sizeof(raw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+    ExpectCampaignCached();
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_SuccessWithNoInputIsRejected)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(testing::SetArgPointee<0>(static_cast<UBYTE *>(NULL)),
+            testing::SetArgPointee<1>(static_cast<ULONG>(0)), testing::Return(OK))));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_PersistencePendingRevalidatesSameVersion)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    CSCAMPAIGN_ConfirmCampaignPersisted();
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_PendingPersistenceRejectsMalformedSameVersion)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, LoadCampaign(kPromoCampaignRaw, 14, STORAGE_TYPE_RAM, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_LateFfsRestoreCannotReplaceRamCache)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM));
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result);
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, VersionOutcome_UnchangedRamDeliveryAlsoPreventsLateFfsRestore)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_RAM, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result);
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_CommonParserBorrowsInputWithoutFileIO)
+{
+    UBYTE raw[20];
+    memcpy(raw, kPromoCampaignRaw, sizeof(raw));
+    raw[11] = CAMPAIGN_SCHEMA_VERSION_1;
+    InitializePromoMocks();
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_)).Times(0);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
+    ASSERT_EQ(OK, CSCAMPAIGN_LoadCampaignDataForTest(raw, sizeof(raw), &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    EXPECT_EQ(CAMPAIGN_RECORD_TYPE, raw[0]);
+    ExpectCampaignCached();
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_CommonParserRejectsEmptyInput)
+{
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, CSCAMPAIGN_LoadCampaignDataForTest(kPromoCampaignRaw, 0, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_CommonParserRejectsNullResult)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_LoadCampaignDataForTest(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), NULL));
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_AcquiredParserRejectsNullResultWithoutReading)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessAcquiredCampaignData(NULL));
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_AcquiredReadFailureAllowsStoredFallback)
+{
+    acquired_read_status_ = NOT_OK;
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(0u, acquired_frees_);
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw), STORAGE_TYPE_FFS, &result));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result);
+    ExpectCampaignCached();
+}
+
+TEST_F(AppEngineCsCampaignTest, FlowSplit_AcquiredParserBorrowsRejectedInput)
+{
+    InitializePromoMocks();
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(), CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+        .Times(0);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, LoadCampaign(kPromoCampaignRaw, 1, STORAGE_TYPE_RAM, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+static const UBYTE kOwnershipCampaignRaw[] = {
+    0xFB, 0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0xFF,
+    0xFF, 0xFF, 0xFF, 0x01, 0x00, 0x01, 0x01, 0x00,
+    0x64, 0x00, 0x01, 0x04,
+    0x01, 0x00, 0xC8,
+    0x02, 0x00, 0x00, 0x00, 0x00,
+    0x03, 0xFF, 0xFF, 0xFF, 0xFF,
+    0x04, 0x03, 0x05, 0x07, 0x09
+};
+
+class AppEngineCsCampaignOwnershipTest : public AppEngineCsCampaignTest
+{
+protected:
+    std::set<void *> live_allocations_;
+    unsigned allocation_attempts_ = 0;
+    unsigned fail_at_ = 0;
+    UBYTE *acquired_file_input_ = nullptr;
+
+    void SetUp() override
+    {
+        AppEngineCsCampaignTest::SetUp();
+        InitializePromoMocks();
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+            .WillByDefault(testing::Invoke([this](ULONG size, void **ptr) -> STATUS {
+                ++allocation_attempts_;
+                *ptr = NULL;
+                if (allocation_attempts_ == fail_at_) { return NOT_OK; }
+                *ptr = calloc(1, size);
+                if (*ptr == NULL) { return NOT_OK; }
+                EXPECT_TRUE(live_allocations_.insert(*ptr).second);
+                return OK;
+            }));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .WillByDefault(testing::Invoke([this](void **ptr) -> STATUS {
+                if (ptr != NULL && *ptr != NULL)
+                {
+                    if (live_allocations_.erase(*ptr) == 1) { free(*ptr); }
+                    else { ADD_FAILURE() << "Free of unowned or already freed allocation"; }
+                    *ptr = NULL;
+                }
+                return OK;
+            }));
+    }
+
+    void TearDown() override
+    {
+        CSCAMPAIGN_ResetForTest();
+        EXPECT_TRUE(live_allocations_.empty());
+        AppEngineCsCampaignTest::TearDown();
+    }
+
+    STATUS Parse(const UBYTE *data, ULONG size)
+    {
+        return CSCAMPAIGN_LoadCampaignDataForTest(data, size, &result_);
+    }
+
+    STATUS ReadStored(const UBYTE *data, ULONG size)
+    {
+        UBYTE *binary = static_cast<UBYTE *>(malloc(size ? size : 1));
+        if (binary == nullptr) { ADD_FAILURE() << "Cannot allocate stored Campaign input"; return NOT_OK; }
+        if (size > 0) { memcpy(binary, data, size); }
+        live_allocations_.insert(binary);
+        EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+            CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
+            .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
+                testing::SetArgPointee<0>(binary), testing::SetArgPointee<1>(size),
+                testing::Return(OK))));
+        return CSCAMPAIGN_ProcessStoredCampaignFile(&result_);
+    }
+
+    STATUS ReadAcquired(const UBYTE *data, ULONG size)
+    {
+        acquired_file_input_ = static_cast<UBYTE *>(malloc(size ? size : 1));
+        if (acquired_file_input_ == nullptr) { ADD_FAILURE() << "Cannot allocate acquired Campaign input"; return NOT_OK; }
+        if (size > 0) { memcpy(acquired_file_input_, data, size); }
+        live_allocations_.insert(acquired_file_input_);
+        EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+            CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_))
+            .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
+                testing::SetArgPointee<0>(acquired_file_input_), testing::SetArgPointee<1>(size),
+                testing::Return(OK))));
+        return CSCAMPAIGN_ProcessAcquiredCampaignData(&result_);
+    }
+};
+
+TEST_F(AppEngineCsCampaignOwnershipTest, AcquiredEntryPoint_OwnsInputThroughPersistenceAndSkipsUnchanged)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_,
+            CAMPAIGN_BINARY_HEADER_SIZE, testing::_))
+        .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH)))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSOpen(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_, testing::_))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(42), testing::Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kOwnershipCampaignRaw)))
+        .WillOnce(testing::Invoke([this](ULONG, const UBYTE *data, ULONG size) -> STATUS {
+            EXPECT_EQ(acquired_file_input_, data);
+            EXPECT_EQ(5u, live_allocations_.size());
+            EXPECT_EQ(0, memcmp(data, kOwnershipCampaignRaw, size));
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(42))
+        .WillOnce(testing::Invoke([this](ULONG) -> STATUS {
+            EXPECT_EQ(5u, live_allocations_.size());
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH))).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), MHCCLIENT_DeleteModule(testing::_, testing::_)).Times(0);
+    ASSERT_EQ(OK, ReadAcquired(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(4u, live_allocations_.size());
+    EXPECT_EQ(OK, ReadAcquired(kOwnershipCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result_);
+    EXPECT_EQ(4u, live_allocations_.size());
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result_);
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, AcquiredEntryPoint_FailedPersistenceRetainsUpdatedCacheAndPendingRetry)
+{
+    const STATUS write_failure = static_cast<STATUS>(0x1234);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND))
+        .WillOnce(testing::Invoke([](const UBYTE *, UBYTE *header, ULONG, ULONG *size) -> STATUS {
+            memcpy(header, kOwnershipCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE);
+            *size = sizeof(kOwnershipCampaignRaw);
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH)))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<1>(42), testing::Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kOwnershipCampaignRaw)))
+        .WillOnce(testing::Return(write_failure));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(42))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_EQ(write_failure, ReadAcquired(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    const void *accepted = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    ASSERT_NE(nullptr, accepted);
+    EXPECT_EQ(4u, live_allocations_.size());
+    EXPECT_NE(OK, ReadAcquired(kOwnershipCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_EQ(accepted, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ASSERT_EQ(OK, ReadAcquired(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(OK, ReadAcquired(kOwnershipCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, result_);
+    EXPECT_EQ(4u, live_allocations_.size());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, AcquiredEntryPoint_ReadFailureAndEmptyInputDoNotPersist)
+{
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessAcquiredCampaignData(nullptr));
+    result_ = CS_CAMPAIGN_UPDATED;
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessAcquiredCampaignData(&result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_NE(OK, ReadAcquired(kOwnershipCampaignRaw, 0));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_TRUE(live_allocations_.empty());
+}
+
+class AppEngineCsCampaignStoredCleanupTest : public AppEngineCsCampaignOwnershipTest,
+    public testing::WithParamInterface<STATUS> {};
+
+INSTANTIATE_TEST_SUITE_P(InvalidStoredCleanup, AppEngineCsCampaignStoredCleanupTest,
+    testing::Values(static_cast<STATUS>(OK), static_cast<STATUS>(ERR_OFS_OBJECT_NOT_FOUND),
+        static_cast<STATUS>(NOT_OK)));
+
+TEST_P(AppEngineCsCampaignStoredCleanupTest, InvalidStoredDataIsRemovedWithoutReplacingAcceptedCache)
+{
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    std::vector<UBYTE> raw(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH)))
+        .Times(static_cast<int>(raw.size()) + 5)
+        .WillRepeatedly(testing::Invoke([this](const UBYTE *) -> STATUS {
+            EXPECT_EQ(4u, live_allocations_.size());
+            return GetParam();
+        }));
+    for (ULONG size = 0; size < raw.size(); ++size)
+    {
+        SCOPED_TRACE(size);
+        EXPECT_EQ(NOT_OK, ReadStored(raw.data(), size));
+        EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+        EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    }
+    auto invalid = raw;
+    invalid[0] = 0;
+    EXPECT_EQ(NOT_OK, ReadStored(invalid.data(), invalid.size()));
+    invalid = raw;
+    invalid[11] = 0;
+    EXPECT_EQ(NOT_OK, ReadStored(invalid.data(), invalid.size()));
+    invalid = raw;
+    invalid[13] = 0;
+    EXPECT_EQ(NOT_OK, ReadStored(invalid.data(), invalid.size()));
+    invalid = raw;
+    invalid[20] = 0xFF;
+    EXPECT_EQ(NOT_OK, ReadStored(invalid.data(), invalid.size()));
+    invalid = raw;
+    invalid.push_back(0);
+    EXPECT_EQ(NOT_OK, ReadStored(invalid.data(), invalid.size()));
+    EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ(4u, live_allocations_.size());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, StoredAllocationFailuresNeverDeleteValidFile)
+{
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    auto raw = std::vector<UBYTE>(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_)).Times(0);
+    for (unsigned failure = 1; failure <= 4; ++failure)
+    {
+        fail_at_ = allocation_attempts_ + failure;
+        EXPECT_NE(OK, ReadStored(raw.data(), raw.size()));
+        EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+        EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+        EXPECT_EQ(4u, live_allocations_.size());
+    }
+    fail_at_ = 0;
+    EXPECT_EQ(OK, ReadStored(raw.data(), raw.size()));
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, StoredReadAndInternalFailuresNeverDeleteFile)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH), testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK))
+        .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND))
+        .WillOnce(testing::WithArgs<1, 2>(testing::DoAll(
+            testing::SetArgPointee<0>(static_cast<UBYTE *>(nullptr)),
+            testing::SetArgPointee<1>(static_cast<ULONG>(CAMPAIGN_BINARY_HEADER_SIZE)),
+            testing::Return(OK))));
+    for (unsigned attempt = 0; attempt < 3; ++attempt)
+    {
+        EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&result_));
+        EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    }
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(nullptr));
+    EXPECT_TRUE(live_allocations_.empty());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, RejectedRamAndInvalidOptionalPromoNeverDeleteStoredFile)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForTest(
+        kOwnershipCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE, &result_));
+    auto raw = std::vector<UBYTE>(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[11] = CAMPAIGN_SCHEMA_VERSION_2;
+    raw.push_back(0xFF);
+    EXPECT_EQ(OK, ReadStored(raw.data(), raw.size()));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, InternalAudioCopyFailureNeverDeletesValidStoredFile)
+{
+    auto raw = std::vector<UBYTE>(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[19] = 5;
+    raw.insert(raw.end(), {CAMPAIGN_DATA_FIELDS_AUDIO, 'e', 'n', 'g'});
+    const STATUS copy_failure = static_cast<STATUS>(0x1234);
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(),
+        APPBASE_MemCpy(testing::_, testing::_, sizeof(ISO639)))
+        .WillOnce(testing::Return(copy_failure));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_)).Times(0);
+    EXPECT_EQ(copy_failure, ReadStored(raw.data(), raw.size()));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_TRUE(live_allocations_.empty());
+}
+
+class AppEngineCsCampaignOwnershipAllocationTest : public AppEngineCsCampaignOwnershipTest,
+    public testing::WithParamInterface<unsigned> {};
+
+TEST_F(AppEngineCsCampaignOwnershipTest, RequireBytes_ExactEndAudioCommitsAndTruncationsRetainCache)
+{
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(),
+        APPBASE_MemCpy(testing::NotNull(), testing::NotNull(), sizeof(ISO639)))
+        .Times(2)
+        .WillRepeatedly(testing::Invoke([](void *destination, const void *source, ULONG size) -> STATUS {
+            EXPECT_EQ(0, memcmp(source, "eng", 3));
+            memcpy(destination, source, size);
+            return OK;
+        }));
+    std::vector<UBYTE> raw(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[19] = 5;
+    raw.push_back(CAMPAIGN_DATA_FIELDS_AUDIO);
+    raw.resize(raw.size() + sizeof(ISO639), 0);
+    raw[raw.size() - sizeof(ISO639)] = 'e';
+    raw[raw.size() - sizeof(ISO639) + 1] = 'n';
+    raw[raw.size() - sizeof(ISO639) + 2] = 'g';
+    ASSERT_EQ(OK, Parse(raw.data(), static_cast<ULONG>(raw.size())));
+    ASSERT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    const std::set<void *> previous_allocations = live_allocations_;
+    raw[2] = 2;
+    raw[16] = 101;
+    const std::vector<UBYTE> replacement = raw;
+
+    for (ULONG size = 1; size < raw.size(); ++size)
+    {
+        SCOPED_TRACE(size);
+        EXPECT_EQ(NOT_OK, Parse(raw.data(), size));
+        EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+        EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+        EXPECT_EQ(previous_allocations, live_allocations_);
+        EXPECT_EQ(TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+        EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(101));
+        EXPECT_EQ(replacement, raw);
+    }
+    ASSERT_EQ(OK, Parse(raw.data(), static_cast<ULONG>(raw.size())));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_EQ(TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(101));
+    EXPECT_EQ(previous_allocations.size(), live_allocations_.size());
+}
+
+struct CampaignByteBounds
+{
+    ULONG size;
+    ULONG offset;
+    ULONG need;
+    bool valid;
+};
+
+class AppEngineCsCampaignRequireBytesTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<CampaignByteBounds> {};
+
+TEST_P(AppEngineCsCampaignRequireBytesTest, RequireBytes_BreakExitsCallerLoop)
+{
+    const CampaignByteBounds bounds = GetParam();
+    ULONG reached = 0;
+    ULONG evaluations[4] = {};
+    EXPECT_EQ(bounds.valid ? OK : NOT_OK,
+        CSCAMPAIGN_RequireBytesLoopForTest(bounds.size, bounds.offset, bounds.need, &reached, evaluations));
+    EXPECT_EQ(bounds.valid ? 12u : 10u, reached);
+    for (unsigned index = 0; index < 3; ++index)
+        EXPECT_EQ(bounds.valid ? 2u : 1u, evaluations[index]);
+}
+
+TEST_P(AppEngineCsCampaignRequireBytesTest, RequireBytes_BreakExitsNearestSwitchNotOuterLoop)
+{
+    const CampaignByteBounds bounds = GetParam();
+    ULONG reached = 0;
+    ULONG evaluations[4] = {};
+    EXPECT_EQ(bounds.valid ? OK : NOT_OK,
+        CSCAMPAIGN_RequireBytesSwitchForTest(bounds.size, bounds.offset, bounds.need, &reached, evaluations));
+    EXPECT_EQ(bounds.valid ? 22u : 20u, reached);
+    for (unsigned index = 0; index < 3; ++index)
+        EXPECT_EQ(2u, evaluations[index]);
+}
+
+TEST_P(AppEngineCsCampaignRequireBytesTest, RequireBytes_ReturnExitsFunctionAndEvaluatesFailureOnlyOnFailure)
+{
+    const CampaignByteBounds bounds = GetParam();
+    ULONG reached = 0;
+    ULONG evaluations[4] = {};
+    EXPECT_EQ(bounds.valid ? OK : NOT_OK,
+        CSCAMPAIGN_RequireBytesReturnForTest(bounds.size, bounds.offset, bounds.need, &reached, evaluations));
+    EXPECT_EQ(bounds.valid ? 1u : 0u, reached);
+    for (unsigned index = 0; index < 3; ++index)
+        EXPECT_EQ(1u, evaluations[index]);
+    EXPECT_EQ(bounds.valid ? 0u : 1u, evaluations[3]);
+}
+
+INSTANTIATE_TEST_SUITE_P(ByteBounds, AppEngineCsCampaignRequireBytesTest,
+    testing::Values(CampaignByteBounds{8, 2, 3, true},
+        CampaignByteBounds{8, 5, 3, true},
+        CampaignByteBounds{8, 8, 0, true},
+        CampaignByteBounds{0, 0, 0, true},
+        CampaignByteBounds{8, 6, 3, false},
+        CampaignByteBounds{8, 8, 1, false},
+        CampaignByteBounds{8, 9, 0, false},
+        CampaignByteBounds{8, 0, 9, false},
+        CampaignByteBounds{0, 0, 1, false},
+        CampaignByteBounds{static_cast<ULONG>(~0UL), static_cast<ULONG>(~0UL), 1, false},
+        CampaignByteBounds{static_cast<ULONG>(~0UL), static_cast<ULONG>(~0UL) - 1, 1, true}));
+
+INSTANTIATE_TEST_SUITE_P(CoreAllocationFailures, AppEngineCsCampaignOwnershipAllocationTest,
+    testing::Values(1u, 2u, 3u, 4u));
+
+TEST_P(AppEngineCsCampaignOwnershipAllocationTest, Ownership_InitialFailureReleasesEveryAllocation)
+{
+    fail_at_ = GetParam();
+    EXPECT_NE(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_TRUE(live_allocations_.empty());
+    EXPECT_EQ(nullptr, CSCAMPAIGN_GetServiceCampaignDataForTest());
+}
+
+TEST_P(AppEngineCsCampaignOwnershipAllocationTest, Ownership_ReplacementFailureRetainsOldCacheAndAllowsRetry)
+{
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE raw[sizeof(kOwnershipCampaignRaw)];
+    memcpy(raw, kOwnershipCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    raw[16] = 101;
+    fail_at_ = allocation_attempts_ + GetParam();
+    EXPECT_NE(OK, Parse(raw, sizeof(raw)));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+    EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ(4u, live_allocations_.size());
+    EXPECT_EQ(TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(101));
+    fail_at_ = 0;
+    ASSERT_EQ(OK, Parse(raw, sizeof(raw)));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(4u, live_allocations_.size());
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_EQ(TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(101));
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_EveryTruncationRetainsCacheWithoutLeaks)
+{
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE raw[sizeof(kOwnershipCampaignRaw)];
+    memcpy(raw, kOwnershipCampaignRaw, sizeof(raw));
+    raw[2] = 2;
+    for (ULONG size = 1; size < sizeof(raw); ++size)
+    {
+        SCOPED_TRACE(size);
+        EXPECT_NE(OK, Parse(raw, size));
+        EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+        EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+        EXPECT_EQ(4u, live_allocations_.size());
+    }
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_LaterGroupFailureReleasesCompletedAndPartialGroups)
+{
+    UBYTE raw[sizeof(kOwnershipCampaignRaw) * 2 - 14];
+    memcpy(raw, kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw));
+    memcpy(raw + sizeof(kOwnershipCampaignRaw), kOwnershipCampaignRaw + 14,
+        sizeof(kOwnershipCampaignRaw) - 14);
+    raw[13] = 2;
+    EXPECT_NE(OK, Parse(raw, sizeof(raw) - 1));
+    /* One shared group array plus enhanced/service/profile arrays per group. */
+    EXPECT_EQ(7u, allocation_attempts_);
+    EXPECT_TRUE(live_allocations_.empty());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_LaterServiceFailureReleasesBothProfileLists)
+{
+    UBYTE raw[sizeof(kOwnershipCampaignRaw) * 2 - 19];
+    memcpy(raw, kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw));
+    memcpy(raw + sizeof(kOwnershipCampaignRaw), kOwnershipCampaignRaw + 19,
+        sizeof(kOwnershipCampaignRaw) - 19);
+    raw[18] = 2;
+    EXPECT_NE(OK, Parse(raw, sizeof(raw) - 1));
+    EXPECT_EQ(5u, allocation_attempts_);
+    EXPECT_TRUE(live_allocations_.empty());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_DuplicateProfileTagDoesNotOverwriteAllocation)
+{
+    UBYTE raw[sizeof(kOwnershipCampaignRaw) + 3];
+    memcpy(raw, kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw));
+    raw[19] = 5;
+    raw[sizeof(kOwnershipCampaignRaw)] = CAMPAIGN_DATA_FIELDS_PROFILE_ID;
+    raw[sizeof(kOwnershipCampaignRaw) + 1] = 1;
+    raw[sizeof(kOwnershipCampaignRaw) + 2] = 10;
+    ASSERT_EQ(OK, Parse(raw, sizeof(raw)));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(4u, allocation_attempts_);
+    EXPECT_EQ(4u, live_allocations_.size());
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    const PROFILE_ID &profiles = campaign->serv_cpgns[0].applicable_profile_id;
+    ASSERT_EQ(3, profiles.num_profiles);
+    EXPECT_EQ(5, profiles.profile_ids[0]);
+    EXPECT_EQ(7, profiles.profile_ids[1]);
+    EXPECT_EQ(9, profiles.profile_ids[2]);
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_DuplicateProfileTagKeepsFirstEmptyList)
+{
+    UBYTE raw[25];
+    memcpy(raw, kOwnershipCampaignRaw, 20);
+    raw[19] = 2;
+    raw[20] = CAMPAIGN_DATA_FIELDS_PROFILE_ID;
+    raw[21] = 0;
+    raw[22] = CAMPAIGN_DATA_FIELDS_PROFILE_ID;
+    raw[23] = 1;
+    raw[24] = 10;
+    ASSERT_EQ(OK, Parse(raw, sizeof(raw)));
+    EXPECT_EQ(3u, allocation_attempts_);
+    EXPECT_EQ(3u, live_allocations_.size());
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ(0, campaign->serv_cpgns[0].applicable_profile_id.num_profiles);
+    EXPECT_EQ(nullptr, campaign->serv_cpgns[0].applicable_profile_id.profile_ids);
+}
+
+class AppEngineCsCampaignOwnershipDuplicateTest : public AppEngineCsCampaignOwnershipTest,
+    public testing::WithParamInterface<unsigned> {};
+
+INSTANTIATE_TEST_SUITE_P(CoreSingletonFields, AppEngineCsCampaignOwnershipDuplicateTest,
+    testing::Values(1u, 2u, 3u, 5u));
+
+TEST_P(AppEngineCsCampaignOwnershipDuplicateTest, Ownership_DuplicateSingletonFieldKeepsFirstValue)
+{
+    std::vector<UBYTE> raw(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[19] = 5;
+    if (GetParam() == CAMPAIGN_DATA_FIELDS_AUDIO)
+    {
+        raw[19] = 6;
+        raw.insert(raw.end(), {CAMPAIGN_DATA_FIELDS_AUDIO, 'e', 'n', 'g'});
+        EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(),
+            APPBASE_MemCpy(testing::NotNull(), testing::NotNull(), sizeof(ISO639)))
+            .Times(1)
+            .WillOnce(testing::Invoke([](void *destination, const void *source, ULONG size) -> STATUS {
+                memcpy(destination, source, size);
+                return OK;
+            }));
+    }
+    raw.push_back(static_cast<UBYTE>(GetParam()));
+    const ULONG payload_size = GetParam() == CAMPAIGN_DATA_FIELDS_SERVICE_ID ? 2 :
+        (GetParam() == CAMPAIGN_DATA_FIELDS_AUDIO ? sizeof(ISO639) : 4);
+    raw.insert(raw.end(), payload_size, 0xA5);
+    ASSERT_EQ(OK, Parse(raw.data(), static_cast<ULONG>(raw.size())));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, result_);
+    EXPECT_EQ(4u, allocation_attempts_);
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    const SERVICE_CAMPAIGNS &service = campaign->serv_cpgns[0];
+    EXPECT_EQ(200, service.service_id);
+    EXPECT_EQ(0u, service.start_time);
+    EXPECT_EQ(static_cast<ULONG>(0xFFFFFFFFUL), service.end_time);
+    if (GetParam() == CAMPAIGN_DATA_FIELDS_AUDIO)
+    {
+        EXPECT_EQ(0, memcmp(service.audio_lang.lang, "eng", 3));
+    }
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_DuplicateProfilePayloadIsConsumedBeforeNextField)
+{
+    std::vector<UBYTE> raw(kOwnershipCampaignRaw,
+        kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+    raw[19] = 6;
+    raw.insert(raw.end(), {CAMPAIGN_DATA_FIELDS_PROFILE_ID, 2, 10, 11,
+        CAMPAIGN_DATA_FIELDS_AUDIO, 'e', 'n', 'g'});
+    EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(),
+        APPBASE_MemCpy(testing::NotNull(), testing::NotNull(), sizeof(ISO639)))
+        .Times(1)
+        .WillOnce(testing::Invoke([](void *destination, const void *source, ULONG size) -> STATUS {
+            memcpy(destination, source, size);
+            return OK;
+        }));
+    ASSERT_EQ(OK, Parse(raw.data(), static_cast<ULONG>(raw.size())));
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ(200, campaign->serv_cpgns[0].service_id);
+    EXPECT_EQ(3, campaign->serv_cpgns[0].applicable_profile_id.num_profiles);
+    EXPECT_EQ(0, memcmp(campaign->serv_cpgns[0].audio_lang.lang, "eng", 3));
+    EXPECT_EQ(4u, allocation_attempts_);
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_TruncatedDuplicatePayloadRetainsOldCache)
+{
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    const void *previous = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    for (UBYTE field = CAMPAIGN_DATA_FIELDS_SERVICE_ID; field <= CAMPAIGN_DATA_FIELDS_AUDIO; ++field)
+    {
+        std::vector<UBYTE> raw(kOwnershipCampaignRaw,
+            kOwnershipCampaignRaw + sizeof(kOwnershipCampaignRaw));
+        raw[2] = 2;
+        raw[19] = 5;
+        if (field == CAMPAIGN_DATA_FIELDS_AUDIO)
+        {
+            raw[19] = 6;
+            raw.insert(raw.end(), {CAMPAIGN_DATA_FIELDS_AUDIO, 'e', 'n', 'g'});
+            EXPECT_CALL(GetInstance<AppEngine_OwrParserMock>(),
+                APPBASE_MemCpy(testing::NotNull(), testing::NotNull(), sizeof(ISO639)))
+                .Times(3)
+                .WillRepeatedly(testing::Invoke([](void *destination, const void *source, ULONG size) -> STATUS {
+                    memcpy(destination, source, size);
+                    return OK;
+                }));
+        }
+        const size_t duplicate_offset = raw.size();
+        raw.push_back(field);
+        const size_t payload_size = field == CAMPAIGN_DATA_FIELDS_SERVICE_ID ? 2 :
+            (field == CAMPAIGN_DATA_FIELDS_AUDIO ? sizeof(ISO639) : 4);
+        if (field == CAMPAIGN_DATA_FIELDS_PROFILE_ID)
+        {
+            raw.push_back(3);
+            raw.insert(raw.end(), 3, 10);
+        }
+        else
+        {
+            raw.insert(raw.end(), payload_size, 0);
+        }
+        for (size_t size = duplicate_offset + 1; size < raw.size(); ++size)
+        {
+            SCOPED_TRACE(field);
+            SCOPED_TRACE(size);
+            EXPECT_NE(OK, Parse(raw.data(), static_cast<ULONG>(size)));
+            EXPECT_EQ(CS_CAMPAIGN_REJECTED, result_);
+            EXPECT_EQ(previous, CSCAMPAIGN_GetServiceCampaignDataForTest());
+            EXPECT_EQ(4u, live_allocations_.size());
+        }
+    }
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_ProfileCount255CopiesAllValues)
+{
+    std::vector<UBYTE> raw(22 + 255);
+    memcpy(raw.data(), kOwnershipCampaignRaw, 20);
+    raw[19] = 1;
+    raw[20] = CAMPAIGN_DATA_FIELDS_PROFILE_ID;
+    raw[21] = 255;
+    for (unsigned i = 0; i < 255; ++i) { raw[22 + i] = static_cast<UBYTE>(i); }
+    ASSERT_EQ(OK, Parse(raw.data(), static_cast<ULONG>(raw.size())));
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ASSERT_NE(nullptr, campaign);
+    const PROFILE_ID &profiles = campaign->serv_cpgns[0].applicable_profile_id;
+    ASSERT_EQ(255, profiles.num_profiles);
+    ASSERT_NE(nullptr, profiles.profile_ids);
+    for (unsigned i = 0; i < 255; ++i)
+    {
+        EXPECT_EQ(static_cast<UBYTE>(i), profiles.profile_ids[i]);
+    }
+    EXPECT_EQ(4u, live_allocations_.size());
+}
+
+TEST_F(AppEngineCsCampaignOwnershipTest, Ownership_CommitAvoidsCoreClearAndCopyWrappers)
+{
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memcpy_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, testing::_, testing::_))
+        .Times(1).WillOnce(testing::DoDefault());
+    ASSERT_EQ(OK, Parse(kOwnershipCampaignRaw, sizeof(kOwnershipCampaignRaw)));
+    EXPECT_EQ(4u, live_allocations_.size());
+    const CAMPAIGN_SCRIPTS *campaign =
+        static_cast<const CAMPAIGN_SCRIPTS *>(CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ASSERT_NE(nullptr, campaign);
+    EXPECT_EQ(200, campaign->serv_cpgns[0].service_id);
+    EXPECT_EQ(5, campaign->serv_cpgns[0].applicable_profile_id.profile_ids[0]);
+    EXPECT_EQ(9, campaign->serv_cpgns[0].applicable_profile_id.profile_ids[2]);
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_AcquisitionReadsOnlyFfsHeader)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::Pointee('f'), testing::_, CAMPAIGN_BINARY_HEADER_SIZE, testing::_))
+        .Times(1).WillOnce(testing::DoDefault());
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_FfsReadFailureReplacesStoredFile)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('f')))
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('r'))).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_EmptyFfsFileIsRepairedAndSameVersionDoesNotRewrite)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('r')))
+        .Times(2).WillRepeatedly(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+        .Times(1).WillOnce(testing::DoDefault());
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('f')))
+        .Times(1).WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .Times(1).WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, 0));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_MissingFfsFileIsCreatedWithoutDeletion)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('r')))
+        .Times(1).WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('f')))
+        .Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_FfsReadAndRepairDeleteFailureKeepsPersistencePendingForRetry)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('r')))
+        .Times(2).WillRepeatedly(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK))
+        .WillOnce(testing::DoDefault());
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('f')))
+        .WillOnce(testing::Return(ERROR));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, MetadataOnly_LargeFfsTotalSizeIsNotConfusedWithHeaderLength)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, CAMPAIGN_BINARY_HEADER_SIZE, testing::_))
+        .WillOnce(testing::Invoke([](const UBYTE *, UBYTE *header, ULONG, ULONG *size) -> STATUS {
+            memcpy(header, kPromoCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE);
+            *size = 4096;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, FixedPaths_PersistenceUsesCompleteCampaignFfsPath)
+{
+    UBYTE old_raw[sizeof(kPromoCampaignRaw)];
+    memcpy(old_raw, kPromoCampaignRaw, sizeof(old_raw));
+    old_raw[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('f')))
+        .WillOnce(testing::Invoke([](const UBYTE *path) -> STATUS {
+            EXPECT_STREQ("ffs://campaign-binary.dat", reinterpret_cast<const char *>(path));
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSDelete(testing::Pointee('r')))
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Invoke([](const UBYTE *path, ULONG *tag, ULONG *, UBYTE *mode) -> STATUS {
+            EXPECT_STREQ("ffs://campaign-binary.dat", reinterpret_cast<const char *>(path));
+            EXPECT_STREQ("w", reinterpret_cast<const char *>(mode));
+            *tag = 42;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        old_raw, sizeof(old_raw)));
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_ParsesAndWritesSameInputThenRetainsIndependentPromo)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Invoke([this](ULONG, const UBYTE *data, ULONG size) -> STATUS {
+            EXPECT_EQ(acquired_input_, data);
+            EXPECT_TRUE(acquired_header_parsed_);
+            EXPECT_EQ(0u, acquired_frees_);
+            EXPECT_EQ(0, memcmp(kPromoCampaignRaw, data, size));
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(42))
+        .WillOnce(testing::Invoke([this](ULONG) -> STATUS {
+            EXPECT_NE(nullptr, acquired_input_);
+            EXPECT_EQ(0u, acquired_frees_);
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0xC501))
+        .WillOnce(testing::Invoke([this](ULONG, ULONG) -> STATUS {
+            EXPECT_EQ(nullptr, acquired_input_);
+            EXPECT_EQ(1u, acquired_frees_);
+            return OK;
+        }));
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+    ExpectText("eng", kPromoCampaignRaw + 46, 12);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_UnchangedInputIsReadAndFreedWithoutPersistence)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_EQ(nullptr, acquired_input_);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_RejectedInputIsFreedAndRetainsCoreAndPromo)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE invalid_raw[14];
+    memcpy(invalid_raw, kPromoCampaignRaw, sizeof(invalid_raw));
+    invalid_raw[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, AcquireCampaign(invalid_raw, sizeof(invalid_raw)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_EQ(nullptr, acquired_input_);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_ReadFailureDoesNotParsePersistOrFreeMissingInput)
+{
+    acquired_read_status_ = static_cast<STATUS>(0x1234);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_)).Times(0);
+    EXPECT_EQ(acquired_read_status_, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(0u, acquired_frees_);
+    EXPECT_FALSE(acquired_header_parsed_);
+    EXPECT_EQ(0u, CSCAMPAIGN_GetNumCampaignsForTest());
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_AllocationFailureFreesInputAndRetainsCoreAndPromo)
+{
+    ASSERT_EQ(OK, LoadCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    UBYTE replacement[sizeof(kPromoCampaignRaw)];
+    memcpy(replacement, kPromoCampaignRaw, sizeof(replacement));
+    replacement[2] = 2;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, AcquireCampaign(replacement, sizeof(replacement)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_EQ(nullptr, acquired_input_);
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_EmptyInputIsRejectedWithoutPersistence)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_)).Times(0);
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, 0));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(0u, acquired_frees_);
+    EXPECT_FALSE(acquired_header_parsed_);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_MatchingFfsMetadataFreesInputAndConfirmsPersistence)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(2u, acquired_reads_);
+    EXPECT_EQ(2u, acquired_frees_);
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_PersistenceWritesOriginalLengthAfterOpenChangesSize)
+{
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Invoke([](const UBYTE *, ULONG *tag, ULONG *size, UBYTE *) -> STATUS {
+            *tag = 42;
+            *size = 1;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_frees_);
+}
+
+TEST_F(AppEngineCsCampaignTest, SingleBuffer_AcquiredParserRejectsNullInputWithoutTakingOwnership)
+{
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UPDATED;
+    EXPECT_CALL(GetInstance<AppEngine_cscampaignMock>(),
+        CSUTIL_GetFileData(CsUtilPathEq(CS_CAMPAIGN_RAM_PATH), testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForTest(NULL, CAMPAIGN_BINARY_HEADER_SIZE, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+enum class SingleBufferPersistenceFailure
+{
+    MetadataRead,
+    Delete,
+    Open,
+    Write,
+    Close,
+    WriteAndClose
+};
+
+class AppEngineCsCampaignWriteCleanupTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<STATUS>
+{
+};
+
+INSTANTIATE_TEST_SUITE_P(PartialFfsCleanup, AppEngineCsCampaignWriteCleanupTest,
+    testing::Values(static_cast<STATUS>(OK), static_cast<STATUS>(ERR_OFS_OBJECT_NOT_FOUND),
+        static_cast<STATUS>(NOT_OK)));
+
+TEST_P(AppEngineCsCampaignWriteCleanupTest, FailedWriteClosesThenDeletesAndKeepsPersistencePending)
+{
+    const STATUS write_failure = static_cast<STATUS>(0x1234);
+    {
+        testing::InSequence sequence;
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            APPBASE_OFSWrite(42, testing::_, sizeof(kPromoCampaignRaw)))
+            .WillOnce(testing::Return(write_failure));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(42))
+            .WillOnce(testing::Return(static_cast<STATUS>(0x5678)));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            APPBASE_OFSDelete(CsUtilPathEq(CS_CAMPAIGN_FFS_PATH)))
+            .WillOnce(testing::Return(GetParam()));
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+            APPBASE_OFSDelete(testing::Pointee('r')))
+            .WillOnce(testing::Return(OK));
+    }
+    EXPECT_EQ(write_failure, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_GT(CSCAMPAIGN_GetNumCampaignsForTest(), 0u);
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_UNCHANGED;
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForTest(
+        kPromoCampaignRaw, CAMPAIGN_BINARY_HEADER_SIZE, &result));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, result);
+}
+
+class AppEngineCsCampaignSingleBufferFailureTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<SingleBufferPersistenceFailure>
+{
+};
+
+TEST_P(AppEngineCsCampaignSingleBufferFailureTest, SingleBuffer_FailureFreesInputAndRetriesSameVersion)
+{
+    const STATUS failure = static_cast<STATUS>(0x1234);
+    switch (GetParam())
+    {
+        case SingleBufferPersistenceFailure::MetadataRead:
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                APPBASE_OFSDelete(testing::Pointee('r')))
+                .Times(1).WillOnce(testing::Return(OK));
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_))
+                .WillOnce(testing::Return(failure));
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::Pointee('f')))
+                .WillOnce(testing::Return(failure)).WillRepeatedly(testing::Return(OK));
+            break;
+        case SingleBufferPersistenceFailure::Delete:
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSDelete(testing::_))
+                .WillOnce(testing::Return(failure)).WillOnce(testing::Return(OK));
+            break;
+        case SingleBufferPersistenceFailure::Open:
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
+                .WillOnce(testing::Return(failure));
+            break;
+        case SingleBufferPersistenceFailure::Write:
+        case SingleBufferPersistenceFailure::WriteAndClose:
+            EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+                APPBASE_OFSWrite(testing::_, testing::_, testing::_))
+                .WillOnce(testing::Return(failure));
+            break;
+        case SingleBufferPersistenceFailure::Close:
+            break;
+    }
+    const bool opens_file = GetParam() == SingleBufferPersistenceFailure::Write ||
+        GetParam() == SingleBufferPersistenceFailure::Close ||
+        GetParam() == SingleBufferPersistenceFailure::WriteAndClose;
+    if (opens_file)
+    {
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(testing::_))
+            .WillOnce(testing::Return(GetParam() == SingleBufferPersistenceFailure::Close ? failure :
+                (GetParam() == SingleBufferPersistenceFailure::WriteAndClose ? NOT_OK : OK)));
+    }
+    else
+    {
+        EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(), APPBASE_OFSClose(testing::_)).Times(0);
+    }
+    EXPECT_EQ(failure, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw),
+        kPromoCampaignRaw, sizeof(kPromoCampaignRaw) - 1));
+    EXPECT_EQ(1u, acquired_reads_);
+    EXPECT_EQ(1u, acquired_frees_);
+    EXPECT_EQ(nullptr, acquired_input_);
+    ExpectCampaignCached();
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    const void *cached = CSCAMPAIGN_GetServiceCampaignDataForTest();
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, AcquireCampaign(kPromoCampaignRaw, 14));
+    EXPECT_EQ(cached, CSCAMPAIGN_GetServiceCampaignDataForTest());
+    EXPECT_EQ(2u, acquired_frees_);
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, sizeof(kPromoCampaignRaw)))
+        .WillOnce(testing::Invoke([this](ULONG, const UBYTE *data, ULONG) -> STATUS {
+            EXPECT_EQ(acquired_input_, data);
+            EXPECT_TRUE(acquired_header_parsed_);
+            return OK;
+        }));
+    ASSERT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(3u, acquired_reads_);
+    EXPECT_EQ(3u, acquired_frees_);
+    ExpectText("hin", kPromoCampaignRaw + 63, 25);
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csacquisitionMock>());
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Malloc(testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        CSUTIL_ReadFileHeader(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csacquisitionMock>(),
+        APPBASE_OFSWrite(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_EQ(OK, AcquireCampaign(kPromoCampaignRaw, sizeof(kPromoCampaignRaw)));
+    EXPECT_EQ(4u, acquired_reads_);
+    EXPECT_EQ(4u, acquired_frees_);
+}
+
+INSTANTIATE_TEST_SUITE_P(PersistenceFailures, AppEngineCsCampaignSingleBufferFailureTest,
+    testing::Values(SingleBufferPersistenceFailure::MetadataRead, SingleBufferPersistenceFailure::Delete,
+        SingleBufferPersistenceFailure::Open, SingleBufferPersistenceFailure::Write,
+        SingleBufferPersistenceFailure::Close, SingleBufferPersistenceFailure::WriteAndClose));
+
+class AppEngineCsCampaignLinearSearchTest : public AppEngineCsCampaignTest,
+    public testing::WithParamInterface<std::vector<USHORT>>
+{
+};
+
+TEST_P(AppEngineCsCampaignLinearSearchTest, LinearSearch_FindsEveryReceivedIdAndRejectsAbsentIds)
+{
+    const std::vector<USHORT> &ids = GetParam();
+    std::vector<UBYTE> raw(kPromoCampaignRaw, kPromoCampaignRaw + 14);
+    raw[11] = CAMPAIGN_SCHEMA_VERSION_1;
+    raw.push_back(static_cast<UBYTE>(ids.size()));
+    for (USHORT id : ids)
+    {
+        raw.push_back(static_cast<UBYTE>(id >> 8));
+        raw.push_back(static_cast<UBYTE>(id & 0xFF));
+    }
+    raw.insert(raw.end(), {0x00, 0x01, 0x00});
+    ASSERT_EQ(OK, LoadCampaign(raw.data(), static_cast<ULONG>(raw.size())));
+    for (USHORT id : ids)
+    {
+        EXPECT_EQ(TRUE, CSCAMPAIGN_IsEnhancedSegmentedservice(id)) << "service ID " << id;
+    }
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(99));
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(164));
+    EXPECT_EQ(FALSE, CSCAMPAIGN_IsEnhancedSegmentedservice(500));
+}
+
+INSTANTIATE_TEST_SUITE_P(ReceivedOrder, AppEngineCsCampaignLinearSearchTest,
+    testing::Values(std::vector<USHORT>{120, 100, 140, 110, 130},
+        std::vector<USHORT>{100, 110, 120, 130, 140},
+        std::vector<USHORT>{140, 130, 120, 110, 100},
+        std::vector<USHORT>{130, 100, 130, 110, 100},
+        std::vector<USHORT>{100},
+        [] {
+            std::vector<USHORT> ids;
+            for (USHORT id = 163; id >= 100; --id) { ids.push_back(id); }
+            return ids;
+        }()));
 
 }  // namespace

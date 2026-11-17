@@ -962,6 +962,22 @@ Test cases cover:
   fix: ``&&`` changed to ``||``).
 - **CSCAMPAIGN_GenerateSegmentedServiceList:** zero enhanced services path
   (Coverity CWE-190 QuickSort guard fix).
+- **Profile acquisition cleanup:** three ``ProfileCleanup_*`` cases cover
+  missing RAM files, propagation of genuine removal errors with retry, and
+  not-found on retry after successful deletion but failed metadata clear.
+  ``ReleaseCSProfile`` runs as real code; only the core ``APIOfsObjectRemove``
+  and MHC core delete boundary are mocked. Profile removal calls the core API
+  directly so products without the optional ``ENABLE_OFS`` wrapper still link.
+  Successful MHC release is never repeated, and completed cleanup performs no
+  further file removal. Campaign cleanup remains unchanged.
+- **Queued Profile parsing:** the bouquet/ZIP allocation-failure, personal-bit
+  and NULL-list cases capture platform timer IDs and user data, then dispatch
+  the real ``TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, ...)`` until
+  ``CSPROFILE_IsProcessing`` clears. Assertions run only after buffered reads,
+  close and cleanup finish. The ZIP failure targets ``MAX_ZIPCODE_LENGTH``
+  rather than an allocation ordinal and verifies bouquet storage is freed.
+  Timer cancellation removes captured registrations, and teardown checks that
+  none remain queued.
 
 .. list-table::
   :widths: 5 50 55 40
@@ -1159,8 +1175,9 @@ These tests cover the code paths affected by EVOLUTION-393 and EVOLUTION-484 bug
   using ``MAX_ZIPCODE_STRING_LENGTH`` instead of skipping first 2 bytes
 - **Fix 3:** ``CompareAttributes()`` - ``CASERVICE_ID_AND`` while-loop break when
   ``output_data_size == 0``
-- **Fix 4 (EVOLUTION-484):** ``MAX_NUM_PROFILE_ATTRIBUTES = 255`` - array enlarged from
-  16 to 255 elements; profiles with 17-255 attributes now accepted
+- **Change B:** The one-byte wire attribute count still supports up to 255 tags;
+  no ordered attribute array is retained. Presence flags drive fixed cheap-first
+  stages, with independent linked personal-bit group evaluation.
 - **Fix 5 (EVOLUTION-484):** ``status |= APPBASE_OFSClose(objtag)`` - error status from
   ``APPBASE_OFSRead`` preserved when closing file (was overwritten by ``=``)
 
@@ -1171,6 +1188,11 @@ component dependencies (``Core_4_0``, ``storage_util``, ``client_cfg``) are mock
 Test Environment Notes
 ----------------------
 
+- The Profile input buffer uses ``memmove_s`` for overlapping compaction.
+  The already-linked ``ciscosafecCommonMock.cpp`` supplies its C-linkage wrapper,
+  and the Profile fixture provides bounds-checked, overlap-aware move behavior.
+  ``positive_MemmoveCompactsOverlappingProfileBuffer`` verifies that this wrapper
+  links and compacts ``"abcdef"`` to ``"cdef"`` while preserving termination.
 - ``ENGAPIVideoguardGetCardStatus``: Returns ``CA_CARD_REMOVED`` (0) in the L2
   environment because the static card-status variable is zero-initialised.
 - ``CSUTIL_GetProfileFileData``: Returns error/no-data because no profile file
@@ -1214,13 +1236,11 @@ Test Cases
      - STORAGE_API_PutChannelSegmentationInfo never called; no crash
 
    * - 4
-     - positive_CSPROFILE_GenerateProfileIdList_MaxAttributeArraySizeTestPositive
-     - Positive test (EVOLUTION-484 Change 1): Validates at runtime that
-       CS_PROFILE_ATTRIBUTE_DATA.attributes[] has exactly MAX_NUM_PROFILE_ATTRIBUTES
-       (255) elements (was 16 before). ParseProfiletAttributes now accepts profiles
-       with up to 255 attributes. Calls CSPROFILE_GenerateProfileIdList with file
-       unavailable to confirm no memory issues with the enlarged struct.
-     - sizeof(attributes[])/sizeof(element) == 255; no crash; no storage access
+     - positive_CSPROFILE_GenerateProfileIdList_UnavailableFileTestPositive
+     - Calls CSPROFILE_GenerateProfileIdList with the file unavailable, then
+       verifies the initial result remains unavailable. Replaces the obsolete
+       ordered-array size assertion following Change B.
+     - CSPROFILE_GetApplicableProfiles returns NOT_OK; zero IDs; no storage access
 
    * - 5
      - negative_CSPROFILE_GenerateProfileIdList_OFSOpenFailStatusNotOkPropagatedTestNegative
@@ -1319,7 +1339,7 @@ All tests follow L2 best practices with:
 **Integration Paths Tested (csprofileTest.cpp):**
   - CSPROFILE_HandleStbAttributeUpdate → ENGAPIVideoguardGetCardStatus (real) → CA_CARD_REMOVED → early exit (no STORAGE_API call)
   - CSPROFILE_GenerateProfileIdList → CSUTIL_GetProfileFileData (real) → file read failure → ParseProfileFile error path → no STORAGE_API call
-  - CSPROFILE_GenerateProfileIdList → CS_PROFILE_ATTRIBUTE_DATA struct size validation (sizeof(attributes[]) / sizeof(CS_PROFILE_ATTRIBUTE) == 255) (EVOLUTION-484 Change 1)
+  - CSPROFILE_GenerateProfileIdList with file unavailable → initial result remains unavailable, with zero IDs and no storage access
   - CSPROFILE_GenerateProfileIdList (APIOfsObjectOpen NOT_OK) → CSPROFILE_GetApplicableProfiles returns ERROR (f_cs_profile_data_status = NOT_AVAILABLE) (EVOLUTION-484 Change 2)
 
 **Mock Infrastructure (csprofileTest.cpp):**

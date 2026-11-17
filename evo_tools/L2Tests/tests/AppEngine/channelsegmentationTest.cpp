@@ -24,22 +24,28 @@
  *        module (cscampaign.c and csprofile.c).
  *
  *        Covers integration paths relevant to EVOLUTION-484 changes:
- *          CSCAMPAIGN_GenerateSegmentedServiceList
- *            -> CSUTIL_GetCampaignFileData (real)
+ *          CSCAMPAIGN_ProcessStoredCampaignFile
+ *            -> LOAD_CAMPAIGN_DATA_FROM_FFS (fixed-path alias)
  *              -> CSUTIL_GetFileData (real)
  *                -> APPBASE_OFSOpen (real) -> APIOfsObjectOpen (mocked)
  *          CSCAMPAIGN_GetCampaignFileInfo
- *            -> CSUTIL_GetCampaignFileData (real, same path) when no cache
+ *            -> CSUTIL_GetCampaignFileHeader (real, bounded read) when no cache
+ *          Acquired Campaign processing and conditional persistence share one
+ *          buffer. Test adapters expose reset/event and private parser entry; all AppEngine
+ *          implementation and file operations remain real code.
  *          CSPROFILE_GetApplicableProfiles
- *            -> checks f_cs_profile_data_status (returns ERROR when not ready)
- *          CSPROFILE_GenerateProfileIdList (used to reset module state)
- *            -> CSUTIL_GetProfileFileData (real) -> APIOfsObjectOpen (mocked)
+ *            -> checks context availability (returns ERROR when not ready)
+ *          CSPROFILE_GenerateProfileIdList
+ *            -> APPBASE_OFSOpen (real) -> APIOfsObjectOpen (mocked)
+ *            -> queued TIMERUTIL_Handler dispatch (real)
+ *              -> buffered APPBASE_OFSRead and APPBASE_OFSClose (real)
  *
  *        AppEngine-internal functions (appbase.c, csutil.c, TIMERUTIL_*)
  *        are compiled as real code from src.mk and are NOT mocked.
  *
  *        Tests verify error paths that are triggered when the campaign or
  *        profile binary file cannot be opened (APIOfsObjectOpen returns ERROR).
+ *        Real-source adapters isolate Campaign/Profile state between tests.
  */
 
 #include "channelsegmentationTest.h"
@@ -51,7 +57,8 @@
 AppEngineChannelSegmentationMocks::AppEngineChannelSegmentationMocks()
     : Core_4_0CommonMock(),
       AppEngineCommonMock(),
-      ciscosafecCommonMock()
+      ciscosafecCommonMock(),
+      MhcApiMock()
 {
 }
 
@@ -65,6 +72,17 @@ AppEngineChannelSegmentationMocks::~AppEngineChannelSegmentationMocks()
 
 void AppEngineChannelSegmentationTest::SetUp()
 {
+    ON_CALL(GetInstance<ciscosafecCommonMock>(),
+        memcmp_s(testing::_, testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault([](const void *left, size_t capacity, const void *right, size_t count, int *diff) {
+            if (left == NULL || right == NULL || diff == NULL || count == 0 || count > capacity)
+            {
+                ADD_FAILURE() << "Invalid memcmp_s arguments";
+                return 1;
+            }
+            *diff = memcmp(left, right, count);
+            return 0;
+        });
     /*
      * APIMalloc / APIFree: delegate to real heap functions so that any
      * internal allocations (e.g. TIMERUTIL node lists) succeed without
@@ -111,10 +129,124 @@ void AppEngineChannelSegmentationTest::SetUp()
             }
             return 0;
         });
+    ON_CALL(GetInstance<Core_4_0CommonMock>(),
+        APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault([this](ULONG, TAG user_data, API_TIMER_CALLBACK, ULONG *timer_id) -> STATUS {
+            *timer_id = ++next_timer_id_;
+            pending_timers_[*timer_id] = user_data;
+            return OK;
+        });
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIClearTimerCallback(testing::_))
+        .WillByDefault([this](ULONG timer_id) -> STATUS {
+            pending_timers_.erase(timer_id);
+            return OK;
+        });
+    CSCAMPAIGN_ResetForL2Test();
+    CSPROFILE_ResetForL2Test();
 }
 
 void AppEngineChannelSegmentationTest::TearDown()
 {
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<Core_4_0CommonMock>());
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<ciscosafecCommonMock>());
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngineCommonMock>());
+    testing::Mock::VerifyAndClearExpectations(&GetInstance<MhcApiMock>());
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
+        .WillByDefault([](void *ptr) { free(ptr); });
+    CSCAMPAIGN_ResetForL2Test();
+    CSPROFILE_ResetForL2Test();
+    EXPECT_TRUE(pending_timers_.empty());
+}
+
+void AppEngineChannelSegmentationTest::DrainProfileProcessing()
+{
+    unsigned expiries = 0;
+    while (CSPROFILE_IsProcessing())
+    {
+        ASSERT_LT(expiries++, 100000u);
+        ASSERT_FALSE(pending_timers_.empty()) << "Profile processing has no queued continuation";
+        const auto timer = *pending_timers_.begin();
+        pending_timers_.erase(pending_timers_.begin());
+        AP_EV_TIMER_PAYLOAD payload = {timer.first, timer.second};
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &payload));
+    }
+    EXPECT_TRUE(pending_timers_.empty());
+}
+
+std::vector<UBYTE> AppEngineChannelSegmentationTest::CampaignBinary(USHORT version,
+    const std::vector<USHORT> &services)
+{
+    std::vector<UBYTE> data = {
+        CAMPAIGN_RECORD_TYPE, static_cast<UBYTE>(version >> 8), static_cast<UBYTE>(version),
+        0, 0, 0, 0, 0xFF, 0xFF, 0xFF, 0xFF, CAMPAIGN_SCHEMA_VERSION_1, 0, 1};
+    data.push_back(static_cast<UBYTE>(services.size()));
+    for (USHORT service : services)
+    {
+        data.push_back(static_cast<UBYTE>(service >> 8));
+        data.push_back(static_cast<UBYTE>(service));
+    }
+    data.insert(data.end(), {0, 0});
+    return data;
+}
+
+void AppEngineChannelSegmentationTest::ExpectFileRead(const std::vector<UBYTE> &data,
+    const char *path, ULONG requested_size, STATUS read_status, STATUS close_status,
+    int read_count_delta)
+{
+    const OBJ_TAG tag = next_file_tag_++;
+    const ULONG file_size = static_cast<ULONG>(data.size());
+    const ULONG expected_read = requested_size != 0 ? requested_size : file_size;
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectOpen(testing::Truly([path](const UBYTE *name) {
+            return name != NULL && strcmp(path, reinterpret_cast<const char *>(name)) == 0;
+        }), testing::_, testing::_, testing::_))
+        .WillOnce(testing::Invoke([tag](const UBYTE *, UBYTE *mode, ULONG, OBJ_TAG *output) -> STATUS {
+            EXPECT_STREQ("r", reinterpret_cast<const char *>(mode));
+            *output = tag;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsGetObjectAttributes(testing::Truly([path](UBYTE *name) {
+            return name != NULL && strcmp(path, reinterpret_cast<const char *>(name)) == 0;
+        }), testing::_))
+        .WillOnce(testing::Invoke([file_size](UBYTE *, OFS_OBJECT_ATTRIBUTES *attributes) -> STATUS {
+            attributes->object_size.data[0] = file_size;
+            attributes->object_size.data[1] = 0;
+            return OK;
+        }));
+    if (file_size > 0)
+    {
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectReadData(tag, testing::_, expected_read, testing::_, testing::_))
+            .WillOnce(testing::Invoke([this, data, path, read_status, read_count_delta](OBJ_TAG, UBYTE *buffer,
+                ULONG bytes, BOOLEAN, ULONG *count) -> STATUS {
+                if (strcmp(path, CS_CAMPAIGN_RAM_PATH) == 0) { acquired_input_ = buffer; }
+                if (read_status == OK)
+                {
+                    if (bytes > data.size()) { ADD_FAILURE() << "Read exceeds fixture data"; return NOT_OK; }
+                    memcpy(buffer, data.data(), bytes);
+                }
+                *count = static_cast<ULONG>(static_cast<LONG>(bytes) + read_count_delta);
+                return read_status;
+            }));
+    }
+    else
+    {
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectReadData(tag, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    }
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectClose(tag))
+        .WillOnce(testing::Return(close_status));
+}
+
+void AppEngineChannelSegmentationTest::ExpectAcquisitionCleanup()
+{
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_CAMPAIGN_RAM_PATH) == 0;
+        }))).WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModule(0xC501))
+        .WillOnce(testing::Return(MHC_API_STATUS_OK));
 }
 
 /* ===================================================================
@@ -123,17 +255,17 @@ void AppEngineChannelSegmentationTest::TearDown()
 
 /**
  * @Test Case Number: 1
- * @brief: CSCAMPAIGN_GenerateSegmentedServiceList when the campaign file
+ * @brief: CSCAMPAIGN_ProcessStoredCampaignFile when the campaign file
  *         cannot be opened.
- * @details: APIOfsObjectOpen returns NOT_OK, so CSUTIL_GetCampaignFileData
- *           returns NOT_OK. CSCAMPAIGN_GenerateSegmentedServiceList must exit
+ * @details: APIOfsObjectOpen returns NOT_OK, so LOAD_CAMPAIGN_DATA_FROM_FFS
+ *           returns NOT_OK. CSCAMPAIGN_ProcessStoredCampaignFile must exit
  *           cleanly without accessing any campaign data structures.
  *           Validates the file-read error path modified in EVOLUTION-484.
  * @param[in]    :  None
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_FileOpenFailTestNegative)
+    CSCAMPAIGN_ProcessStoredCampaignFile_FileOpenFailTestNegative)
 {
     /* Arrange: campaign file open always fails */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
@@ -142,11 +274,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
     /* Act */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /* Assert: function returns void; reaching here without crash is the pass
-     * criterion. The Times(1) expectation above enforces that the file-open
-     * was attempted exactly once and then gave up. */
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
 }
 
 /**
@@ -154,9 +283,8 @@ TEST_F(AppEngineChannelSegmentationTest,
  * @brief: CSPROFILE_GetApplicableProfiles when profile data is not ready.
  * @details: CSPROFILE_GenerateProfileIdList is first called with
  *           APIOfsObjectOpen returning NOT_OK so that
- *           f_cs_profile_data_status is forced to
- *           CS_PROFILE_DATA_STATUS_NOT_AVAILABLE.  Then
- *           CSPROFILE_GetApplicableProfiles is called and must return ERROR.
+ *           the current completed result is preserved. On a fresh boot
+ *           CSPROFILE_GetApplicableProfiles continues to return ERROR.
  *           Validates the guard path that protects the memcpy_s dest-size
  *           fix introduced in EVOLUTION-484.
  * @param[in]    :  None
@@ -166,11 +294,12 @@ TEST_F(AppEngineChannelSegmentationTest,
     CSPROFILE_GetApplicableProfiles_DataNotReadyTestNegative)
 {
     CS_PROFILE_ID_LIST applicable_profiles;
+    CS_PROFILE_ID_LIST previous_profiles = {0};
     STATUS status;
+    STATUS previous_status = CSPROFILE_GetApplicableProfiles(&previous_profiles);
 
     /*
-     * Step 1: reset module state — call GenerateProfileIdList with file open
-     * failing, which sets f_cs_profile_data_status = NOT_AVAILABLE.
+     * Step 1: reject a replacement whose input cannot be read.
      */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
         APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
@@ -179,18 +308,24 @@ TEST_F(AppEngineChannelSegmentationTest,
 
     CSPROFILE_GenerateProfileIdList();
 
-    /* Step 2: data is not ready — must return ERROR */
+    /* Step 2: retain the previous result, including its availability. */
     status = CSPROFILE_GetApplicableProfiles(&applicable_profiles);
 
-    EXPECT_EQ(status, (STATUS)ERROR);
+    EXPECT_EQ(status, previous_status);
+    if (previous_status == OK)
+    {
+        EXPECT_EQ(applicable_profiles.num_profiles, previous_profiles.num_profiles);
+        EXPECT_EQ(0, memcmp(applicable_profiles.profile_ids, previous_profiles.profile_ids,
+            applicable_profiles.num_profiles));
+    }
 }
 
 /**
  * @Test Case Number: 3
  * @brief: CSCAMPAIGN_GetCampaignFileInfo when no cached data and the campaign
  *         file cannot be opened.
- * @details: f_campaign_data.num_campaigns is 0 (no cached data), and
- *           APIOfsObjectOpen returns NOT_OK, so CSUTIL_GetCampaignFileData
+ * @details: context->campaign.num_campaign_script is 0 (no cached data), and
+ *           APIOfsObjectOpen returns NOT_OK, so LOAD_CAMPAIGN_DATA_FROM_FFS
  *           fails. CSCAMPAIGN_GetCampaignFileInfo must return OK with version
  *           0xFFFF and file name "NA".
  * @param[in]    :  None
@@ -296,16 +431,16 @@ TEST_F(AppEngineChannelSegmentationTest,
 
 /**
  * @Test Case Number: 7
- * @brief: CSCAMPAIGN_GenerateSegmentedServiceList handles campaign file open failure gracefully.
- * @details: When APIOfsObjectOpen fails, CSUTIL_GetCampaignFileData returns NOT_OK and
- *           CSCAMPAIGN_GenerateSegmentedServiceList exits early without attempting to
+ * @brief: CSCAMPAIGN_ProcessStoredCampaignFile handles campaign file open failure gracefully.
+ * @details: When APIOfsObjectOpen fails, LOAD_CAMPAIGN_DATA_FROM_FFS returns NOT_OK and
+ *           CSCAMPAIGN_ProcessStoredCampaignFile exits early without attempting to
  *           parse or sort any campaign data.  The test verifies the function completes
  *           without crash or undefined behaviour when no campaign binary can be loaded.
  * @param[in]    :  None
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_CampaignFileOpenFailureTestNegative)
+    CSCAMPAIGN_ProcessStoredCampaignFile_CampaignFileOpenFailureTestNegative)
 {
     /* Arrange: campaign file open always fails */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
@@ -314,21 +449,20 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
     /* Act: function must complete without crash */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
 
     /* Assert: reaching here without crash confirms graceful early-exit on file open failure */
 }
 
 /**
  * @Test Case Number: 8
- * @brief: CSCAMPAIGN_GenerateSegmentedServiceList when ParseCampaignData fails
- *         on the first campaign (campaigns_cnt == 0) - verifies underflow guard.
- * @details: Injects a valid campaign binary via APIOfsObjectReadData and then
+ * @brief: CSCAMPAIGN_ProcessStoredCampaignFile when ParseCampaignData fails
+ *         on the first campaign - verifies partial candidate cleanup.
+ * @details: Injects a truncated campaign binary via APIOfsObjectReadData and then
  *           makes APIMalloc fail on the third allocation (enhanced_seg_srvs for
- *           campaign 0).  ParseCampaignData returns NOT_OK when campaigns_cnt is
- *           still 0.  Without the guard ``if (campaigns_cnt > 0)``, the USHORT
- *           would underflow from 0 to 0xFFFF and FreeServiceCampaignData would
- *           access out-of-bounds memory.
+ *           campaign 0). The input buffer and allocated candidate root must
+ *           both be released; no Campaign is committed on allocation failure.
  *           Binary layout:
  *             [0]     = 0xFB (CAMPAIGN_RECORD_TYPE)
  *             [1-2]   = 0x00, 0x01 (version = 1, big-endian)
@@ -342,7 +476,7 @@ TEST_F(AppEngineChannelSegmentationTest,
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_ParseCampaignDataFailsFirstCampaignTestNegative)
+    CSCAMPAIGN_ProcessStoredCampaignFile_ParseCampaignDataFailsFirstCampaignTestNegative)
 {
     /*
      * Binary data: valid header + 1 campaign + 1 enhanced service.
@@ -389,7 +523,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Invoke(
-            [&campaign_binary, binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
+            [binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
                 ULONG bytes, BOOLEAN /*sync*/, ULONG *read) -> STATUS {
                 memcpy(buf, campaign_binary, bytes < binary_size ? bytes : binary_size);
                 *read = (ULONG)binary_size;
@@ -405,7 +539,7 @@ TEST_F(AppEngineChannelSegmentationTest,
     /*
      * APIMalloc: succeed for the first two calls (file buffer + service_campaign_data
      * array), then fail on the third call (enhanced_seg_srvs for campaign 0).
-     * This triggers ParseCampaignData NOT_OK with campaigns_cnt == 0.
+     * This triggers ParseCampaignData failure before the service array exists.
      */
     int malloc_call_count = 0;
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_))
@@ -423,11 +557,10 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillByDefault(testing::Invoke([](void *p) { free(p); }));
 
     /* Act */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /* Assert: reaching here without crash or sanitizer error confirms that
-     * the guard ``if (campaigns_cnt > 0)`` prevented USHORT underflow when
-     * campaigns_cnt was 0 and ParseCampaignData returned NOT_OK. */
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::NotNull())).Times(2);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_EQ(3, malloc_call_count);
 }
 
 /**
@@ -441,13 +574,13 @@ TEST_F(AppEngineChannelSegmentationTest,
  *           OFSOpen failure means the |= line is never reached in L2, the NOT_OK
  *           from APPBASE_OFSOpen is correctly propagated in both callers below.
  *
- *           Step 1 — CSCAMPAIGN_GenerateSegmentedServiceList:
- *             CSUTIL_GetCampaignFileData → CSUTIL_GetFileData →
+ *           Step 1 — CSCAMPAIGN_ProcessStoredCampaignFile:
+ *             LOAD_CAMPAIGN_DATA_FROM_FFS → CSUTIL_GetFileData →
  *             APPBASE_OFSOpen (APIOfsObjectOpen #1 → NOT_OK) → returns NOT_OK →
- *             GenerateSegmentedServiceList exits; f_campaign_data.num_campaigns = 0.
+ *             The failed load leaves the fixture's initially empty cache unchanged.
  *
  *           Step 2 — CSCAMPAIGN_GetCampaignFileInfo:
- *             num_campaigns == 0 → retries CSUTIL_GetCampaignFileData →
+ *             num_campaigns == 0 → retries LOAD_CAMPAIGN_DATA_FROM_FFS →
  *             APPBASE_OFSOpen (APIOfsObjectOpen #2 → NOT_OK) → returns NOT_OK →
  *             GetCampaignFileInfo falls into "NA" fallback: version=0xFFFF, "NA".
  *
@@ -465,7 +598,7 @@ TEST_F(AppEngineChannelSegmentationTest,
     memset(file_name, 0, sizeof(file_name));
 
     /*
-     * Arrange: both calls attempt CSUTIL_GetCampaignFileData (one each), each
+     * Arrange: both calls attempt LOAD_CAMPAIGN_DATA_FROM_FFS (one each), each
      * triggering one APIOfsObjectOpen call that returns NOT_OK.
      */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
@@ -474,7 +607,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillRepeatedly(testing::Return((STATUS)NOT_OK));
 
     /* Act Step 1: campaign file unavailable → num_campaigns remains 0 */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
 
     /* Act Step 2: num_campaigns == 0 → retries file read → fails again */
     status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
@@ -487,102 +621,29 @@ TEST_F(AppEngineChannelSegmentationTest,
 
 /**
  * @Test Case Number: 10
- * @brief: Fix 3 — CSCAMPAIGN_GetCampaignFileInfo frees binary_data when
- *         the campaign FFS file exists but no parsed data is cached.
- * @details: When f_campaign_data.num_campaigns == 0 (no cached data) and
- *           CSUTIL_GetCampaignFileData succeeds (campaign file present in
- *           FFS), CSCAMPAIGN_GetCampaignFileInfo must free the returned
- *           binary buffer before returning.  Without Fix 3 that buffer was
- *           leaked on every diagnostics call before the first successful parse.
- *
- *           Fix 3 (cscampaign.c): APPBASE_Free((void**)&binary_data) added
- *           after the strcpy_s call in the FFS-present branch.
- *
- *           The test injects a readable campaign binary via the OFS mocks and
- *           verifies that CSCAMPAIGN_GetCampaignFileInfo returns OK with
- *           version 0xFFFF and that APIFree is called for the allocated buffer.
+ * @brief: Diagnostics reads only the stored header without allocating a file buffer.
+ * @details: A large readable FFS file reports its filename and unknown version
+ *           without parsing or allocating/freeing the complete binary.
  * @param[in]    :  None
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GetCampaignFileInfo_FfsPresentFreesBinaryBufferTestPositive)
+    CSCAMPAIGN_GetCampaignFileInfo_FfsPresentReadsHeaderWithoutAllocationTestPositive)
 {
-    /*
-     * Minimal campaign binary: valid enough to be read but not necessarily
-     * parsed. CSCAMPAIGN_GetCampaignFileInfo only checks file existence via
-     * CSUTIL_GetCampaignFileData; it does not parse when no cache is present.
-     */
-    static const UBYTE campaign_binary[] = {
-        0xFB, 0x00, 0x0A,                   /* record_type + version */
-        0x00, 0x00, 0x00, 0x00,             /* creation_date */
-        0xFF, 0xFF, 0xFF, 0xFF,             /* expiration_date */
-        0x01, 0x00, 0x00                    /* schema + num_campaigns = 0 */
-    };
-    const size_t binary_size = sizeof(campaign_binary);
+    std::vector<UBYTE> campaign_binary(4096, 0);
     USHORT version = 0;
-    UBYTE file_name[CS_MAX_FILE_NAME_SIZE];
-    STATUS status;
-    memset(file_name, 0, sizeof(file_name));
-
-    /* Step 1: ensure f_campaign_data.num_campaigns is 0 */
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Return((STATUS)NOT_OK));
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
-
-    /* Step 2: inject a readable file so CSUTIL_GetCampaignFileData succeeds */
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::DoAll(
-            testing::SetArgPointee<3>((OBJ_TAG)2),
-            testing::Return((STATUS)OK)));
-
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsGetObjectAttributes(testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [binary_size](UBYTE * /*name*/, OFS_OBJECT_ATTRIBUTES *attr) -> STATUS {
-                attr->object_size.data[0] = (ULONG)binary_size;
-                attr->object_size.data[1] = 0;
-                return OK;
-            }));
-
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_))
-        .Times(1)
-        .WillOnce(testing::Invoke(
-            [&campaign_binary, binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
-                ULONG bytes, BOOLEAN /*sync*/, ULONG *read) -> STATUS {
-                memcpy(buf, campaign_binary, bytes < binary_size ? bytes : binary_size);
-                *read = (ULONG)binary_size;
-                return OK;
-            }));
-
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectClose(testing::_))
-        .Times(1)
-        .WillOnce(testing::Return((STATUS)OK));
-
-    /* Fix 3: verify APIFree is called for the allocated binary buffer */
-    bool free_called = false;
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::NotNull()))
-        .WillRepeatedly(testing::Invoke([&free_called](void *p) {
-            free_called = true;
-            free(p);
-        }));
-
-    status = CSCAMPAIGN_GetCampaignFileInfo(&version, file_name);
-
-    EXPECT_EQ(status, (STATUS)OK);
-    EXPECT_EQ(version, (USHORT)0xFFFF);        /* no cached data → 0xFFFF */
-    EXPECT_TRUE(free_called);                  /* Fix 3: buffer must be freed */
+    UBYTE file_name[CS_MAX_FILE_NAME_SIZE] = {0};
+    ExpectFileRead(campaign_binary, CS_CAMPAIGN_FFS_PATH, CAMPAIGN_BINARY_HEADER_SIZE);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_)).Times(0);
+    EXPECT_EQ(OK, CSCAMPAIGN_GetCampaignFileInfo(&version, file_name));
+    EXPECT_EQ(0xFFFF, version);
+    EXPECT_STREQ(CAMPAIGN_BINARY_FILE, reinterpret_cast<const char *>(file_name));
 }
 
 /**
  * @Test Case Number: 11
- * @brief: Fix 2 — CSCAMPAIGN_GenerateSegmentedServiceList handles an
+ * @brief: CSCAMPAIGN_ProcessStoredCampaignFile rejects an
  *         unknown field-type byte in service campaign data without crash.
  * @details: Before Fix 2 the switch in DeserializeServiceCampaignData had no
  *           default case, so an unrecognised byte silently advanced the offset
@@ -610,7 +671,7 @@ TEST_F(AppEngineChannelSegmentationTest,
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_UnknownFieldTypeHandledCleanlyTestNegative)
+    CSCAMPAIGN_ProcessStoredCampaignFile_UnknownFieldTypeHandledCleanlyTestNegative)
 {
     static const UBYTE campaign_binary[] = {
         0xFB,                               /* record_type */
@@ -649,7 +710,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Invoke(
-            [&campaign_binary, binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
+            [binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
                 ULONG bytes, BOOLEAN /*sync*/, ULONG *read) -> STATUS {
                 memcpy(buf, campaign_binary, bytes < binary_size ? bytes : binary_size);
                 *read = (ULONG)binary_size;
@@ -662,7 +723,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)OK));
 
     /* Function must complete without crash or sanitizer error */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
 
     /* No campaigns stored: the parse error was caught cleanly */
     EXPECT_EQ(CSCAMPAIGN_IsEnhancedSegmentedservice(0x0001), (BOOLEAN)FALSE);
@@ -670,21 +732,17 @@ TEST_F(AppEngineChannelSegmentationTest,
 
 /**
  * @Test Case Number: 12
- * @brief: Fix 4 — ParseProfiletAttributes frees its own sub-arrays on
- *         parse failure (BOUQUET_ID allocated, ZIP_CODE malloc fails).
+ * @brief: Candidate owner frees partial sub-arrays on parse failure
+ *         (BOUQUET_ID allocated, ZIP_CODE malloc fails).
  * @details: Verifies that when ParseProfiletAttributes allocates bouquet_id
- *           successfully but then fails to allocate zip_code, it frees
- *           bouquet_id before returning NOT_OK so that no memory is leaked.
- *           Without Fix 4 the bouquet_id buffer was lost on error return.
- *
- *           Fix 4 (csprofile.c): APPBASE_Free calls for all sub-arrays added
- *           at the end of ParseProfiletAttributes when status != OK.
+ *           successfully but then fails to allocate zip_code, ReleaseProfileData
+ *           frees the candidate root and bouquet_id without touching the old master.
  *
  *           The test injects a profile binary with BOUQUET_ID + ZIP_CODE
- *           attributes and makes APIMalloc fail on the 4th call (zip_code).
- *           The function must complete without crash; the profile binary
- *           is freed; the allocated bouquet_id is freed inside
- *           ParseProfiletAttributes before it returns.
+ *           attributes and fails the MAX_ZIPCODE_LENGTH allocation (zip_code),
+ *           independently of timer-node allocations.
+ *           Queued processing must finish and close the input; the allocated
+ *           bouquet_id is released by its candidate owner.
  *
  *           Binary layout (24 bytes):
  *             [0]    = 0xFA  record_type
@@ -702,6 +760,8 @@ TEST_F(AppEngineChannelSegmentationTest,
 TEST_F(AppEngineChannelSegmentationTest,
     CSPROFILE_GenerateProfileIdList_BouquetOkZipCodeAllocFailFreesSubArrayTestNegative)
 {
+    CS_PROFILE_ID_LIST previous_profiles = {0};
+    STATUS previous_status = CSPROFILE_GetApplicableProfiles(&previous_profiles);
     static const UBYTE profile_binary[] = {
         0xFA, 0x00, 0x0B, 0x67, 0xEB, 0x2C, 0x80, 0x01, /* header */
         0x01,                                            /* num_profiles = 1 */
@@ -745,27 +805,41 @@ TEST_F(AppEngineChannelSegmentationTest,
         .Times(1)
         .WillOnce(testing::Return((STATUS)OK));
 
-    /* APIMalloc: calls 1-3 succeed (file buffer, profile_attribute_data, bouquet_id);
-     * call 4 (zip_code) fails → triggers Fix 4 cleanup inside ParseProfiletAttributes */
-    int malloc_count = 0;
+    void *bouquet_allocation = nullptr;
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_))
-        .WillRepeatedly(testing::Invoke([&malloc_count](size_t size) -> void* {
-            malloc_count++;
-            if (malloc_count == 4)
-            {
-                return nullptr; /* zip_code malloc fails */
-            }
-            return malloc(size);
+        .WillRepeatedly(testing::Invoke([](size_t size) { return malloc(size); }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(sizeof(USHORT)))
+        .Times(1).WillOnce(testing::Invoke([&bouquet_allocation](size_t size) {
+            bouquet_allocation = malloc(size);
+            return bouquet_allocation;
+        }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(MAX_ZIPCODE_LENGTH))
+        .Times(1).WillOnce(testing::Return(nullptr));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
+        .WillRepeatedly(testing::Invoke([](void *pointer) { free(pointer); }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIFree(testing::Truly([&bouquet_allocation](void *pointer) {
+            return pointer != nullptr && pointer == bouquet_allocation;
+        }))).Times(1).WillOnce(testing::Invoke([&bouquet_allocation](void *pointer) {
+            free(pointer);
+            bouquet_allocation = nullptr;
         }));
 
     /* Function must complete without crash or sanitizer error */
     CSPROFILE_GenerateProfileIdList();
+    ASSERT_TRUE(CSPROFILE_IsProcessing());
+    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
 
-    /* Profile parse failed: data status is NOT_AVAILABLE */
+    /* Candidate allocation failure preserves any completed result. */
     CS_PROFILE_ID_LIST profiles;
     memset(&profiles, 0, sizeof(profiles));
     STATUS status = CSPROFILE_GetApplicableProfiles(&profiles);
-    EXPECT_EQ(status, (STATUS)ERROR);
+    EXPECT_EQ(status, previous_status);
+    if (previous_status == OK)
+    {
+        EXPECT_EQ(profiles.num_profiles, previous_profiles.num_profiles);
+        EXPECT_EQ(0, memcmp(profiles.profile_ids, previous_profiles.profile_ids, profiles.num_profiles));
+    }
 }
 
 /**
@@ -808,6 +882,8 @@ TEST_F(AppEngineChannelSegmentationTest,
 TEST_F(AppEngineChannelSegmentationTest,
     CSPROFILE_GenerateProfileIdList_BitNumberOrOutOfRangeNoSpuriousCACallTestNegative)
 {
+    CS_PROFILE_ID_LIST previous_profiles = {0};
+    STATUS previous_status = CSPROFILE_GetApplicableProfiles(&previous_profiles);
     static const UBYTE profile_binary[] = {
         0xFA, 0x00, 0x0C, 0x67, 0xEB, 0x2C, 0x80, 0x01, /* header */
         0x01,                                            /* num_profiles = 1 */
@@ -857,12 +933,18 @@ TEST_F(AppEngineChannelSegmentationTest,
      * and CompareAttributes is not reached — but the parse itself must
      * complete cleanly and the function must not crash. */
     CSPROFILE_GenerateProfileIdList();
+    ASSERT_TRUE(CSPROFILE_IsProcessing());
+    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
 
-    /* Regardless of the card-not-ready path, no applicable profiles should
-     * be stored for this test run. */
+    /* Unavailable STB attributes must not replace a completed result. */
     CS_PROFILE_ID_LIST profiles;
     memset(&profiles, 0, sizeof(profiles));
-    EXPECT_EQ(CSPROFILE_GetApplicableProfiles(&profiles), (STATUS)ERROR);
+    EXPECT_EQ(CSPROFILE_GetApplicableProfiles(&profiles), previous_status);
+    if (previous_status == OK)
+    {
+        EXPECT_EQ(profiles.num_profiles, previous_profiles.num_profiles);
+        EXPECT_EQ(0, memcmp(profiles.profile_ids, previous_profiles.profile_ids, profiles.num_profiles));
+    }
 }
 
 /**
@@ -878,7 +960,7 @@ TEST_F(AppEngineChannelSegmentationTest,
 TEST_F(AppEngineChannelSegmentationTest,
     CSPROFILE_GetApplicableProfiles_NullListTestNegative)
 {
-    /* Ensure profile data is available first */
+    /* Complete the zero-profile rejection before checking the NULL guard. */
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
         APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
         .Times(1)
@@ -919,6 +1001,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         .WillOnce(testing::Return((STATUS)OK));
 
     CSPROFILE_GenerateProfileIdList();
+    ASSERT_TRUE(CSPROFILE_IsProcessing());
+    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
 
     /* Call with NULL list — should return ERROR cleanly */
     STATUS status = CSPROFILE_GetApplicableProfiles(NULL);
@@ -927,18 +1011,13 @@ TEST_F(AppEngineChannelSegmentationTest,
 
 /**
  * @Test Case Number: 15
- * @brief: CSCAMPAIGN_GenerateSegmentedServiceList with exactly 1 enhanced
- *         service validates the > 1 QuickSort guard.
- * @details: When a campaign has exactly 1 enhanced service, the code path
- *           must skip the QuickSort call (which would underflow if num > 1
- *           check was absent).  The test injects a campaign with 1 service
- *           and verifies the function completes successfully without crash.
- *           This validates the guard ``if (num_enhanced_seg_srvs > 1)``.
+ * @brief: Stored Campaign parsing and linear membership with one service.
+ * @details: One enhanced service is committed without requiring sorting.
  * @param[in]    :  None
  * @return       :  None
  **/
 TEST_F(AppEngineChannelSegmentationTest,
-    CSCAMPAIGN_GenerateSegmentedServiceList_SingleEnhancedSrvNoSortTestPositive)
+    CSCAMPAIGN_ProcessStoredCampaignFile_SingleEnhancedSrvNoSortTestPositive)
 {
     static const UBYTE campaign_binary[] = {
         0xFB,                               /* record_type */
@@ -974,7 +1053,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Invoke(
-            [&campaign_binary, binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
+            [binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
                 ULONG bytes, BOOLEAN /*sync*/, ULONG *read) -> STATUS {
                 memcpy(buf, campaign_binary, bytes < binary_size ? bytes : binary_size);
                 *read = (ULONG)binary_size;
@@ -986,8 +1065,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         .Times(1)
         .WillOnce(testing::Return((STATUS)OK));
 
-    /* Function must complete without crash; QuickSort is skipped for 1 service */
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, campaign_result_);
 
     /* Campaign should be stored: parse succeeded */
     EXPECT_EQ(CSCAMPAIGN_IsEnhancedSegmentedservice(0x0064), (BOOLEAN)TRUE);
@@ -1044,7 +1123,7 @@ TEST_F(AppEngineChannelSegmentationTest,
  * @brief: CSCAMPAIGN_GetSwitchedServiceCampaign with NULL service_campaign_data.
  * @details: Validates the new NULL guard that prevents crash in
  *           CSCAMPAIGN_GetSwitchedServiceCampaign when service_campaign_data
- *           is NULL (e.g., when GenerateSegmentedServiceList failed or was never called).
+ *           is NULL because no Campaign has been committed in this fixture.
  *           Function should return NULL without dereferencing the NULL pointer.
  * @param[in]    :  None
  * @return       :  None
@@ -1062,7 +1141,8 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Return((STATUS)NOT_OK));
-    CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_FFS);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
 
     /* Call with service_id, profile list, and campaign output; should return cleanly */
     BOOLEAN result = CSCAMPAIGN_GetSwitchedServiceCampaign(
@@ -1071,3 +1151,448 @@ TEST_F(AppEngineChannelSegmentationTest,
     /* With no valid campaign data, returns FALSE */
     EXPECT_EQ(result, FALSE);
 }
+
+TEST_F(AppEngineChannelSegmentationTest, StoredCampaign_UnchangedVersionKeepsCommittedCache)
+{
+    const auto data = CampaignBinary(10, {300, 100, 200});
+    ExpectFileRead(data);
+    ASSERT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    ASSERT_EQ(CS_CAMPAIGN_UPDATED, campaign_result_);
+
+    ExpectFileRead(data);
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, campaign_result_);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(300));
+    EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(999));
+
+    USHORT version = 0;
+    UBYTE filename[CS_MAX_FILE_NAME_SIZE] = {0};
+    EXPECT_EQ(OK, CSCAMPAIGN_GetCampaignFileInfo(&version, filename));
+    EXPECT_EQ(10, version);
+    EXPECT_STREQ(CAMPAIGN_BINARY_FILE, reinterpret_cast<const char *>(filename));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, StoredCampaign_FailedReplacementRetainsCommittedCache)
+{
+    ExpectFileRead(CampaignBinary(1, {100}));
+    ASSERT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+
+    auto invalid = CampaignBinary(2, {200});
+    invalid.pop_back();
+    ExpectFileRead(invalid);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(200));
+
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, AcquiredCampaignParser_BorrowsInputAndTakesPrecedenceOverFfs)
+{
+    const auto data = CampaignBinary(10, {300, 100, 200});
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_)).Times(0);
+    ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, campaign_result_);
+    EXPECT_EQ(CAMPAIGN_RECORD_TYPE, data.front());
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_EQ(OK, CSCAMPAIGN_ProcessStoredCampaignFile(&campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, campaign_result_);
+}
+
+TEST_F(AppEngineChannelSegmentationTest, AcquiredCampaign_PendingPersistenceRequiresFullValidation)
+{
+    const auto data = CampaignBinary(10);
+    ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(
+        data.data(), CAMPAIGN_BINARY_HEADER_SIZE, &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UPDATED, campaign_result_);
+    CSCAMPAIGN_ConfirmCampaignPersisted();
+    EXPECT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(
+        data.data(), CAMPAIGN_BINARY_HEADER_SIZE, &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, campaign_result_);
+}
+
+TEST_F(AppEngineChannelSegmentationTest, CampaignEntryPoints_InvalidArgumentsDoNotAllocateOrRead)
+{
+    const auto data = CampaignBinary();
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessStoredCampaignFile(NULL));
+    EXPECT_NE(OK, CSCAMPAIGN_ProcessAcquiredCampaignData(NULL));
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(NULL, data.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), 0, &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+}
+
+TEST_F(AppEngineChannelSegmentationTest, CampaignOwnership_LaterGroupFailureReleasesWholeCandidate)
+{
+    const auto committed = CampaignBinary(1, {100});
+    ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(
+        committed.data(), committed.size(), &campaign_result_));
+    auto invalid = CampaignBinary(2, {200});
+    invalid[13] = 2;
+    invalid.insert(invalid.end(), {1, 0x01, 0x2C});
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_)).Times(3);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::NotNull())).Times(3);
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(invalid.data(), invalid.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(200));
+    EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(300));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, LinearMembership_UnsortedDuplicateAndCapacityLists)
+{
+    std::vector<std::vector<USHORT>> lists = {
+        {300, 100, 200}, {100, 200, 300}, {300, 200, 100}, {200, 100, 200, 300}, {100}};
+    std::vector<USHORT> capacity;
+    for (USHORT index = 64; index > 0; --index) { capacity.push_back(index); }
+    lists.push_back(capacity);
+    USHORT version = 1;
+    for (const auto &services : lists)
+    {
+        SCOPED_TRACE(version);
+        const auto data = CampaignBinary(version++, services);
+        ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+        ASSERT_EQ(CS_CAMPAIGN_UPDATED, campaign_result_);
+        for (USHORT service : services) { EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(service)); }
+        EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(999));
+    }
+}
+
+TEST_F(AppEngineChannelSegmentationTest, HeaderRead_BoundedShortEmptyAndFailureCasesWithoutHeap)
+{
+    struct ReadCase { ULONG size; STATUS read; STATUS close; int delta; bool succeeds; };
+    const ReadCase cases[] = {
+        {4096, OK, OK, 0, true}, {5, OK, OK, 0, true}, {0, OK, OK, 0, false},
+        {20, OK, OK, -1, false}, {20, NOT_OK, OK, 0, false}, {20, OK, NOT_OK, 0, false}};
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_)).Times(0);
+    for (const auto &entry : cases)
+    {
+        SCOPED_TRACE(entry.size);
+        const std::vector<UBYTE> data(entry.size, 0xFB);
+        const ULONG requested = entry.size < CAMPAIGN_BINARY_HEADER_SIZE ?
+            entry.size : CAMPAIGN_BINARY_HEADER_SIZE;
+        ExpectFileRead(data, CS_CAMPAIGN_FFS_PATH, requested, entry.read, entry.close, entry.delta);
+        UBYTE header[CAMPAIGN_BINARY_HEADER_SIZE];
+        memset(header, 0xAA, sizeof(header));
+        ULONG total = 999;
+        const STATUS status = CSUTIL_GetCampaignFileHeader(header, sizeof(header), &total);
+        EXPECT_EQ(entry.succeeds, status == OK);
+        EXPECT_EQ(entry.succeeds ? entry.size : 0, total);
+        for (ULONG index = 0; index < sizeof(header); ++index)
+        {
+            EXPECT_EQ(entry.succeeds && index < requested ? 0xFB : 0, header[index]);
+        }
+    }
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_MissingRamFileCompletesThroughRealCleanup)
+{
+    CSACQUISITION_SeedProfileCleanupForL2Test();
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
+        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
+        }))).Times(1).WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
+
+    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
+    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_RealRemoveErrorRetainsFileForRetry)
+{
+    const STATUS remove_error = ILLEGAL_PARAMETER;
+    CSACQUISITION_SeedProfileCleanupForL2Test();
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
+        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
+        }))).Times(2)
+        .WillOnce(testing::Return(remove_error))
+        .WillOnce(testing::Return(OK));
+
+    EXPECT_EQ(remove_error, CSACQUISITION_ReleaseProfileForL2Test());
+    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
+    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_AlreadyDeletedFileAllowsMetadataClearRetry)
+{
+    CSACQUISITION_SeedProfileCleanupForL2Test();
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
+        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
+        }))).Times(2)
+        .WillOnce(testing::Return(OK))
+        .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
+    EXPECT_CALL(GetInstance<ciscosafecCommonMock>(),
+        memset_s(testing::_, testing::_, 0, testing::_))
+        .Times(2)
+        .WillOnce(testing::Return(1))
+        .WillOnce(testing::DoDefault());
+
+    EXPECT_NE(OK, CSACQUISITION_ReleaseProfileForL2Test());
+    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_OneRamReadSameBufferWriteAndOneFree)
+{
+    const auto data = CampaignBinary(2, {300, 100, 200});
+    const auto old_data = CampaignBinary(1);
+    int input_frees = 0;
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
+        .WillByDefault(testing::Invoke([&](void *pointer) {
+            if (pointer == acquired_input_) { ++input_frees; }
+            free(pointer);
+        }));
+    testing::InSequence sequence;
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+    ExpectFileRead(old_data, CS_CAMPAIGN_FFS_PATH, CAMPAIGN_BINARY_HEADER_SIZE);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_CAMPAIGN_FFS_PATH) == 0;
+        }))).WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectOpen(testing::_, testing::_, data.size(), testing::_))
+        .WillOnce(testing::Invoke([](const UBYTE *path, UBYTE *mode, ULONG, OBJ_TAG *tag) -> STATUS {
+            EXPECT_STREQ(CS_CAMPAIGN_FFS_PATH, reinterpret_cast<const char *>(path));
+            EXPECT_STREQ("w", reinterpret_cast<const char *>(mode));
+            *tag = 500;
+            return OK;
+        }));
+    // The write-open attributes deliberately differ; persistence must retain the original input length.
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsGetObjectAttributes(testing::_, testing::_))
+        .WillOnce(testing::Invoke([](UBYTE *, OFS_OBJECT_ATTRIBUTES *attributes) -> STATUS {
+            attributes->object_size.data[0] = 1;
+            attributes->object_size.data[1] = 0;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectWriteData(500, testing::_, data.size(), testing::_, testing::_))
+        .WillOnce(testing::Invoke([&](OBJ_TAG, const UBYTE *buffer, ULONG bytes,
+            BOOLEAN, ULONG *written) -> STATUS {
+            EXPECT_EQ(acquired_input_, buffer);
+            EXPECT_EQ(0, input_frees);
+            EXPECT_EQ(0, memcmp(data.data(), buffer, data.size()));
+            *written = bytes;
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectClose(500))
+        .WillOnce(testing::Invoke([&](OBJ_TAG) -> STATUS {
+            EXPECT_EQ(0, input_frees);
+            return OK;
+        }));
+    ExpectAcquisitionCleanup();
+    EXPECT_EQ(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_EQ(1, input_frees);
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+
+    EXPECT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, campaign_result_);
+}
+
+TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_MatchingMetadataSkipsFfsWriteAndDelete)
+{
+    const auto data = CampaignBinary(2);
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+    ExpectFileRead(data, CS_CAMPAIGN_FFS_PATH, CAMPAIGN_BINARY_HEADER_SIZE);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectWriteData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    ExpectAcquisitionCleanup();
+    EXPECT_EQ(OK, CSACQUISITION_CompleteCampaignForL2Test());
+
+    // A confirmed same-version delivery does not even open FFS.
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+    ExpectAcquisitionCleanup();
+    EXPECT_EQ(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_RejectedDataRetainsCacheAndSkipsFfs)
+{
+    const auto data = CampaignBinary(1);
+    ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    auto invalid = CampaignBinary(2, {200});
+    invalid.pop_back();
+    ExpectFileRead(invalid, CS_CAMPAIGN_RAM_PATH);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectWriteData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    ExpectAcquisitionCleanup();
+    EXPECT_NE(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    EXPECT_FALSE(CSCAMPAIGN_IsEnhancedSegmentedservice(200));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_RamReadFailureFreesInputAndRetainsCache)
+{
+    const auto data = CampaignBinary(1);
+    ASSERT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH, 0, NOT_OK);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::NotNull())).Times(1);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectWriteData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    ExpectAcquisitionCleanup();
+    EXPECT_NE(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+}
+
+TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_MissingInvalidOrChangedFfsIsReplaced)
+{
+    testing::InSequence sequence;
+    for (USHORT index = 0; index < 5; ++index)
+    {
+        SCOPED_TRACE(index);
+        const auto data = CampaignBinary(index + 1);
+        auto stored = data;
+        if (index == 1) { stored.resize(5); }
+        if (index == 2) { stored[0] = 0; }
+        if (index == 3) { stored[CAMPAIGN_BINARY_HEADER_SIZE - 1] = CAMPAIGN_SCHEMA_VERSION_2; }
+        if (index == 4) { stored.push_back(0); }
+        ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+        if (index == 0)
+        {
+            EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                APIOfsObjectOpen(testing::_, testing::_, 0, testing::_))
+                .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
+        }
+        else
+        {
+            const ULONG requested = stored.size() < CAMPAIGN_BINARY_HEADER_SIZE ?
+                static_cast<ULONG>(stored.size()) : CAMPAIGN_BINARY_HEADER_SIZE;
+            ExpectFileRead(stored, CS_CAMPAIGN_FFS_PATH, requested);
+        }
+        if (index != 0)
+        {
+            EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+                    return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_CAMPAIGN_FFS_PATH) == 0;
+                }))).WillOnce(testing::Return(OK));
+        }
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectOpen(testing::_, testing::_, data.size(), testing::_))
+            .WillOnce(testing::DoAll(testing::SetArgPointee<3>(500), testing::Return(OK)));
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsGetObjectAttributes(testing::_, testing::_))
+            .WillOnce(testing::Invoke([](UBYTE *, OFS_OBJECT_ATTRIBUTES *attributes) -> STATUS {
+                attributes->object_size.data[0] = 0;
+                attributes->object_size.data[1] = 0;
+                return OK;
+            }));
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectWriteData(500, testing::_, data.size(), testing::_, testing::_))
+            .WillOnce(testing::Invoke([&](OBJ_TAG, const UBYTE *buffer, ULONG bytes,
+                BOOLEAN, ULONG *written) -> STATUS {
+                EXPECT_EQ(acquired_input_, buffer);
+                EXPECT_EQ(0, memcmp(data.data(), buffer, data.size()));
+                *written = bytes;
+                return OK;
+            }));
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectClose(500))
+            .WillOnce(testing::Return(OK));
+        ExpectAcquisitionCleanup();
+        ASSERT_EQ(OK, CSACQUISITION_CompleteCampaignForL2Test());
+        EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(100));
+    }
+}
+
+enum class CampaignPersistenceFailure { MetadataRead, MetadataClose, Delete, Open, Write, Close };
+
+class AppEngineCampaignPersistenceTest : public AppEngineChannelSegmentationTest,
+    public testing::WithParamInterface<CampaignPersistenceFailure> {};
+
+TEST_P(AppEngineCampaignPersistenceTest, FailedPersistenceRetainsCacheAndRevalidatesOnRetry)
+{
+    const auto failure = GetParam();
+    const auto data = CampaignBinary(2, {200});
+    const auto old_data = CampaignBinary(1);
+    if (failure != CampaignPersistenceFailure::Write && failure != CampaignPersistenceFailure::Close)
+    {
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectWriteData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    }
+    testing::InSequence sequence;
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+    ExpectFileRead(old_data, CS_CAMPAIGN_FFS_PATH, CAMPAIGN_BINARY_HEADER_SIZE,
+        failure == CampaignPersistenceFailure::MetadataRead ? NOT_OK : OK,
+        failure == CampaignPersistenceFailure::MetadataClose ? NOT_OK : OK);
+    /* Header-read failures trigger repair; fail its delete to keep persistence pending. */
+    const bool repair_delete_fails =
+        failure == CampaignPersistenceFailure::MetadataRead ||
+        failure == CampaignPersistenceFailure::MetadataClose ||
+        failure == CampaignPersistenceFailure::Delete;
+    {
+        EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+            APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+                return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_CAMPAIGN_FFS_PATH) == 0;
+            }))).WillOnce(testing::Return(repair_delete_fails ? NOT_OK : OK));
+        if (!repair_delete_fails)
+        {
+            EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                APIOfsObjectOpen(testing::_, testing::_, data.size(), testing::_))
+                .WillOnce(testing::DoAll(testing::SetArgPointee<3>(500),
+                    testing::Return(failure == CampaignPersistenceFailure::Open ? NOT_OK : OK)));
+            if (failure != CampaignPersistenceFailure::Open)
+            {
+                EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                    APIOfsGetObjectAttributes(testing::_, testing::_))
+                    .WillOnce(testing::Invoke([](UBYTE *, OFS_OBJECT_ATTRIBUTES *attributes) -> STATUS {
+                        attributes->object_size.data[0] = 0;
+                        attributes->object_size.data[1] = 0;
+                        return OK;
+                    }));
+                EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                    APIOfsObjectWriteData(500, testing::_, data.size(), testing::_, testing::_))
+                    .WillOnce(testing::DoAll(testing::SetArgPointee<4>(static_cast<ULONG>(data.size())),
+                        testing::Return(failure == CampaignPersistenceFailure::Write ? NOT_OK : OK)));
+                EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectClose(500))
+                    .WillOnce(testing::Return(failure == CampaignPersistenceFailure::Close ? NOT_OK : OK));
+                if (failure == CampaignPersistenceFailure::Write)
+                {
+                    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+                        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
+                            return path != NULL &&
+                                strcmp(reinterpret_cast<const char *>(path), CS_CAMPAIGN_FFS_PATH) == 0;
+                        }))).WillOnce(testing::Return(OK));
+                }
+            }
+        }
+    }
+    ExpectAcquisitionCleanup();
+    EXPECT_NE(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_TRUE(CSCAMPAIGN_IsEnhancedSegmentedservice(200));
+    EXPECT_NE(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(
+        data.data(), CAMPAIGN_BINARY_HEADER_SIZE, &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_REJECTED, campaign_result_);
+
+    ExpectFileRead(data, CS_CAMPAIGN_RAM_PATH);
+    ExpectFileRead(data, CS_CAMPAIGN_FFS_PATH, CAMPAIGN_BINARY_HEADER_SIZE);
+    ExpectAcquisitionCleanup();
+    EXPECT_EQ(OK, CSACQUISITION_CompleteCampaignForL2Test());
+    EXPECT_EQ(OK, CSCAMPAIGN_ParseAcquiredDataForL2Test(data.data(), data.size(), &campaign_result_));
+    EXPECT_EQ(CS_CAMPAIGN_UNCHANGED, campaign_result_);
+}
+
+INSTANTIATE_TEST_SUITE_P(CampaignPersistenceFailures, AppEngineCampaignPersistenceTest,
+    testing::Values(CampaignPersistenceFailure::MetadataRead, CampaignPersistenceFailure::MetadataClose,
+        CampaignPersistenceFailure::Delete, CampaignPersistenceFailure::Open,
+        CampaignPersistenceFailure::Write, CampaignPersistenceFailure::Close));

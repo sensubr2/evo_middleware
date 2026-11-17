@@ -28,6 +28,11 @@
 
 extern "C" void CSPROFILE_HandleCardStatus_Impl(UBYTE card_status);
 
+extern "C" void CSPROFILE_Test_CSACQUISITION_ProfileProcessingComplete(void)
+{
+    GetInstance<AppEngine_csprofileMock>().CSACQUISITION_ProfileProcessingComplete();
+}
+
 /* Mock Function Implementation */
 void CSPROFILE_HandleCardStatus(UBYTE card_status)
 {
@@ -35,9 +40,29 @@ void CSPROFILE_HandleCardStatus(UBYTE card_status)
     CSPROFILE_HandleCardStatus_Impl(card_status);
 }
 
-STATUS CSUTIL_GetProfileFileData(UBYTE **profile_binary_data, ULONG *ffs_data_size)
+extern "C" STATUS CSPROFILE_Test_GetFileData(const UBYTE *path, UBYTE **profile_binary_data, ULONG *ffs_data_size)
 {
-    return (GetInstance<AppEngine_csprofileMock>().CSUTIL_GetProfileFileData(profile_binary_data, ffs_data_size));
+    return GetInstance<AppEngine_csprofileMock>().CSUTIL_GetFileData(path, profile_binary_data, ffs_data_size);
+}
+extern "C" STATUS CSPROFILE_Test_OFSOpen(const UBYTE *path, ULONG *handle, ULONG *size, UBYTE *mode)
+{
+    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSOpen(path, handle, size, mode);
+}
+extern "C" STATUS CSPROFILE_Test_OFSRead(ULONG handle, UBYTE *data, ULONG *size)
+{
+    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSRead(handle, data, size);
+}
+extern "C" STATUS CSPROFILE_Test_OFSClose(ULONG handle)
+{
+    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSClose(handle);
+}
+extern "C" STATUS CSPROFILE_Test_StartTimer(ULONG *id, ULONG delay, TIMER_CALLBACK callback, TAG data)
+{
+    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StartTimer(id, delay, callback, data);
+}
+extern "C" STATUS CSPROFILE_Test_StopTimer(ULONG id)
+{
+    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StopTimer(id);
 }
 STATUS APPBASE_Malloc(ULONG size, void **ptr)
 {

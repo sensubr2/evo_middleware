@@ -108,24 +108,45 @@
 #define CS_FILE_SYSTEM_PATH_LENGTH (255)
 #define CS_NUM_MHC_APPS (2)
 
+typedef struct _CS_ACQUISITION_MODULE
+{
+    ULONG module_handle;
+    APPENG_MHC_MODULE_INFO module_info;
+}CS_ACQUISITION_MODULE;
+
+typedef enum _CS_PROFILE_ACQUISITION_STATE
+{
+    CS_PROFILE_ACQUISITION_IDLE,
+    CS_PROFILE_ACQUISITION_IN_PROGRESS,
+    CS_PROFILE_ACQUISITION_READY,
+    CS_PROFILE_ACQUISITION_PROCESSING,
+    CS_PROFILE_ACQUISITION_CLEANUP
+}CS_PROFILE_ACQUISITION_STATE;
+
+typedef struct _CS_ACQUISITION_CONTEXT
+{
+    CS_ACQUISITION_MODULE modules[CS_NUM_MHC_APPS];
+    CS_PROFILE_ACQUISITION_STATE profile_state;
+    BOOLEAN profile_update_pending;
+}CS_ACQUISITION_CONTEXT;
+
 /**********************Static Functions********************************************************/
 
 static STATUS CSMHCClientEventHandler(_in_ ULONG event,  _in_          void *payload);
 static STATUS AquisitionStartProfile(void);
 static STATUS AquisitionStartCompaign(void);
 static STATUS AcquireCSProfile(void);
+static STATUS ReleaseCSProfile(void);
 static STATUS AcquireCSCampaign(void);
 static STATUS CSHandleAcquisitionInit(_in_ ULONG  event, _in_ void *payload);
 static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload);
 static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload);
-static STATUS CopyFileToFFS(_in_ UBYTE * file_name);
 static STATUS DeleteAcquiredFile(_in_ UBYTE *file_name, _in_ STORAGE_FILE_SYSTEM_TYPE storage_type);
-static void GetVersion(_in_ UBYTE *data, _out_ USHORT *version);
 
 /* *********************Global Variables **************************************************************/
 
-static AQUISITION_INFO f_aquisition_info[CS_NUM_MHC_APPS] = {{{0, 0, 0, {0}, {0}}}};
-static APPENG_MHC_MODULE_INFO f_mhc_module_info = {0};
+static CS_ACQUISITION_CONTEXT f_acquisition_context = {0};
+#define CSACQUISITION_GET_CONTEXT() (&f_acquisition_context)
 
 /*******************************Function Definitions *****************************/
 
@@ -140,6 +161,39 @@ void CSACQUISITION_AcquisitionStart(void)
     /*TODO: BDH: Call destroy client if other create client request fails??. It is unncessary to keep one client active */
     EPGE_DBG(("CSACQUISITION_AcquisitionStart status = [%d]",status));
     EPGE_EXIT_DBG(("CSACQUISITION_AcquisitionStart status"));
+}
+
+void CSACQUISITION_ProfileProcessingComplete(void)
+{
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    STATUS status = OK;
+
+    if (TRUE == CSPROFILE_IsProcessing())
+    {
+        EPGE_ERROR_DBG(("CSACQUISITION_ProfileProcessingComplete: Profile is still processing"));
+        return;
+    }
+    if (CS_PROFILE_ACQUISITION_READY == pacq_ctx->profile_state)
+    {
+        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_PROCESSING;
+        CSPROFILE_GenerateProfileIdList();
+        return;
+    }
+    if (CS_PROFILE_ACQUISITION_PROCESSING == pacq_ctx->profile_state)
+    {
+        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
+        status = ReleaseCSProfile();
+    }
+    if ((OK == status) &&
+        (CS_PROFILE_ACQUISITION_IDLE == pacq_ctx->profile_state) &&
+        (TRUE == pacq_ctx->profile_update_pending))
+    {
+        status = AcquireCSProfile();
+    }
+    if (OK != status)
+    {
+        EPGE_ERROR_DBG(("CSACQUISITION_ProfileProcessingComplete: status=%d", status));
+    }
 }
 
 
@@ -170,102 +224,6 @@ static STATUS CSMHCClientEventHandler(_in_ ULONG event,  _in_          void *pay
         }
     }
 
-    return status;
-}
-
-static void GetVersion(_in_ UBYTE *data, _out_ USHORT *version)
-{
-    USHORT bytes_processed = 0;
-
-    if(data != NULL)
-    {
-        /*skip first byte*/
-        bytes_processed++;
-        APPBASE_GetShortFromByteArray((UBYTE*)&data[bytes_processed],version);
-        EPGE_DBG(("GetVersion profile version = 0x%02x",*version));
-    }
-}
-
-static STATUS CopyFileToFFS(_in_ UBYTE *file_name)
-{
-    STATUS            status = OK;
-    UBYTE             ram_file_path[CS_MAX_FILE_PATH_SIZE] = {0};
-    UBYTE             ffs_file_path[CS_MAX_FILE_PATH_SIZE] = {0};
-    UBYTE             *ram_data_buffer = NULL;
-    UBYTE             *ffs_data_buffer = NULL;
-    ULONG             objtag = 0;
-    USHORT            new_version = 0, old_version = 0;
-    BOOLEAN           new_data = FALSE;
-    ULONG             ram_data_size = 0;
-    ULONG             ffs_data_size = 0;
-
-    if (NULL == file_name)
-    {
-        EPGE_ERROR_DBG(("CopyFileToFFS: file_name is NULL"));
-        return FALSE;
-    }
-
-    EPGE_DBG(("CopyFileToFFS file_name = %s",file_name));
-
-    /*Form the file path for newly acquired file*/
-    CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM, file_name, ram_file_path);
-    EPGE_DBG(("CopyFileToFFS:  ram_file_path = %s",ram_file_path));
-    /*Read new Profile data*/
-    status = CSUTIL_GetFileData(ram_file_path, &ram_data_buffer, &ram_data_size);
-    if (OK == status)
-    {
-         /*Form the file path for existing file*/
-        CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_FFS, file_name, ffs_file_path);
-        EPGE_DBG(("CopyFileToFFS: ffs_file_path = %s",ffs_file_path));
-        /*Read existing Profile data*/
-        status = CSUTIL_GetFileData(ffs_file_path, &ffs_data_buffer, &ffs_data_size);
-
-        if(OK == status)
-        {
-            /*Read the version details*/
-            GetVersion(ram_data_buffer, &new_version);
-            GetVersion(ffs_data_buffer, &old_version);
-            EPGE_DBG(("CopyFileToFFS:  new_version = 0x%x, old_version = 0x%x",new_version,old_version));
-            if(old_version != new_version)
-            {
-                new_data = TRUE;
-                /*delete exiting file from FFS*/
-                status = APPBASE_OFSDelete(ffs_file_path);
-                 EPGE_DBG(("CopyFileToFFS: APPBASE_OFSDelete status = %d",status));
-            }
-        }
-        else if (ERR_OFS_OBJECT_NOT_FOUND == status) /*No previous version of file in FFS*/
-        {
-            EPGE_DBG(("CopyFileToFFS: file not preset in FFS, first time"));
-            new_data = TRUE;
-            status = OK;
-        }
-        /* Copy data from ram to ffs */
-        if ((OK == status) && (TRUE == new_data))
-        {
-            status = APPBASE_OFSOpen(ffs_file_path, &objtag, &ram_data_size, (UBYTE*)"w");
-            if (OK == status)
-            {
-                status = APPBASE_OFSWrite(objtag, ram_data_buffer, ram_data_size);
-            	status |= APPBASE_OFSClose(objtag);
-            }
-            EPGE_DBG(("CopyFileToFFS :filename %s Copied to FFS, status = %d",ffs_file_path,status));
-        }
-        else
-        {
-            EPGE_DBG(("CopyFileToFFS : Same version file present in FFS"));
-        }
-    }
-
-    if (NULL != ram_data_buffer)
-    {
-        APPBASE_Free((void **)&ram_data_buffer);
-    }
-    if (NULL != ffs_data_buffer)
-    {
-        APPBASE_Free((void **)&ffs_data_buffer);
-    }
-    EPGE_DBG(("CopyFileToFFS : status = %d",status));
     return status;
 }
 
@@ -333,59 +291,144 @@ static STATUS AquisitionStartCompaign(void)
 
 static STATUS AcquireCSProfile(void)
 {
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_ACQUISITION_MODULE *module = &pacq_ctx->modules[CS_MHC_CLIENT_PROFILE];
+    APPENG_MHC_MODULE_INFO module_info = {0};
     STATUS status = ERROR;
     USHORT total_module_info_count = 0;
 
     EPGE_DBG(("AcquireCSProfile"));
 
+    pacq_ctx->profile_update_pending = TRUE;
+    if (TRUE == CSPROFILE_IsProcessing())
+    {
+        CSPROFILE_RetryCleanup();
+        EPGE_DBG(("AcquireCSProfile: deferred while Profile work is active"));
+        return OK;
+    }
+    if (CS_PROFILE_ACQUISITION_CLEANUP == pacq_ctx->profile_state)
+    {
+        status = ReleaseCSProfile();
+        if (OK != status)
+        {
+            return status;
+        }
+    }
+    if (CS_PROFILE_ACQUISITION_IDLE != pacq_ctx->profile_state)
+    {
+        EPGE_DBG(("AcquireCSProfile: deferred while Profile work is active"));
+        return OK;
+    }
+
     /* Get the module info all the modules */
-    memset_s(&f_mhc_module_info, sizeof(APPENG_MHC_MODULE_INFO), 0,
-        sizeof(APPENG_MHC_MODULE_INFO));
     status = MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1,
-                                       &total_module_info_count, &f_mhc_module_info);
+                                       &total_module_info_count, &module_info);
 
     if (status == OK)
     {
-        memset_s(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
-        EPGE_DBG(("AcquireCSProfile module_name = %s",f_mhc_module_info.module_name));
-        strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,
-            sizeof(f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name),
-            (char*)f_mhc_module_info.module_name);
-        f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.version = f_mhc_module_info.version;
-        EPGE_DBG(("AcquireCSProfile version = %d",f_mhc_module_info.version));
+        if ((0 == total_module_info_count) || ('\0' == module_info.module_name[0]))
+        {
+            EPGE_ERROR_DBG(("AcquireCSProfile: no Profile module available"));
+            return ERROR;
+        }
+        if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
+        {
+            pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
+            EPGE_ERROR_DBG(("AcquireCSProfile: module initialization failed"));
+            return ERROR;
+        }
+        module->module_info = module_info;
+        EPGE_DBG(("AcquireCSProfile module_name = %s",module->module_info.module_name));
+        EPGE_DBG(("AcquireCSProfile version = %d",module->module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE,
-                                          f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,
-                                          &f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_handle);
+                                          module->module_info.module_name,
+                                          &module->module_handle);
+        if ((OK == status) && (0 != module->module_handle))
+        {
+            pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_IN_PROGRESS;
+            pacq_ctx->profile_update_pending = FALSE;
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("AcquireCSProfile: acquisition failed, status=%d handle=%lu",
+                status, module->module_handle));
+            if (0 != module->module_handle)
+            {
+                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
+                ReleaseCSProfile();
+            }
+            status = ERROR;
+        }
+    }
+    else
+    {
+        EPGE_ERROR_DBG(("AcquireCSProfile: module lookup failed, status=%d", status));
     }
 
     EPGE_DBG(("AcquireCSProfile status is %d",status));
     return status;
 }
 
+static STATUS ReleaseCSProfile(void)
+{
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_ACQUISITION_MODULE *module = &pacq_ctx->modules[CS_MHC_CLIENT_PROFILE];
+    STATUS status = OK;
+    UBYTE profile_file[CS_MAX_FILE_PATH_SIZE] = {0};
+
+    if (0 != module->module_handle)
+    {
+        status = MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, module->module_handle);
+        if (OK != status)
+        {
+            EPGE_ERROR_DBG(("ReleaseCSProfile: module release failed, status=%d", status));
+            return status;
+        }
+        module->module_handle = 0;
+    }
+    if ('\0' != module->module_info.module_name[0])
+    {
+        CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM,
+            module->module_info.module_name, profile_file);
+        status = APIOfsObjectRemove(profile_file);
+        if ((OK != status) && (ERR_OFS_OBJECT_NOT_FOUND != status))
+        {
+            EPGE_ERROR_DBG(("ReleaseCSProfile: file deletion failed, status=%d", status));
+            return status;
+        }
+    }
+    if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
+    {
+        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
+        EPGE_ERROR_DBG(("ReleaseCSProfile: module cleanup initialization failed"));
+        return ERROR;
+    }
+    pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_IDLE;
+    return OK;
+}
+
 static STATUS AcquireCSCampaign(void)
 {
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_ACQUISITION_MODULE *module = &pacq_ctx->modules[CS_MHC_CLIENT_CAMPAIGN];
+    APPENG_MHC_MODULE_INFO module_info = {0};
     STATUS status = ERROR;
     USHORT total_module_info_count = 0;
 
     EPGE_DBG(("AcquireCSCampaign"));
 
     /* Get the module info all the modules */
-    memset_s(&f_mhc_module_info, sizeof(APPENG_MHC_MODULE_INFO), 0,
-        sizeof(APPENG_MHC_MODULE_INFO));
     status = MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_CAMPAIGN, 0, 1,
-                        &total_module_info_count, &f_mhc_module_info);
+                        &total_module_info_count, &module_info);
     if (status == OK)
     {
-        memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
-        EPGE_DBG(("AcquireCSCampaign module_name =%s\t",f_mhc_module_info.module_name));
-        strcpy_s((char*)f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,
-            sizeof(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name),
-            (char*)f_mhc_module_info.module_name);
-        f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.version = f_mhc_module_info.version;
-        EPGE_DBG(("AcquireCSCampaign version =%d\t",f_mhc_module_info.version));
+        memset_s(module, sizeof(*module), 0, sizeof(*module));
+        module->module_info = module_info;
+        EPGE_DBG(("AcquireCSCampaign module_name =%s\t",module->module_info.module_name));
+        EPGE_DBG(("AcquireCSCampaign version =%d\t",module->module_info.version));
         status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_CAMPAIGN,
-                                            f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name,
-                                             &f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_handle);
+                                            module->module_info.module_name,
+                                             &module->module_handle);
     }
     EPGE_DBG(("AcquireCSCampaign status is %d",status));
     return status;
@@ -428,62 +471,66 @@ static STATUS CSHandleAcquisitionInit(_in_ ULONG  event, _in_ void *payload)
 
 static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
 {
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_ACQUISITION_MODULE *profile_module = &pacq_ctx->modules[CS_MHC_CLIENT_PROFILE];
+    CS_ACQUISITION_MODULE *campaign_module = &pacq_ctx->modules[CS_MHC_CLIENT_CAMPAIGN];
     STATUS    status = ERROR;
-
+    CS_CAMPAIGN_UPDATE_RESULT result = CS_CAMPAIGN_REJECTED;
     APPENG_MHC_MODULE_PAYLOAD *module_payload = (APPENG_MHC_MODULE_PAYLOAD*)payload;
 
     EPGE_DBG(("CSHandleMHCModuleAcquire"));
     PRINT_START_TIMESTAMP(__func__);
     if (module_payload != NULL)
     {
-        if (module_payload->handle == f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_handle)
+        if (module_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
         {
+            if ((CS_PROFILE_ACQUISITION_IN_PROGRESS != pacq_ctx->profile_state) ||
+                (module_payload->handle != profile_module->module_handle))
+            {
+                EPGE_ERROR_DBG(("CSHandleMHCModuleAcquire: stale Profile completion, handle=%lu",
+                    module_payload->handle));
+                return ERROR;
+            }
             EPGE_DBG(("CSHandleMHCModuleAcquire request_status = %d",module_payload->request_status));
             if (module_payload->request_status == TRUE)
             {
-                /*Don't move profile binary file to FFS. We use RAM copy for further operation*/
-                CSPROFILE_GenerateProfileIdList();
-                /*Delete the file from RAM after parsing*/
-                status = DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name,STORAGE_FILE_SYSTEM_RAM);
-                memset_s(&f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
-                status = MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_PROFILE, module_payload->handle);
+                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_READY;
+                status = OK;
+                if (FALSE == CSPROFILE_IsProcessing())
+                {
+                    pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_PROCESSING;
+                    CSPROFILE_GenerateProfileIdList();
+                }
             }
             else
             {
-                EPGE_DBG(("CSHandleMHCModuleAcquire Module Acquisition Failed for module name: %s",
-                    f_aquisition_info[CS_MHC_CLIENT_PROFILE].current_module.module_name));
-                /* Re-try  data acquasition */
-                AcquireCSProfile();
+                EPGE_ERROR_DBG(("CSHandleMHCModuleAcquire Module Acquisition Failed for module name: %s",
+                    profile_module->module_info.module_name));
+                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
+                pacq_ctx->profile_update_pending = TRUE;
+                status = ReleaseCSProfile();
+                if (OK == status)
+                {
+                    status = AcquireCSProfile();
+                }
             }
         }
-        else if (module_payload->handle == f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_handle)
+        else if ((module_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN) &&
+            (module_payload->handle == campaign_module->module_handle))
         {
             EPGE_DBG(("CSHandleMHCModuleAcquire request_status = %d",module_payload->request_status));
             if (module_payload->request_status == TRUE)
             {
-                status = CSCAMPAIGN_GenerateSegmentedServiceList(STORAGE_TYPE_RAM);
-                if (status == OK)
-                {
-                    status = CopyFileToFFS(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name);
-                    if (status != OK)
-                    {
-                        EPGE_DBG(("CSHandleMHCModuleAcquire CopyFileToFFS failed, status = %d", status));
-                    }
-                }
-                else
-                {
-                    EPGE_DBG(("CSHandleMHCModuleAcquire campaign parse failed, status = %d", status));
-                }
-
-                /* Always clean up the RAM copy regardless of parse/copy outcome */
-                DeleteAcquiredFile(f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name, STORAGE_FILE_SYSTEM_RAM);
-                memset_s(&f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module, sizeof(AQUISITION_MODULE), 0, sizeof(AQUISITION_MODULE));
+                status = CSCAMPAIGN_ProcessAcquiredCampaignData(&result);
+                /* Always clean up the RAM copy regardless of read/parse/copy outcome. */
+                DeleteAcquiredFile(campaign_module->module_info.module_name, STORAGE_FILE_SYSTEM_RAM);
+                memset_s(campaign_module, sizeof(*campaign_module), 0, sizeof(*campaign_module));
                 status |= MHCCLIENT_DeleteModule(APPENG_MHC_CLIENT_CS_CAMPAIGN, module_payload->handle);
             }
             else
             {
                 EPGE_DBG(("CSHandleMHCModuleAcquire Module Acquisition Failed for module name: %s",
-                    f_aquisition_info[CS_MHC_CLIENT_CAMPAIGN].current_module.module_name));
+                    campaign_module->module_info.module_name));
                 /* Re-try the data acquasition */
                 AcquireCSCampaign();
             }
@@ -518,4 +565,3 @@ static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload)
     EPGE_DBG(("CSHandleVersionChanged"));
     return status;
 }
-

@@ -27,16 +27,57 @@
 
 #define CS_MAX_FILE_PATH_SIZE (255)
 
+/* Fixed paths expand from the existing storage and filename string literals. */
+#define CS_CAMPAIGN_FFS_PATH CA_FFS_SCHEMA CAMPAIGN_BINARY_FILE
+#define CS_PROFILE_FFS_PATH CA_FFS_SCHEMA PROFILE_BINARY_FILE
+
+#ifdef FEATURE_TMPFS_SUPPORT
+#define CS_CAMPAIGN_RAM_PATH \
+    APPENG_MHC_TMPFS_SCHEMA APPENG_MHC_DEFAULT_TMPFS_PATH CAMPAIGN_BINARY_FILE
+#define CS_PROFILE_RAM_PATH \
+    APPENG_MHC_TMPFS_SCHEMA APPENG_MHC_DEFAULT_TMPFS_PATH PROFILE_BINARY_FILE
+#endif
+
+/* Retained for cleanup of module names returned dynamically by MHC. */
 void CSUTIL_CreateFileStoragePath(_in_ STORAGE_FILE_SYSTEM_TYPE storage_type,
     _in_ UBYTE *file_name, _out_ UBYTE * src_file_path);
 
-STATUS CSUTIL_GetFileData(_in_ UBYTE *file_path, _out_ UBYTE **file_data, _out_ ULONG *file_data_size);
+/* Reads a complete nonempty file; file_path is borrowed and never modified.
+ * On success the caller owns *file_data and
+ * releases it with APPBASE_Free. On failure, supplied outputs are NULL/zero.
+ * Output arguments must not hold an allocation requiring preservation. */
+STATUS CSUTIL_GetFileData(_in_ const UBYTE *file_path, _out_ UBYTE **file_data, _out_ ULONG *file_data_size);
 
-STATUS CSUTIL_GetProfileFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size);
+/* Allocation-free prefix read into caller-owned storage. Reads min(file size,
+ * header_capacity) bytes; returns TOTAL file size, not bytes read. Nonempty
+ * files shorter than capacity succeed with zero padding; caller validates
+ * the minimum header length. Empty files fail. Failures clear supplied outputs.
+ * Every successful open is closed; read errors take precedence over close errors. */
+STATUS CSUTIL_ReadFileHeader(_in_ const UBYTE *file_path, _out_ UBYTE *header,
+    _in_ ULONG header_capacity, _out_ ULONG *file_data_size);
 
-STATUS CSUTIL_GetCampaignFileData(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size);
+/* Read the stored Campaign's prefix from FFS using the same contract. */
+STATUS CSUTIL_GetCampaignFileHeader(_out_ UBYTE *header,
+    _in_ ULONG header_capacity, _out_ ULONG *file_data_size);
 
-STATUS CSUTIL_GetCampaignFileDataFromRAM(_out_ UBYTE **binary_data, _out_ ULONG *ffs_data_size);
+/* Expression aliases for the full-file reader; each output argument is evaluated
+ * once. The caller owns a successful buffer and releases it with APPBASE_Free.
+ * Without TMPFS, a NULL path makes RAM loads fail with NOT_OK before file I/O.
+ * All aliases follow CSUTIL_GetFileData's failure contract, including clearing
+ * the supplied output when the other output argument is NULL. */
+#ifdef FEATURE_TMPFS_SUPPORT
+#define LOAD_PROFILE_DATA_FROM_RAM(data, size) \
+    CSUTIL_GetFileData((const UBYTE *)CS_PROFILE_RAM_PATH, (data), (size))
+#define LOAD_CAMPAIGN_DATA_FROM_RAM(data, size) \
+    CSUTIL_GetFileData((const UBYTE *)CS_CAMPAIGN_RAM_PATH, (data), (size))
+#else
+#define LOAD_PROFILE_DATA_FROM_RAM(data, size) \
+    CSUTIL_GetFileData((const UBYTE *)NULL, (data), (size))
+#define LOAD_CAMPAIGN_DATA_FROM_RAM(data, size) \
+    CSUTIL_GetFileData((const UBYTE *)NULL, (data), (size))
+#endif
+#define LOAD_CAMPAIGN_DATA_FROM_FFS(data, size) \
+    CSUTIL_GetFileData((const UBYTE *)CS_CAMPAIGN_FFS_PATH, (data), (size))
 
 #define CSUTIL_HAS_BYTES(data_size, offset, bytes_needed) \
     (((bytes_needed) > (data_size)) ? FALSE : ((offset) <= ((data_size) - (bytes_needed))))

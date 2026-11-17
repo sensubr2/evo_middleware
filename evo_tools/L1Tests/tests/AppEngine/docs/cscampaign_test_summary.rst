@@ -10,6 +10,56 @@ Component Under Test
 *   **Source File:** ``cscampaign.c``
 *   **Test File:** ``cscampaignTest.cpp``
 
+Campaign state uses ``CAMPAIGN_CONTEXT.header``, ``campaign``, ``promotext``
+and ``seg_srvs_list``. ``CAMPAIGN.user_data`` holds parsing size and persistence
+flags; ``cpgns_scripts`` owns ``CAMPAIGN_SCRIPTS`` entries with substitution
+services in ``subs_index_srvs`` and service campaigns in ``serv_cpgns``.
+``SEGMENTED_SERVICES.service_ids`` retains the 64-entry aggregate lookup limit.
+The header-commit regression verifies that rejected replacements retain the
+previous header, while successful replacements publish header and scripts together.
+
+Repeated service-campaign field tags keep the first value. Later occurrences
+are bounds-checked and consumed without overwriting fields or allocating another
+Profile-ID list. Truncated duplicate payloads still reject the candidate and
+retain the previously accepted Campaign.
+
+If FFS writing fails, Campaign processing closes the handle and attempts to delete the
+partial FFS Campaign. Cleanup preserves the original write error, tolerates an
+already missing file and logs other deletion failures. Persistence remains
+pending and accepted RAM data remains available; this is not power-loss recovery.
+
+Stored Campaign loading deletes an FFS file only after required binary parsing
+identifies invalid data (header/schema, bounds, counts/tags, capacity or trailing
+bytes). Private failure reasons distinguish malformed data from allocation and
+internal failures. Read failures leave the file untouched. Candidate/input
+cleanup precedes deletion, and deletion errors do not replace the parsing error.
+Acquired RAM rejection never deletes FFS. Existing optional schema-2 promo
+tolerance and persistence-pending semantics are unchanged.
+
+Required-byte checks use the private EOF BREAK/RETURN macros, which delegate
+bounds validation, logging and failure classification to
+``HasRequiredCampaignBytes``. Macro arguments are evaluated once, and BREAK
+continues to exit the nearest caller loop or switch.
+
+The stored and acquired public entry points both take only an update-result
+pointer. Campaign processing owns file reads, input-buffer cleanup and acquired
+FFS persistence. Acquisition calls the acquired entry point before removing the
+RAM file and releasing the MHC module. A persistence failure returns its error
+with result UPDATED, retains the accepted cache and leaves persistence pending.
+The acquired entry point calls ``ProcessCampaignBinaryData`` directly and
+updates RAM-source/persistence flags itself. Parser-only test adapters parse
+and seed RAM-source state without file I/O; runtime acquisition tests still
+exercise the complete production processing path.
+
+The Campaign test and ``cscampaign_test_support.c`` both enable
+``FEATURE_TMPFS_SUPPORT`` through per-source CMake definitions. The support
+source compiles the production Campaign implementation, so its RAM-reader
+configuration must match the test's fixed-path expectations.
+
+Known-missing FFS files are created without an initial delete, including on
+persistence retries. Acquisition still removes the acquired RAM file after
+processing; write-failure tests expect this separately from partial-FFS cleanup.
+
 Test Suite Overview
 -------------------
 
@@ -55,6 +105,15 @@ campaign tests and 82 promo-text tests, including parameterized cases.
 
 Test Case Details
 -----------------
+
+FFS persistence recovery regressions cover empty files and other stored-header
+read failures: the accepted acquired campaign replaces the unreadable file.
+A confirmed missing file is created without a delete attempt. The common
+``APPBASE_OFSDelete`` wrapper maps removal errors, including not-found, to
+generic ERROR; trying to remove an already absent file would prevent creation.
+Successful repair clears persistence pending, so another delivery of the same
+version skips persistence. Failed repair deletion and existing open/write/close
+failure cases retain persistence pending for retry.
 
 The following table provides a detailed breakdown of the test cases, their objectives, scenarios covered, and expected outcomes.
 

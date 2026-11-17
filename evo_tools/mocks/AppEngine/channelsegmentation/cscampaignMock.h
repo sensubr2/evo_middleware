@@ -33,6 +33,7 @@
 #include <gmock/gmock.h>
 #include <iostream>
 #include "EvoMockBase.h"
+#include "csutilMockMatchers.h"
 
 /* C headers used by cscampaign.c which are pure C headers */
 #ifdef __cplusplus
@@ -77,6 +78,16 @@ extern "C" {
 #include "appenglog.h"
 
 void CSCAMPAIGN_ResetForTest(void);
+STATUS CSCAMPAIGN_LoadCampaignDataForTest(const UBYTE *data, ULONG size,
+    CS_CAMPAIGN_UPDATE_RESULT *result);
+STATUS CSCAMPAIGN_ParseAcquiredDataForTest(const UBYTE *data, ULONG size,
+    CS_CAMPAIGN_UPDATE_RESULT *result);
+STATUS CSCAMPAIGN_RequireBytesLoopForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations);
+STATUS CSCAMPAIGN_RequireBytesSwitchForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations);
+STATUS CSCAMPAIGN_RequireBytesReturnForTest(ULONG size, ULONG offset, ULONG need,
+    ULONG *reached, ULONG *evaluations);
 
 /* Read-only accessors for cscampaign module state, used by L1 tests to assert
    on the cached campaign data (e.g. after a malloc-failure path). */
@@ -104,10 +115,10 @@ public:
        executable (e.g. APPBASE_Malloc/APPBASE_Free/APPBASE_GetShortFromByteArray
        are provided by the csprofile mock, and the SafeC helpers by the
        ciscosafec mock). */
-    MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileData, (UBYTE **binary_data, ULONG *ffs_data_size), ());
+    MOCK_METHOD(STATUS, CSUTIL_GetFileData, (const UBYTE *path, UBYTE **binary_data, ULONG *ffs_data_size), ());
+    MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileHeader, (UBYTE *header, ULONG header_capacity, ULONG *file_data_size), ());
     MOCK_METHOD(void, APPBASE_GetLongFromByteArray, (UBYTE *array, ULONG *value), ());
     MOCK_METHOD(void, CSACQUISITION_AcquisitionStart, (), ());
-    MOCK_METHOD(STATUS, CSUTIL_GetCampaignFileDataFromRAM, (UBYTE **binary_data, ULONG *ffs_data_size), ());
 	MOCK_METHOD(STATUS, STORAGE_API_GetGeneralSettings, (NVRAM_GENERAL_SETTINGS *general_settings), ());
 };
 

@@ -34,40 +34,11 @@
 #define CAMPAIGN_BINARY_FILE "campaign-binary.dat"
 #define PROFILE_BINARY_FILE "profile-binary.dat"
 
-typedef enum _CS_PROFILE_ATTRIBUTE
-{
-    CS_PROFILE_ATTRIBUTE_NONE = 0x00,
-    CS_PROFILE_ATTRIBUTE_PROFILE_ID = 0x01,
-    CS_PROFILE_ATTRIBUTE_BOUQUET_ID = 0x02,
-    CS_PROFILE_ATTRIBUTE_ZIP_CODE = 0x03,
-    CS_PROFILE_ATTRIBUTE_BITNUMBEROR = 0x04,
-    CS_PROFILE_ATTRIBUTE_BITNUMBERAND = 0x08,
-    CS_PROFILE_ATTRIBUTE_CASERVICE_ID = 0x0C,
-    CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE = 0x0D,
-    CS_PROFILE_ATTRIBUTE_OTHER = 0x0E, /* boxType | dunning | deactivated | PVR */
-    CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND = 0x0F,
-    CS_PROFILE_ATTRIBUTE_MAX = 0x10
-}CS_PROFILE_ATTRIBUTE;
-
 typedef enum _CS_MHC_CLIENT
 {
     CS_MHC_CLIENT_PROFILE,
     CS_MHC_CLIENT_CAMPAIGN
 } CS_MHC_CLIENT;
-
-typedef struct _AQUISITION_MODULE
-{
-    ULONG module_handle;
-    ULONG module_size;
-    UBYTE version;
-    UBYTE module_name[CS_MAX_FILE_NAME_SIZE];
-    UBYTE module_data[CS_MAX_FILE_NAME_SIZE]; 
-}AQUISITION_MODULE;
-
-typedef struct _AQUISITION_INFO
-{
-    AQUISITION_MODULE current_module;
-}AQUISITION_INFO;
 
 /**********************************************************************/
 /* Function: CSACQUISITION_AcquisitionStart                           */
@@ -78,5 +49,8 @@ typedef struct _AQUISITION_INFO
 /* Return    :void                                                    */
 /**********************************************************************/
 void CSACQUISITION_AcquisitionStart(void);
+
+/* Called after Profile parsing/evaluation no longer owns the acquired input. */
+void CSACQUISITION_ProfileProcessingComplete(void);
 
 #endif /*_ACQUISITION_H_*/
