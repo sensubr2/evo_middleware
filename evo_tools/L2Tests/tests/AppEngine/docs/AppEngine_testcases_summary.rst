@@ -965,6 +965,9 @@ Test cases cover:
 - **Profile acquisition cleanup:** three ``ProfileCleanup_*`` cases cover
   missing RAM files, propagation of genuine removal errors with retry, and
   not-found on retry after successful deletion but failed metadata clear.
+  In SafeC builds a failed metadata clear returns an error before setting
+  acquisition IDLE; non-SafeC builds use the standard-library fallback
+  without treating its pointer return value as a SafeC status.
   ``ReleaseCSProfile`` runs as real code; only the core ``APIOfsObjectRemove``
   and MHC core delete boundary are mocked. Profile removal calls the core API
   directly so products without the optional ``ENABLE_OFS`` wrapper still link.

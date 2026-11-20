@@ -331,12 +331,16 @@ static STATUS AcquireCSProfile(void)
             EPGE_ERROR_DBG(("AcquireCSProfile: no Profile module available"));
             return ERROR;
         }
+#ifdef SAFEC_LIB_SUPPORT
         if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
         {
             pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
             EPGE_ERROR_DBG(("AcquireCSProfile: module initialization failed"));
             return ERROR;
         }
+#else
+        memset_s(module, sizeof(*module), 0, sizeof(*module));
+#endif
         module->module_info = module_info;
         EPGE_DBG(("AcquireCSProfile module_name = %s",module->module_info.module_name));
         EPGE_DBG(("AcquireCSProfile version = %d",module->module_info.version));
@@ -397,12 +401,16 @@ static STATUS ReleaseCSProfile(void)
             return status;
         }
     }
+#ifdef SAFEC_LIB_SUPPORT
     if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
     {
         pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
         EPGE_ERROR_DBG(("ReleaseCSProfile: module cleanup initialization failed"));
         return ERROR;
     }
+#else
+    memset_s(module, sizeof(*module), 0, sizeof(*module));
+#endif
     pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_IDLE;
     return OK;
 }

@@ -76,9 +76,11 @@ until the reader, cleanup root and Profile continuations are no longer owned.
 The test seam redirects this retry entry to the acquisition mock, preserving
 isolation from the separately linked Profile module.
 
-Profile module initialization/cleanup ``memset_s`` failures are now logged and
-remain retryable in acquisition CLEANUP instead of proceeding as successful
-acquisition/release. Cleanup skips file deletion when no filename was ever owned,
+With ``SAFEC_LIB_SUPPORT``, Profile module initialization/cleanup ``memset_s``
+failures are logged. Initialization failure prevents module acquisition and leaves
+the request pending; final-clear failure retains acquisition CLEANUP for retry.
+Non-SafeC builds use the standard-library fallback without checking its pointer
+return value as a SafeC status. Cleanup skips file deletion when no filename was ever owned,
 and never repeats successful MHC handle deletion. Three regressions cover deferred
 Profile cleanup retry, failed module initialization and failed final metadata clear.
 Campaign initialization and cleanup remain unchanged.

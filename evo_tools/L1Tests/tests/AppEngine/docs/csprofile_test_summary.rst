@@ -339,11 +339,13 @@ SafeC memory operations
 ----------------------
 
 Candidate initialization, ownership-transfer clearing and owner cleanup use
-``memset_s`` with the actual destination capacity. ZIP updates and exact/prefix
-matching use ``memcmp_s`` directly. SafeC headers and APIs are mandatory regardless
-of ``SAFEC_LIB_SUPPORT``; no plain-memory fallback is provided. Missing SafeC support
-must fail the build. Comparison errors are logged and do not
-produce a match or update the cached ZIP.
+``memset_s`` with the actual destination capacity. With ``SAFEC_LIB_SUPPORT``,
+parser/evaluation job and attribute-context initialization and input compaction
+check SafeC status codes. Failures reject the candidate or abort evaluation
+without publishing partial results. ZIP updates and exact/prefix matching use
+``memcmp_s``; comparison errors are logged and do not produce a match or update
+the cached ZIP. Without SafeC, the shared standard-library memory fallbacks and
+``memcmp`` are used; pointer-returning memory operations are not compared to EOK.
 
 The ZIP regressions cover exact equality/difference, matching/mismatching wildcard
 prefixes, a final-byte wildcard, a leading wildcard without a zero-byte SafeC call,

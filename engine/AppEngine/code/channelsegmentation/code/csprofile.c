@@ -52,10 +52,12 @@
 #include "apicontext.h"
 
 /* SafeC includes */
+#ifdef SAFEC_LIB_SUPPORT
 #include "safe_types.h"
 #include "safe_lib_errno.h"
 #include "safec_mem_lib.h"
 #include "safec_str_lib.h"
+#endif
 
 #include "memcfg.h"
 #include "psclite_nvram.h"
@@ -483,6 +485,7 @@ void CSPROFILE_GenerateProfileIdList(void)
     }
     pprf_ctx->processing_state = PROFILE_PROCESSING_PARSING;
     PRINT_START_TIMESTAMP("ProfileParsing");
+#ifdef SAFEC_LIB_SUPPORT
     if (EOK != memset_s(job, sizeof(*job), 0, sizeof(*job)))
     {
         job->token = token;
@@ -490,6 +493,9 @@ void CSPROFILE_GenerateProfileIdList(void)
         FinishProfileProcessing();
         return;
     }
+#else
+    memset_s(job, sizeof(*job), 0, sizeof(*job));
+#endif
     job->token = token;
     job->attribute_timer_running = TIMEUTIL_IsTimerRunning(&pprf_ctx->timers.attribute_update);
 #ifdef FEATURE_TMPFS_SUPPORT
@@ -620,12 +626,18 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
             case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
                 if (OK == ENGAPIVideoguardGetZipCode(zip_code))
                 {
-                    if (EOK != memcmp_s(zip_code, sizeof(zip_code), pstb_attr->zip_code,
-                        MAX_ZIPCODE_STRING_LENGTH, &memdiff))
+#ifdef SAFEC_LIB_SUPPORT
+                    if (EOK != memcmp_s(zip_code, sizeof(zip_code),
+                        pstb_attr->zip_code, MAX_ZIPCODE_STRING_LENGTH,
+                        &memdiff))
                     {
                         EPGE_ERROR_DBG(("CSPROFILE_HandleStbAttributeUpdate: ZIP comparison failed"));
                         break;
                     }
+#else
+                    memdiff = memcmp(zip_code, pstb_attr->zip_code,
+                        MAX_ZIPCODE_STRING_LENGTH);
+#endif
                     if (0 != memdiff)
                     {
                         memcpy_s(pstb_attr->zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH,
@@ -1026,13 +1038,21 @@ static PROFILE_PARSE_STEP ReadProfileBytes(PROFILE_INPUT *input, ULONG need,
         {
             return PROFILE_PARSE_WAIT;
         }
-        if ((0 != remaining) &&
-            (EOK != memmove_s(input->buffer, sizeof(input->buffer),
-                &input->buffer[input->position], remaining)))
+        if (0 != remaining)
         {
-            EPGE_ERROR_DBG(("ReadProfileBytes: buffer compaction failed"));
-            return PROFILE_PARSE_ERROR;
+#ifdef SAFEC_LIB_SUPPORT
+            if (EOK != memmove_s(input->buffer, sizeof(input->buffer),
+                &input->buffer[input->position], remaining))
+            {
+                EPGE_ERROR_DBG(("ReadProfileBytes: buffer compaction failed"));
+                return PROFILE_PARSE_ERROR;
+            }
+#else
+            memmove_s(input->buffer, sizeof(input->buffer),
+                &input->buffer[input->position], remaining);
+#endif
         }
+
         input->position = 0;
         input->available = remaining;
         requested = input->size - input->offset - remaining;
@@ -1280,12 +1300,15 @@ static PROFILE_PARSE_STEP ParseProfileStep(PROFILE_PARSE_JOB *job)
                 return PROFILE_PARSE_ERROR;
             }
             memset_s(profile->prf_attr, sizeof(*profile->prf_attr), 0, sizeof(*profile->prf_attr));
-            if (EOK != memset_s(&job->attribute, sizeof(job->attribute),
-                0, sizeof(job->attribute)))
+#ifdef SAFEC_LIB_SUPPORT
+            if (EOK != memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute)))
             {
                 EPGE_ERROR_DBG(("ParseProfileStep: attribute context initialization failed"));
                 return PROFILE_PARSE_ERROR;
             }
+#else
+            memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute));
+#endif
             profile->entry_info.total_num_attrs = bytes[0];
             profile->entry_info.total_num_pbits_values = bytes[1];
             job->attribute.total_num_pbits_values = bytes[1];
@@ -1312,6 +1335,7 @@ static void PopulateApplicableProfiles(void)
     PROFILE_EVALUATION_JOB *job = CSPROFILE_GET_EVALUATION_JOB();
     ULONG token = job->token;
 
+#ifdef SAFEC_LIB_SUPPORT
     if (EOK != memset_s(job, sizeof(*job), 0, sizeof(*job)))
     {
         job->token = token;
@@ -1319,6 +1343,9 @@ static void PopulateApplicableProfiles(void)
         AbortProfileEvaluation();
         return;
     }
+#else
+    memset_s(job, sizeof(*job), 0, sizeof(*job));
+#endif
     job->token = token;
     job->stb_attributes = *GET_STB_ATTRIBUTES_INFO();
     pprf_ctx->processing_state = PROFILE_PROCESSING_EVALUATING;
@@ -2355,7 +2382,6 @@ static BOOLEAN MatchZipCode(const UBYTE *str, const UBYTE *pattern)
     UBYTE cnt = 0;
     BOOLEAN match_found = FALSE;
     int32_t memdiff = 0;
-    int compare_status = EOK;
 
     for (cnt = 0; cnt < MAX_ZIPCODE_LENGTH; cnt++)
     {
@@ -2371,15 +2397,18 @@ static BOOLEAN MatchZipCode(const UBYTE *str, const UBYTE *pattern)
     }
     else
     {
-        compare_status = memcmp_s(str, MAX_ZIPCODE_LENGTH, pattern, cnt, &memdiff);
+#ifdef SAFEC_LIB_SUPPORT
+        int compare_status = memcmp_s(str, MAX_ZIPCODE_LENGTH,
+            pattern, cnt, &memdiff);
         if (EOK != compare_status)
         {
             EPGE_ERROR_DBG(("MatchZipCode: comparison failed, status = %d", compare_status));
+            return FALSE;
         }
-        else if (0 == memdiff)
-        {
-            match_found = TRUE;
-        }
+#else
+        memdiff = memcmp(str, pattern, cnt);
+#endif
+        match_found = (0 == memdiff);
     }
     EPGE_DBG(("MatchZipCode: match_found = %d",match_found));
     return match_found;
@@ -2614,12 +2643,16 @@ static STATUS PopulateAPTimeoutProc(TAG user_data)
         profile = context->user_data.evaluation_cursor;
         if (!job->profile_started)
         {
+#ifdef SAFEC_LIB_SUPPORT
             if (EOK != memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute)))
             {
-                EPGE_ERROR_DBG(("PopulateAPTimeoutProc: comparison initialization failed"));
+                EPGE_ERROR_DBG(("PopulateAPTimeoutProc: attribute context initialization failed"));
                 AbortProfileEvaluation();
                 return OK;
             }
+#else
+            memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute));
+#endif
             job->attribute.matched = TRUE;
             job->profile_started = TRUE;
             continue;

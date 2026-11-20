@@ -33,6 +33,7 @@
 #define memcpy_s(dest, dmax, src, n) memcpy(dest, src, n)
 #define memset_s(s, smax, c, n) memset(s, c, n)
 #define strtok_s(s1, s1max, s2, p) strtok(s1, s2)
+#define memmove_s(dest, dmax, src, n) memmove(dest, src, n)
 #define rsize_t size_t
 #endif
 
