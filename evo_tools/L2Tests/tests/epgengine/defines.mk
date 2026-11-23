@@ -124,7 +124,7 @@ add_definitions(
     -DEPGE_NV_MAX_OAUTH_ACCESS_TOKEN_SIZE=1
     -DEPGE_NV_MAX_RTN_SIZE=10
     -DEPGE_NV_MAX_NOSIGNAL_DESC_DATA_LENGTH=0
-    -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=0
+    -DEPGE_NV_MAX_CS_APPLICABLE_PROFILES=10
 
     # Merged wholesale from AppEngine/defines.mk (known-good reference build,
     # already compiles core_4_0CommonMock.cpp/.h successfully)
@@ -210,11 +210,19 @@ add_definitions(
     -DMW_MAX_HTTP_FRONTEND_SR=1
     # FEATURE_DRM_SUPPORT, FEATURE_GIRGIT_MANAGER, FEATURE_HDSUPPORT,
     # FEATURE_CHANNEL_SUBSCRIPTION, FEATURE_ACCOUNT_BALANCE,
-    # FEATURE_UNIFIED_CONTENT_IDENTIFIER, FEATURE_CHANNEL_SEGMENTATION,
+    # FEATURE_UNIFIED_CONTENT_IDENTIFIER,
     # ENABLE_VG_SESSION_SUPPORT, FEATURE_HYBRID_SINGLE_BOQUET_WITH_MULTICAST,
     # FEATURE_DCSS_REPROGRAMMING intentionally NOT merged from AppEngine:
     # they gate previously-untested #ifdef branches in natvideoguard.c and
     # natdiagnostics.c that are compiled in this target.
+    # FEATURE_CHANNEL_SEGMENTATION IS merged (matches L1Tests/tests/epgengine
+    # and AppEngine droid builds) to enable Channel Segmentation diagnostics
+    # (natdiagnostics.c) coverage in this target. natsi.c (promo text) is NOT
+    # compiled in this target yet: it needs its own dedicated SI mock/bridge
+    # layer (natsi.c defines several extern "C" helpers that collide with
+    # symbols already provided by epgengineCommonMock/Core_4_0CommonMock), so
+    # promo text L2 coverage is left for follow-up work.
+    -DFEATURE_CHANNEL_SEGMENTATION
     -DMAX_NUM_ABR_SERVICES=250
     -DABR_ENABLE_TRICK_MODE_SUPPORT
     -DABR_USE_STREAM_FLAGS

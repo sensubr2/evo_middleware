@@ -40,8 +40,14 @@
  *     NATVIDEOGUARD_natIsXtvSupported (2 tests)
  *     NATVIDEOGUARD_natIsThirdPartyFTASubscriptionEnabled (2 tests)
  *     NATVIDEOGUARD_natGetCurrentCAStatus (3 tests)
+ *   mostvieweduserdata.c — channel statistics / EPG NVRAM genre info:
+ *     MOSTVIEWED_natGetChannelList (5 tests)
+ *     MOSTVIEWED_natGetMostViewedInfo (4 tests)
+ *   natdiagnostics.c — Channel Segmentation diagnostics JNI bridge
+ *   (FEATURE_CHANNEL_SEGMENTATION):
+ *     NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo (4 tests)
  *
- * Total: 28 test cases
+ * Total: 42 test cases
  */
 
 #include "epgengineTest.h"
@@ -54,7 +60,8 @@ using namespace ::testing;
 /* ============================================================ */
 
 epgengineMultiMock::epgengineMultiMock()
-    : AppEngineCommonMock(), epgengineCommonMock(), Core_4_0CommonMock()
+    : AppEngineCommonMock(), epgengineCommonMock(), Core_4_0CommonMock(),
+      epgengineSiMock()
 {
 }
 
@@ -77,6 +84,11 @@ epgengineCommonMock& epgengineComponentTest::GetEpgEngineMock()
 }
 
 Core_4_0CommonMock& epgengineComponentTest::GetCoreMock()
+{
+    return GetInstance<epgengineMultiMock>();
+}
+
+epgengineSiMock& epgengineComponentTest::GetSiMock()
 {
     return GetInstance<epgengineMultiMock>();
 }
@@ -224,7 +236,8 @@ void com_nds_core_epg_system_pin_shutdown(void)   {}
 void com_nds_core_epg_system_remoteaction_shutdown(void) {}
 void com_nds_core_epg_stream_shutdown(void)       {}
 void com_nds_core_epg_xtvsi_shutdown(void)        {}
-void com_nds_core_epg_service_shutdown(void)      {}
+/* com_nds_core_epg_service_shutdown is NOT stubbed here: natsi.c (now
+ * compiled real via src.mk, PR #1854) defines this symbol itself. */
 void com_nds_core_epg_session_shutdown(void)      {}
 void com_nds_core_epg_search_shutdown(void)       {}
 void com_nds_core_epg_globalsearch_shutdown(void) {}

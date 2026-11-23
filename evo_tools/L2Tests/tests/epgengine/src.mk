@@ -39,6 +39,14 @@ set( SOURCE_FILES
     # here rather than mocked (see PR #1784 review).
     ${SRC_FILE_OFFSET}/epgengine/Native/code/natutil.c
 
+    # SI manager JNI bridge — compiled to cover NATSI_natGetPromoTextInfo
+    # (Channel Segmentation promo-text, PR #1854). Requires -DNatEnv=void
+    # (see CMakeLists.txt's set_source_files_properties for this file) so
+    # that natdata_mchai.h's own i32/i64-based jint/jlong typedefs (used
+    # because FEATURE_STANDARD_JNI is not defined) are not shadowed by a
+    # conflicting NatEnv definition.
+    ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
+
 )
 
 ###################

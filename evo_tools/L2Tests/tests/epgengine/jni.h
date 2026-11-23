@@ -6,6 +6,26 @@
 #ifndef _JAVASOFT_JNI_H_
 #define _JAVASOFT_JNI_H_
 
+/*
+ * natsi.c's own include chain (natdata.h -> natdata_mchai.h) defines
+ * jint/jlong/jobject/jboolean/... using the i32/i64/u32 typedefs from
+ * vm_defs.h (because FEATURE_STANDARD_JNI is not defined for this L2
+ * build), BEFORE natsi.c's own later `#include "jni.h"` line is
+ * processed. Redefining these types below (as this header does for
+ * nathdmicec.c/natvideoguard.c/natdiagnostics.c, none of which include
+ * natdata_mchai.h) would conflict for natsi.c specifically. When
+ * _NATDATA_MCHAI_H_ is already defined, fall through to the real
+ * production jni.h instead (same header guard, designed to coexist
+ * with natdata_mchai.h's vm_defs.h-based types) -- its path is supplied
+ * via -DMCHAI_REAL_JNI_H in CMakeLists.txt's per-file COMPILE_FLAGS for
+ * natsi.c only.
+ */
+#ifdef _NATDATA_MCHAI_H_
+
+#include MCHAI_REAL_JNI_H
+
+#else
+
 #include <stdint.h>
 
 typedef long            jint;
@@ -50,5 +70,7 @@ typedef JNIEnv NatEnv;
 #ifndef JNI_FALSE
 #define JNI_FALSE ((jboolean)0)
 #endif
+
+#endif /* _NATDATA_MCHAI_H_ */
 
 #endif /* _JAVASOFT_JNI_H_ */

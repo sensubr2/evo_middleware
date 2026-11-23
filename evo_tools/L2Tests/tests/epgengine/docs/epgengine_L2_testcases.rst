@@ -21,7 +21,13 @@ native subsystems. The current L2 framework compiles the following mandatory sou
 - ``engine/epgengine/Native/code/com/nds/epg/videoguard/natvideoguard.c`` — VideoGuard
   JNI bridge (8 functions under direct test)
 - ``engine/epgengine/Native/code/com/nds/epg/diagnostics/natdiagnostics.c`` — EPG
-  diagnostics JNI bridge (compiled for completeness; no dedicated test cases yet)
+  diagnostics JNI bridge; now includes dedicated Channel Segmentation diagnostics
+  coverage (``NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo``, gated by
+  ``FEATURE_CHANNEL_SEGMENTATION``, tested in ``epgengineDiagnosticsTest.cpp``)
+- ``engine/epgengine/Native/code/com/nds/epg/si/natsi.c`` — SI manager JNI bridge;
+  now includes dedicated Channel Segmentation promo-text coverage
+  (``NATSI_natGetPromoTextInfo``, gated by ``FEATURE_CHANNEL_SEGMENTATION``, added
+  by PR #1854, tested in ``epgenginePromoTextTest.cpp``)
 - ``engine/epgengine/Native/code/epgengver.c`` — EPG engine version accessors (2
   functions)
 
@@ -35,8 +41,8 @@ compiled source subset:
 
 **MultiMock composition:**
 
-- ``epgengineMultiMock`` inherits ``AppEngineCommonMock`` and
-  ``epgengineCommonMock``
+- ``epgengineMultiMock`` inherits ``AppEngineCommonMock``,
+  ``epgengineCommonMock``, ``Core_4_0CommonMock``, and ``epgengineSiMock``
 - ``AppEngineCommonMock`` provides mock implementations for:
 
   - *HDMI CEC APIs* called by ``nathdmicec.c``: ``ENGAPIHdmiCecIsEnabled``,
@@ -48,6 +54,8 @@ compiled source subset:
     ``ENGAPIVideoguardGetCurrencyID``, ``ENGAPIVideoguardIsXtvSupported``,
     ``ENGAPIVideoguardGetTPFTASubscriptionStatus``
   - *Shared API*: ``ENGAPIContextGetPrimaryContextID``
+  - *Channel Segmentation API* called by ``natdiagnostics.c``
+    (``FEATURE_CHANNEL_SEGMENTATION``): ``ENGAPICSGetDiagnosticsInfo``
 
 - ``epgengineCommonMock`` provides mock implementations for:
 
@@ -60,17 +68,31 @@ compiled source subset:
     ``JavaIntArrayFromCShortArray``, ``JavaStringFromCByteArray``,
     ``JavaStringFromCDataArray``, ``JavaStringToCUBYTEArray``
 
+- ``epgengineSiMock`` provides mock implementations for 83 external
+  DvbSim/DvbEim/OnSim/Favourites/ServiceQuery/EITSchScanStore/System/XTVEIM/
+  ChannelSegmentation APIs and MChai VM runtime helpers ``natsi.c`` calls
+  directly, including the Channel Segmentation promo-text dependency
+  ``ENGAPICSGetCampaignPromoTextInfo`` (``FEATURE_CHANNEL_SEGMENTATION``,
+  PR #1854). See ``evo_tools/L2Mocks/epgengine/epgengineSiMock.h``'s header
+  comment for the full exclusion rationale (symbols already resolved via
+  ``epgengineCommonMock``/``Core_4_0CommonMock``/compiled ``natutil.c``).
+
 **Hardcopy stub headers** (checked into test directory, no JVM runtime required):
 
 - ``nat.h`` — NAT macro stubs: ``NATEXPORT``, ``NATCALL``, ``_in_``, ``_out_``
 - ``jni.h`` — JNI scalar type stubs: ``jint``, ``jclass``, ``jboolean``, ``JNI_TRUE``,
-  ``JNI_FALSE``, ``JNI_OK``, ``JNI_ERROR``
+  ``JNI_FALSE``, ``JNI_OK``, ``JNI_ERROR``. For ``natsi.c`` specifically (the only
+  compiled source that also includes ``natdata_mchai.h``, whose vm_defs.h-based
+  jint/jlong/jobject/... typedefs would otherwise conflict with this header's own
+  plain-C fallback typedefs), ``jni.h`` conditionally falls through to the real
+  production ``jni.h`` instead (see ``-DMCHAI_REAL_JNI_H`` in CMakeLists.txt's
+  per-file ``COMPILE_FLAGS`` for ``natsi.c``)
 - ``natvideoguard_stub.h`` — videoguard JNI dependency/type stubs used via
   source-specific ``-include`` for ``natvideoguard.c``
 - ``natdiagnostics_stub.h`` — diagnostics JNI dependency/type stubs (variadic
   ``NAT_SET_LONG_HI``/``NAT_SET_LONG_LO``, ``SCAN_TYPE_SERVICE``,
-  ``SCAN_TYPE_EIT``, etc.) used via source-specific ``-include`` for
-  ``natdiagnostics.c``
+  ``SCAN_TYPE_EIT``, ``CS_DIAGNOSTICS_INFO``, etc.) used via source-specific
+  ``-include`` for ``natdiagnostics.c``
 - ``version.h`` — EPG engine version constants for ``epgengver.c``
 
 **Minimal helper C stubs** (kept in ``epgengineTest.cpp`` for non-mockable utility
@@ -87,6 +109,9 @@ symbols):
 **Key build flags** (``defines.mk``):
 
 - ``-DFEATURE_HDMI_CEC_SUPPORT`` — enables the nathdmicec.c function bodies
+- ``-DFEATURE_CHANNEL_SEGMENTATION`` — enables natdiagnostics.c's Channel
+  Segmentation diagnostics accessor (matches L1Tests/tests/epgengine and the
+  AppEngine/L3 droid builds)
 - ``-DNATEXPORT=extern`` — JNI export qualifier (no JVM export annotation needed)
 - ``-DNATCALL=`` — empty JNI calling convention (Linux/x86)
 - ``-DAPI=40`` — selects XTV API version 4.0
@@ -213,10 +238,74 @@ Test Cases
      - PASS
      - ENGAPIContextGetPrimaryContextID returns OK. Verifies the JNI bridge proceeds
        through the CA-status path and returns JNI_OK (0).
+   * - NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullEnv_TestNegative
+     - PASS
+     - env is NULL (FEATURE_CHANNEL_SEGMENTATION). The guard condition fails before
+       ENGAPICSGetDiagnosticsInfo is called; the JNI bridge must return JNI_ERROR (-1).
+   * - NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_NullOutputObject_TestNegative
+     - PASS
+     - jChannelSegmentationDiagnostics is 0 (FEATURE_CHANNEL_SEGMENTATION). The guard
+       condition fails before ENGAPICSGetDiagnosticsInfo is called; the JNI bridge
+       must return JNI_ERROR (-1).
+   * - NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_GetDiagnosticsInfoFails_TestNegative
+     - PASS
+     - ENGAPICSGetDiagnosticsInfo returns ERROR. Verifies the JNI bridge propagates
+       the failure and returns JNI_ERROR (-1).
+   * - NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo_Success_TestPositive
+     - PASS
+     - ENGAPICSGetDiagnosticsInfo returns OK with populated CS_DIAGNOSTICS_INFO data.
+       Verifies the serialisation path completes and the JNI bridge returns JNI_OK (0).
+   * - NATSI_natGetPromoTextInfo_NullEnv_TestNegative
+     - PASS
+     - env is NULL (FEATURE_CHANNEL_SEGMENTATION). The guard condition fails before
+       ENGAPICSGetCampaignPromoTextInfo is called; the JNI bridge must return
+       JNI_ERROR (-1).
+   * - NATSI_natGetPromoTextInfo_NullOutputObject_TestNegative
+     - PASS
+     - jObjPromoTextInfoImpl is 0 (FEATURE_CHANNEL_SEGMENTATION). The guard condition
+       fails before ENGAPICSGetCampaignPromoTextInfo is called; the JNI bridge must
+       return JNI_ERROR (-1).
+   * - NATSI_natGetPromoTextInfo_GetCampaignPromoTextInfoFails_TestNegative
+     - PASS
+     - ENGAPICSGetCampaignPromoTextInfo returns ERROR. Verifies the JNI bridge
+       propagates the failure and returns JNI_ERROR (-1).
+   * - NATSI_natGetPromoTextInfo_NullPromoText_TestNegative
+     - PASS
+     - ENGAPICSGetCampaignPromoTextInfo returns OK with a NULL text pointer. Verifies
+       the JNI bridge treats this as an error and returns JNI_ERROR (-1).
+   * - NATSI_natGetPromoTextInfo_ZeroLength_TestNegative
+     - PASS
+     - ENGAPICSGetCampaignPromoTextInfo returns OK with length == 0. Verifies the JNI
+       bridge treats this as an error and returns JNI_ERROR (-1).
+   * - NATSI_natGetPromoTextInfo_LengthTooBig_TestNegative
+     - PASS
+     - ENGAPICSGetCampaignPromoTextInfo returns OK with length >= MAX_MALLOC_SIZE
+       (0xFFFF). Verifies the JNI bridge treats this as an error and returns
+       JNI_ERROR (-1).
 
-**Total epgengine Component Test Cases: 28**
+**Total epgengine Component Test Cases: 48**
 
-**All 28 tests PASS.**
+**All 48 tests PASS.**
+
+.. note::
+   The table above lists the 38 HDMI CEC / version / VideoGuard / Channel
+   Segmentation diagnostics / promo-text test cases. It does **not** yet
+   include the 10 pre-existing ``MOSTVIEWED_natGetChannelList`` /
+   ``MOSTVIEWED_natGetMostViewedInfo`` test cases (added for
+   ``mostvieweduserdata.c`` in an earlier revision) -- a documentation gap
+   that predates this change. The actual ``Evo_epgengine_Test`` executable
+   compiles and runs 48 test cases in total, all of which PASS.
+
+.. note::
+   NATSI_natGetPromoTextInfo's JNI_OK success path, and any of its branches
+   reached only after the first NAT_GET_OBJREF call, are **not** covered by
+   this L2 suite. ``allocateJavaStringFromUTF8ByteArray`` is a hard-coded stub
+   in ``epgengineTest.cpp`` that always returns ``(jstring)0`` (not a GMock
+   method), and ``NAT_GET_OBJREF`` dereferences ``env`` as a real MChai
+   ``Globals*`` VM-runtime pointer with a live ``object_table`` -- neither is
+   safe or possible to exercise with the fake ``env``/``jobject`` handles used
+   elsewhere in this L2 suite. See ``epgenginePromoTextTest.cpp``'s file
+   header comment for the full rationale.
 
 Build and Run
 -------------
@@ -260,6 +349,10 @@ functions called by the compiled epgengine source files:
 *Shared API:*
 
 - ``ENGAPIContextGetPrimaryContextID(CONTEXT_ID *context_id)``
+
+*Channel Segmentation API (used by natdiagnostics.c, FEATURE_CHANNEL_SEGMENTATION):*
+
+- ``ENGAPICSGetDiagnosticsInfo(CS_DIAGNOSTICS_INFO *diagnostics)``
 
 ``epgengineCommonMock`` provides GMock implementations for the NATLOCATOR and
 Java* helper APIs referenced by ``natvideoguard.c``:

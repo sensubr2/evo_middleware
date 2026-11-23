@@ -25,9 +25,19 @@ cmake_minimum_required(VERSION 3.8)
 
    set(CMAKE_C_STANDARD 99)
    set(CMAKE_CXX_STANDARD 17)
-   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage")
-   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage")
-   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage")
+   # -ffunction-sections/-fdata-sections + -Wl,--gc-sections let the linker
+   # discard unreferenced functions, so natsi.c's JNI entry points other
+   # than NATSI_natGetPromoTextInfo (e.g. NATSI_natIntializeDVBService,
+   # NATSI_natIntializeDVBServiceEx -- only reachable from Java/JNI, never
+   # called by this C/C++ test code) are dropped along with their only
+   # callers of NATSERVICEQUERY_SerialiseEPGServiceInfo/
+   # NATDVBSTRINGUTIL_SerialiseDVBStringFromEngineDVBString. This avoids
+   # mocking those two same-component epgengine functions in
+   # epgengineSiMock, consistent with the same-component rule documented
+   # in epgengineCommonMock.cpp.
+   set(CMAKE_C_FLAGS "${CMAKE_C_FLAGS} -fprofile-arcs -ftest-coverage -ffunction-sections -fdata-sections")
+   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -fprofile-arcs -ftest-coverage -ffunction-sections -fdata-sections")
+   set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -fprofile-arcs -ftest-coverage -Wl,--gc-sections")
    set(CMAKE_POSITION_INDEPENDENT_CODE ON)
    set(TEST_FILE_OFFSET ./)
    set(SRC_FILE_OFFSET  ../../../../../../evo_middleware/engine)
@@ -63,6 +73,8 @@ cmake_minimum_required(VERSION 3.8)
 
     set(TEST_FILES
         epgengineTest.cpp
+        epgengineDiagnosticsTest.cpp
+        epgenginePromoTextTest.cpp
     )
 
     include(src.mk)
@@ -82,6 +94,11 @@ cmake_minimum_required(VERSION 3.8)
         ${MOCK_FILE_OFFSET}/AppEngine/AppEngineCommonMock.cpp
         ${MOCK_FILE_OFFSET}/epgengine/epgengineCommonMock.cpp
         ${MOCK_FILE_OFFSET}/core_4_0/core_4_0CommonMock.cpp
+        # epgengineSiMock provides the DvbSim/DvbEim/OnSim/Favourites/
+        # ServiceQuery/EITSchScanStore/System/XTVEIM/ChannelSegmentation
+        # bridge functions called by natsi.c (compiled above, see src.mk),
+        # needed for NATSI_natGetPromoTextInfo coverage (PR #1854).
+        ${MOCK_FILE_OFFSET}/epgengine/epgengineSiMock.cpp
     )
 
     include(FetchContent)
@@ -118,6 +135,20 @@ cmake_minimum_required(VERSION 3.8)
         ${SRC_FILE_OFFSET}/epgengine/Native/code/natutil.c
         PROPERTIES
         COMPILE_FLAGS "-include ${CMAKE_CURRENT_SOURCE_DIR}/natutil_stub.h"
+    )
+
+    set_source_files_properties(
+        ${SRC_FILE_OFFSET}/epgengine/Native/code/com/nds/epg/si/natsi.c
+        PROPERTIES
+        # -DNatEnv=void matches L1's natsi.cpp convention (NatEnv is never
+        # dereferenced as a real JNIEnv by any mocked bridge function).
+        # -DMCHAI_REAL_JNI_H supplies jni.h's conditional branch (see
+        # jni.h) with the real production jni.h's path, used only for
+        # this file because natsi.c (unlike nathdmicec.c/natvideoguard.c/
+        # natdiagnostics.c) includes natdata_mchai.h, whose vm_defs.h
+        # based jint/jlong/jobject/... typedefs would otherwise conflict
+        # with jni.h's own plain-C fallback typedefs.
+        COMPILE_FLAGS "-DNatEnv=void -DMCHAI_REAL_JNI_H=\\\"${INC_FILE_OFFSET}/evo_middleware/engine/MCHAI_VMENGINE/mchai/code/native/inc/jni.h\\\""
     )
 
     target_link_libraries(${This} PUBLIC

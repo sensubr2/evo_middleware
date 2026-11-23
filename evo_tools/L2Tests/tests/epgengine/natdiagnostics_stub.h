@@ -327,6 +327,24 @@ typedef struct hdmi_cec_diags HDMI_CEC_DIAGS;
 /* MAX_CLIENTS_SUPPORTED (used by ENGAPIStreamGetStreamingClientList caller) */
 #define MAX_CLIENTS_SUPPORTED (10)
 
+/* CS_DIAGNOSTICS_INFO (from channelsegmentation.h, which is blocked above);
+ * needed by NATDIAGNOSTICS_natGetChannelSegmentationDiagnosticsInfo, gated
+ * by FEATURE_CHANNEL_SEGMENTATION. Mirrors evo_tools/mocks/epgengine/
+ * diagnostics/natdiagnostics_stub.h (already proven in L1Tests). */
+#ifndef EPGE_NV_MAX_CS_APPLICABLE_PROFILES
+#define EPGE_NV_MAX_CS_APPLICABLE_PROFILES (10)
+#endif
+#define CS_MAX_FILE_NAME_SIZE (50)
+typedef struct {
+    USHORT profile_version;
+    UBYTE  profile_file_name[CS_MAX_FILE_NAME_SIZE + 1];
+    USHORT campaign_version;
+    UBYTE  campaign_file_name[CS_MAX_FILE_NAME_SIZE + 1];
+    UBYTE  schema_version;
+    UBYTE  num_profile;
+    UBYTE  applicable_profiles[EPGE_NV_MAX_CS_APPLICABLE_PROFILES];
+} CS_DIAGNOSTICS_INFO;
+
 /* Scan type constants (from AppEngine onsim.h) */
 #define SCAN_TYPE_SERVICE (0)
 #define SCAN_TYPE_EIT     (1)
@@ -343,6 +361,68 @@ typedef struct hdmi_cec_diags HDMI_CEC_DIAGS;
 #define NAT_SIG_JSTRING "Ljava/lang/String;"
 
 /* ------------------------------------------------------------------ */
+/* NAT_SET_INT/NAT_SET_OBJECT write capture — records every field       */
+/* written through these macros (keyed by field name) so the success-  */
+/* path test can assert the actual serialised values instead of only   */
+/* the JNI_OK return status. Exposed to the test fixture via            */
+/* NATDIAGNOSTICS_TestGetCapturedInt/NATDIAGNOSTICS_TestGetCapturedObject
+ * (declared in epgengineTest.h). Scoped to this force-included header, */
+/* so it only affects natdiagnostics.c's own translation unit.          */
+/* ------------------------------------------------------------------ */
+#define NAT_CAPTURE_MAX_FIELDS (16)
+
+typedef struct {
+    const char *field_name;
+    long        int_value;
+    jobject     obj_value;
+} NAT_CAPTURED_FIELD;
+
+static NAT_CAPTURED_FIELD g_natCapturedFields[NAT_CAPTURE_MAX_FIELDS];
+static int g_natCapturedFieldCount = 0;
+
+static void NAT_CaptureField(const char *field_name, long int_value, jobject obj_value)
+{
+    if (g_natCapturedFieldCount < NAT_CAPTURE_MAX_FIELDS)
+    {
+        g_natCapturedFields[g_natCapturedFieldCount].field_name = field_name;
+        g_natCapturedFields[g_natCapturedFieldCount].int_value = int_value;
+        g_natCapturedFields[g_natCapturedFieldCount].obj_value = obj_value;
+        g_natCapturedFieldCount++;
+    }
+}
+
+long NATDIAGNOSTICS_TestGetCapturedInt(const char *field_name)
+{
+    int i;
+    for (i = g_natCapturedFieldCount - 1; i >= 0; i--)
+    {
+        if (strcmp(g_natCapturedFields[i].field_name, field_name) == 0)
+        {
+            return g_natCapturedFields[i].int_value;
+        }
+    }
+    return -1;
+}
+
+jobject NATDIAGNOSTICS_TestGetCapturedObject(const char *field_name)
+{
+    int i;
+    for (i = g_natCapturedFieldCount - 1; i >= 0; i--)
+    {
+        if (strcmp(g_natCapturedFields[i].field_name, field_name) == 0)
+        {
+            return g_natCapturedFields[i].obj_value;
+        }
+    }
+    return (jobject)0;
+}
+
+void NATDIAGNOSTICS_TestResetCapturedFields(void)
+{
+    g_natCapturedFieldCount = 0;
+}
+
+/* ------------------------------------------------------------------ */
 /* NAT macro definitions — all no-ops in L2 test context              */
 /* ------------------------------------------------------------------ */
 #define NAT_GET_OBJREF(env, obj) \
@@ -352,9 +432,11 @@ typedef struct hdmi_cec_diags HDMI_CEC_DIAGS;
     ((void)(ref), (void)(value))
 
 #define NAT_SET_BOOLEAN(e, r, f, v)            ((void)(e),(void)(r),(void)(v))
-#define NAT_SET_INT(e, r, f, v)                ((void)(e),(void)(r),(void)(v))
+#define NAT_SET_INT(e, r, f, v) \
+    ((void)(e), (void)(r), NAT_CaptureField(#f, (long)(v), (jobject)0))
 #define NAT_SET_LONG(e, r, f, v)               ((void)(e),(void)(r),(void)(v))
-#define NAT_SET_OBJECT(e, r, f, s, v)          ((void)(e),(void)(r),(void)(v))
+#define NAT_SET_OBJECT(e, r, f, s, v) \
+    ((void)(e), (void)(r), (void)(s), NAT_CaptureField(#f, 0L, (jobject)(uintptr_t)(v)))
 #define NAT_GET_OBJECT(e, r, f, s)             ((jobject)0)
 #define NAT_GET_INT(e, r, f)                   (0)
 #define NAT_GET_ARRAY_LEN(e, a)                (0)
@@ -414,6 +496,13 @@ extern STATUS SerialiseTerrestrial2Delivery(NatEnv *env, jobject jobj,
 
 /* NVRAM corruption info accessor (bridged by core_4_0CommonMock/epgengineCommonMock) */
 extern STATUS ENGAPIStorageGetNvramCorruptionInfo(NVRAM_CORRUPTION_INFO *p_corruption_info);
+
+/* Channel segmentation diagnostics accessor (bridged by AppEngineCommonMock,
+ * which already mocks this as ENGAPICSGetDiagnosticsInfo(void *diagnostics);
+ * the "void *" vs "CS_DIAGNOSTICS_INFO *" signature mismatch across TUs is
+ * safe since both are pointer types and the symbol is extern "C" (no name
+ * mangling)). */
+extern STATUS ENGAPICSGetDiagnosticsInfo(CS_DIAGNOSTICS_INFO *diagnostics);
 
 #ifdef __cplusplus
 }
