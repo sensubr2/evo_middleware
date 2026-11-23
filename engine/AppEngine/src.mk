@@ -542,6 +542,11 @@ COMPONENT_C_FILES+=$(SOURCE_OFFSET)httpclient/device_activation.c
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)appe_sysutil.c
 endif
 
+ifeq (used, $(strip $(FEATURE_REPORT_STB_PUBLIC_IP)))
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)httpclient/http_client.c
+COMPONENT_C_FILES+=$(SOURCE_OFFSET)subscribermanagement.c
+endif
+
 ifeq ($(strip $(FEATURE_CMAF_2_0)), used)
 ifeq ($(strip $(FEATURE_JVM_FOR_CMAF)), used)
 COMPONENT_C_FILES+=$(SOURCE_OFFSET)evojvm_dbus_adaptor/evojvm_dbus_server.cpp

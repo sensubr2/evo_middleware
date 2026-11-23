@@ -112,8 +112,6 @@ extern "C" {
 #include "lpsapi_util.h"
 
 #include "lps_init.h"
-#include "lps_util.h"
-#include "lps_xctlgser.h"
 #include "lps_debug.h"
 #include "lps_book.h"
 #include "lps_signup.h"

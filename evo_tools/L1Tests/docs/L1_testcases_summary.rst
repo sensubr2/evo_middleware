@@ -15,7 +15,7 @@ The following table provides a quick overview of all components and their test c
    * - Component Name
      - Test Case Count
    * - AppEngine
-     - 399
+     - 437
    * - AppEngineRPC
      - 8
    * - AppEngServer
@@ -54,7 +54,7 @@ The following table provides a quick overview of all components and their test c
    * - storage_util
      - 12
    * - **Total**
-     - **1213**
+     - **1251**
 .. contents::
    :depth: 2
    :local:
@@ -84,7 +84,7 @@ This section summarizes the test cases implemented in the AppEngine component.
      - This test suite targets channel segmentation profile generation and attribute update handling, covering profile data handling, STB attribute population, profile matching logic, error handling, NVRAM interaction, BITNUMBERAND overflow prevention, zip code full-byte comparison, invalid schema detection, zero-profiles early exit, ZIP_CODE and PLATFORM_TYPE wrong-length validation paths, unknown attribute type error path, successful OTHER-attribute parse with all-UNDEF fields matching any STB, null binary-pointer handling from CSUTIL, zero-attributes payload handling, capacity-boundary malformed-attribute rejection, bit-number item-count overflow rejection, duplicate attribute-tag rejection, and parse offset guards for both trailing-profile-data failure and exact-offset success.
    * - cscampaignTest.cpp
      - 108
-    - This test suite covers campaign info/cache behavior, campaign parsing and offset guards, plus schema-2 optional promo text. Promo cases verify localized/profile/time selection and cache refresh; malformed schema-2 promo tags/sizes and promo allocation failures preserve valid service-campaign data. Malformed newer headers clear any previous promo cache and return no text. Schema 1 with appended promo remains rejected. Includes schema-2-promo-to-schema-1 replacement coverage.
+     - This test suite covers campaign info/cache behavior, campaign parsing and offset guards, plus schema-2 optional promo text. Promo cases verify localized/profile/time selection and cache refresh; malformed schema-2 promo tags/sizes and promo allocation failures preserve valid service-campaign data. Malformed newer headers clear any previous promo cache and return no text. Schema 1 with appended promo remains rejected. Includes schema-2-promo-to-schema-1 replacement coverage.
    * - channelsegmentationTest.cpp
      - 16
      - This test suite targets the channel segmentation main interface, covering diagnostics info retrieval (NULL validation and valid-pointer aggregation of the campaign/profile/applicable-profile reports), switched service info retrieval (individual NULL parameter validation for serv_loc, switched_serv_info, and both pointers; card-removed handling; non-success when no switched service can be resolved; and edge cases with both parameters NULL), switched service data handling (NULL handling and tune-back timer arming with cancellation on a stream event), tune-back status listener registration (including multiple sequential registrations), live-tune acquisition triggering, card status forwarding, stream event handling (both with and without running timers), and idempotent timer cancellation.
@@ -109,20 +109,23 @@ This section summarizes the test cases implemented in the AppEngine component.
      - 49
      - This test suite covers the EPG advertisements module, including initialization, ad data processing, NVRAM operations, error handling, callback mechanisms, timer management, and integration with various platform APIs for ad content management and delivery.
    * - hdmicecTest.cpp
-      - 27
-      - This test suite covers HDMI CEC initialization, getter/setter cache behavior, SHIM sync calls, periodic reboot reason handling (unified HDMI_CEC_UpdatePeriodicRebootReasonInNvram API with both passive-standby and regular reason paths, skip-write optimization), storage-failure paths, NULL pointer validation, and One-Touch Play state handling.
+     - 27
+     - This test suite covers HDMI CEC initialization, getter/setter cache behavior, SHIM sync calls, periodic reboot reason handling (unified HDMI_CEC_UpdatePeriodicRebootReasonInNvram API with both passive-standby and regular reason paths, skip-write optimization), storage-failure paths, NULL pointer validation, and One-Touch Play state handling.
    * - autostandbyTest.cpp
-      - 14
-      - This test suite covers AUTOSTANDBY_HandleCAEvents, verifying CE bit detection, re-initialisation trigger logic, CA card event filtering, and auto-standby reboot configuration parsing.
+     - 14
+     - This test suite covers AUTOSTANDBY_HandleCAEvents, verifying CE bit detection, re-initialisation trigger logic, CA card event filtering, and auto-standby reboot configuration parsing.
    * - pmmTest.cpp
-      - 14
-      - This test suite covers ENGAPIPMMRegisterCEScheduleRebootHandler and ENGAPIPMMControlCEScheduleReboot, verifying handler registration, immediate reboot, postponed reboot, invalid action handling, and passive-standby reboot reason persistence via HDMI_CEC_UpdatePeriodicRebootReasonInNvram.
+     - 14
+     - This test suite covers ENGAPIPMMRegisterCEScheduleRebootHandler and ENGAPIPMMControlCEScheduleReboot, verifying handler registration, immediate reboot, postponed reboot, invalid action handling, and passive-standby reboot reason persistence via HDMI_CEC_UpdatePeriodicRebootReasonInNvram.
    * - mhcclientTest.cpp
      - 5
      - This test suite covers MHCCLIENT_EventHandler() for the AP_EV_MHC_CLIENT_TPLIST_VERSION_CHANGED event path. Tests validate NULL payload handling (ERROR), valid payload processing (Get/UTC/Put/Reset sequence, OK), Get failure path (no Put/UTC/Reset called, returns ERROR), UTC failure path (Put still called, Reset called, OK), and unknown event handling (ERROR).
    * - statengineinitTest.cpp
      - 14
      - This test suite validates ENGAPIStatisticsEngineGetChannelLcnList, covering NULL pointer guards, zero-count rejection, unknown list-type rejection, successful retrieval for MOST_WATCHED and RECENT_WATCHED list types, error propagation from SEQUERYAPI_GetList (SESTATUS_ERROR and SESTATUS_TABLE_EMPTY), count-capping at SE_MAX_MOST_WATCHED_CHANNELS (20) and SE_MAX_RECENT_WATCHED_CHANNELS (10), SE_LIST_PARAM field verification, and active user-ID propagation into SE_LIST_PARAM.list_user_id.
+   * - subscribermanagementTest.cpp
+     - 18
+     - This test suite covers initialization, renewal listener validation, in-flight replacement, LoginAuthority-to-activation success, HTTP retries and JSON failures, network-status reporting, and result snapshots using copied completion events dispatched outside the HTTP callback stack. Regressions verify failed event-post recovery by the next renewal request or network poll timer, single response consumption, and ERR-ACCESS-TOKEN for a missing network login token.
 
 The campaign suite additionally includes 82 expanded promo-text integration
 cases described in :doc:`cscampaign_promotext_tests`. These cover optional
@@ -130,10 +133,14 @@ schema-2 payload caching, multilingual text parsing, applicable-profile and
 global-scope selection, time boundaries, malformed blocks and payload framing,
 allocation failure, fixed-array capacity limits, re-population and cache replacement.
 
-**Total AppEngine Component Test Cases: 399**
+**Total AppEngine Component Test Cases: 437**
 
 .. note::
-  The default CI build uses ``dvbsimTest.cpp`` (20 tests). When building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used instead, giving a component total of 318 for that build variant (318 - 20 + 4 = 312).
+  Totals sum the documented table rows (434 existing cases plus three new
+  subscriber-management cases); the previous total of 414 understated those
+  rows by 20. The default CI build uses ``dvbsimTest.cpp`` (25 tests). When
+  building with ``EVOC_TARGET=ON``, ``dvbsim_newTest.cpp`` (4 tests) is used
+  instead, giving a documented component total of 416 (437 - 25 + 4 = 416).
 
 .. _appengrpc_component_l1_testcases_summary:
 
@@ -556,7 +563,7 @@ This section summarizes the test cases implemented in the casm component.
 
 Total Test Case Count
 ---------------------
-Total enabled test case count is **1213** (plus 2 disabled EpgEngine cases).
+Total enabled test case count is **1251** (plus 2 disabled EpgEngine cases).
 
 .. note::
-    This includes enabled test cases from all components: AppEngine (399), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (336), Data_Provider (10), EpgEngine (95 enabled, 2 disabled), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).
+    This includes enabled test cases from all components: AppEngine (437), AppEngineRPC (8), AppEngServer (9), cmaf_ib (27), Core_4_0 (336), Data_Provider (10), EpgEngine (95 enabled, 2 disabled), HDI_CDI_SHIM_2_0 (69), logging_client (12), MH_NOTIFICATION_SERVICES (23), MHC_ACM (46), player (21), Processes (62), qt_glue (36), qt_plugins (42), casm (6), and storage_util (12).

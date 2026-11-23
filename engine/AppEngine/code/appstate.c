@@ -138,6 +138,9 @@
 #include "stream.h"
 #include "dvbeim.h"
 #include "appinit.h"
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#include "subscribermanagement.h"
+#endif
 #include "purchase.h"
 #include "xtvsim.h"
 #include "xtveim.h"
@@ -6141,6 +6144,16 @@ static STATUS AppMiscEventHandler (ULONG event, void *payload)
     case AP_EV_MISC_PCM_AUDIO_STOPPED:
         EPGE_DBG(("AP_EV_MISC_PCM_AUDIO_STOPPED"));
         MEDIAPLAYER_HandlePcmAudioStopped(payload);
+        break;
+#endif
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+    case AP_EV_MISC_SUBSCRMGMT_RENEWAL_HTTP_RESPONSE:
+        SUBSCRIBERMANAGEMENT_HandleRenewalHttpResponse(event, payload);
+        break;
+
+    case AP_EV_MISC_SUBSCRMGMT_NETWORK_HTTP_RESPONSE:
+        SUBSCRIBERMANAGEMENT_HandleNetworkHttpResponse(event, payload);
         break;
 #endif
 

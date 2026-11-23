@@ -30,6 +30,7 @@
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
 #include <iostream>
+#include <map>
 #include "EvoMockBase.h"
 
 #ifdef __cplusplus
@@ -52,12 +53,31 @@ extern "C" {
 }
 #endif
 
+#include <string>
+
 using namespace ::testing;
 
 class mhc_http_wrapperMock : public EvoModuleMock
 {
 public:
     virtual ~mhc_http_wrapperMock(){}
+
+    /*
+     * Test-only async response support. The C API is variadic, so the wrapper
+     * preserves the write callback/data options for deterministic L2 transport
+     * responses without replacing the component callback path.
+     */
+    void CaptureWriteCallback(HTTP_API_Handle_t *handle,
+                              HTTP_API_WriteCallback_t callback);
+    void CaptureSetoptValue(HTTP_API_Handle_t *handle,
+                            HTTP_API_Option_t option,
+                            void *value);
+    size_t WriteResponseBody(HTTP_API_Handle_t *handle, const char *body);
+    void SetResponseCode(HTTP_API_Handle_t *handle, ULONG response_code);
+    void CopyResponseCode(HTTP_API_Handle_t *handle,
+                          ULONG *response_code) const;
+    void ForgetResponseSession(HTTP_API_Handle_t *handle);
+    std::string PostBody(HTTP_API_Handle_t *handle) const;
 
     /* Mock APIs for HTTP_API functions */
     MOCK_METHOD(SYSTEM_STATUS, HTTP_API_Init, (), ());
@@ -93,6 +113,18 @@ public:
     
     /* Mock APIs for CURL library functions */
     MOCK_METHOD(curl_version_info_data*, curl_version_info, (CURLversion), ());
+
+private:
+    struct HTTP_API_TestResponse
+    {
+        HTTP_API_WriteCallback_t write_callback = NULL;
+        void *write_data = NULL;
+        std::string post_body;
+        ULONG response_code = 0;
+        bool response_code_set = false;
+    };
+
+    std::map<HTTP_API_Handle_t *, HTTP_API_TestResponse> test_responses_;
 };
 
 #endif /* MHC_HTTP_WRAPPER_MOCK_HEADER */

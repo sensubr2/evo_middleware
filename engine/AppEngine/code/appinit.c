@@ -346,6 +346,10 @@ extern STATUS APPURCM_Init(void);
 #include "droidqtest.h"
 #endif
 
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+#include "subscribermanagement.h"
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
+
 #if (defined _DEBUG  || defined WIN32)
         #define EPGE_DBG(params)   EPGE_APPINIT_DBG(params)
 
@@ -707,6 +711,10 @@ void APPINIT_Startup()
 #ifdef DROID_DEBUG
     ENGAPIDroidQTestInit();
 #endif
+
+#ifdef FEATURE_REPORT_STB_PUBLIC_IP
+    SUBSCRIBERMANAGEMENT_Init();
+#endif /* FEATURE_REPORT_STB_PUBLIC_IP */
 
     EPGE_EXIT_DBG((" APPINIT_Startup "));
 }

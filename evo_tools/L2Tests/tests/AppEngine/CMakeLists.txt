@@ -144,7 +144,8 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
         mhcclientTest.cpp
         channelsegmentationTest.cpp
         csprofileTest.cpp
-        stateengineinitTest.cpp)
+        stateengineinitTest.cpp
+        subscribermanagementTest.cpp)
 
     include(src.mk)
 	
@@ -215,6 +216,13 @@ DAI_SDK_STATUS DAI_SDK_API_RunLevelRequest(DAI_SDK_RUN_LEVEL dai_run_level_state
     set_source_files_properties(
         ${CMAKE_CURRENT_SOURCE_DIR}/../../../mocks/AppEngine/statengineinit_stubs.c
         PROPERTIES COMPILE_DEFINITIONS APPENGINE_STATENGINEINIT_USE_L2_MOCKS)
+
+    # Scoped quotes select real VGC headers instead of generated stubs.
+    # Use distinct roots: angle includes fall back after system headers,
+    # keeping the VGC directory's legacy stdint.h out of system lookup.
+    set_source_files_properties(subscribermanagementTest.cpp PROPERTIES
+        COMPILE_FLAGS
+        "-iquote ${CMAKE_CURRENT_SOURCE_DIR}/../../../../xtv -idirafter ${CMAKE_CURRENT_SOURCE_DIR}/../../../../xtv/xtvharm_g4/target/inc")
 
     target_link_libraries(${This} PUBLIC
     gtest_main

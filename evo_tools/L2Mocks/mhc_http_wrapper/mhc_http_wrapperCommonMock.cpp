@@ -26,6 +26,85 @@
 
 #include "mhc_http_wrapperCommonMock.h"
 
+#include <cstdarg>
+
+void mhc_http_wrapperMock::CaptureWriteCallback(
+    HTTP_API_Handle_t *handle,
+    HTTP_API_WriteCallback_t callback)
+{
+    test_responses_[handle].write_callback = callback;
+}
+
+void mhc_http_wrapperMock::CaptureSetoptValue(
+    HTTP_API_Handle_t *handle,
+    HTTP_API_Option_t option,
+    void *value)
+{
+    HTTP_API_TestResponse& response = test_responses_[handle];
+
+    if (option == HTTP_API_OPT_WRITEDATA)
+    {
+        response.write_data = value;
+    }
+    else if (option == HTTP_API_OPT_POSTFIELDS && value != NULL)
+    {
+        response.post_body = static_cast<const char *>(value);
+    }
+}
+
+std::string mhc_http_wrapperMock::PostBody(HTTP_API_Handle_t *handle) const
+{
+    std::map<HTTP_API_Handle_t *, HTTP_API_TestResponse>::const_iterator it =
+        test_responses_.find(handle);
+    return it == test_responses_.end() ? std::string() : it->second.post_body;
+}
+
+size_t mhc_http_wrapperMock::WriteResponseBody(
+    HTTP_API_Handle_t *handle,
+    const char *body)
+{
+    HTTP_API_TestResponse& response = test_responses_[handle];
+    size_t body_length = 0;
+
+    if (body == NULL || response.write_callback == NULL)
+    {
+        return 0;
+    }
+
+    body_length = strlen(body);
+    return response.write_callback(
+        const_cast<char *>(body), 1, body_length, response.write_data);
+}
+
+void mhc_http_wrapperMock::SetResponseCode(
+    HTTP_API_Handle_t *handle,
+    ULONG response_code)
+{
+    HTTP_API_TestResponse& response = test_responses_[handle];
+    response.response_code = response_code;
+    response.response_code_set = true;
+}
+
+void mhc_http_wrapperMock::CopyResponseCode(
+    HTTP_API_Handle_t *handle,
+    ULONG *response_code) const
+{
+    std::map<HTTP_API_Handle_t *, HTTP_API_TestResponse>::const_iterator it =
+        test_responses_.find(handle);
+
+    if (response_code != NULL && it != test_responses_.end() &&
+        it->second.response_code_set)
+    {
+        *response_code = it->second.response_code;
+    }
+}
+
+void mhc_http_wrapperMock::ForgetResponseSession(
+    HTTP_API_Handle_t *handle)
+{
+    test_responses_.erase(handle);
+}
+
 extern "C" {
 
 /* Mock Function Implementation */
@@ -46,12 +125,38 @@ HTTP_API_Handle_t* HTTP_API_SessionCreate()
 
 void HTTP_API_SessionDestroy(HTTP_API_Handle_t * handle)
 {
-    GetInstance<mhc_http_wrapperMock>().HTTP_API_SessionDestroy(handle);
+    mhc_http_wrapperMock& mock = GetInstance<mhc_http_wrapperMock>();
+    mock.HTTP_API_SessionDestroy(handle);
+    mock.ForgetResponseSession(handle);
 }
 
 SYSTEM_STATUS HTTP_API_Setopt(HTTP_API_Handle_t * handle, HTTP_API_Option_t option, ...)
 {
-    return (GetInstance<mhc_http_wrapperMock>().HTTP_API_Setopt(handle, option));
+    mhc_http_wrapperMock& mock = GetInstance<mhc_http_wrapperMock>();
+
+    if (option == HTTP_API_OPT_WRITEFUNCTION)
+    {
+        va_list args;
+
+        va_start(args, option);
+        HTTP_API_WriteCallback_t callback =
+            va_arg(args, HTTP_API_WriteCallback_t);
+        va_end(args);
+        mock.CaptureWriteCallback(handle, callback);
+    }
+    else if (option == HTTP_API_OPT_WRITEDATA ||
+        option == HTTP_API_OPT_POSTFIELDS)
+    {
+        va_list args;
+        void *value = NULL;
+
+        va_start(args, option);
+        value = va_arg(args, void *);
+        va_end(args);
+        mock.CaptureSetoptValue(handle, option, value);
+    }
+
+    return mock.HTTP_API_Setopt(handle, option);
 }
 
 void HTTP_API_Reset(HTTP_API_Handle_t * handle)
@@ -61,7 +166,25 @@ void HTTP_API_Reset(HTTP_API_Handle_t * handle)
 
 SYSTEM_STATUS HTTP_API_GetInfo(HTTP_API_Handle_t * handle, HTTP_API_Info_t info, ...)
 {
-    return (GetInstance<mhc_http_wrapperMock>().HTTP_API_GetInfo(handle, info));
+    mhc_http_wrapperMock& mock = GetInstance<mhc_http_wrapperMock>();
+    SYSTEM_STATUS status = HTTP_API_E_INTERNAL_ERROR;
+    ULONG *response_code = NULL;
+
+    if (info == HTTP_API_INFO_RESPONSE_CODE)
+    {
+        va_list args;
+
+        va_start(args, info);
+        response_code = va_arg(args, ULONG *);
+        va_end(args);
+    }
+
+    status = mock.HTTP_API_GetInfo(handle, info);
+    if (status == HTTP_API_E_OK)
+    {
+        mock.CopyResponseCode(handle, response_code);
+    }
+    return status;
 }
 
 SYSTEM_STATUS HTTP_API_Perform(HTTP_API_Handle_t * handle)

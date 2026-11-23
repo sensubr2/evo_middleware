@@ -653,7 +653,7 @@ STATUS VGDRM_Support_GetLastReceptionData(uint32_t *type, uint32_t *timedate)
 }
 
 /* Mock Function Implementation - VGC DRM Maintenance */
-VGC_DRM_STATUS VGC_DRM_Maintenance_GetVersionString(VGC_DRM_HANDLE obj_handle, uint8_t version_string[VGC_DRM_VERSION_STRING_SIZE_MAX], uint8_t timestamp_string[VGC_DRM_TIMESTAMP_STRING_SIZE_MAX])
+VGC_DRM_STATUS VGC_DRM_Maintenance_GetVersionString(VGC_DRM_HANDLE obj_handle, uint8_t *version_string, uint8_t *timestamp_string)
 {
     return (GetInstance<casmCommonMock>().VGC_DRM_Maintenance_GetVersionString(obj_handle, version_string, timestamp_string));
 }

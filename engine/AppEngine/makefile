@@ -2602,6 +2602,9 @@ ifeq ($(FEATURE_FP_MONITORING), used)
 COMPONENT_CC_DEFINES+=ENABLE_FP_MONITORING
 endif
 
+ifeq ($(FEATURE_REPORT_STB_PUBLIC_IP), used)
+COMPONENT_CC_DEFINES+=FEATURE_REPORT_STB_PUBLIC_IP
+endif
 #************************************************************************
 # DO NOT EDIT BELOW THIS LINE
 #************************************************************************

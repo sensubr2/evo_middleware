@@ -1932,23 +1932,18 @@ TEST_F(AppEngineFPMonitorTest,
             return tt_timer_node;
         }));
 
-    /* Invoke real MTR callback via timer_proc - should start TT timer */
-    mtr_timer_node->timer_proc(mtr_timer_node->user_data);
+    {
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            mtr_timer_node->timer_id, mtr_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
+    }
 
     /* Verify TT timer was started and timer_proc populated */
     ASSERT_NE(tt_timer_node, nullptr);
     EXPECT_NE(tt_timer_node->timer_proc, nullptr);
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
 
-    /* Cleanup heap allocations */
-    if (mtr_timer_node != nullptr)
-    {
-        free(mtr_timer_node);
-    }
-    if (tt_timer_node != nullptr)
-    {
-        free(tt_timer_node);
-    }
 }
 /**
  * @Test Case Number: 44
@@ -2008,28 +2003,22 @@ TEST_F(AppEngineFPMonitorTest,
             return tt_timer_node;
         }));
 
-    /* Invoke real MTR callback via timer_proc - starts TT timer */
-    mtr_timer_node->timer_proc(mtr_timer_node->user_data);
+    {
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            mtr_timer_node->timer_id, mtr_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
+    }
     ASSERT_NE(tt_timer_node, nullptr);
     ASSERT_NE(tt_timer_node->timer_proc, nullptr);
 
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
 
-    /* Invoke real TT callback via timer_proc - triggers NotifySanctionEvent */
-    /* Note: Cannot directly verify sanction handler call in this test framework,
-     * but we verify no crashes and proper flow execution */
-    tt_timer_node->timer_proc(tt_timer_node->user_data);
-
-    /* Test passes if no crash occurs and callbacks were properly invoked */
-
-    /* Cleanup heap allocations */
-    if (mtr_timer_node != nullptr)
     {
-        free(mtr_timer_node);
-    }
-    if (tt_timer_node != nullptr)
-    {
-        free(tt_timer_node);
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            tt_timer_node->timer_id, tt_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
     }
 }
 
@@ -2090,22 +2079,23 @@ TEST_F(AppEngineFPMonitorTest,
             return tt_timer_node;
         }));
 
-    /* Invoke real MTR callback via timer_proc */
-    mtr_timer_node->timer_proc(mtr_timer_node->user_data);
+    {
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            mtr_timer_node->timer_id, mtr_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
+    }
     ASSERT_NE(tt_timer_node, nullptr);
     ASSERT_NE(tt_timer_node->timer_proc, nullptr);
 
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
 
-    /* Step 4: TT expires, triggers sanction notification */
-    /* Invoke real TT callback via timer_proc */
-    tt_timer_node->timer_proc(tt_timer_node->user_data);
-
-    /* Sanction flow completes successfully - test passes if no crash */
-
-    /* Cleanup heap allocations */
-    free(mtr_timer_node);
-    free(tt_timer_node);
+    {
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            tt_timer_node->timer_id, tt_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
+    }
 }
 
 /**
@@ -2162,12 +2152,13 @@ TEST_F(AppEngineFPMonitorTest,
     EXPECT_CALL(GetCoreMock(), APIMalloc(sizeof(TIMER_NODE)))
         .Times(0);  /* No TT timer started */
 
-    /* Invoke real MTR callback via timer_proc */
-    mtr_timer_node->timer_proc(mtr_timer_node->user_data);
+    {
+        AP_EV_TIMER_PAYLOAD timer_payload = {
+            mtr_timer_node->timer_id, mtr_timer_node->user_data
+        };
+        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &timer_payload));
+    }
 
     /* Sanction applied immediately without TT timer */
     testing::Mock::VerifyAndClearExpectations(&GetCoreMock());
-
-    /* Cleanup heap allocation */
-    free(mtr_timer_node);
 }

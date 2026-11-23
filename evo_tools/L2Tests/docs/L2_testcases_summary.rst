@@ -19,11 +19,11 @@ The following table provides a quick overview of all components and their test r
      - % of Pass
      - Status
    * - AppEngine
-     - 124
-     - 124
-     - 0
-     - 100%
-     - 🟢 PASS
+     - 197 declarations
+     - Not run
+     - Not run
+     - N/A
+     - ⚠️ Build blocked; subscriber coverage unvalidated
    * - casm
      - 3
      - 3
@@ -61,11 +61,17 @@ The following table provides a quick overview of all components and their test r
      - 100%
      - 🟢 PASS
    * - **Total**
-     - **272**
-     - **272**
-     - **0**
-     - **100%**
-     - **🟢 ALL PASSING**
+     - **345 declarations**
+     - **148 previously reported**
+     - **Not assessed**
+     - **N/A**
+     - **⚠️ APPENGINE BUILD BLOCKED**
+
+AppEngine counts source test declarations in the files configured by its existing
+CMake target (including 30 subscriber declarations); conditional compilation may
+change the executable count. Other component results above are historical and
+were not rerun. Subscriber validation is blocked by missing real SafeC types and
+existing header conflicts; no new passing results are asserted.
 
 .. contents::
    :depth: 2
@@ -88,6 +94,17 @@ This section summarizes the L2 component-level test cases implemented for the Ap
    * - diagnosticsTest.cpp
       - 3
       - This L2 test suite validates the AppEngine Diagnostics module component integration. Tests cover the diagnostics reporting interface with parameter validation, valid diagnostic data retrieval, and error handling paths. All tests use EXPECT_CALL with exact .Times() counts.
+   * - subscribermanagementTest.cpp
+     - 30
+     - Real subscription/HTTP-client integration: configuration and listener
+       gates, diagnostics, cancellation/retry, public handler NULL/wrong-event
+       guards, copied worker events explicitly dispatched before real timer
+       work, failed-post consumption/poll replay, missing/invalid bearer tokens,
+       127/128-byte activation codes and near-capacity Arabic UTF-8.
+       Listener count, failure reason and full code are captured. New tests are
+       unvalidated because the real AppEngine build is blocked. The 128-byte
+       case checks rejection status/reason/error, not unspecified code contents
+       on failure. See the component's subscriber RST for cases and rationale.
     * - videoguardTest.cpp
       - 7
       - This L2 test suite validates the AppEngine VideoGuard (conditional access) component integration. Tests cover VIDEOGUARD_Init (initialization with subscriber type configuration), VIDEOGUARD_Term (clean teardown), VIDEOGUARD_FPMonitorSanctionOSDHandler (FP sanction OSD integration), and VIDEOGUARD_ChannelChangeHandler (channel change CA state handling). All AppEngine source files compile as real code; CA-related external interfaces are mocked with exact Times() counts.
@@ -113,7 +130,7 @@ This section summarizes the L2 component-level test cases implemented for the Ap
      - 52
      - This L2 test suite validates the AppEngine Commercial Icon module component integration. Tests cover: 9 COMMERCIAL_ICON_Init tests (client config failure, handler registration failure, happy path, strncpy_s failures, file extension updates, real use-case data, max values, get all active filenames error, successful update), 7 COMMERCIAL_ICON_EventHandler tests (send notification event, unhandled event, NWM connectivity events for connected/disconnected/non-commercial states, CA property read failure, NULL payload, fetch icon file event, file not found), 8 COMMERCIAL_ICON_ProcessNewBAT tests (not DTH, linkage type zero, not commercial STB, CA property read failure, BAT linkage failure, private data/descriptor length mismatches, no data changed, data changed), 9 COMMERCIAL_ICON_HandleCAEvents tests (not DTH, linkage type zero, not commercial STB, BAT linkage failure, private data/descriptor length mismatches, data changed, no data changed, connected mode fetch rule file, connected mode icon file complete), 3 ENGAPISystemGetCommercialIconInfo tests (NULL input, APIStrCpy failure, valid output), 2 COMMERCIAL_ICON_HandleServiceLogoUpdate tests (invalid service ref, valid service ref logo fetch), 6 HTTP async callback tests (end-to-end positive/negative for write/async callbacks, fetch icon file callbacks, header/write/async errors), and 3 additional tests (async notification download failed, timer callback file not found, init registers connection status handler). All tests use EXPECT_CALL with exact .Times() counts and EXPECT_EQ with specific expected values.
 
-**Total AppEngine Component Test Cases: 130**
+**Total AppEngine Component Test Cases: 135**
 
 **Detailed Documentation:**
 

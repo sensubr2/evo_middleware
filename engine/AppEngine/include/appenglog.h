@@ -405,5 +405,13 @@
 #define EPGE_FPMONITOR_DBG(params)
 #endif
 
+#if (defined _DEBUG && (defined ENG_SUBSCRIBERMANAGEMENT_DBG || defined ENG_ALL_DBG))
+#define EPGE_SUBSCRIBERMANAGEMENT_DBG(params)   \
+               APPENG_INFO_HDR;       \
+               EngineDebug params
+#else
+#define EPGE_SUBSCRIBERMANAGEMENT_DBG(params)
+#endif
+
 #endif /* _APPENGLOG_H_ */
 

@@ -163,7 +163,8 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         -DFEATURE_NGBH_SUPPORT
         -DEPGENGINE_CONFIG_STATISTIC_ENGINE
         -DFEATURE_AUTO_STANDBY_REBOOT
-        -DENABLE_FP_MONITORING)
+        -DENABLE_FP_MONITORING
+        -DFEATURE_REPORT_STB_PUBLIC_IP)
 
    # Keep tests and their support sources on the same TMPFS configuration
    # without changing the real MHC client in this shared test executable.
@@ -254,7 +255,13 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         recommendations/owrparserTest.cpp
         pmmTest.cpp
         statengineinitTest.cpp
+        subscribermanagementTest.cpp
         ${DVB_SIM_TEST})
+
+    # Retain only the subscription-management functions used by L1 tests,
+    # avoiding link dependencies on the rest of the AppEngine module.
+    set_source_files_properties(${SRC_FILE_OFFSET}/AppEngine/code/subscribermanagement.c
+        PROPERTIES COMPILE_OPTIONS "-ffunction-sections;-fdata-sections")
 
     set(SOURCE_FILES
         ${SRC_FILE_OFFSET}/AppEngine/code/periodicreboot.c
@@ -277,6 +284,7 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
         ${SRC_FILE_OFFSET}/AppEngine/code/recommendations/code/owrparser.c
         ${SRC_FILE_OFFSET}/AppEngine/code/pmm.c
         ${SRC_FILE_OFFSET}/AppEngine/code/statengineinit.c
+        ${SRC_FILE_OFFSET}/AppEngine/code/subscribermanagement.c
         ${DVB_SIM_SOURCE})
 
     set(MOCK_FILES
@@ -308,6 +316,10 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
     ${TEST_FILES}
     ${SOURCE_FILES}
     ${MOCK_FILES})
+
+    # Discard unused subscription-management sections and their dependencies.
+    set_property(TARGET ${This} APPEND_STRING PROPERTY LINK_FLAGS
+        " -Wl,--gc-sections")
 
     target_link_libraries(${This} PUBLIC
     gtest_main
