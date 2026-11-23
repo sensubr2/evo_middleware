@@ -66,6 +66,8 @@
 
   <link name="config/TestRuns/Antipiracy.xml" desc="Antipiracy test cases" enable="true" run="Daily" if="FEATURE_FP_MONITORING_ON"/>
 
+  <link name="config/TestRuns/ChannelSegmentation.xml" desc="Channel Segmentation test cases" enable="true" run="All" if="FEATURE_CHANNEL_SEGMENTATION_ON"/>
+
 </project>
 
 

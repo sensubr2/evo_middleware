@@ -1,0 +1,7 @@
+<!-- Channel Segmentation TestCases -->
+<project name="EPG Engine">
+	<suite name="ChannelSegmentation" desc="Test cases for Channel Segmentation" enable="true">
+		<testcase name="S28_T1_ProfileData" enable="true" desc="Validate profile data" />	
+		<testcase name="S28_T2_SwitchedServiceInfo" enable="true" desc="Validate switched service information" />
+	</suite>
+</project>

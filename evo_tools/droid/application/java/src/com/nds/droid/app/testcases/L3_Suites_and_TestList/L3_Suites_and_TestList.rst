@@ -634,3 +634,20 @@ streamState
        42. StreamStateTestCase43
 
 **Documentation:** `streamState.rst <../streamState/docs/streamState.rst>`_
+
+
+ChannelSegmentation
+===================
+
+.. list-table::
+   :widths: 30 70
+   :header-rows: 1
+
+   * - Suite Name
+     - Test Files
+
+   * - ChannelSegmentation
+     - 1. S28_T1_ProfileData
+       2. S28_T2_SwitchedServiceInfo
+
+**Documentation:** `ChannelSegmentationSuite.rst <../ChannelSegmentation/docs/ChannelSegmentationSuite.rst>`_

@@ -192,7 +192,7 @@ public class S3_T3_StreamStateRBplaybackWithTrickModeCases extends TestCase impl
 	                        expectedSpeed = streamStateSuite.REVERSE;
 	                        streamManager.getStream().setSpeed(expectedSpeed);
                                trickModeActionInitiated = true;
-	                        stall(EventListHelper.WAIT_FOR_CHANGE);
+	                        stall(streamStateSuite.STALL_1_MIN);
 	                        TestLog.debug("RB Playback Started for mode: " + currentTrickMode);
 	                        TestLog.debug("Wait for notify");
                     } catch (InvalidParameterException e) {
