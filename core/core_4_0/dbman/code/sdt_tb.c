@@ -540,6 +540,16 @@ static void SubTableCompleteSDT(TABLE *self, SUB_TABLE *sub_table)
 
     if(TRUE == CheckIfSDTIsToBeScheduled(self, sub_table))
     {
+             if(STATUS_SET(sub_table->status,ST_UNAVAILABLE))
+             {
+                   SDT_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"SubTableCompleteSDT"
+                                                                   "Schedule Subtable with High priority <%d %d> ",
+                                                                    sub_table->table_id_extension_1,
+                                                                    sub_table->table_id_extension_2));
+                   (void)(*self->acquisition_control->class->ScheduleSubTable)(sub_table, HIGH_PRIORITY);
+             }
+             else
+             {
         SDT_DBG((CORE_SEVERITY_NONE, INS_FILE_LINE,"SubTableCompleteSDT",
                                                 "Schedule Subtable <%d %d> with %d Priority",
                                                 sub_table->table_id_extension_1,
@@ -550,6 +560,7 @@ static void SubTableCompleteSDT(TABLE *self, SUB_TABLE *sub_table)
         (void)(*self->acquisition_control->class->ScheduleSubTable)(
                                                         sub_table,
                                                         (*sub_table->class->GetPriority)(sub_table));
+             }
 #ifdef SDT_OPEN_FILTER_MONITORING
         SET_STATUS(sub_table->status, ST_SCHEDULED_FOR_ACQ);
 #endif
