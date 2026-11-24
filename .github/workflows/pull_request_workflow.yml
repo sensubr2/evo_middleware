@@ -72,11 +72,14 @@ jobs:
           
           # Check for any code changes (non-yaml, non-docs, non-workflow-scripts)
           # Exclude .github/scripts/ and evo_mw_design_rst/ as these are workflow infrastructure scripts and documentation
-          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          # Exclude .github/cppcheck/ as well: it holds the Cppcheck config used only by the CI Cppcheck job
+          # (Cppcheck.yml validates it); it is not product code and must not trigger a full L1-L4 run.
+          code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|\.github/cppcheck/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
           
           # Check for non-test code changes (excluding test directories, yaml, docs, workflow scripts, and design docs)
           # Workflow scripts in .github/scripts/ should not trigger full test runs
-          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
+          # Nor should the CI-only Cppcheck config in .github/cppcheck/ (see code_changes above)
+          non_test_code_changes=$(grep -v -E '(\.github/workflows/.*\.yml$|.*\.md$|\.github/scripts/|\.github/cppcheck/|evo_tools/L1Tests/|evo_tools/L2Tests/|evo_tools/mocks/|evo_tools/droid/|evo_mw_design_rst/.*\.rst$)' changed_files.txt | wc -l)
           
           # Determine if YAML-only changes
           if [ "$yaml_count" -gt 0 ] && [ "$code_changes" -eq 0 ] && [ "$doc_count" -eq 0 ]; then

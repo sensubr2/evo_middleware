@@ -1,3 +1,115 @@
+# -----------------------------------------------------------------------------
+# Cppcheck static analysis for pull requests
+# (called from pr_checks.yml as "PR Checks / Cppcheck / Cppcheck").
+#
+# How it works:
+#   1. Resolve the PR base commit once, so every diff compares the same two
+#      commits, also on re-runs.
+#   2. List the C/C++ files changed by the PR (deleted files are skipped) and
+#      build one list of "path|line" for every line the PR added or changed.
+#   3. Build Cppcheck ONCE per job, or restore it from the cache.
+#   4. If the PR changes .github/cppcheck/ (the macro config or the gate
+#      script) or this workflow file, validate the config and smoke-test the
+#      gate script with real Cppcheck output, even when no C/C++ file changed.
+#   5. For each changed file, run two passes with the project macro config
+#      (.github/cppcheck/evo_middleware.cfg):
+#        - Report pass: every check enabled; output goes to the log only and
+#          never fails the job.
+#        - Gate pass: only error/warning/performance/portability findings
+#          (no style, no inconclusive) can fail the job, and only if their
+#          file AND line are in the PR's changed-lines list. Each one is shown
+#          inline on the PR as an "::error" annotation.
+#      A finding counts as changed if ANY of its locations (primary or
+#      related) is on a changed line. The gate pass writes Cppcheck XML, and
+#      .github/cppcheck/cppcheck_gate.py makes the decision.
+#      If Cppcheck could not fully analyse a file (for example an unknown
+#      macro), or analysed none of its #ifdef configurations in a language
+#      in which the file has code (for example an "#error" was reached), a
+#      "::warning" annotation says so (a file with only #defines has nothing
+#      to analyse and gets no warning). If it checked only some of the
+#      file's #ifdef configurations, or skipped some because a macro value
+#      is unknown, one "::notice" per file says so. If Cppcheck itself fails
+#      to run, or a run takes longer than CPPCHECK_TIMEOUT seconds, the job
+#      fails with an error naming the file, and the summary table (step 7)
+#      says FAILED for that file.
+#   6. Every file is analysed; the job fails at the end if any file failed.
+#   7. A table per analysed file (language(s) used, #ifdef configurations
+#      analysed, findings in total and on changed lines, warnings, notices,
+#      Cppcheck runs that did not complete) is written to the run's Summary
+#      page, so a reviewer can see what was really checked without reading
+#      the log. It is written even if every Cppcheck run failed.
+#   8. When the Cppcheck setup changes, "cppcheck_gate.py --self-test" runs
+#      the built-in regression tests (every case from the review rounds), so
+#      a later edit cannot silently undo an earlier fix.
+#
+# Known limitations (per-file analysis without the build's include paths):
+#   - Project and system headers are not found (missingInclude is
+#     suppressed, because every file would report it). Cppcheck still
+#     analyses the file, but knows less about types and macros from headers.
+#   - Cppcheck 2.10 treats .h/.H files as neither C nor C++, which would skip
+#     its language-specific checks. The Analyse step therefore passes
+#     --language for each .h/.H file, from "cppcheck_gate.py --header-kind":
+#     - "mixed": a C compiler and a C++ compiler see different code in the
+#       header (apart from the usual 'extern "C" {' / '}' or '};' guard),
+#       following #if/#elif/#else chains about __cplusplus. The header has a
+#       C part and a C++ part, and one language would drop the other part,
+#       so it is checked as BOTH C and C++ and both results are gated.
+#       Also "mixed" when an #if both compilers reach depends on the
+#       language but cannot be evaluated (for example "#if __cplusplus + 0",
+#       or "#if IS_CPP" with IS_CPP defined differently for C and C++): the
+#       compilers may take different branches, so both are fully checked.
+#       (A macro defined differently in ANOTHER header is not seen.)
+#     - otherwise "c" or "c++": a guess that ignores comments, string
+#       literals, preprocessor lines and "#if 0" blocks and looks only for
+#       real C++ constructs (so C headers that use "class" as a name stay C).
+#       The header is still checked in BOTH languages: the guess only
+#       decides which language is PRIMARY (its findings are gated and its
+#       warnings and notices are shown; the secondary language's warnings
+#       are not, because a C header usually does not parse as C++ and the
+#       other way round). If the primary language gives a parse failure and
+#       the secondary one does not, they swap. The SECONDARY language's
+#       findings fail the PR if a file of that language in the repository
+#       includes the header (git grep, by file name), because the header is
+#       then really compiled in that language. Otherwise they are shown as
+#       warnings on the changed lines: some code is valid in C but not in
+#       C++ (for example sizeof('x')), and failing a C-only header on such
+#       a finding would be a false failure. So a wrong guess can no longer
+#       hide a C++ (or C) defect. Only direct includes are found; a header
+#       included only through another header gets warnings, not failures.
+#   - Cppcheck 2.10 preprocesses a .h/.H file as C even with --language=c++
+#     (the preprocessor standard comes from the file extension), so
+#     "__cplusplus" would never be defined and code inside
+#     "#ifdef __cplusplus" would never be analysed. For headers checked as
+#     C++, the workflow therefore force-includes a file that defines
+#     __cplusplus (--include, not -D: any -D makes Cppcheck check only that
+#     one configuration). For the same reason Cppcheck predefines the C-only
+#     macro __STDC_VERSION__ for .h/.H files even in a C++ run; the same
+#     file clears it, so code under "!defined(__STDC_VERSION__)" is analysed
+#     as C++ too.
+#   - Findings are matched to the lines the PR added or changed. A change
+#     can still cause a finding that Cppcheck reports on a line the PR did
+#     not touch: another line of a multi-line statement, the places where an
+#     edited #define is used, or the code around a deleted line. Lines next
+#     to a pure deletion are counted as changed; the other cases are not
+#     caught by the gate (they still appear in the report pass log).
+#   - Symbolic links are not analysed (a notice says so); their target is
+#     analysed when the target itself changes. Files that git treats as
+#     binary have no known changed lines; a warning says so.
+#   - File names that git C-quotes (containing '"', '\', tab, newline or
+#     control characters) are not unquoted. None exist in the repository;
+#     if one did, Cppcheck could not open it and the job would FAIL visibly
+#     (never pass silently).
+#
+# Why it was rewritten (previous version):
+#   - "--enable=all --error-exitcode=1" made ANY finding fail the job,
+#     including style. Every PR touching a C/C++ file failed (94 of 94 in a
+#     survey of the last 200 closed PRs), so the job gave no signal.
+#   - Cppcheck was downloaded and rebuilt for EVERY changed file (~2 min
+#     each), and the "cd" into its build folder was never undone, so the
+#     2nd file's path was wrong.
+#   - The step ran under "bash -e" and stopped at the first failing file,
+#     so the remaining files were never analysed.
+# -----------------------------------------------------------------------------
 name: Cppcheck
 
 on:
@@ -7,56 +119,897 @@ on:
         description: 'The base branch of the pull request'
         required: true
         type: string
+
+# Tool versions in one place. Bump them here; CPPCHECK_VERSION is also part
+# of the cache key, so a new version triggers a fresh build automatically.
+env:
+  CPPCHECK_VERSION: "2.10"
+  CMAKE_VERSION: "3.21.3"
+  # Time limit in seconds for one Cppcheck run (and for the header-kind
+  # check). A run that hangs then fails with an error naming the file,
+  # instead of the whole job hitting its 60-minute limit with no clue which
+  # file was the problem.
+  CPPCHECK_TIMEOUT: "600"
+
 jobs:
   cppcheck:
     name: Cppcheck
     runs-on: EngIT
+    # A hung Cppcheck run must not hold the self-hosted runner for GitHub's
+    # default 6 hours.
+    timeout-minutes: 60
 
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
         with:
-          fetch-depth: 0  # Fetch all history for all branches and tags
+          fetch-depth: 0
 
-      - name: Fetch base branch
+      # Resolve the PR base commit ONCE and use it for every diff below.
+      # Diffing against the moving tip of the base branch would pick up
+      # unrelated base-branch commits when a run is queued or re-run after the
+      # base branch has moved.
+      # For pull_request events the checkout is GitHub's test merge commit,
+      # whose first parent (HEAD^1) is exactly the base the PR was merged
+      # onto; it never changes for that run, including re-runs.
+      # Fallbacks: the event's base SHA, then the current tip of base_ref.
+      # Inputs are passed through "env" instead of being written into the
+      # script as ${{ }} (GitHub's guidance against script injection).
+      # No "--depth=1" fetch: the checkout above already has the full history.
+      - name: Resolve PR base commit
+        id: base
+        env:
+          BASE: ${{ inputs.base_ref }}
+          EVENT_BASE_SHA: ${{ github.event.pull_request.base.sha }}
         run: |
-          echo "Fetching base branch: ${{ inputs.base_ref }}"
-          git fetch origin ${{ inputs.base_ref }} --depth=1
-      - name: List Changed Files
-        id: diff
-        run: |
-          echo "Getting changed files..."
-          git diff --name-only origin/${{ inputs.base_ref }} > changed_files.txt || true
-          if [[ ! -s changed_files.txt ]]; then
-            echo "No changed files to analyze."
-            exit 0
+          if git rev-parse -q --verify "HEAD^2" > /dev/null; then
+            BASE_SHA=$(git rev-parse "HEAD^1")
+            echo "PR base = first parent of the PR merge commit: $BASE_SHA"
+          elif [ -n "$EVENT_BASE_SHA" ]; then
+            BASE_SHA="$EVENT_BASE_SHA"
+            echo "PR base = base SHA of the pull_request event: $BASE_SHA"
+          else
+            git fetch origin "$BASE"
+            BASE_SHA=$(git rev-parse "origin/$BASE")
+            echo "PR base = current tip of $BASE: $BASE_SHA"
           fi
-          echo "Changed files:"
-          cat changed_files.txt
-      - name: Analyze Changed Files
+          # Fail early and clearly if the base commit is not available.
+          git cat-file -e "${BASE_SHA}^{commit}"
+          echo "sha=$BASE_SHA" >> "$GITHUB_OUTPUT"
+
+      - name: List changed C/C++ files and lines
+        id: diff
+        env:
+          BASE_SHA: ${{ steps.base.outputs.sha }}
         run: |
+          # Include every C/C++ source and header suffix used in the repo.
+          # In particular, .cc/.cxx/.hh/.hxx and case-sensitive .C/.H files
+          # must not leave the count at zero and silently skip analysis.
+          # --diff-filter=d drops files deleted by the PR: Cppcheck cannot open
+          # them and would fail with "could not find or open".
+          # core.quotePath=false keeps non-ASCII file names as they are
+          # instead of octal-escaping them.
+          # diff.renameLimit=100000: git skips rename detection when a PR has
+          # more candidate files than its limit (default 1000). Moved files
+          # would then count as entirely new, and findings that were already
+          # in them would fail the PR. The same limit is set on the
+          # changed-lines diff below.
+          # The C/C++ pathspec is kept in one array, used by every diff below.
+          PATHSPEC=('*.c' '*.cpp' '*.cc' '*.cxx' '*.C' '*.h' '*.hpp' '*.hh' '*.hxx' '*.H')
+          git -c core.quotePath=false -c diff.renameLimit=100000 diff --name-only --diff-filter=d -M "$BASE_SHA" HEAD -- \
+            "${PATHSPEC[@]}" > "$RUNNER_TEMP/files.txt"
+          # "count" lets the next steps skip the build and the analysis when
+          # the PR changes no C/C++ file (docs, yml, scripts, ...). This
+          # replaces the old "No changed files to analyze" early exit.
+          echo "count=$(wc -l < "$RUNNER_TEMP/files.txt")" >> "$GITHUB_OUTPUT"
+          echo "C/C++ files to analyse:"
+          cat "$RUNNER_TEMP/files.txt"
+
+          # Files that git treats as binary (NUL bytes, UTF-16, ...) show only
+          # "Binary files differ" and have no changed lines, so no finding in
+          # them can fail the PR. Say so. The diff goes to a file first: with
+          # a pipe, a failing git command would go unnoticed (no pipefail).
+          git -c core.quotePath=false diff --numstat --diff-filter=d "$BASE_SHA" HEAD -- "${PATHSPEC[@]}" \
+            > "$RUNNER_TEMP/numstat.txt"
+          awk -F'\t' '$1 == "-" && $2 == "-" { print $3 }' "$RUNNER_TEMP/numstat.txt" > "$RUNNER_TEMP/binary.txt"
+          while IFS= read -r bin; do
+            echo "::warning file=$bin::git treats this changed file as binary, so its changed lines are unknown and no Cppcheck finding in it can fail this PR."
+          done < "$RUNNER_TEMP/binary.txt"
+
+          # For C/C++ headers that are checked as C++: Cppcheck 2.10
+          # preprocesses .h/.H files as C even with --language=c++, so
+          # "__cplusplus" is never defined. This file is force-included
+          # (--include) for those headers, so code inside "#ifdef __cplusplus"
+          # is analysed. Not -D: any -D makes Cppcheck check only one
+          # configuration. Used by the validation and Analyse steps.
+          # "#undef __STDC_VERSION__" (fifth Copilot comment on a3f17db): for
+          # the same reason (C standard chosen from the file extension),
+          # Cppcheck 2.10 predefines the C-only macro __STDC_VERSION__
+          # (201112L) for .h/.H files even with --language=c++. A real C++
+          # compiler does not define it, so C++ code under
+          # "defined(__cplusplus) && !defined(__STDC_VERSION__)" was skipped.
+          # The validation step checks this with real Cppcheck (self-test 7b).
+          printf '#define __cplusplus 201103L\n#undef __STDC_VERSION__\n' > "$RUNNER_TEMP/cxx_mode.h"
+
+          # "cfg_changed": the PR changes the Cppcheck setup itself, that is
+          # .github/cppcheck/ (macro config, gate script) or this workflow file.
+          # The config and the gate script must then be validated even if no
+          # C/C++ file changed; otherwise a broken setup would pass here and
+          # fail the next C/C++ PR instead.
+          # Written to a file first: with a pipe into grep, a failing git
+          # command would silently give "not changed" (no pipefail).
+          git diff --name-only "$BASE_SHA" HEAD -- .github/cppcheck/ .github/workflows/Cppcheck.yml \
+            > "$RUNNER_TEMP/setup_changes.txt"
+          if [ -s "$RUNNER_TEMP/setup_changes.txt" ]; then
+            echo "cfg_changed=true" >> "$GITHUB_OUTPUT"
+            echo "The Cppcheck setup (.github/cppcheck/ or Cppcheck.yml) is changed by this PR."
+          else
+            echo "cfg_changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+          # One list of "path|line" for every line the PR added or changed,
+          # built from ONE diff of the whole PR:
+          #   - "-M" detects renames, so a renamed file is compared with its
+          #     old path. A pure rename has no changed lines and cannot fail
+          #     on findings that were already in the file.
+          #   - diff.renameLimit: see the file-list diff above.
+          #   - The diff is written to a file first, then parsed: with a pipe,
+          #     a failing git command (for example out of memory on a huge PR)
+          #     would leave an empty changed-lines list and the gate would
+          #     pass (no pipefail; pipefail is not set because of the "grep -q"
+          #     checks elsewhere).
+          #   - The diff is parsed by "cppcheck_gate.py --changed-lines" (it
+          #     was an awk script here): the rules (file header section, TAB
+          #     after names with spaces, "++" lines inside hunks, deletions,
+          #     renames) are documented in parse_diff() and covered by the
+          #     script's self-test. If the script fails, this step fails.
+          git -c core.quotePath=false -c diff.renameLimit=100000 diff -U0 -M --no-color --no-ext-diff --src-prefix=a/ --dst-prefix=b/ "$BASE_SHA" HEAD \
+            > "$RUNNER_TEMP/pr.diff"
+          python3 "$GITHUB_WORKSPACE/.github/cppcheck/cppcheck_gate.py" --changed-lines "$RUNNER_TEMP/pr.diff" \
+            > "$RUNNER_TEMP/changed_lines.txt"
+          echo "Changed lines in the PR: $(wc -l < "$RUNNER_TEMP/changed_lines.txt")"
+
+      # The cache key includes a hash of this workflow file, which holds the
+      # build inputs (CMAKE_VERSION, cmake options, build command). Without
+      # it, a change to how Cppcheck is built would still restore the old
+      # binary and skip the rebuild, so the new build would never be used or
+      # validated. Any edit to this file therefore causes one fresh build.
+      # Reuse a Cppcheck binary built by an earlier run, so later runs skip
+      # the ~2 minute build. The cache is saved only when the job succeeds.
+      # Also needed when only the Cppcheck config changed (to validate it).
+      - name: Restore Cppcheck build from cache
+        if: steps.diff.outputs.count != '0' || steps.diff.outputs.cfg_changed == 'true'
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/cppcheck
+          key: cppcheck-${{ env.CPPCHECK_VERSION }}-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('.github/workflows/Cppcheck.yml') }}
+
+      # Build Cppcheck ONCE, before the per-file loop, into $RUNNER_TEMP.
+      # The old version rebuilt it inside the loop for every file and left
+      # the shell inside cppcheck-2.10/build, which broke the next file's
+      # "../../$file" path.
+      - name: Build Cppcheck (once per job, skipped on cache hit)
+        if: (steps.diff.outputs.count != '0' || steps.diff.outputs.cfg_changed == 'true') && steps.cache.outputs.cache-hit != 'true'
+        working-directory: ${{ runner.temp }}
+        run: |
+          # CMake is downloaded because installing packages on the runner
+          # needs permissions. It is only needed inside this step, so it is
+          # added to PATH here and not to $GITHUB_PATH.
+          wget -q "https://github.com/Kitware/CMake/releases/download/v${CMAKE_VERSION}/cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
+          tar -xzf "cmake-${CMAKE_VERSION}-linux-x86_64.tar.gz"
+          export PATH="$PWD/cmake-${CMAKE_VERSION}-linux-x86_64/bin:$PATH"
+          # Canonical source URL: github.com/danmar/cppcheck now redirects to
+          # github.com/cppcheck-opensource/cppcheck.
+          wget -q "https://github.com/cppcheck-opensource/cppcheck/archive/refs/tags/${CPPCHECK_VERSION}.tar.gz" -O cppcheck-src.tar.gz
+          tar -xzf cppcheck-src.tar.gz
+          # Release build with the "match compiler" OFF, built serially:
+          #   - Release: a Debug build of Cppcheck 2.10 enables STL debug checks
+          #     (CPPCHK_GLIBCXX_DEBUG) and assert(), which can abort the
+          #     analysis of a file, and it is several times slower.
+          #   - USE_MATCHCOMPILER=Off: by default a Release build turns the
+          #     match compiler on; its generated sources, compiled in parallel
+          #     (-j), made the compiler run out of memory on the EngIT runner.
+          #   - Serial build (no -j), for the same memory reason.
+          cmake -S "cppcheck-${CPPCHECK_VERSION}" -B cppcheck -DCMAKE_BUILD_TYPE=Release -DUSE_MATCHCOMPILER=Off
+          cmake --build cppcheck
+
+      # Validate the Cppcheck setup (macro config AND gate script) when the PR
+      # changes .github/cppcheck/ or this workflow file, even if no C/C++ file
+      # changed. Otherwise a broken setup would pass here and break the next
+      # C/C++ PR instead.
+      # Config:
+      #   1. the file must be well-formed XML;
+      #   2. Cppcheck must load it (a config that fails to load makes Cppcheck
+      #      print "failedToLoadCfg" and exit non-zero);
+      #   3. the configured macros must actually work: a small generated C
+      #      file using them must not produce "unknownMacro"/"syntaxError".
+      # Gate script (smoke test with REAL Cppcheck XML):
+      #   4. the script must compile;
+      #   5. on a generated C file with a known null dereference, the gate must
+      #      FAIL (exit 1 AND an "::error" annotation on the defect line) when
+      #      the defect line is a changed line, and PASS (exit 0 and "No
+      #      findings") when only an unrelated line is changed. Checking the
+      #      output, not only the exit code, matters: a crashing script also
+      #      exits 1.
+      #   6. the header kind: a C header using "class" as a name (with the
+      #      usual extern "C" guard closed by "};") stays "c", a real C++
+      #      header is "c++", and a header with C++ code under
+      #      #ifdef __cplusplus, or with an "#elif defined(__cplusplus)"
+      #      chain, is "mixed".
+      # Cppcheck behaviour the Analyse step relies on (real Cppcheck):
+      #   7. a .h header checked as C++ with the __cplusplus include must have
+      #      the code inside "#ifdef __cplusplus" analysed;
+      #   8. a file whose only #ifdef configuration reaches "#error" must show
+      #      zero analysed configurations in the --dump output (and a normal
+      #      file at least one), and the gate must warn about it.
+      - name: Validate Cppcheck config and gate script (only when the Cppcheck setup changed)
+        if: steps.diff.outputs.cfg_changed == 'true'
+        run: |
+          CPPCHECK="$RUNNER_TEMP/cppcheck/bin/cppcheck"
+          CFG_REL=".github/cppcheck/evo_middleware.cfg"
+          CFG="$GITHUB_WORKSPACE/$CFG_REL"
+          # Every Cppcheck call in this step runs under "timeout"
+          # (CPPCHECK_TIMEOUT, as in the Analyse step; Copilot review on
+          # abe6b5d). Without it, a hung config or self-test held the runner
+          # until the 60-minute job limit. A timeout (exit code 124) is
+          # reported as such: stop_on_timeout <exit code> <self-test name>.
+          stop_on_timeout() {
+            if [ "$1" -eq 124 ]; then
+              echo "::error::$2: Cppcheck did not finish within $CPPCHECK_TIMEOUT s."
+              exit 1
+            fi
+          }
+          if ! python3 -c 'import sys, xml.etree.ElementTree as E; E.parse(sys.argv[1])' "$CFG"; then
+            echo "::error file=$CFG_REL::The Cppcheck config is not well-formed XML."
+            exit 1
+          fi
+          T="$RUNNER_TEMP/cfg_selftest.c"
+          cat > "$T" <<'EOF'
+          XDEBUG_DEFINE_FILE("SELFTEST", PVR)
+          XDEBUG_DEFINE_VAR(PVR)
+          PRVFUNC int selftest_add(_in_ int a, _out_ int *b, _in_out_ int *c)
+          {
+              XDEBUG_DEFINE_FUNC("selftest_add")
+              *b = a + *c;
+              return *b;
+          }
+          PUBFUNC int selftest_entry(void)
+          {
+              int b = 0;
+              int c = 1;
+              return selftest_add(1, &b, &c);
+          }
+          EOF
+          # stdout is captured too: Cppcheck reports "Found unknown elements in
+          # configuration file" (a typo in an element name) on stdout only,
+          # and still exits 0.
+          st=0
+          timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" --quiet --library="$CFG" --enable=information \
+              --template='{id}|{message}' "$T" > "$RUNNER_TEMP/cfg_selftest.out" 2> "$RUNNER_TEMP/cfg_selftest.txt" || st=$?
+          stop_on_timeout "$st" "Config self-test"
+          echo "Cppcheck output for the config self-test:"
+          cat "$RUNNER_TEMP/cfg_selftest.out" "$RUNNER_TEMP/cfg_selftest.txt"
+          echo
+          if [ "$st" -ne 0 ]; then
+            echo "::error file=$CFG_REL::Cppcheck could not load this config (exit code $st)."
+            exit 1
+          fi
+          if grep -q "Found unknown elements" "$RUNNER_TEMP/cfg_selftest.out"; then
+            echo "::error file=$CFG_REL::The Cppcheck config has unknown elements (see the log)."
+            exit 1
+          fi
+          if grep -qE '^(unknownMacro|syntaxError|failedToLoadCfg)\|' "$RUNNER_TEMP/cfg_selftest.txt"; then
+            echo "::error file=$CFG_REL::The configured project macros are not understood by Cppcheck (see the log)."
+            exit 1
+          fi
+          echo "Cppcheck config is valid."
+
+          # 4) The gate script must compile.
+          GATE_REL=".github/cppcheck/cppcheck_gate.py"
+          GATE="$GITHUB_WORKSPACE/$GATE_REL"
+          if ! python3 -m py_compile "$GATE"; then
+            # py_compile's message may lack a final newline; the annotation
+            # must start on its own line to be recognised.
+            echo
+            echo "::error file=$GATE_REL::The gate script does not compile (or is missing)."
+            exit 1
+          fi
+          # 4b) The gate script's built-in regression tests: every case from
+          #     the review rounds (condition evaluation, header kind, diff
+          #     parsing, gate decisions, inputs that used to crash the script).
+          #     A later edit that undoes an earlier fix fails here.
+          if ! python3 "$GATE" --self-test; then
+            echo
+            echo "::error file=$GATE_REL::The gate script's self-test failed (see the FAILED lines above)."
+            exit 1
+          fi
+          # 5) Smoke test with real Cppcheck XML. Line 4 dereferences a null
+          #    pointer (nullPointer); line 1 is unrelated. Same gate options as
+          #    the Analyse step.
+          S="$RUNNER_TEMP/gate_selftest.c"
+          cat > "$S" <<'EOF'
+          int gate_selftest(void)
+          {
+              int *p = 0;
+              return *p;
+          }
+          EOF
+          #    --dump also checks (8) that a normal file has at least one
+          #    analysed configuration in the dump.
+          st=0
+          timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" --quiet --library="$CFG" --enable=warning,performance,portability,information \
+              --dump --xml --output-file="$RUNNER_TEMP/gate_selftest.xml" "$S" || st=$?
+          stop_on_timeout "$st" "Gate smoke test"
+          if [ "$st" -ne 0 ]; then
+            echo
+            echo "::error file=$GATE_REL::Smoke test: Cppcheck failed to run (exit code $st)."
+            exit 1
+          fi
+          if [ ! -s "$RUNNER_TEMP/gate_selftest.xml" ]; then
+            echo "::error file=$GATE_REL::Smoke test: Cppcheck wrote no results file."
+            exit 1
+          fi
+          # The changed-lines list uses paths relative to the workspace given
+          # to the script; the generated file lives in $RUNNER_TEMP.
+          S_REL=$(realpath -m --relative-to="$RUNNER_TEMP" "$S")
+          printf '%s|4\n' "$S_REL" > "$RUNNER_TEMP/gate_selftest_hit.txt"
+          printf '%s|1\n' "$S_REL" > "$RUNNER_TEMP/gate_selftest_miss.txt"
+          # "Hit" case: exit 1 AND the "::error" annotation on line 4. A script
+          # that crashes (Python exception) also exits 1, but prints no
+          # annotation, so it is caught here.
+          st=0
+          python3 "$GATE" "$RUNNER_TEMP/gate_selftest_hit.txt" "$RUNNER_TEMP" "$RUNNER_TEMP/gate_selftest.xml" \
+              > "$RUNNER_TEMP/gate_selftest_hit.out" || st=$?
+          if [ "$st" -ne 1 ] || ! grep -qF "::error file=$S_REL,line=4::" "$RUNNER_TEMP/gate_selftest_hit.out"; then
+            echo "Gate output (hit case):"
+            sed 's/^::/: :/' "$RUNNER_TEMP/gate_selftest_hit.out"
+            echo "::error file=$GATE_REL::Smoke test: the gate did not report the defect on the changed line (exit $st; expected 1 with an error annotation at line 4)."
+            exit 1
+          fi
+          # "Miss" case: exit 0 AND the "No findings" message.
+          st=0
+          python3 "$GATE" "$RUNNER_TEMP/gate_selftest_miss.txt" "$RUNNER_TEMP" "$RUNNER_TEMP/gate_selftest.xml" \
+              > "$RUNNER_TEMP/gate_selftest_miss.out" || st=$?
+          if [ "$st" -ne 0 ] || ! grep -qF "No findings on lines changed by this PR." "$RUNNER_TEMP/gate_selftest_miss.out"; then
+            echo "Gate output (miss case):"
+            sed 's/^::/: :/' "$RUNNER_TEMP/gate_selftest_miss.out"
+            echo "::error file=$GATE_REL::Smoke test: the gate did not pass cleanly when no changed line has a finding (exit $st; expected 0 and the No-findings message)."
+            exit 1
+          fi
+          echo "Gate script smoke test passed (fails on a changed-line defect, passes otherwise)."
+
+          # 6) Header kind: a C header that uses "class" as an ordinary name
+          #    (struct field, macro parameter, comment) and has the usual
+          #    extern "C" guard must be "c"; a header with a real C++ class
+          #    must be "c++"; a header with C++ code under #ifdef __cplusplus,
+          #    or with an "#elif defined(__cplusplus)" chain, must be "mixed".
+          #    The C header closes its guard with "};", which many repository
+          #    headers do.
+          H_C="$RUNNER_TEMP/lang_selftest_c.h"
+          H_CPP="$RUNNER_TEMP/lang_selftest_cpp.h"
+          H_MIX="$RUNNER_TEMP/lang_selftest_mixed.h"
+          H_MIX2="$RUNNER_TEMP/lang_selftest_mixed_elif.h"
+          cat > "$H_C" <<'EOF'
+          /* class : MSG_CLASS_CONTROL */
+          #ifdef __cplusplus
+          extern "C" {
+          #endif
+          typedef struct { unsigned short class, type; } msg_t;
+          #define DECLARE_CREATE(class, x) \
+              class *class##_Create(x)
+          int private;
+          #ifdef __cplusplus
+          };
+          #endif
+          EOF
+          cat > "$H_CPP" <<'EOF'
+          namespace ns {
+          class Foo : public Bar {
+          public:
+              int x;
+          };
+          }
+          EOF
+          cat > "$H_MIX" <<'EOF'
+          int c_api(void);
+          #ifdef __cplusplus
+          class Wrapper {
+          public:
+              int f();
+          };
+          #endif
+          EOF
+          cat > "$H_MIX2" <<'EOF'
+          #if OTHER_MODE
+          int other_api(void);
+          #elif defined(__cplusplus)
+          class Wrapper2 {
+          public:
+              int g();
+          };
+          #else
+          int c_only_api(void);
+          #endif
+          EOF
+          if ! got_c=$(python3 "$GATE" --header-kind "$H_C") \
+             || ! got_cpp=$(python3 "$GATE" --header-kind "$H_CPP") \
+             || ! got_mix=$(python3 "$GATE" --header-kind "$H_MIX") \
+             || ! got_mix2=$(python3 "$GATE" --header-kind "$H_MIX2"); then
+            echo
+            echo "::error file=$GATE_REL::Header kind self-test: the script failed (see the log)."
+            exit 1
+          fi
+          if [ "$got_c" != "c" ] || [ "$got_cpp" != "c++" ] || [ "$got_mix" != "mixed" ] || [ "$got_mix2" != "mixed" ]; then
+            echo "::error file=$GATE_REL::Header kind self-test failed (C header -> '$got_c', expected 'c'; C++ header -> '$got_cpp', expected 'c++'; mixed header -> '$got_mix', expected 'mixed'; #elif mixed header -> '$got_mix2', expected 'mixed')."
+            exit 1
+          fi
+          echo "Header kind self-test passed."
+
+          # 7) A .h header checked as C++ (with the __cplusplus include, as in
+          #    the Analyse step) must have its "#ifdef __cplusplus" code
+          #    analysed: the null dereference inside it must be found.
+          H_CXX="$RUNNER_TEMP/cxx_selftest.h"
+          cat > "$H_CXX" <<'EOF'
+          #ifdef __cplusplus
+          class SelfTest {
+          public:
+              int f() { int *p = 0; return *p; }
+          };
+          #endif
+          EOF
+          st=0
+          timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" --quiet --library="$CFG" --std=c++11 --language=c++ "--include=$RUNNER_TEMP/cxx_mode.h" \
+              --enable=warning,performance,portability,information \
+              --xml --output-file="$RUNNER_TEMP/cxx_selftest.xml" "$H_CXX" || st=$?
+          stop_on_timeout "$st" "__cplusplus self-test"
+          if [ "$st" -ne 0 ] || ! grep -q 'id="nullPointer"' "$RUNNER_TEMP/cxx_selftest.xml"; then
+            echo "Cppcheck results (__cplusplus self-test):"
+            cat "$RUNNER_TEMP/cxx_selftest.xml" 2> /dev/null || true
+            echo
+            echo "::error::__cplusplus self-test failed: code inside #ifdef __cplusplus in a .h header was not analysed as C++ (exit $st)."
+            exit 1
+          fi
+          echo "__cplusplus self-test passed (#ifdef __cplusplus code in a .h header is analysed)."
+
+          # 7b) Cppcheck 2.10 predefines __STDC_VERSION__ for .h files even
+          #     in C++ mode. The C++ header shim must clear it so this branch
+          #     is analysed; otherwise its null dereference is hidden.
+          H_STDC="$RUNNER_TEMP/stdc_version_selftest.h"
+          cat > "$H_STDC" <<'EOF'
+          #if defined(__cplusplus) && !defined(__STDC_VERSION__)
+          int f(void) { int *p = 0; return *p; }
+          #endif
+          EOF
+          st=0
+          timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" --quiet --library="$CFG" --std=c++11 --language=c++ "--include=$RUNNER_TEMP/cxx_mode.h" \
+              --enable=warning,performance,portability,information \
+              --xml --output-file="$RUNNER_TEMP/stdc_version_selftest.xml" "$H_STDC" || st=$?
+          stop_on_timeout "$st" "__STDC_VERSION__ self-test"
+          if [ "$st" -ne 0 ] || ! grep -q 'id="nullPointer"' "$RUNNER_TEMP/stdc_version_selftest.xml"; then
+            echo "Cppcheck results (__STDC_VERSION__ self-test):"
+            cat "$RUNNER_TEMP/stdc_version_selftest.xml" 2> /dev/null || true
+            echo
+            echo "::error::__STDC_VERSION__ self-test failed: C++-only code in a .h header was not analysed (exit $st)."
+            exit 1
+          fi
+          echo "__STDC_VERSION__ self-test passed (C++-only code in a .h header is analysed)."
+
+          # 8) A file whose only #ifdef configuration reaches "#error": the
+          #    dump must list no analysed configuration, the normal smoke-test
+          #    file must list at least one, and the gate must warn. A header
+          #    with only #defines (zero configurations as well, because it has
+          #    no code) must NOT get that warning.
+          E="$RUNNER_TEMP/error_selftest.c"
+          cat > "$E" <<'EOF'
+          #if PLATFORM_ID != 3
+          #error unsupported platform
+          #endif
+          int error_selftest(void) { int *p = 0; return *p; }
+          EOF
+          st=0
+          timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" --quiet --library="$CFG" --enable=warning,performance,portability,information \
+              --dump --xml --output-file="$RUNNER_TEMP/error_selftest.xml" "$E" || st=$?
+          stop_on_timeout "$st" "#error self-test"
+          cfgs_error=$(grep -c '<dump cfg=' "$E.dump" 2> /dev/null || true)
+          cfgs_normal=$(grep -c '<dump cfg=' "$S.dump" 2> /dev/null || true)
+          D="$RUNNER_TEMP/define_only_selftest.h"
+          cat > "$D" <<'EOF'
+          #ifndef DEFINE_ONLY_SELFTEST_H
+          #define DEFINE_ONLY_SELFTEST_H
+          #define SELFTEST_MAX 10
+          #endif
+          EOF
+          D_REL=$(realpath -m --relative-to="$RUNNER_TEMP" "$D")
+          # configs format: language<TAB>count<TAB>path ("-" = by extension)
+          printf -- '-\t%s\t%s\n' "${cfgs_error:-0}" "$(realpath -m --relative-to="$RUNNER_TEMP" "$E")" > "$RUNNER_TEMP/error_selftest_cfgs.txt"
+          printf 'c\t0\t%s\n' "$D_REL" >> "$RUNNER_TEMP/error_selftest_cfgs.txt"
+          : > "$RUNNER_TEMP/empty_changes.txt"
+          gate_st=0
+          python3 "$GATE" --configs "$RUNNER_TEMP/error_selftest_cfgs.txt" "$RUNNER_TEMP/empty_changes.txt" "$RUNNER_TEMP" \
+              "$RUNNER_TEMP/error_selftest.xml" > "$RUNNER_TEMP/error_selftest.out" || gate_st=$?
+          if [ "$st" -ne 0 ] || [ "${cfgs_error:-x}" != "0" ] || [ "${cfgs_normal:-0}" -lt 1 ] \
+             || [ "$gate_st" -ne 0 ] || ! grep -q "noConfigurationAnalysed" "$RUNNER_TEMP/error_selftest.out" \
+             || grep -qF "file=$D_REL" "$RUNNER_TEMP/error_selftest.out"; then
+            echo "Gate output (#error self-test):"
+            sed 's/^::/: :/' "$RUNNER_TEMP/error_selftest.out" 2> /dev/null || true
+            echo "::error::#error self-test failed (cppcheck exit $st; configurations analysed: #error file '${cfgs_error}', normal file '${cfgs_normal}', expected 0 and >= 1; gate exit $gate_st; the #define-only header must not be warned about)."
+            exit 1
+          fi
+          rm -f "$E.dump" "$S.dump"
+          echo "#error self-test passed (a file with no analysed configuration is reported; a #define-only header is not)."
+
+      # !cancelled(): run the analysis even if an earlier step failed (for
+      # example the config validation), so that the author still sees the
+      # findings in the changed files; the job fails anyway because of the
+      # failed step. Without it, GitHub's default (success()) would skip this
+      # step. A failed Cppcheck build is caught by the binary check below.
+      - name: Analyse changed files
+        if: ${{ !cancelled() && steps.diff.outcome == 'success' && steps.diff.outputs.count != '0' }}
+        run: |
+          # Absolute path to the binary: no "cd" anywhere, so every file path
+          # stays relative to the repository root.
+          CPPCHECK="$RUNNER_TEMP/cppcheck/bin/cppcheck"
+          # Fail clearly if the binary is missing (for example a broken cache)
+          # instead of treating "nothing reported" as a clean scan.
+          if [ ! -x "$CPPCHECK" ]; then
+            echo "::error::Cppcheck binary not found or not executable: $CPPCHECK"
+            exit 1
+          fi
+          # Project macro config. Without it Cppcheck does not know macros
+          # such as XDEBUG_DEFINE_FILE (used in most middleware C files),
+          # reports "unknownMacro" and stops analysing the file, so changed
+          # code would pass without being checked.
+          CFG="$GITHUB_WORKSPACE/.github/cppcheck/evo_middleware.cfg"
+          # Options used by both passes:
+          #   --library: the project macro config above.
+          #   --suppress=missingInclude: no -I paths are passed, so Cppcheck
+          #     cannot find project or system headers. "information" only;
+          #     suppressed as noise. (In 2.10 this also covers system headers:
+          #     a separate missingIncludeSystem suppression is never matched
+          #     and only adds an "Unmatched suppression" message.)
+          #   --inline-suppr: lets a developer silence a reviewed false
+          #     positive in the code with "// cppcheck-suppress <id>".
+          #   --std=c++11: the C++ standard used for C++ files (.cpp/.cc/.cxx/
+          #     .C/.hpp/.hh/.hxx, about 2,000 in the repo). Without it Cppcheck
+          #     2.10 assumes its newest standard (C++23), which does not match
+          #     the project's gcc 4.x toolchains; names that are keywords only
+          #     in newer C++ (for example "concept", "requires") would then
+          #     misparse. It does not affect C files, which stay at Cppcheck's
+          #     default C standard (C11).
+          # A bash array, so that each option stays one word even if a path
+          # (for example the workspace) contains a space.
+          COMMON=(--quiet --inline-suppr "--library=$CFG" --std=c++11 --suppress=missingInclude)
+          # The gate pass writes one Cppcheck XML results file per changed file
+          # here; .github/cppcheck/cppcheck_gate.py then decides what fails.
+          GATE="$GITHUB_WORKSPACE/.github/cppcheck/cppcheck_gate.py"
+          GATE_DIR="$RUNNER_TEMP/gate"
+          rm -rf "$GATE_DIR"
+          mkdir -p "$GATE_DIR"
+          # Collect failures in rc and exit once at the end, so EVERY file is
+          # analysed. The step runs under "bash -e", which in the old version
+          # stopped at the first failing file.
+          rc=0
+          n=0
+          # One line per Cppcheck run that is used: "language<TAB>N<TAB>path",
+          # N = #ifdef configurations Cppcheck actually analysed (counted from
+          # its --dump output); language "c", "c++", or "-" (by extension).
+          # Kept PER LANGUAGE, so that an empty C run of a mixed header is not
+          # hidden by its C++ run. The gate warns about N = 0 when the file
+          # has code in that language. The path comes last (any character).
+          : > "$RUNNER_TEMP/configs.txt"
+          # One line per analysed file: "path<TAB>language(s) used", shown in
+          # the summary table on the run's Summary page.
+          : > "$RUNNER_TEMP/languages.txt"
+          # One line per gate-pass Cppcheck run: "language<TAB>outcome<TAB>path",
+          # outcome "ok", "timeout", "failed", "no results" or "bad XML"
+          # (written by run_gate). The gate script counts every run that did
+          # not complete, so the result and the summary table say FAILED
+          # even when every other run is clean (before, the table said
+          # "passed" while the step failed).
+          : > "$RUNNER_TEMP/runs.txt"
+          # Language options for one run: --language, plus the __cplusplus
+          # include for headers checked as C++ (see the "List changed" step).
+          # An empty language means Cppcheck's own choice (by extension).
+          set_lang_opts() {
+            LANG_OPT=()
+            if [ -n "$1" ]; then
+              LANG_OPT=(--language="$1")
+              if [ "$1" = "c++" ]; then
+                LANG_OPT+=("--include=$RUNNER_TEMP/cxx_mode.h")
+              fi
+            fi
+          }
+
+          # One gate-pass run: run_gate <language or ""> <results.xml>
+          #   error (always on), warning, performance and portability, plus
+          #   "information" so that incomplete-analysis diagnostics are seen.
+          #   No style and no --inconclusive. Results are written as XML
+          #   (--xml, to --output-file) rather than a "|"-separated template:
+          #   paths are XML attributes, so any character is safe, and every
+          #   location of a finding is listed (primary and related).
+          #   --dump writes "<file>.dump", with one "<dump cfg=...>" element per
+          #   #ifdef configuration Cppcheck actually analysed; it is counted and
+          #   then deleted. Zero means nothing was analysed (for example the
+          #   only configuration reaches an "#error", which Cppcheck 2.10 does
+          #   not report without -D).
+          # Every run is checked the same way, both languages of a header
+          # included. Cppcheck exits 0 even when it reports findings (no
+          # --error-exitcode), so a non-zero exit means Cppcheck itself failed.
+          # A failed run (non-zero exit, no results file, or results that are
+          # not complete XML) posts "::error" and sets rc=1; the loop goes on
+          # with the other files. The XML is parsed BEFORE its contents are
+          # looked at, so a truncated file is never read as "parse failure"
+          # or as "no findings".
+          # Sets RUN_OK=1 for a usable run, and RUN_CFGS to the number of
+          # analysed configurations. Every run, usable or not, is recorded in
+          # runs.txt with its outcome.
+          run_gate() {
+            local lang="$1" out="$2" st=0 outcome="ok"
+            local as=""
+            if [ -n "$lang" ]; then
+              as=" as $lang"
+            fi
+            RUN_OK=0
+            RUN_CFGS=0
+            set_lang_opts "$lang"
+            # "timeout": a hung run is stopped after CPPCHECK_TIMEOUT seconds
+            # (exit code 124) and reported for this file.
+            timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" "${COMMON[@]}" "${LANG_OPT[@]}" --enable=warning,performance,portability,information \
+                --dump --xml --output-file="$out" "$file" || st=$?
+            if [ "$st" -eq 124 ]; then
+              echo "::error file=$file::Cppcheck did not finish within $CPPCHECK_TIMEOUT s on this file$as; the file was not checked."
+              outcome="timeout"
+              TIMED_OUT="$TIMED_OUT${lang:--} "
+              rm -f "$out"
+              rc=1
+            elif [ "$st" -ne 0 ]; then
+              echo "::error file=$file::Cppcheck failed to run on this file$as (exit code $st). Output:"
+              outcome="failed"
+              cat "$out" 2> /dev/null || true
+              # End the line: partial output may lack a final newline, and a
+              # following "::..." annotation must start on its own line.
+              echo
+              rm -f "$out"
+              rc=1
+            # Cppcheck 2.10 opens --output-file without checking that it
+            # worked: it can exit 0 without writing any results.
+            elif [ ! -s "$out" ]; then
+              echo "::error file=$file::Cppcheck exited 0 but wrote no results file$as; the file was not checked."
+              outcome="no results"
+              rm -f "$out"
+              rc=1
+            elif ! python3 -c 'import sys, xml.etree.ElementTree as E; E.parse(sys.argv[1])' "$out" 2> /dev/null; then
+              echo "::error file=$file::Cppcheck results$as are not complete XML; the file was not checked."
+              outcome="bad XML"
+              rm -f "$out"
+              rc=1
+            else
+              RUN_OK=1
+              # "grep -c" prints 0 and exits 1 when nothing matches.
+              RUN_CFGS=$(grep -c '<dump cfg=' "$file.dump" 2> /dev/null || true)
+              RUN_CFGS=${RUN_CFGS:-0}
+            fi
+            printf '%s\t%s\t%s\n' "${lang:--}" "$outcome" "$file" >> "$RUNNER_TEMP/runs.txt"
+            rm -f "$file.dump"
+          }
+
+          # True if a results file reports a parse failure: the language used
+          # was probably wrong for this header (used to pick the primary one).
+          has_parse_failure() {
+            grep -qE 'id="(syntaxError|internalAstError|class_X_Y)"' "$1"
+          }
+
+          # has_includer <c|c++> <header>: does a file of that language in
+          # the repository include the header directly (#include "x/name.h"
+          # or <name.h>)? Used for a header's SECONDARY language (see below):
+          # if yes, the header really is compiled in that language, so its
+          # findings there fail the PR. Matched by file name only, so a header
+          # with the same name elsewhere also counts (errs towards gating).
+          # Includes through another header are not followed.
+          # The check is "cppcheck_gate.py --has-includer" (sixth Copilot
+          # comment on a3f17db): "git grep" finds candidate files, and each
+          # one is checked again with comments removed, so an "#include"
+          # inside a /* ... */ comment does not count. Since the Copilot
+          # review on abe6b5d: the candidate search is by file name only, so
+          # a comment around the directive does not hide an includer; an
+          # include inside "#if 0" does not count; and "#include MACRO"
+          # counts when MACRO is defined as the header's name. Fail-safe: if git grep
+          # fails, a file cannot be read, or the script itself fails
+          # ("|| return 0"), the answer is "yes", so the findings stay gated
+          # rather than being silently downgraded to warnings.
+          has_includer() {
+            local result
+            result=$(python3 "$GATE" --has-includer "$1" "$2") || return 0
+            [ "$result" = "true" ]
+          }
+
           while IFS= read -r file; do
-            echo "Analyzing $file..."
+            # Symbolic links are not analysed: git records the link text, not
+            # the target's lines, and a link whose target is outside the tree
+            # would make Cppcheck fail. The target is analysed itself when it
+            # changes.
+            if [ -L "$file" ]; then
+              echo "::notice file=$file::Symbolic link; not analysed (its target is analysed when the target itself changes)."
+              continue
+            fi
+
+            # Kind of .h/.H header ("c", "c++" or "mixed"), from
+            # "cppcheck_gate.py --header-kind". Cppcheck 2.10 treats .h/.H as
+            # neither C nor C++ and would skip its language-specific checks.
+            # If the script itself fails (or runs longer than
+            # CPPCHECK_TIMEOUT), C is primary, with a warning, rather than
+            # stopping the loop (bash -e); the header is still checked in both
+            # languages. Other extensions already map to C or C++ in Cppcheck
+            # (empty kind).
+            HDR_KIND=""
+            # Languages whose gate run timed out for this file (run_gate adds
+            # them; "-" = by extension). Their report run is skipped below.
+            TIMED_OUT=" "
             case "$file" in
-              *.c|*.cpp|*.h|*.hpp)
-                echo "Running cppcheck on $file"
-                # Downloading cmake and cppcheck, as installing in Github runner requires permission
-                wget https://github.com/Kitware/CMake/releases/download/v3.21.3/cmake-3.21.3-linux-x86_64.tar.gz
-                tar -xzf cmake-3.21.3-linux-x86_64.tar.gz
-                echo "$PWD/cmake-3.21.3-linux-x86_64/bin" >> $GITHUB_PATH
-                export PATH="$PWD/cmake-3.21.3-linux-x86_64/bin:$PATH"  # Manually add CMake to PATH
-                wget https://github.com/danmar/cppcheck/archive/refs/tags/2.10.tar.gz -O cppcheck-2.10.tar.gz
-                tar -xzf cppcheck-2.10.tar.gz
-                cd cppcheck-2.10
-                mkdir build
-                cd build
-                cmake ..
-                make
-                #run cppcheck with enable=all option to identify all types of errors
-                ./bin/cppcheck --enable=all --inconclusive --std=c++11 --quiet --error-exitcode=1 "../../$file"
-                ;;
-              *)
-                echo "No analyzer configured for $file"
+              *.h|*.H)
+                if ! HDR_KIND=$(timeout "$CPPCHECK_TIMEOUT" python3 "$GATE" --header-kind "$file"); then
+                  echo "::warning file=$file::Header kind detection failed; checked as C (primary) and C++."
+                  HDR_KIND="c"
+                fi
                 ;;
             esac
-          done < changed_files.txt
+
+            # 1) Gate pass (before the report pass, so that the report uses
+            #    the language(s) that worked).
+            n=$((n + 1))
+            if [ -z "$HDR_KIND" ]; then
+              # Not a .h/.H header: Cppcheck picks C or C++ by extension.
+              run_gate "" "$GATE_DIR/$n.xml"
+              if [ "$RUN_OK" = 1 ]; then
+                printf '%s\t%s\t%s\n' "-" "$RUN_CFGS" "$file" >> "$RUNNER_TEMP/configs.txt"
+              fi
+              printf '%s\t%s\n' "$file" "by extension" >> "$RUNNER_TEMP/languages.txt"
+              REPORT_LANGS=("")
+            elif [ "$HDR_KIND" = "mixed" ]; then
+              # Mixed header: a C compiler and a C++ compiler see different
+              # code. Each language drops the other part (C skips
+              # "#ifdef __cplusplus" code, C++ skips "#ifndef __cplusplus"
+              # code), so BOTH are primary: both are gated and both show their
+              # warnings. Their configuration counts are kept per language.
+              echo "$file: mixed C/C++ header; checked as both c and c++"
+              for lang in c c++; do
+                run_gate "$lang" "$GATE_DIR/$n.$lang.xml"
+                if [ "$RUN_OK" = 1 ]; then
+                  printf '%s\t%s\t%s\n' "$lang" "$RUN_CFGS" "$file" >> "$RUNNER_TEMP/configs.txt"
+                fi
+              done
+              printf '%s\t%s\n' "$file" "C + C++ (mixed header)" >> "$RUNNER_TEMP/languages.txt"
+              REPORT_LANGS=(c c++)
+            else
+              # Any other header is ALSO checked in both languages, and the
+              # findings of both are gated, so a wrong C/C++ guess cannot leave
+              # code unchecked (a C++ header guessed as C may still parse as C
+              # and would otherwise lose every C++-specific check). The guess
+              # only decides which language is PRIMARY: its warnings and
+              # notices are shown, and its configuration count is checked. The
+              # SECONDARY language's results file ends in ".secondary.xml", so
+              # the gate hides its warnings (a C header usually does not parse
+              # as C++, and the other way round; that is expected). If the
+              # primary language gives a parse failure and the secondary does
+              # not, they swap. A run that fails to execute is a failed scan
+              # (run_gate posts "::error", rc=1); the other run is still gated.
+              # The SECONDARY language's findings fail the PR only if a file of
+              # that language includes the header (has_includer above; the
+              # results file is then renamed ".secondary-gate.xml"). Otherwise
+              # they are "::warning" annotations on the changed lines: code
+              # that is valid in C can give a C++-only finding (for example
+              # sizeof('x') is sizeof(int) in C but 1 in C++), which must not
+              # fail a header that no C++ file compiles.
+              PRIMARY="$HDR_KIND"
+              SECONDARY="c++"
+              if [ "$PRIMARY" = "c++" ]; then
+                SECONDARY="c"
+              fi
+              run_gate "$PRIMARY" "$GATE_DIR/$n.$PRIMARY.xml"
+              P_OK=$RUN_OK
+              P_CFGS=$RUN_CFGS
+              run_gate "$SECONDARY" "$GATE_DIR/$n.$SECONDARY.secondary.xml"
+              S_OK=$RUN_OK
+              S_CFGS=$RUN_CFGS
+              if [ "$P_OK" = 1 ] && [ "$S_OK" = 1 ] && has_parse_failure "$GATE_DIR/$n.$PRIMARY.xml" \
+                 && ! has_parse_failure "$GATE_DIR/$n.$SECONDARY.secondary.xml"; then
+                mv "$GATE_DIR/$n.$PRIMARY.xml" "$GATE_DIR/$n.$PRIMARY.secondary.xml"
+                mv "$GATE_DIR/$n.$SECONDARY.secondary.xml" "$GATE_DIR/$n.$SECONDARY.xml"
+                echo "$file: checked as $SECONDARY (parse failure as $PRIMARY); also as $PRIMARY for findings"
+                SWAP="$PRIMARY"
+                PRIMARY="$SECONDARY"
+                SECONDARY="$SWAP"
+                P_CFGS=$S_CFGS
+              else
+                echo "$file: checked as $PRIMARY (guessed); also as $SECONDARY for findings"
+              fi
+              SEC_XML="$GATE_DIR/$n.$SECONDARY.secondary.xml"
+              if has_includer "$SECONDARY" "$file"; then
+                SEC_NOTE="findings fail the PR: included by $SECONDARY files"
+                if [ -f "$SEC_XML" ]; then
+                  mv "$SEC_XML" "$GATE_DIR/$n.$SECONDARY.secondary-gate.xml"
+                fi
+              else
+                SEC_NOTE="findings shown as warnings: no $SECONDARY file includes it"
+              fi
+              echo "$file: $SECONDARY $SEC_NOTE"
+              if [ "$P_OK" = 1 ]; then
+                printf '%s\t%s\t%s\n' "$PRIMARY" "$P_CFGS" "$file" >> "$RUNNER_TEMP/configs.txt"
+              fi
+              printf '%s\t%s\n' "$file" "$PRIMARY (primary) + $SECONDARY ($SEC_NOTE)" >> "$RUNNER_TEMP/languages.txt"
+              REPORT_LANGS=("$PRIMARY" "$SECONDARY")
+            fi
+
+            # 2) Report pass: every check enabled, output in a collapsible log
+            #    group; "|| true" so it can never fail the job. Uses the same
+            #    language(s) as the gate pass (primary first for a header).
+            #    A report run that exceeds CPPCHECK_TIMEOUT is stopped and
+            #    noted in the log; it never fails the job (the gate pass is
+            #    what decides).
+            #    unusedFunction is suppressed: a single file is analysed at a
+            #    time, so every function called from another file would be
+            #    reported as "never used".
+            echo "::group::$file - all findings (information only)"
+            for lang in "${REPORT_LANGS[@]}"; do
+              if [ "${#REPORT_LANGS[@]}" -gt 1 ]; then
+                echo "--- checked as $lang ---"
+              fi
+              # Skip the report run of a language whose gate run timed out
+              # (Copilot review on abe6b5d): it would most likely hang for
+              # another CPPCHECK_TIMEOUT seconds, so a hanging header could
+              # use up to 4 x 600 s and stop the job before the remaining
+              # files and the summary. The gate timeout is already an error.
+              case "$TIMED_OUT" in
+                *" ${lang:--} "*)
+                  echo "(report pass skipped: the gate pass timed out on this file)"
+                  continue
+                  ;;
+              esac
+              set_lang_opts "$lang"
+              rst=0
+              timeout "$CPPCHECK_TIMEOUT" "$CPPCHECK" "${COMMON[@]}" "${LANG_OPT[@]}" --enable=all --inconclusive \
+                  --suppress=unusedFunction "$file" || rst=$?
+              if [ "$rst" -eq 124 ]; then
+                echo "(report pass stopped after $CPPCHECK_TIMEOUT s)"
+              fi
+            done
+            echo "::endgroup::"
+          done < "$RUNNER_TEMP/files.txt"
+
+          # 3) Gate decision (.github/cppcheck/cppcheck_gate.py, Python 3):
+          #    - "could not fully analyse" IDs (unknownMacro, syntaxError,
+          #      noValidConfiguration, preprocessorErrorDirective,
+          #      instantiationError, cppcheckLimit, templateRecursion,
+          #      class_X_Y, ...), and files with no analysed configuration
+          #      (--configs) -> "::warning", never fails the job;
+          #    - "toomanyconfigs" (only some #ifdef configurations checked)
+          #      -> "::notice", never fails the job;
+          #    - "information" severity -> ignored;
+          #    - error/warning/performance/portability findings fail the job
+          #      if ANY of their locations (normalised path + line) is on a
+          #      line this PR added or changed; the "::error" annotation goes
+          #      on that changed line;
+          #    - duplicates are removed (a header included by two changed
+          #      files), and all failing findings are also printed to the
+          #      log, because GitHub shows only the first 10 error
+          #      annotations of a step.
+          #    - results of a header's SECONDARY language: warnings and notices
+          #      not shown; findings gated if a file of that language includes
+          #      the header (".secondary-gate.xml"), shown as "::warning" on
+          #      the changed line otherwise (".secondary.xml");
+          #    - a Cppcheck run that did not complete (runs.txt) makes the
+          #      result FAILED;
+          #    - a table per analysed file is appended to the run's Summary
+          #      page ($GITHUB_STEP_SUMMARY).
+          #    The script exits 1 if any finding fails the job, a Cppcheck run
+          #    did not complete, a results file cannot be read, or the script
+          #    itself fails (with an "::error").
+          #    It is called even when there is no results file at all (every
+          #    run failed), so the summary is always written and says FAILED.
+          shopt -s nullglob
+          results=("$GATE_DIR"/*.xml)
+          python3 "$GATE" --configs "$RUNNER_TEMP/configs.txt" --languages "$RUNNER_TEMP/languages.txt" \
+              --runs "$RUNNER_TEMP/runs.txt" --summary "${GITHUB_STEP_SUMMARY:-/dev/null}" \
+              "$RUNNER_TEMP/changed_lines.txt" "$GITHUB_WORKSPACE" "${results[@]}" || rc=1
+          exit $rc

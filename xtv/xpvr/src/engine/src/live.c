@@ -819,7 +819,7 @@ PUBFUNC XSTATUS LIVE_Init( void )
     /*Before intialising live store,clear the existing fsms*/
     for( num = 0; num < LIVE_MAX_NUM_OF_HANDLES; num++ )
     {
-        printf("Inside live init, Freeing LiveFsm \n");
+        XDEBUG_LOW_REPORT_0(0u, "Inside live init, Freeing LiveFsm");
         if( 0 == LiveStore[ num ].fsm )
             continue;
         FSM_Term( LiveStore[ num ].fsm );
