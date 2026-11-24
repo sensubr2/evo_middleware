@@ -54,6 +54,10 @@ _PUBLIC_ SESTATUS
         }
         else
         {
+            /* Request outgoing-session invalidation when the new service is unknown,
+             * preventing viewing time from being credited to the previous channel
+             * Requires NULL-input handling in SEDBM_AddToTable. */
+            SEDBM_AddToTable(CHANNEL_CHANGE, NULL, NULL);
             suspend_log_pyload.suspend_logging = SE_TRUE;
             suspend_log_pyload.reason = SE_SUSPEND_LOGGING_REASON_CH_VALIDATION;
             se_status = SEDBM_HandleSuspendLogging(&suspend_log_pyload);

@@ -353,14 +353,14 @@ static void EnableLogging(void)
  * the duration threshold (default 1 minute = 60 s) is satisfied, causing
  * each channel to receive hit = 1 when the next channel is tuned.
  *
- * mins_offset is added to ts.mins for each seed, allowing callers to
- * generate timestamps that are guaranteed to be more recent than any
- * stale entries left in f_channel_change_table by earlier tests.
+ * mins_offset shifts the seed time before deriving all timestamp fields,
+ * including day rollover. Callers can place new seeds after stale entries
+ * left in f_channel_change_table by earlier tests.
  * SEDBM_ClearAllRecords() resets f_active_entry_index but does not
  * zero f_channel_change_table, so stale valid_entry slots from
  * previous test calls persist and can affect sorted query results.
- * Using a large mins_offset (e.g. 500) ensures the new seeds sort
- * above all prior-test entries.
+ * The offset must exceed earlier seed sequences' full time spans when
+ * new seeds need to sort above all prior-test entries.
  *
  * Precondition: logging must already be enabled (call EnableLogging first).
  *
@@ -388,12 +388,15 @@ static SESTATUS SeedChannelChanges(int n, SEUSHORT mins_offset = 0U)
          * non-zero minute values used by GetListTypeRecentWatchedChannels.
          * Space them 3600 s apart (> 60 s threshold) so each departing
          * channel accumulates hit = 1 when the next channel is tuned.
-         * mins_offset shifts ts.mins so newly seeded entries sort above
-         * any stale slots from previous tests. */
+         * Apply mins_offset before normalizing the timestamp fields. */
+        const SEULONG total_seconds = 3700U + (SEULONG)(i) * 3600U +
+                                      (SEULONG)(mins_offset) * SEDBM_ONE_MINUTE;
+        const SEULONG day_relative_seconds = total_seconds % SEDBM_SECOND_PER_DAY;
         SE_TIME_STAMP ts;
-        ts.secs = (SEULONG)(3700U + (SEULONG)(i) * 3600U);
-        ts.mins = (SEUSHORT)(mins_offset + (SEUSHORT)(i) + 1U);
-        ts.day  = (SEUSHORT)(SEDBM_MJD_01JAN1970 + 1U);
+        ts.secs = day_relative_seconds;
+        ts.mins = (SEUSHORT)(day_relative_seconds / SEDBM_ONE_MINUTE);
+        ts.day  = (SEUSHORT)(SEDBM_MJD_01JAN1970 + 1U +
+                           (total_seconds / SEDBM_SECOND_PER_DAY));
 
         seed_status = SEDBM_AddToTable(CHANNEL_CHANGE, &svc, &ts);
         if (seed_status != SESTATUS_OK)
@@ -647,18 +650,17 @@ TEST_F(StatEngineComponentTest,
  *          After descending-recency sort the most-recently-departed
  *          channel (pseudo_ch=4) must appear first in the output.
  *
- *          Seeding detail: SeedChannelChanges uses day =
- *          SEDBM_MJD_01JAN1970 + 1 and increasing minutes so that
+ *          Seeding detail: SeedChannelChanges starts after
+ *          SEDBM_MJD_01JAN1970 + 1 with hourly spacing and day rollover so that
  *          SEUTIL_ConvertTimeStampToMinutes returns > 0 for the
  *          start_time written to the departing-channel table entry.
  *          Each channel's start_time equals the tuning timestamp of
  *          the preceding channel; this makes the recency ordering
  *          deterministic.
  *
- *          A large mins_offset (500) is passed to SeedChannelChanges so
- *          that the new seeds' stored start_time.mins values (501..504)
- *          are strictly greater than any stale entries left in
- *          f_channel_change_table by previous tests (which use mins=1..22).
+ *          A mins_offset of 1500 (25 hours) is passed to SeedChannelChanges
+ *          so the new seeds follow the earlier 22-channel hourly sequence
+ *          and the 12-channel sequence with a 100-minute offset.
  *          This is necessary because SEDBM_ClearAllRecords() resets
  *          f_active_entry_index but does NOT zero f_channel_change_table,
  *          leaving stale valid_entry slots that would otherwise sort above
@@ -679,12 +681,11 @@ TEST_F(StatEngineComponentTest,
 
     EnableLogging();
 
-    /* Seed 5 consecutive channel changes using a large mins_offset so that
-     * these entries have start_time.mins values (501..504) well above any
-     * stale table slots left by prior tests, ensuring correct sort order.
+    /* Seed 5 consecutive channel changes with a 25-hour offset so that
+     * their timestamps follow stale table slots from earlier seed sequences.
      * Channels pseudo_ch=1..4 acquire non-zero start_time (departing slots);
      * pseudo_ch=5 is the still-tuned channel and is skipped (mins=0). */
-    EXPECT_EQ(SeedChannelChanges(5, 500U), SESTATUS_OK);
+    EXPECT_EQ(SeedChannelChanges(5, 1500U), SESTATUS_OK);
 
     SE_LIST_PARAM param;
     memset(&param, 0, sizeof(param));
@@ -705,7 +706,7 @@ TEST_F(StatEngineComponentTest,
     }
 
     /* The most recently departed channel (pseudo_ch=4, start_time from its
-     * 4th tune = highest minutes = 504+1440 = 1944) must appear first. */
+     * 4th tune = latest timestamp) must appear first. */
     if (num_items > 0U)
     {
         EXPECT_EQ(lcn_list[0], (SEUSHORT)4U);

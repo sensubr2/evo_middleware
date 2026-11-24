@@ -103,6 +103,21 @@ _PRIVATE_ CHANNEL_CHANGE_TABLE_HEADER
 _PRIVATE_ SE_TIME_STAMP
     f_tuned_start_time = {0, 0, 0};
 
+_PRIVATE_ SE_DVB_SERVICE_INFO
+    f_pending_channel_change;
+
+_PRIVATE_ SE_BOOLEAN
+    f_has_pending_channel_change = SE_FALSE;
+
+_PRIVATE_ SE_BOOLEAN
+    f_pending_service_available = SE_FALSE;
+
+_PRIVATE_ SE_BOOLEAN
+    f_has_pending_resume = SE_FALSE;
+
+_PRIVATE_ SE_SUSPEND_LOGGING_REASON
+    f_pending_resume_reason = SE_SUSPEND_LOGGING_REASON_NONE;
+
 /* 
 Initialized to FALSE as there is need to calculate the rank on reboot.
 */
@@ -299,6 +314,12 @@ _PRIVATE_ SESTATUS
 
 _PRIVATE_ void
     ProcessLogs(SE_TIME_STAMP *time_stamp);
+
+_PRIVATE_ SE_BOOLEAN
+    IsValidTimeStamp(const SE_TIME_STAMP *time_stamp);
+
+_PRIVATE_ SE_BOOLEAN
+    IsValidLogTime(const SE_TIME_STAMP *time_stamp);
 
 _PRIVATE_ void
     UpdateLogs(SE_TIME_STAMP *time_stamp);
@@ -768,6 +789,14 @@ _PUBLIC_ SESTATUS
         switch(table_type)
         {
             case CHANNEL_CHANGE:
+                if(data == NULL)
+                {
+                    f_has_pending_channel_change = SE_TRUE;
+                    f_pending_service_available = SE_FALSE;
+                    memset(&f_tuned_start_time, 0, sizeof(f_tuned_start_time));
+                    memset(&f_chn_ch_header.incremental_start_time, 0, sizeof(f_chn_ch_header.incremental_start_time));
+                    return SESTATUS_ILLEGAL_PARAMETER;
+                }
                 if(first_channel_change_rcvd == SE_FALSE)
                 {
                     /*The timers are started after the first channel change is recvd,
@@ -777,12 +806,35 @@ _PUBLIC_ SESTATUS
                     InitialiseTimers();
                     /* Reset previous log time to current time so that
                         all logs will re-start from this point */
-                    f_chn_ch_header.incremental_start_time = *time_stamp;
+                    if(IsValidTimeStamp(time_stamp) == SE_TRUE)
+                    {
+                        f_chn_ch_header.incremental_start_time = *time_stamp;
+                    }
+                }
+                if((IsValidTimeStamp(time_stamp) == SE_FALSE) ||
+                   (f_has_pending_channel_change == SE_TRUE))
+                {
+                    f_pending_channel_change = *((SE_DVB_SERVICE_INFO *)data);
+                    f_has_pending_channel_change = SE_TRUE;
+                    f_pending_service_available = SE_TRUE;
+                    memset(&f_tuned_start_time, 0, sizeof(f_tuned_start_time));
+                    memset(&f_chn_ch_header.incremental_start_time, 0, sizeof(f_chn_ch_header.incremental_start_time));
+                    if(IsValidTimeStamp(time_stamp) == SE_FALSE)
+                    {
+                        ResetAutoStandbyTimer();
+                        SE_ERROR_DBG(("SE:: Channel change deferred until valid time is available"));
+                        return SESTATUS_ILLEGAL_PARAMETER;
+                    }
                 }
                 SECONFIGAPI_GetConfigParam(SE_CFG_ENABLE_LOGGING, &se_enable_log);
                 if(se_enable_log.enable_mode == SE_TRUE)
                 {
                     se_status = EditChannelChangeTable((SE_DVB_SERVICE_INFO *)data, time_stamp);
+                    if((se_status == SESTATUS_OK) && (IsValidTimeStamp(&f_tuned_start_time) == SE_TRUE))
+                    {
+                        f_has_pending_channel_change = SE_FALSE;
+                        f_pending_service_available = SE_FALSE;
+                    }
 #ifdef SE_DEBUG
                     DumpTable(f_user_id);
 #endif
@@ -839,6 +891,10 @@ _PUBLIC_ SESTATUS
         {
             /* All the data has to be initialized here, as SEDBM_Init() is called on profile change */
             memset(&f_tuned_start_time, 0, sizeof(f_tuned_start_time));
+            f_has_pending_channel_change = SE_FALSE;
+            f_pending_service_available = SE_FALSE;
+            f_has_pending_resume = SE_FALSE;
+            f_pending_resume_reason = SE_SUSPEND_LOGGING_REASON_NONE;
 
             f_chn_ch_header.cur_row_pointer     = 0;
             f_chn_ch_header.active_table_index  = 0;
@@ -916,6 +972,12 @@ _PUBLIC_ SESTATUS
         if(user_id < SE_MAX_USERS)
         {
             se_status = SEHPQuery_Get(CURRENT_TIME, &time_stamp, &time_stamp);
+            if((se_status == SESTATUS_OK) && (IsValidTimeStamp(&time_stamp) == SE_FALSE))
+            {
+                SE_ERROR_DBG(("SE:: SEDBM_HandleProfileChange invalid current timestamp"));
+                return SESTATUS_ERROR;
+            }
+
             if(se_status == SESTATUS_OK)
             {
                 ProcessLogs(&time_stamp);
@@ -939,6 +1001,12 @@ _PUBLIC_ SESTATUS
         SE_TIME_STAMP time_stamp;
 
         se_status = SEHPQuery_Get(CURRENT_TIME, &time_stamp, &time_stamp);
+        if((se_status == SESTATUS_OK) && (IsValidTimeStamp(&time_stamp) == SE_FALSE))
+        {
+            SE_ERROR_DBG(("SE:: SEDBM_HandleViewingStateChange invalid current timestamp"));
+            return SESTATUS_ERROR;
+        }
+
         if(se_status == SESTATUS_OK)
         {
             f_is_viewing_allowed = is_allowed;
@@ -991,7 +1059,7 @@ _PRIVATE_ SESTATUS
     SuspendLogging(SE_SUSPEND_LOGGING_REASON reason)
     {
         SESTATUS    se_status       = SESTATUS_OK;
-        SE_TIME_STAMP time_stamp;
+        SE_TIME_STAMP time_stamp = {0};
         SE_SUSPEND_LOG param = {0};
 
 /*      SEUSHORT    t_index = 0;
@@ -1001,6 +1069,8 @@ _PRIVATE_ SESTATUS
         SEULONG         time_diff_in_mins = 0;
         SEULONG         dur_threshold = 0;
 */
+    f_has_pending_resume = SE_FALSE;
+    f_pending_resume_reason = SE_SUSPEND_LOGGING_REASON_NONE;
         se_status = SECONFIGAPI_GetConfigParam(SE_CFG_SUSPEND_LOGGING,&param);
 
         if(se_status == SESTATUS_OK && param.suspend_logging == SE_FALSE)
@@ -1010,7 +1080,15 @@ _PRIVATE_ SESTATUS
             {
                 SEHPQuery_Get(CURRENT_TIME, NULL, &f_tuned_start_time);
             }
-            ProcessLogs(&time_stamp);
+            if((se_status == SESTATUS_OK) && (IsValidTimeStamp(&time_stamp) == SE_TRUE))
+            {
+                ProcessLogs(&time_stamp);
+            }
+            else
+            {
+                SE_ERROR_DBG(("\nSE:: SUSPEND skipped finalization: current UTC unavailable, invalid or earlier than session; status=%u\n",
+                           (unsigned int)se_status));
+            }
 
             /*t_index = getActualTableIndexOfActiveTable(f_chn_ch_header.cur_row_pointer, f_user_id);
             prev_time = &(f_chn_ch_header.incremental_start_time);
@@ -1037,24 +1115,53 @@ _PRIVATE_ SESTATUS
     {
         SESTATUS    se_status       = SESTATUS_OK;
         SE_SUSPEND_LOG param = {0};
+        SE_TIME_STAMP time_stamp = {0};
+        SE_BOOLEAN reset_tuned_time = SE_FALSE;
 
+        f_pending_resume_reason = reason;
         se_status = SECONFIGAPI_GetConfigParam(SE_CFG_SUSPEND_LOGGING,&param);
-
-        if(se_status == SESTATUS_OK && param.suspend_logging == SE_TRUE)
+        if(se_status != SESTATUS_OK)
         {
-            if(reason == SE_SUSPEND_LOGGING_REASON_STANDBY || reason == SE_SUSPEND_LOGGING_REASON_CH_VALIDATION)
+            f_has_pending_resume = SE_TRUE;
+            return se_status;
+        }
+
+        if((param.suspend_logging == SE_TRUE) || (f_has_pending_resume == SE_TRUE))
+        {
+            se_status = SEHPQuery_Get(CURRENT_TIME, NULL, &time_stamp);
+            if((se_status != SESTATUS_OK) || (IsValidTimeStamp(&time_stamp) == SE_FALSE))
             {
-                SEHPQuery_Get(CURRENT_TIME, NULL, &f_tuned_start_time);
+                f_has_pending_resume = SE_TRUE;
+                SE_ERROR_DBG(("SE:: ResumeLogging deferred: current time unavailable or invalid"));
+                return SESTATUS_ERROR;
+            }
+
+            reset_tuned_time = (f_has_pending_resume == SE_TRUE) ||
+               (reason == SE_SUSPEND_LOGGING_REASON_STANDBY) ||
+               (reason == SE_SUSPEND_LOGGING_REASON_CH_VALIDATION) ||
+               (IsValidLogTime(&time_stamp) == SE_FALSE);
+
+            param.suspend_logging = SE_FALSE;
+            param.reason = reason;
+            se_status = SECONFIGAPI_SetConfigParam(SE_CFG_SUSPEND_LOGGING,&param);
+            if(se_status != SESTATUS_OK)
+            {
+                f_has_pending_resume = SE_TRUE;
+                return se_status;
+            }
+
+            if(reset_tuned_time == SE_TRUE)
+            {
+                f_tuned_start_time = time_stamp;
             }
 
             /* Reset previous log time to current time so that
                 all logs will re-start from this point */
-            se_status = SEHPQuery_Get(CURRENT_TIME, NULL, &f_chn_ch_header.incremental_start_time);
-            param.suspend_logging = SE_FALSE;
-            param.reason = reason;
-            se_status = SECONFIGAPI_SetConfigParam(SE_CFG_SUSPEND_LOGGING,&param);
+            f_chn_ch_header.incremental_start_time = time_stamp;
         }
 
+        f_has_pending_resume = SE_FALSE;
+        f_pending_resume_reason = SE_SUSPEND_LOGGING_REASON_NONE;
         return se_status;
     }
 
@@ -1173,9 +1280,37 @@ _PRIVATE_ void
         SECONFIGAPI_GetConfigParam(SE_CFG_SUSPEND_LOGGING, &param);
         SE_INFO_DBG(("SE:: AllarmSE suspend_logging %d, reason %d", param.suspend_logging,param.reason));
 
-        if( (se_enable_log.enable_mode == SE_TRUE) && (f_is_viewing_allowed == SE_TRUE) && (param.suspend_logging == SE_FALSE))
+        if(f_has_pending_resume == SE_TRUE)
+        {
+            if((se_enable_log.enable_mode == SE_TRUE) && (f_is_viewing_allowed == SE_TRUE) &&
+               (f_is_auto_standby_on == SE_FALSE))
+            {
+                ResumeLogging(f_pending_resume_reason);
+            }
+            return;
+        }
+
+        if((se_enable_log.enable_mode == SE_TRUE) && (f_is_viewing_allowed == SE_TRUE) &&
+           ((param.suspend_logging == SE_FALSE) ||
+            ((f_has_pending_channel_change == SE_TRUE) &&
+             (param.reason == SE_SUSPEND_LOGGING_REASON_CH_VALIDATION))))
         {
             se_status = SEHPQuery_Get(CURRENT_TIME, &cur_time, &cur_time);
+            if(f_has_pending_channel_change == SE_TRUE)
+            {
+                     if((f_pending_service_available == SE_TRUE) &&
+                         (se_status == SESTATUS_OK) && (IsValidTimeStamp(&cur_time) == SE_TRUE) &&
+                   (f_is_auto_standby_on == SE_FALSE))
+                {
+                    SEDBM_AddToTable(CHANNEL_CHANGE, &f_pending_channel_change, &cur_time);
+                }
+                return;
+            }
+            if((se_status != SESTATUS_OK) || (IsValidLogTime(&cur_time) == SE_FALSE))
+            {
+                SE_ERROR_DBG(("SE:: AlarmCallback skipping unavailable, invalid or backward logging time"));
+                return;
+            }
 
             t_index = getActualTableIndexOfActiveTable(f_chn_ch_header.cur_row_pointer, f_user_id);
             prev_time = &(f_chn_ch_header.incremental_start_time);
@@ -1504,11 +1639,14 @@ _PRIVATE_ SESTATUS
         {
             SE_INFO_DBG(("EditChannelChangeTable(): Week Changed. :)"));
             /* Take care of the leaving channel */
-            actual_tab_index = getActualTableIndexOfActiveTable(f_chn_ch_header.cur_row_pointer, f_user_id);
-            SEUTIL_GetTimeDifferenceInMinutes(time_stamp, &(f_chn_ch_header.incremental_start_time), &time_diff_in_mins);
-            f_chn_ch_header.table[actual_tab_index].hit++;
-            f_chn_ch_header.table[actual_tab_index].duration += time_diff_in_mins;
-            f_chn_ch_header.table[actual_tab_index].start_time = f_tuned_start_time;
+            if(IsValidLogTime(time_stamp) == SE_TRUE)
+            {
+                actual_tab_index = getActualTableIndexOfActiveTable(f_chn_ch_header.cur_row_pointer, f_user_id);
+                SEUTIL_GetTimeDifferenceInMinutes(time_stamp, &(f_chn_ch_header.incremental_start_time), &time_diff_in_mins);
+                f_chn_ch_header.table[actual_tab_index].hit++;
+                f_chn_ch_header.table[actual_tab_index].duration += time_diff_in_mins;
+                f_chn_ch_header.table[actual_tab_index].start_time = f_tuned_start_time;
+            }
 
             SEUTIL_ConvertTimeStampToSeconds(time_stamp, &f_cur_week_start_time);
             SE_INFO_DBG(("EditChannelChangeTable : f_cur_week_start_time is set to [%u]", f_cur_week_start_time));
@@ -1596,7 +1734,7 @@ _PRIVATE_ SESTATUS
                     On the first tune call in the new profile, previous channels data will be ignored when start
                     time is 0 (whichever is not written in to persistent store)
                     */
-                    if (( f_tuned_start_time.day != 0))
+                    if(IsValidLogTime(base_time) == SE_TRUE)
                     {
                         actual_tab_index = getActualTableIndexOfActiveTable(update_index, f_user_id);
                         /* Take care of the leaving channel */
@@ -1640,6 +1778,39 @@ _PRIVATE_ SESTATUS
         return se_status;
     }
 
+_PRIVATE_ SE_BOOLEAN
+    IsValidTimeStamp(const SE_TIME_STAMP *time_stamp)
+    {
+        return (time_stamp != NULL) &&
+               (time_stamp->day >= SEDBM_MJD_01JAN1970) &&
+               (time_stamp->mins < SEDBM_MINS_PER_DAY) &&
+               (time_stamp->secs < SEDBM_SECOND_PER_DAY) &&
+               (time_stamp->mins == (time_stamp->secs / SEDBM_ONE_MINUTE));
+    }
+
+_PRIVATE_ SE_BOOLEAN
+    IsValidLogTime(const SE_TIME_STAMP *time_stamp)
+    {
+        const SE_TIME_STAMP *prev_time = &(f_chn_ch_header.incremental_start_time);
+
+          if((f_has_pending_resume == SE_TRUE) ||
+              (f_has_pending_channel_change == SE_TRUE) ||
+           (IsValidTimeStamp(time_stamp) == SE_FALSE) ||
+           (IsValidTimeStamp(&f_tuned_start_time) == SE_FALSE) ||
+           (IsValidTimeStamp(prev_time) == SE_FALSE))
+        {
+            SE_ERROR_DBG(("SE:: IsValidLogTime invalid timestamp input"));
+            return SE_FALSE;
+        }
+
+        return ((time_stamp->day > f_tuned_start_time.day) ||
+                ((time_stamp->day == f_tuned_start_time.day) &&
+                 (time_stamp->secs >= f_tuned_start_time.secs))) &&
+               ((time_stamp->day > prev_time->day) ||
+                ((time_stamp->day == prev_time->day) &&
+                 (time_stamp->secs >= prev_time->secs)));
+    }
+
 _PRIVATE_ void
     ProcessLogs(SE_TIME_STAMP *time_stamp)
     {
@@ -1648,6 +1819,12 @@ _PRIVATE_ void
         SEULONG time_diff_in_mins = 0;
         SEUBYTE oerride_dur = 0;
         SEUSHORT clear_index = 0;
+
+        if(IsValidLogTime(time_stamp) == SE_FALSE)
+        {
+            SE_ERROR_DBG(("SE:: ProcessLogs skipping invalid or backward logging time"));
+            return;
+        }
 
         /* Decide whether to switch to next table for next week or not */
         SEUTIL_ConvertTimeStampToSeconds(time_stamp, &time_diff_in_sec);
@@ -2675,6 +2852,8 @@ _PRIVATE_ SESTATUS
     {
         SESTATUS                se_status   = SESTATUS_ERROR;
         SESTATUS                d_index     = 0;
+        SESTATUS                repair_status = SESTATUS_OK;
+
 #ifdef SE_DEBUG        
         SE_NVRAM_ENABLE_MODE    mode = {0};
 
@@ -2686,6 +2865,11 @@ _PRIVATE_ SESTATUS
 #endif
 
         se_status = SENVRAM_GetChannelChangeHeader(f_file_handle_wr, &f_chn_ch_header);
+        SE_INFO_DBG(("\nSE:LOAD_HEADER status=%u week=%u weeks=%u row=%u week_start=%lu\n",
+            (unsigned int)se_status, (unsigned int)f_chn_ch_header.active_table_index,
+            (unsigned int)f_chn_ch_header.num_of_table,
+            (unsigned int)f_chn_ch_header.cur_row_pointer,
+            (unsigned long)f_chn_ch_header.cur_week_start_time));
 
         /* Start: Error recovery code. */
         if (f_chn_ch_header.num_of_table > MAX_NUM_CH_TAB)
@@ -2714,6 +2898,41 @@ _PRIVATE_ SESTATUS
             for(d_index = 0; (SESTATUS_OK == se_status) && (d_index < MAX_CH_TAB_SIZE); d_index++)
             {
                 se_status = SENVRAM_GetChannelChangeTable(f_file_handle_wr, d_index, &(f_chn_ch_header.table[d_index]));
+                if(se_status != SESTATUS_OK)
+                {
+                    SE_ERROR_DBG(("SE:: LOAD_ROW_FAILED index=%u status=%u\n",
+                        (unsigned int)d_index, (unsigned int)se_status));
+                }
+                else if(f_chn_ch_header.table[d_index].valid_entry == SE_TRUE)
+                {
+                    /* Opt-in NVRAM repair permanently resets affected statistics. */
+                    if(IsValidTimeStamp(&(f_chn_ch_header.table[d_index].start_time)) == SE_FALSE)
+                    {
+                        SE_INFO_DBG(("SE:: REPAIR invalid date index=%u date=%u/%u/%lu\n",
+                            (unsigned int)d_index,
+                            (unsigned int)f_chn_ch_header.table[d_index].start_time.day,
+                            (unsigned int)f_chn_ch_header.table[d_index].start_time.mins,
+                            (unsigned long)f_chn_ch_header.table[d_index].start_time.secs));
+
+                        f_chn_ch_header.table[d_index].start_time.day = SEDBM_MJD_01JAN1970;
+                        f_chn_ch_header.table[d_index].start_time.mins = 0;
+                        f_chn_ch_header.table[d_index].start_time.secs = 0;
+                        f_chn_ch_header.table[d_index].duration = 0;
+                        f_chn_ch_header.table[d_index].hit = 0;
+                        f_chn_ch_header.table[d_index].rank = 0;
+                        f_rank_calculated = SE_FALSE;
+                        f_is_prev_data_rank_calculated = SE_FALSE;
+
+                        repair_status = SENVRAM_PutChannelChangeTable(f_file_handle_wr, d_index,
+                            &(f_chn_ch_header.table[d_index]));
+                        SE_INFO_DBG(("SE:: REPAIR zero-date index=%u write_status=%u\n",
+                            (unsigned int)d_index, (unsigned int)repair_status));
+                        if(repair_status != SESTATUS_OK)
+                        {
+                            SE_INFO_DBG(("SE::REPAIR write failed; row repaired in RAM only, retry required\n"));
+                        }
+                    }
+                }
 #ifdef SE_DEBUG
                 if (f_chn_ch_header.table[d_index].valid_entry)
                 {
@@ -3156,7 +3375,8 @@ _PRIVATE_ SESTATUS
             total_service_genres = svc_info.num_of_genres;
             SE_INFO_DBG(("\nSE:: ConstructGenreCombinationsForService svc_id %d , total_service_genres %d",svc_ref.service_id, total_service_genres));
 #ifdef SE_DEBUG
-            {
+            
+{
                 int k;
                 printf("SERVICE GENRES FOR SERV_ID %d Psedu Ch %d= {",svc_ref.service_id,svc_info.pseudo_ch);
                 for(k=0;k<total_service_genres;k++)
