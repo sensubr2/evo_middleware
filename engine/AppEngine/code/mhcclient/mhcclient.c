@@ -117,8 +117,7 @@ static STATUS AcquireModule(_in_ ULONG client_id, _in_ UBYTE *module_name,
 
 static STATUS ActionCreateClient(APPENG_MHC_CLIENT_ID client_id);
 
-static STATUS DeleteModule(_in_ ULONG client_id, _in_ ULONG module_handle,
-    _in_ BOOLEAN synchronous);
+static STATUS DeleteModule(_in_ ULONG client_id, _in_ ULONG module_handle, BOOLEAN synchronous);
 
 static STATUS GetCurrentDecoderXconn(_out_ ULONG *xconnection);
 
@@ -980,8 +979,7 @@ static STATUS AcquireModule(_in_ ULONG client_id, _in_ UBYTE *module_name,
     return status;
 }
 
-static STATUS DeleteModule(_in_ ULONG client_id, _in_ ULONG module_handle,
-    _in_ BOOLEAN synchronous)
+static STATUS DeleteModule(_in_ ULONG client_id, _in_ ULONG module_handle, BOOLEAN synchronous)
 {
     MHC_API_STATUS mhc_status = MHC_API_STATUS_NOT_OK;
     STATUS status = ERROR;
@@ -990,18 +988,17 @@ static STATUS DeleteModule(_in_ ULONG client_id, _in_ ULONG module_handle,
 
     if((client_id < APPENG_MHC_MAX_CLIENT) && (module_handle != MHC_API_INVALID_HANDLE))
     {
-        if (TRUE == synchronous)
-        {
-            mhc_status = MHC_API_MODULE_DeleteModuleSync(module_handle);
-        }
-        else
-        {
-            mhc_status = MHC_API_MODULE_DeleteModule(module_handle);
-        }
-        EPGE_DBG(("DeleteModule : MHC_API_MODULE_DeleteModule mhc_status = [0x%x]",mhc_status));
+        mhc_status = synchronous ? MHC_API_MODULE_DeleteModuleSync(module_handle) :
+            MHC_API_MODULE_DeleteModule(module_handle);
+        EPGE_DBG(("DeleteModule: synchronous=%d mhc_status=0x%x", synchronous, mhc_status));
         if (mhc_status == MHC_API_STATUS_OK)
         {
             status = OK;
+        }
+        else
+        {
+            EPGE_ERROR_DBG(("DeleteModule: release failed, synchronous=%d mhc_status=0x%x",
+                synchronous, mhc_status));
         }
     }
     else

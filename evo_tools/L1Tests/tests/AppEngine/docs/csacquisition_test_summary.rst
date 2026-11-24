@@ -21,69 +21,89 @@ up one client cannot overwrite the other client's metadata.
 The L1 acquisition support translation unit redirects Profile generation to
 ``CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList`` so completion tests use
 the acquisition mock rather than entering the separately linked Profile module.
+It also redirects the processing query and resets acquisition state between tests.
 
-Profile acquisition protection (Step 2)
--------------------------------------
+Profile finish-current/latest-pending control (Part 4)
+----------------------------------------------------
 
-The private acquisition context tracks IDLE, IN_PROGRESS, READY, PROCESSING and
-CLEANUP plus one pending-update flag. Initial acquisition and version-change
-notifications use the same guarded entry point. Busy notifications retain the
-active handle/name and set only the pending flag; no intermediate binaries are
-downloaded or queued.
+Profile notifications coalesce into one pending request while acquisition,
+processing or cleanup is active. Module metadata is retained until both Profile
+processing and synchronous MHC release are complete and any successfully
+acquired source file has been removed. A later request performs a fresh module
+lookup rather than retaining every intermediate version.
 
-A completed Profile file/module remains owned until
-``CSACQUISITION_ProfileProcessingComplete``. A download that finishes during
-attribute-only evaluation waits in READY until that evaluation finishes.
-Duplicate, stale and wrong-handle Profile completions cannot process or release
-the active job.
+``CSACQUISITION_ProfileProcessingComplete`` is called by Profile terminal paths;
+it does not mean parsing succeeded. Normal read/parse/STB failures can finish
+processing, while retained allocations keep ``CSPROFILE_IsProcessing`` true and
+prevent unsafe replacement. If an older attribute evaluation is active when a
+module arrives, generation waits for that work before reading the acquired file.
+The temporary LOADING state prevents inline completion from recursively issuing
+release before generation returns.
 
-Profile cleanup uses ``MHCCLIENT_DeleteModuleSync`` (the existing core synchronous
-delete API through a thin client wrapper), then removes the acquired file, before
-clearing ownership and querying MHC for the latest available module. The existing
-asynchronous delete API and Campaign path are unchanged. Module-release failure
-retains the handle; file-delete failure retains the filename but does not delete
-the already released handle again. A later acquisition notification retries
-cleanup before permitting a new download. A missing file during cleanup is an
-accepted condition, including acquisition failures before file creation.
+The approved Sync revision uses one terminal cleanup sequence:
+processing complete -> ``MHCCLIENT_DeleteModuleSync`` -> source-file removal ->
+idle -> latest pending acquisition. No deletion acknowledgement event or payload
+is needed. The shared MHC wrapper maps the actual core status to STATUS, while
+Campaign retains ``MHCCLIENT_DeleteModule`` and its existing asynchronous behavior.
+The downloaded RAM file is now retained until the Profile job finishes.
 
-Profile file removal calls the core ``APIOfsObjectRemove`` with the dynamically
-acquired RAM filename, preserving ``ERR_OFS_OBJECT_NOT_FOUND``.
-It does not depend on ``ENGAPIOfsObjectRemove``, which is available only when
-``ENABLE_OFS`` is enabled and is absent from some product builds.
-It does not use ``APPBASE_OFSDelete``, which collapses removal errors to ``ERROR``.
-Only success and not-found permit ownership to clear; all other errors are
-returned and logged. The L1 expectations mock the core removal boundary.
-Three L2 cases in ``channelsegmentationTest.cpp`` exercise real Profile cleanup
-with mocked ``APIOfsObjectRemove``: a missing RAM file, a genuine removal error
-followed by successful retry, and an already-deleted file after metadata-clear
-failure. Campaign continues to use ``APPBASE_OFSDelete`` unchanged.
+Synchronous-release and source-file errors preserve metadata and pending intent for
+a later eligible event; no unbounded timer retry is introduced. A matching
+Profile module notification with ``request_status == FALSE`` now abandons the
+old local handle and makes one fresh acquisition attempt without Sync deletion,
+file removal or Profile parsing. Control flags are reset for the new request.
+If lookup/open fails, pending intent remains for a later eligible event; there
+is no inline retry loop. This is the explicitly requested legacy retry behavior;
+whether every FALSE notification retires the old MHC module remains a separate
+follow-up. Only complete acquired
+files are marked for source-file removal. Unsupported/empty storage paths fail
+explicitly instead of passing an empty name to OFS.
+After successful Sync release, the handle is invalidated but the filename remains
+owned until file removal succeeds. A file-cleanup retry therefore does not delete
+the module twice. A failed open that returns a handle cleans it without recursively
+opening another module; pending intent is retried on a later eligible event.
 
-Module lookup/start failures are logged and leave the request retryable. Failed
-acquisition is released before retrying the latest metadata. A start failure
-that returns a nonzero handle also releases that partial ownership.
+Seven acquisition regressions cover deferred terminal cleanup, inline completion,
+repeated/stale acquisition notifications, Sync/file errors, failed acquisition,
+older active work, empty lookup and open failures. Two MHC-client
+tests verify the Sync wrapper's core routing/status and invalid-argument guards.
+The normal production MHC translation unit is used; the earlier callback-only
+test translation unit and async release bridge were removed.
 
-Step 3 now keeps the same ownership gate active across buffered Profile parsing
-continuations. The reader closes before completion can release/delete the MHC
-input; close failure retains ownership while retrying. Notifications still
-coalesce into one pending latest request. Step 4 now retains that same gate
-across item-level evaluation continuations and a coalesced attribute follow-up
-pass. An update-binary queue and strict single-dataset memory mode remain excluded.
+``OpenFailuresKeepPendingAndReleaseAnyReturnedHandle`` verifies an OK open with
+an invalid handle, an error open that returns a handle requiring Sync release,
+and a later successful retry. It does not inject a ``memset_s`` return error:
+module initialization is an unconditional call, so the former
+``InitializationAndOpenFailuresKeepPendingAndReleaseAnyReturnedHandle``
+initialization-failure expectation was obsolete. The open-failure case is not
+SafeC-specific and runs in either feature configuration.
 
-Step 5 holds the same gate through bounded retired/rejected Profile-list cleanup.
-Deferred requests call ``CSPROFILE_RetryCleanup``; it reschedules only blocked
-cleanup, never replaces active work. Input release and the latest MHC lookup wait
-until the reader, cleanup root and Profile continuations are no longer owned.
-The test seam redirects this retry entry to the acquisition mock, preserving
-isolation from the separately linked Profile module.
+Sync cleanup occupies the calling AppEngine thread and may wait for locks or I/O.
+Target cleanup latency remains a required STB measurement; a 20-ms continuation
+delay does not bound the duration of this call.
 
-With ``SAFEC_LIB_SUPPORT``, Profile module initialization/cleanup ``memset_s``
-failures are logged. Initialization failure prevents module acquisition and leaves
-the request pending; final-clear failure retains acquisition CLEANUP for retry.
-Non-SafeC builds use the standard-library fallback without checking its pointer
-return value as a SafeC status. Cleanup skips file deletion when no filename was ever owned,
-and never repeats successful MHC handle deletion. Three regressions cover deferred
-Profile cleanup retry, failed module initialization and failed final metadata clear.
-Campaign initialization and cleanup remain unchanged.
+Cached reevaluation priority (Part 6)
+------------------------------------
+
+``CSACQUISITION_ProfileUpdatePending`` includes active acquisition/cleanup and
+queued carousel requests, including a failed latest lookup. Cached work cannot
+run ahead of either. After successful Sync release and file cleanup,
+``ContinueProfileAcquisition`` starts latest pending acquisition first; only
+when no carousel request remains does it call ``CSPROFILE_ProcessPendingUpdates``.
+Failed cleanup retains acquisition priority and does not wake cached work.
+
+The acquisition L1 adapter redirects the pending-update processor to an
+acquisition-fixture-owned mock, avoiding entry into another fixture's Profile
+dependencies. Two new regressions verify Sync/file/wakeup ordering and returned
+wakeup failure without repeated release. The latest-pending regression explicitly
+forbids cached wakeup before the next acquisition.
+
+Part 7 re-runs all 27 acquisition cases and the linked real-timer/file
+handshake. MHC release checks use the actual component-status macros,
+including the nonzero default success value, and the two checked-in Sync
+cases in both 32-bit and LP64 API-type configurations. This does not change
+Campaign's asynchronous production behavior or its existing L1 stub.
+Native build and STB cleanup-latency evidence remain pending.
 
 Campaign completion delegates RAM reading, parsing, conditional FFS persistence
 and input-buffer cleanup to ``CSCAMPAIGN_ProcessAcquiredCampaignData(&result)``.
@@ -97,14 +117,11 @@ Campaign RAM-path expectation matches the processing configuration.
 Test Suite Overview
 -------------------
 
-The test suite targets ``CSACQUISITION_AcquisitionStart``, its registered MHC
-listener and ``CSACQUISITION_ProfileProcessingComplete``.
-The start interface orchestrates acquisition of Profile and Campaign data over
-the MHC transport.
+The test suite for `csacquisition` targets the only public interface of the channel segmentation acquisition module, `CSACQUISITION_AcquisitionStart`. This interface orchestrates the acquisition of the channel segmentation profile and campaign data over the MHC (Media Highway Client) transport.
 
 `CSACQUISITION_AcquisitionStart` first retrieves the per-client MHC application information (`CLIENT_GetCSProfileMHCAppInfo` for the profile client and `CLIENT_GetCSCampaignMHCAppInfo` for the campaign client) and only proceeds to configure (`MHCCLIENT_SetMHCAppInfo`) and create (`MHCCLIENT_CreateClient`) the MHC client when that information is available. All of these `MHCCLIENT_*` / `CLIENT_GetCS*MHCAppInfo` dependencies are redirected to gmock wrappers, so the suite can drive both the deterministic MHC-info-unavailable path and every downstream setup/create failure and success path deterministically, without perturbing other suites in the shared test executable. `CSACQUISITION_AcquisitionStart` returns `void`, so each case is validated through the observed dependency call sequence rather than a return value.
 
-The current checked-in suite comprises 29 test cases in total.
+The SafeC-enabled acquisition suite now comprises 28 test cases.
 
 The tests focus on:
 
@@ -207,25 +224,4 @@ The following table provides a detailed breakdown of the test cases, their objec
      - Each completion retains its original handle and filename, performs RAM
        cleanup, and deletes the correct MHC module; no string-copy call is needed.
 
-Processing-protection regressions
---------------------------------
-
-* ``NotificationsDuringAcquisitionDoNotRestartDownload``: repeated version/session
-  notifications do not restart an active download.
-* ``ProcessingRetainsInputThenAcquiresOnlyCurrentLatest``: retain input through
-  evaluation, ignore stale/duplicate completions, release before reacquisition,
-  and re-query the latest metadata even when its version is numerically lower.
-* ``AttributeEvaluationDefersInitialAcquisition``: attribute-only work gates
-  acquisition and drains one pending request when idle.
-* ``CompletedDownloadWaitsForAttributeEvaluation``: retain a completed download
-  until the current attribute evaluation finishes.
-* ``FailedAcquisitionReleasesBeforeRetryAndIgnoresOldCompletion``: cancel/release
-  failed ownership before retry and reject the previous handle's late event.
-* ``CleanupFailuresKeepOwnershipUntilSuccessfulRetry``: module and file cleanup
-  failures cannot allow overlapping downloads or release a handle twice.
-* ``LookupAndStartFailuresRemainRetryable``: lookup error, missing module,
-  empty name and start error do not wedge acquisition.
-* ``FailedStartWithHandleIsReleasedBeforeAnotherRequest``: clean a partially
-  returned handle before accepting a new request.
-
-**Total Test Cases: 26**
+**Total Test Cases: 18**

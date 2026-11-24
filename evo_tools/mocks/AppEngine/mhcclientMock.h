@@ -90,6 +90,8 @@ class AppEngine_mhcclientMock
     : public virtual EvoModuleMock
 {
 public:
+    MOCK_METHOD(MHC_API_STATUS, MHC_API_MODULE_DeleteModuleSync,
+        (MHC_API_HANDLE module_handle), ());
     MOCK_METHOD(STATUS,
         STORAGE_API_GetPAITTransponderListVersionInfo,
         (STORAGE_PAIT_TRANSPONDER_LIST_VERSION_INFO *info), ());

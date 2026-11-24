@@ -1191,9 +1191,7 @@ static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, 
     CSCAMPAIGN_EOF_RETURN(pcam_ctx->campaign.user_data.binary_data_size,
         local_offset, ONE_BYTE, NOT_OK, failure_reason);
 
-    EPGE_DBG(("ParseServiceCampaignEntry *offset = %d",*offset));
     num_fields=  campaign_binary_data[local_offset++];
-    EPGE_DBG(("ParseServiceCampaignEntry num_fields = %d",num_fields));
     for (;(field_cnt < num_fields) && (OK == status); field_cnt++)
     {
         CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
@@ -1262,7 +1260,6 @@ static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, 
                 CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
                     local_offset, FOUR_BYTES, status, failure_reason);
                 APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), &serv_campaigns->start_time);
-                EPGE_DBG(("ParseServiceCampaignEntry start_time = 0x%x",serv_campaigns->start_time));
                 local_offset += FOUR_BYTES;
             }
             break;
@@ -1272,7 +1269,6 @@ static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, 
                 CSCAMPAIGN_EOF_BREAK(pcam_ctx->campaign.user_data.binary_data_size,
                     local_offset, FOUR_BYTES, status, failure_reason);
                 APPBASE_GetLongFromByteArray((UBYTE *)(campaign_binary_data + local_offset), & serv_campaigns->end_time);
-                EPGE_DBG(("ParseServiceCampaignEntry end_time = 0x%x",serv_campaigns->end_time));
                 local_offset += FOUR_BYTES;
             }
             break;
@@ -1321,8 +1317,6 @@ static STATUS ParseServiceCampaignEntry(_in_ const UBYTE *campaign_binary_data, 
                 {
                     *failure_reason = CS_CAMPAIGN_PARSE_FAILURE_INTERNAL;
                 }
-                EPGE_DBG(("ParseServiceCampaignEntry audio_lang = %c%c%c",serv_campaigns->audio_lang.lang[0],
-                    serv_campaigns->audio_lang.lang[1],serv_campaigns->audio_lang.lang[2]));
                 local_offset += sizeof(ISO639);
             }
             break;

@@ -136,7 +136,7 @@ typedef struct _CS_PROFILE_ATTRIBUTE_DATA
     UBYTE dunning_state;/*uses values from DUNNING_STATE*/
     UBYTE subscription_state; /* uses values from SUBSCRIPTION_STATE */
     UBYTE box_profile; /* uses values from BOX_TYPE*/
-    USHORT present_attrs;
+    USHORT attr_present;
 }CS_PROFILE_ATTRIBUTE_DATA;
 
 typedef struct _CS_PROFILE_ENTRY_DATA
@@ -167,26 +167,26 @@ typedef struct _CS_STB_ATTRIBUTE_INFO
 /**********************************************************************/
 /* Function: CSPROFILE_GenerateProfileIdList                          */
 /*                                                                    */
-/* Description:start buffered parsing on AppEngine continuations,      */
-/*             then evaluate attributes on bounded AppEngine slices.  */
-/*             Publish IDs only on completion. Busy calls return,     */
-/*             retrying blocked cleanup without opening new input.    */
+/* Description: load/close the complete RAM file, then start sliced    */
+/* parsing/evaluation. Return does not mean IDs are finalized;         */
+/* acquisition is notified after terminal processing and cleanup.     */
 /*                                                                    */
 /* Parameters: void                                         */
 /* Return    : void                                                   */
 /**********************************************************************/
 void CSPROFILE_GenerateProfileIdList(void);
 
+/* Parsing ownership or a pending whole-Profile evaluation is still active. */
 BOOLEAN CSPROFILE_IsProcessing(void);
-
-/* Retry blocked cleanup on a later acquisition request; active work is unchanged. */
-void CSPROFILE_RetryCleanup(void);
+/* Resume coalesced cached reevaluation after carousel ownership is clear.
+ * OK may mean deferred; this never opens a Profile file. */
+STATUS CSPROFILE_ProcessPendingUpdates(void);
 
 
 /**********************************************************************/
 /* Function: CSPROFILE_HandleStbAttributeUpdate                       */
 /*                                                                    */
-/* Description:function to handle change in profile attributes        */
+/* Description:collect raw changes without altering an active snapshot */
 /*                                                                    */
 /* Parameters: CS_PROFILE_ATTRIBUTE update_type                       */
 /*       Return    :void                                              */
@@ -196,7 +196,7 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE update_type);
 /**********************************************************************/
 /* Function: CSPROFILE_HandleAttributeUpdate                          */
 /*                                                                    */
-/* Description:function to handle change in profile attributes        */
+/* Description:queue a matured cached reevaluation request             */
 /*                                                                    */
 /* Parameters: payload                                                */
 /* Return    :void                                                    */

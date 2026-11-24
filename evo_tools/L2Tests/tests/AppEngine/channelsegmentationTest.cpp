@@ -36,9 +36,8 @@
  *          CSPROFILE_GetApplicableProfiles
  *            -> checks context availability (returns ERROR when not ready)
  *          CSPROFILE_GenerateProfileIdList
- *            -> APPBASE_OFSOpen (real) -> APIOfsObjectOpen (mocked)
- *            -> queued TIMERUTIL_Handler dispatch (real)
- *              -> buffered APPBASE_OFSRead and APPBASE_OFSClose (real)
+ *            -> LOAD_PROFILE_DATA_FROM_RAM (fixed-path alias)
+ *              -> CSUTIL_GetFileData (real) -> APIOfsObjectOpen (mocked)
  *
  *        AppEngine-internal functions (appbase.c, csutil.c, TIMERUTIL_*)
  *        are compiled as real code from src.mk and are NOT mocked.
@@ -92,6 +91,18 @@ void AppEngineChannelSegmentationTest::SetUp()
         .WillByDefault([](size_t size) { return malloc(size); });
     ON_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
         .WillByDefault([](void *p) { free(p); });
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
+        .WillByDefault([this](ULONG delay, TAG data, API_TIMER_CALLBACK, ULONG *id) -> STATUS {
+            EXPECT_EQ(20u, delay);
+            *id = next_profile_timer_id_++;
+            profile_continuations_[*id] = data;
+            return OK;
+        });
+    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIClearTimerCallback(testing::_))
+        .WillByDefault([this](ULONG id) -> STATUS {
+            profile_continuations_.erase(id);
+            return OK;
+        });
 
     /*
      * Safe-C functions: delegate to standard C library equivalents so that
@@ -129,20 +140,10 @@ void AppEngineChannelSegmentationTest::SetUp()
             }
             return 0;
         });
-    ON_CALL(GetInstance<Core_4_0CommonMock>(),
-        APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
-        .WillByDefault([this](ULONG, TAG user_data, API_TIMER_CALLBACK, ULONG *timer_id) -> STATUS {
-            *timer_id = ++next_timer_id_;
-            pending_timers_[*timer_id] = user_data;
-            return OK;
-        });
-    ON_CALL(GetInstance<Core_4_0CommonMock>(), APIClearTimerCallback(testing::_))
-        .WillByDefault([this](ULONG timer_id) -> STATUS {
-            pending_timers_.erase(timer_id);
-            return OK;
-        });
     CSCAMPAIGN_ResetForL2Test();
     CSPROFILE_ResetForL2Test();
+    CSACQUISITION_ResetForL2Test();
+    EXPECT_TRUE(profile_continuations_.empty());
 }
 
 void AppEngineChannelSegmentationTest::TearDown()
@@ -155,22 +156,46 @@ void AppEngineChannelSegmentationTest::TearDown()
         .WillByDefault([](void *ptr) { free(ptr); });
     CSCAMPAIGN_ResetForL2Test();
     CSPROFILE_ResetForL2Test();
-    EXPECT_TRUE(pending_timers_.empty());
+    CSACQUISITION_ResetForL2Test();
+    EXPECT_TRUE(profile_continuations_.empty());
 }
 
-void AppEngineChannelSegmentationTest::DrainProfileProcessing()
+void AppEngineChannelSegmentationTest::GenerateAndCompleteProfile()
 {
-    unsigned expiries = 0;
-    while (CSPROFILE_IsProcessing())
+    CSPROFILE_GenerateProfileIdList();
+    DrainProfileContinuations();
+}
+
+void AppEngineChannelSegmentationTest::RunNextProfileContinuation()
+{
+    ASSERT_FALSE(profile_continuations_.empty());
+    const auto entry = *profile_continuations_.begin();
+    profile_continuations_.erase(profile_continuations_.begin());
+    AP_EV_TIMER_PAYLOAD payload = {0};
+    payload.timer_id = entry.first;
+    payload.user_data = entry.second;
+    EXPECT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &payload));
+}
+
+void AppEngineChannelSegmentationTest::DrainProfileContinuations()
+{
+    unsigned steps = 0;
+    while (!profile_continuations_.empty() && steps < 2048)
     {
-        ASSERT_LT(expiries++, 100000u);
-        ASSERT_FALSE(pending_timers_.empty()) << "Profile processing has no queued continuation";
-        const auto timer = *pending_timers_.begin();
-        pending_timers_.erase(pending_timers_.begin());
-        AP_EV_TIMER_PAYLOAD payload = {timer.first, timer.second};
-        ASSERT_EQ(OK, TIMERUTIL_Handler(AP_EV_MISC_TIMER_EXPIRED, &payload));
+        RunNextProfileContinuation();
+        ++steps;
     }
-    EXPECT_TRUE(pending_timers_.empty());
+    EXPECT_TRUE(profile_continuations_.empty()) << "Profile job did not terminate";
+}
+
+std::vector<UBYTE> AppEngineChannelSegmentationTest::ProfileBinary(UBYTE version, UBYTE count)
+{
+    std::vector<UBYTE> data = {0xFA, 0, version, 0, 0, 0, 0, 1, count};
+    for (unsigned index = 0; index < count; ++index)
+    {
+        data.insert(data.end(), {1, 0, 1, static_cast<UBYTE>(10 + index)});
+    }
+    return data;
 }
 
 std::vector<UBYTE> AppEngineChannelSegmentationTest::CampaignBinary(USHORT version,
@@ -253,6 +278,116 @@ void AppEngineChannelSegmentationTest::ExpectAcquisitionCleanup()
  * Test Cases
  * =================================================================== */
 
+TEST_F(AppEngineChannelSegmentationTest, ProfileReadFailurePerformsTerminalSyncReleaseBeforeFileCleanup)
+{
+    testing::InSequence terminal_cleanup_order;
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
+        .WillOnce(testing::Return(MHC_API_STATUS_OK));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
+        APIOfsObjectRemove(testing::Truly([](const UBYTE *name) {
+            return name != NULL && strcmp(reinterpret_cast<const char *>(name), CS_PROFILE_RAM_PATH) == 0;
+        }))).WillOnce(testing::Return(OK));
+    EXPECT_EQ(OK, CSACQUISITION_CompleteProfileForL2Test());
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileFourRecordCallbacksUseClosedInputAndCommitOnlyAtEof)
+{
+    ExpectFileRead(ProfileBinary(2, 4), CS_PROFILE_RAM_PATH);
+    CSPROFILE_GenerateProfileIdList();
+    ASSERT_TRUE(testing::Mock::VerifyAndClearExpectations(&GetInstance<Core_4_0CommonMock>()));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectClose(testing::_)).Times(0);
+    ASSERT_EQ(1u, profile_continuations_.size());
+    EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());
+    EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForL2Test());
+    RunNextProfileContinuation();
+    EXPECT_EQ(9u, CSPROFILE_GetParsingOffsetForL2Test());
+    for (unsigned count = 1; count <= 4; ++count)
+    {
+        ASSERT_EQ(1u, profile_continuations_.size());
+        RunNextProfileContinuation();
+        if (count < 4)
+        {
+            EXPECT_EQ(count, CSPROFILE_GetParsedCountForL2Test());
+            EXPECT_EQ(9u + 4u * count, CSPROFILE_GetParsingOffsetForL2Test());
+            EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());
+        }
+    }
+    const CS_PROFILE_DATA *definitions = CSPROFILE_GetDefinitionsForL2Test();
+    const CS_PROFILE_DATA *profile = definitions;
+    for (UBYTE id = 10; id < 14; ++id)
+    {
+        ASSERT_NE(nullptr, profile);
+        EXPECT_EQ(id, profile->prf_attr->profile_id);
+        profile = profile->next;
+    }
+    EXPECT_EQ(nullptr, profile);
+    EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForL2Test());
+    DrainProfileContinuations();
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    EXPECT_EQ(definitions, CSPROFILE_GetDefinitionsForL2Test());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileTruncatedFourthRecordKeepsAcceptedDefinitionsAndTerminates)
+{
+    ExpectFileRead(ProfileBinary(2, 4), CS_PROFILE_RAM_PATH);
+    GenerateAndCompleteProfile();
+    const CS_PROFILE_DATA *definitions = CSPROFILE_GetDefinitionsForL2Test();
+    ASSERT_NE(nullptr, definitions);
+    auto replacement = ProfileBinary(3, 4);
+    replacement.pop_back();
+    ExpectFileRead(replacement, CS_PROFILE_RAM_PATH);
+    CSPROFILE_GenerateProfileIdList();
+    RunNextProfileContinuation();
+    for (unsigned count = 1; count <= 3; ++count)
+    {
+        RunNextProfileContinuation();
+        EXPECT_EQ(count, CSPROFILE_GetParsedCountForL2Test());
+        EXPECT_EQ(definitions, CSPROFILE_GetDefinitionsForL2Test());
+    }
+    RunNextProfileContinuation();
+    EXPECT_EQ(definitions, CSPROFILE_GetDefinitionsForL2Test());
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    EXPECT_TRUE(profile_continuations_.empty());
+    EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForL2Test());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileCoreTimerRegistrationFailureReleasesLoadedInput)
+{
+    ExpectFileRead(ProfileBinary(2, 1), CS_PROFILE_RAM_PATH);
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    CSPROFILE_GenerateProfileIdList();
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());
+    EXPECT_TRUE(profile_continuations_.empty());
+}
+
+TEST_F(AppEngineChannelSegmentationTest, ProfileTimerNodeAllocationFailureCancelsTheCoreRegistration)
+{
+    ExpectFileRead(ProfileBinary(2, 1), CS_PROFILE_RAM_PATH);
+    unsigned failures = 0;
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_))
+        .WillRepeatedly(testing::Invoke([&](size_t size) -> void * {
+            if (size == sizeof(TIMER_NODE))
+            {
+                ++failures;
+                return nullptr;
+            }
+            return malloc(size);
+        }));
+    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIClearTimerCallback(testing::_)).Times(1);
+    CSPROFILE_GenerateProfileIdList();
+    EXPECT_EQ(1u, failures);
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());
+    EXPECT_TRUE(profile_continuations_.empty());
+}
+
 /**
  * @Test Case Number: 1
  * @brief: CSCAMPAIGN_ProcessStoredCampaignFile when the campaign file
@@ -306,7 +441,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .Times(1)
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Step 2: retain the previous result, including its availability. */
     status = CSPROFILE_GetApplicableProfiles(&applicable_profiles);
@@ -739,10 +874,9 @@ TEST_F(AppEngineChannelSegmentationTest,
  *           frees the candidate root and bouquet_id without touching the old master.
  *
  *           The test injects a profile binary with BOUQUET_ID + ZIP_CODE
- *           attributes and fails the MAX_ZIPCODE_LENGTH allocation (zip_code),
- *           independently of timer-node allocations.
- *           Queued processing must finish and close the input; the allocated
- *           bouquet_id is released by its candidate owner.
+ *           attributes and makes APIMalloc fail on the ZIP-array size.
+ *           The function must complete without crash; the profile binary
+ *           is freed; the allocated bouquet_id is released by its candidate owner.
  *
  *           Binary layout (24 bytes):
  *             [0]    = 0xFA  record_type
@@ -793,7 +927,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(1)
         .WillOnce(testing::Invoke(
-            [&profile_binary, binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
+            [binary_size](OBJ_TAG /*tag*/, UBYTE *buf,
                 ULONG bytes, BOOLEAN /*sync*/, ULONG *read) -> STATUS {
                 memcpy(buf, profile_binary, bytes < binary_size ? bytes : binary_size);
                 *read = (ULONG)binary_size;
@@ -805,30 +939,30 @@ TEST_F(AppEngineChannelSegmentationTest,
         .Times(1)
         .WillOnce(testing::Return((STATUS)OK));
 
-    void *bouquet_allocation = nullptr;
+    unsigned zip_failures = 0;
+    unsigned live_allocations = 0;
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(testing::_))
-        .WillRepeatedly(testing::Invoke([](size_t size) { return malloc(size); }));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(sizeof(USHORT)))
-        .Times(1).WillOnce(testing::Invoke([&bouquet_allocation](size_t size) {
-            bouquet_allocation = malloc(size);
-            return bouquet_allocation;
+        .WillRepeatedly(testing::Invoke([&](size_t size) -> void* {
+            if (size == MAX_ZIPCODE_LENGTH)
+            {
+                ++zip_failures;
+                return nullptr;
+            }
+            void *pointer = malloc(size);
+            if (pointer != nullptr) { ++live_allocations; }
+            return pointer;
         }));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIMalloc(MAX_ZIPCODE_LENGTH))
-        .Times(1).WillOnce(testing::Return(nullptr));
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIFree(testing::_))
-        .WillRepeatedly(testing::Invoke([](void *pointer) { free(pointer); }));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIFree(testing::Truly([&bouquet_allocation](void *pointer) {
-            return pointer != nullptr && pointer == bouquet_allocation;
-        }))).Times(1).WillOnce(testing::Invoke([&bouquet_allocation](void *pointer) {
+        .WillRepeatedly(testing::Invoke([&](void *pointer) {
+            EXPECT_GT(live_allocations, 0u);
+            --live_allocations;
             free(pointer);
-            bouquet_allocation = nullptr;
         }));
 
     /* Function must complete without crash or sanitizer error */
-    CSPROFILE_GenerateProfileIdList();
-    ASSERT_TRUE(CSPROFILE_IsProcessing());
-    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
+    GenerateAndCompleteProfile();
+    EXPECT_EQ(1u, zip_failures);
+    EXPECT_EQ(0u, live_allocations);
 
     /* Candidate allocation failure preserves any completed result. */
     CS_PROFILE_ID_LIST profiles;
@@ -932,9 +1066,7 @@ TEST_F(AppEngineChannelSegmentationTest,
      * zero-initialised state), so PopulateStbAttributeInfo returns NOT_OK
      * and CompareAttributes is not reached — but the parse itself must
      * complete cleanly and the function must not crash. */
-    CSPROFILE_GenerateProfileIdList();
-    ASSERT_TRUE(CSPROFILE_IsProcessing());
-    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
+    GenerateAndCompleteProfile();
 
     /* Unavailable STB attributes must not replace a completed result. */
     CS_PROFILE_ID_LIST profiles;
@@ -1000,9 +1132,7 @@ TEST_F(AppEngineChannelSegmentationTest,
         .Times(1)
         .WillOnce(testing::Return((STATUS)OK));
 
-    CSPROFILE_GenerateProfileIdList();
-    ASSERT_TRUE(CSPROFILE_IsProcessing());
-    ASSERT_NO_FATAL_FAILURE(DrainProfileProcessing());
+    GenerateAndCompleteProfile();
 
     /* Call with NULL list — should return ERROR cleanly */
     STATUS status = CSPROFILE_GetApplicableProfiles(NULL);
@@ -1301,59 +1431,6 @@ TEST_F(AppEngineChannelSegmentationTest, HeaderRead_BoundedShortEmptyAndFailureC
             EXPECT_EQ(entry.succeeds && index < requested ? 0xFB : 0, header[index]);
         }
     }
-}
-
-TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_MissingRamFileCompletesThroughRealCleanup)
-{
-    CSACQUISITION_SeedProfileCleanupForL2Test();
-    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
-        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
-            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
-        }))).Times(1).WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
-
-    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
-    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
-}
-
-TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_RealRemoveErrorRetainsFileForRetry)
-{
-    const STATUS remove_error = ILLEGAL_PARAMETER;
-    CSACQUISITION_SeedProfileCleanupForL2Test();
-    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
-        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
-            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
-        }))).Times(2)
-        .WillOnce(testing::Return(remove_error))
-        .WillOnce(testing::Return(OK));
-
-    EXPECT_EQ(remove_error, CSACQUISITION_ReleaseProfileForL2Test());
-    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
-    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
-}
-
-TEST_F(AppEngineChannelSegmentationTest, ProfileCleanup_AlreadyDeletedFileAllowsMetadataClearRetry)
-{
-    CSACQUISITION_SeedProfileCleanupForL2Test();
-    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
-        .Times(1).WillOnce(testing::Return(MHC_API_STATUS_OK));
-    EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
-        APIOfsObjectRemove(testing::Truly([](const UBYTE *path) {
-            return path != NULL && strcmp(reinterpret_cast<const char *>(path), CS_PROFILE_RAM_PATH) == 0;
-        }))).Times(2)
-        .WillOnce(testing::Return(OK))
-        .WillOnce(testing::Return(ERR_OFS_OBJECT_NOT_FOUND));
-    EXPECT_CALL(GetInstance<ciscosafecCommonMock>(),
-        memset_s(testing::_, testing::_, 0, testing::_))
-        .Times(2)
-        .WillOnce(testing::Return(1))
-        .WillOnce(testing::DoDefault());
-
-    EXPECT_NE(OK, CSACQUISITION_ReleaseProfileForL2Test());
-    EXPECT_EQ(OK, CSACQUISITION_ReleaseProfileForL2Test());
 }
 
 TEST_F(AppEngineChannelSegmentationTest, RuntimeAcquisition_OneRamReadSameBufferWriteAndOneFree)

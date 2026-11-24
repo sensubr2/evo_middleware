@@ -148,8 +148,7 @@ MHC_API_STATUS MHC_API_MODULE_DeleteModule(MHC_API_HANDLE module_handle)
 
 MHC_API_STATUS MHC_API_MODULE_DeleteModuleSync(MHC_API_HANDLE module_handle)
 {
-    (void)module_handle;
-    return MHC_API_STATUS_OK;
+    return GetInstance<AppEngine_mhcclientMock>().MHC_API_MODULE_DeleteModuleSync(module_handle);
 }
 
 /* mhcclient.c-specific stubs */

@@ -50,7 +50,10 @@ typedef enum _CS_MHC_CLIENT
 /**********************************************************************/
 void CSACQUISITION_AcquisitionStart(void);
 
-/* Called after Profile parsing/evaluation no longer owns the acquired input. */
-void CSACQUISITION_ProfileProcessingComplete(void);
+/* Called after Profile processing is terminal and transient ownership is clear.
+ * Releases the module synchronously, removes its file, then services pending work. */
+STATUS CSACQUISITION_ProfileProcessingComplete(void);
+/* Acquisition, cleanup or a queued carousel request takes reevaluation priority. */
+BOOLEAN CSACQUISITION_ProfileUpdatePending(void);
 
 #endif /*_ACQUISITION_H_*/

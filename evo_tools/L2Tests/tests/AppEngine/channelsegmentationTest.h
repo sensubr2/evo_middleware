@@ -66,9 +66,12 @@ void CSCAMPAIGN_ResetForL2Test(void);
 STATUS CSCAMPAIGN_ParseAcquiredDataForL2Test(const UBYTE *data, ULONG size,
     CS_CAMPAIGN_UPDATE_RESULT *result);
 void CSPROFILE_ResetForL2Test(void);
+const CS_PROFILE_DATA *CSPROFILE_GetDefinitionsForL2Test(void);
+ULONG CSPROFILE_GetParsingOffsetForL2Test(void);
+USHORT CSPROFILE_GetParsedCountForL2Test(void);
 STATUS CSACQUISITION_CompleteCampaignForL2Test(void);
-void CSACQUISITION_SeedProfileCleanupForL2Test(void);
-STATUS CSACQUISITION_ReleaseProfileForL2Test(void);
+void CSACQUISITION_ResetForL2Test(void);
+STATUS CSACQUISITION_CompleteProfileForL2Test(void);
 
 #ifdef __cplusplus
 }
@@ -76,8 +79,8 @@ STATUS CSACQUISITION_ReleaseProfileForL2Test(void);
 
 #include <gtest/gtest.h>
 #include <gmock/gmock.h>
-#include <map>
 #include <vector>
+#include <map>
 
 /*
  * Multi-mock class for AppEngine ChannelSegmentation L2 component tests.
@@ -110,9 +113,12 @@ protected:
     CS_CAMPAIGN_UPDATE_RESULT campaign_result_ = CS_CAMPAIGN_REJECTED;
     OBJ_TAG next_file_tag_ = 1;
     const UBYTE *acquired_input_ = NULL;
-    std::map<ULONG, TAG> pending_timers_;
-    ULONG next_timer_id_ = 0;
-    void DrainProfileProcessing();
+    std::map<ULONG, TAG> profile_continuations_;
+    ULONG next_profile_timer_id_ = 0xF000;
+    void GenerateAndCompleteProfile();
+    void RunNextProfileContinuation();
+    void DrainProfileContinuations();
+    std::vector<UBYTE> ProfileBinary(UBYTE version, UBYTE count);
     std::vector<UBYTE> CampaignBinary(USHORT version = 1,
         const std::vector<USHORT> &services = {100});
     void ExpectFileRead(const std::vector<UBYTE> &data, const char *path = CS_CAMPAIGN_FFS_PATH,

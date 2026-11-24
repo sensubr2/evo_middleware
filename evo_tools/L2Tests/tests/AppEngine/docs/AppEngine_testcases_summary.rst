@@ -950,6 +950,52 @@ This section documents the L2 component-level tests for ``cscampaign.c``,
 ``csprofile.c``, and ``channelsegmentation.c`` (EVOLUTION-484 changes and
 Coverity fixes).
 
+Profile acquisition release regression (Part 4)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+``ProfileReadFailurePerformsTerminalSyncReleaseBeforeFileCleanup`` uses real
+acquisition, Profile generation and file utilities. A failed Profile open still
+finishes processing, releases its module synchronously and only then removes the
+source file. The expected call order is file-open failure -> core Sync deletion ->
+file removal; no asynchronous acknowledgement is injected.
+Only the core file/MHC boundaries are mocked. Acquisition test state is reset
+independently of Campaign state between fixtures.
+
+Profile result tests now explicitly drive saved millisecond expiry payloads
+through real ``TIMERUTIL_Handler``. This exercises the retained AppEngine
+continuations rather than assuming generation returns completed results.
+
+Part 6 adds cached reevaluation without a new file open: matured updates and
+eligible card-ready events reuse definitions after fresh STB preparation.
+Acquisition cleanup and latest-pending carousel work retain priority.
+The session host integration check links actual Profile/acquisition/file code
+and TIMERUTIL callback/start/handler/stop functions, verifying cached recovery
+after file removal and deferred work after download failure cleanup. Its boundary
+stubs observe storage/promo calls; they do not validate Campaign runtime behavior.
+This host check does not substitute for the registered native L2 suite or STB
+timing validation, which remain unexecuted locally.
+
+Profile slicing integration regressions (Part 7)
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+Four new cases drive the real TIMERUTIL handler and Profile/file paths:
+
+- Four record callbacks use input already read/closed before generation returns
+  and do not publish definitions before exact EOF.
+- Truncation in the fourth replacement record preserves accepted definitions
+  and terminates the continuation.
+- Core timer registration failure releases loaded input without leaving work
+  active.
+- TIMERUTIL node-allocation failure cancels the core registration.
+
+The existing bouquet/ZIP allocation-failure case now fails the ZIP-array size,
+not an obsolete allocation-call number that included timer allocations. It
+asserts that ZIP failure occurred and all observed allocations were released.
+The standalone host selection passed these five checked-in cases with actual
+APPBASE allocation/OFS and TIMERUTIL functions under ASan/UBSan.
+Only relevant mock signatures and minimal header glue are loaded; this is not
+the full registered native L2 build.
+
 Test cases cover:
 
 - **CSCAMPAIGN_GenerateSegmentedServiceList:** file-open failure path.
@@ -1303,7 +1349,7 @@ All tests follow L2 best practices with:
   - Per-test EXPECT_CALL configuration with exact Times() counts
   - statengineinit.c compiled as real code from src.mk (not mocked)
 
-Total channelsegmentation L2 Test Cases: **9**
+Historical EVOLUTION-484 channelsegmentation L2 case breakdown: **9**
 
 Test Breakdown:
   - CSCAMPAIGN_GenerateSegmentedServiceList tests: **4** (2 negative, 2 positive)

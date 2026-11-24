@@ -28,11 +28,6 @@
 
 extern "C" void CSPROFILE_HandleCardStatus_Impl(UBYTE card_status);
 
-extern "C" void CSPROFILE_Test_CSACQUISITION_ProfileProcessingComplete(void)
-{
-    GetInstance<AppEngine_csprofileMock>().CSACQUISITION_ProfileProcessingComplete();
-}
-
 /* Mock Function Implementation */
 void CSPROFILE_HandleCardStatus(UBYTE card_status)
 {
@@ -44,26 +39,28 @@ extern "C" STATUS CSPROFILE_Test_GetFileData(const UBYTE *path, UBYTE **profile_
 {
     return GetInstance<AppEngine_csprofileMock>().CSUTIL_GetFileData(path, profile_binary_data, ffs_data_size);
 }
-extern "C" STATUS CSPROFILE_Test_OFSOpen(const UBYTE *path, ULONG *handle, ULONG *size, UBYTE *mode)
+
+extern "C" STATUS CSPROFILE_Test_AcquisitionComplete(void)
 {
-    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSOpen(path, handle, size, mode);
+    return GetInstance<AppEngine_csprofileMock>().CSACQUISITION_ProfileProcessingComplete();
 }
-extern "C" STATUS CSPROFILE_Test_OFSRead(ULONG handle, UBYTE *data, ULONG *size)
+
+extern "C" BOOLEAN CSPROFILE_Test_AcquisitionPending(void)
 {
-    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSRead(handle, data, size);
+    return GetInstance<AppEngine_csprofileMock>().CSACQUISITION_ProfileUpdatePending();
 }
-extern "C" STATUS CSPROFILE_Test_OFSClose(ULONG handle)
+
+extern "C" STATUS CSPROFILE_Test_StartTimer(ULONG *timer_id, ULONG delay,
+    TIMER_CALLBACK callback, TAG user_data)
 {
-    return GetInstance<AppEngine_csprofileMock>().APPBASE_OFSClose(handle);
+    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StartTimer(timer_id, delay, callback, user_data);
 }
-extern "C" STATUS CSPROFILE_Test_StartTimer(ULONG *id, ULONG delay, TIMER_CALLBACK callback, TAG data)
+
+extern "C" STATUS CSPROFILE_Test_StopTimer(ULONG timer_id)
 {
-    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StartTimer(id, delay, callback, data);
+    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StopTimer(timer_id);
 }
-extern "C" STATUS CSPROFILE_Test_StopTimer(ULONG id)
-{
-    return GetInstance<AppEngine_csprofileMock>().TIMERUTIL_StopTimer(id);
-}
+
 STATUS APPBASE_Malloc(ULONG size, void **ptr)
 {
     return (GetInstance<AppEngine_csprofileMock>().APPBASE_Malloc(size, ptr));

@@ -88,6 +88,22 @@ public:
 
 } /* anonymous namespace */
 
+TEST_F(AppEngineMhcClientTest, SynchronousModuleReleaseUsesCoreSyncAndReturnsItsOutcome)
+{
+    EXPECT_CALL(GetInstance<AppEngine_mhcclientMock>(), MHC_API_MODULE_DeleteModuleSync(0x1234))
+        .WillOnce(testing::Return(MHC_API_STATUS_OK))
+        .WillOnce(testing::Return(MHC_API_STATUS_NOT_OK));
+    EXPECT_EQ(OK, MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234));
+    EXPECT_EQ(ERROR, MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, 0x1234));
+}
+
+TEST_F(AppEngineMhcClientTest, SynchronousModuleReleaseRejectsInvalidClientAndHandle)
+{
+    EXPECT_CALL(GetInstance<AppEngine_mhcclientMock>(), MHC_API_MODULE_DeleteModuleSync(testing::_)).Times(0);
+    EXPECT_EQ(ERROR, MHCCLIENT_DeleteModuleSync(APPENG_MHC_MAX_CLIENT, 0x1234));
+    EXPECT_EQ(ERROR, MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, MHC_API_INVALID_HANDLE));
+}
+
 /*******************************************************************************
  * L1 Unit Test cases for MHCCLIENT_EventHandler()
  *

@@ -43,16 +43,14 @@ extern "C" BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void)
     return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_IsProcessing();
 }
 
-extern "C" void CSACQUISITION_Test_CSPROFILE_RetryCleanup(void)
+extern "C" STATUS CSACQUISITION_Test_CSPROFILE_ProcessPendingUpdates(void)
 {
-    GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_RetryCleanup();
+    return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_ProcessPendingUpdates();
 }
 
-extern "C" STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id,
-    ULONG module_handle)
+extern "C" STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id, ULONG module_handle)
 {
-    return GetInstance<AppEngine_csacquisitionMock>().MHCCLIENT_DeleteModuleSync(
-        client_id, module_handle);
+    return GetInstance<AppEngine_csacquisitionMock>().MHCCLIENT_DeleteModuleSync(client_id, module_handle);
 }
 
 extern "C" STATUS CLIENT_GetCSCampaignMHCAppInfo(void *app_info)
@@ -77,11 +75,6 @@ extern "C" STATUS CSUTIL_GetFileData(const UBYTE *file_path, UBYTE **file_data,
 extern "C" STATUS APPBASE_OFSDelete(const UBYTE *file_name)
 {
     return (GetInstance<AppEngine_csacquisitionMock>().APPBASE_OFSDelete(file_name));
-}
-
-extern "C" STATUS APIOfsObjectRemove(const UBYTE *object_name)
-{
-    return GetInstance<AppEngine_csacquisitionMock>().APIOfsObjectRemove(object_name);
 }
 
 extern "C" STATUS CSUTIL_ReadFileHeader(const UBYTE *file_path, UBYTE *header,

@@ -117,17 +117,24 @@ typedef struct _CS_ACQUISITION_MODULE
 typedef enum _CS_PROFILE_ACQUISITION_STATE
 {
     CS_PROFILE_ACQUISITION_IDLE,
-    CS_PROFILE_ACQUISITION_IN_PROGRESS,
-    CS_PROFILE_ACQUISITION_READY,
+    CS_PROFILE_ACQUISITION_ACQUIRING,
     CS_PROFILE_ACQUISITION_PROCESSING,
-    CS_PROFILE_ACQUISITION_CLEANUP
+    CS_PROFILE_ACQUISITION_LOADING
 }CS_PROFILE_ACQUISITION_STATE;
+
+typedef struct _CS_PROFILE_ACQUISITION_CONTROL
+{
+    CS_PROFILE_ACQUISITION_STATE state;
+    BOOLEAN pending;
+    BOOLEAN processing_started;
+    BOOLEAN processing_complete;
+    BOOLEAN file_cleanup_required;
+}CS_PROFILE_ACQUISITION_CONTROL;
 
 typedef struct _CS_ACQUISITION_CONTEXT
 {
     CS_ACQUISITION_MODULE modules[CS_NUM_MHC_APPS];
-    CS_PROFILE_ACQUISITION_STATE profile_state;
-    BOOLEAN profile_update_pending;
+    CS_PROFILE_ACQUISITION_CONTROL profile;
 }CS_ACQUISITION_CONTEXT;
 
 /**********************Static Functions********************************************************/
@@ -136,11 +143,12 @@ static STATUS CSMHCClientEventHandler(_in_ ULONG event,  _in_          void *pay
 static STATUS AquisitionStartProfile(void);
 static STATUS AquisitionStartCompaign(void);
 static STATUS AcquireCSProfile(void);
-static STATUS ReleaseCSProfile(void);
 static STATUS AcquireCSCampaign(void);
 static STATUS CSHandleAcquisitionInit(_in_ ULONG  event, _in_ void *payload);
 static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload);
 static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload);
+static STATUS ReleaseCSProfile(void);
+static STATUS ContinueProfileAcquisition(void);
 static STATUS DeleteAcquiredFile(_in_ UBYTE *file_name, _in_ STORAGE_FILE_SYSTEM_TYPE storage_type);
 
 /* *********************Global Variables **************************************************************/
@@ -163,37 +171,29 @@ void CSACQUISITION_AcquisitionStart(void)
     EPGE_EXIT_DBG(("CSACQUISITION_AcquisitionStart status"));
 }
 
-void CSACQUISITION_ProfileProcessingComplete(void)
+STATUS CSACQUISITION_ProfileProcessingComplete(void)
 {
-    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
-    STATUS status = OK;
+    CS_PROFILE_ACQUISITION_CONTROL *profile =
+        &CSACQUISITION_GET_CONTEXT()->profile;
 
-    if (TRUE == CSPROFILE_IsProcessing())
+    if (CSPROFILE_IsProcessing())
     {
-        EPGE_ERROR_DBG(("CSACQUISITION_ProfileProcessingComplete: Profile is still processing"));
-        return;
+        EPGE_ERROR_DBG(("CSACQUISITION_ProfileProcessingComplete: Profile still owns active work"));
+        return NOT_OK;
     }
-    if (CS_PROFILE_ACQUISITION_READY == pacq_ctx->profile_state)
+    if (((CS_PROFILE_ACQUISITION_PROCESSING == profile->state) ||
+         (CS_PROFILE_ACQUISITION_LOADING == profile->state)) &&
+        profile->processing_started)
     {
-        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_PROCESSING;
-        CSPROFILE_GenerateProfileIdList();
-        return;
+        profile->processing_complete = TRUE;
     }
-    if (CS_PROFILE_ACQUISITION_PROCESSING == pacq_ctx->profile_state)
-    {
-        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
-        status = ReleaseCSProfile();
-    }
-    if ((OK == status) &&
-        (CS_PROFILE_ACQUISITION_IDLE == pacq_ctx->profile_state) &&
-        (TRUE == pacq_ctx->profile_update_pending))
-    {
-        status = AcquireCSProfile();
-    }
-    if (OK != status)
-    {
-        EPGE_ERROR_DBG(("CSACQUISITION_ProfileProcessingComplete: status=%d", status));
-    }
+    return ContinueProfileAcquisition();
+}
+
+BOOLEAN CSACQUISITION_ProfileUpdatePending(void)
+{
+    CS_PROFILE_ACQUISITION_CONTROL *profile = &CSACQUISITION_GET_CONTEXT()->profile;
+    return (CS_PROFILE_ACQUISITION_IDLE != profile->state) || profile->pending;
 }
 
 
@@ -239,6 +239,11 @@ static STATUS DeleteAcquiredFile(_in_ UBYTE *file_name, _in_ STORAGE_FILE_SYSTEM
     }
 
     CSUTIL_CreateFileStoragePath(storage_type, file_name, cs_file);
+    if ('\0' == cs_file[0])
+    {
+        EPGE_ERROR_DBG(("DeleteAcquiredFile: storage path is unavailable"));
+        return NOT_OK;
+    }
     status = APPBASE_OFSDelete(cs_file);
 
    EPGE_DBG(("DeleteAcquiredFile: status is %d ",status));
@@ -296,122 +301,153 @@ static STATUS AcquireCSProfile(void)
     APPENG_MHC_MODULE_INFO module_info = {0};
     STATUS status = ERROR;
     USHORT total_module_info_count = 0;
+    CS_PROFILE_ACQUISITION_CONTROL *profile = &pacq_ctx->profile;
 
     EPGE_DBG(("AcquireCSProfile"));
 
-    pacq_ctx->profile_update_pending = TRUE;
-    if (TRUE == CSPROFILE_IsProcessing())
+    profile->pending = TRUE;
+    if (CS_PROFILE_ACQUISITION_IDLE != profile->state)
     {
-        CSPROFILE_RetryCleanup();
-        EPGE_DBG(("AcquireCSProfile: deferred while Profile work is active"));
+        return ContinueProfileAcquisition();
+    }
+    if (CSPROFILE_IsProcessing())
+    {
         return OK;
     }
-    if (CS_PROFILE_ACQUISITION_CLEANUP == pacq_ctx->profile_state)
-    {
-        status = ReleaseCSProfile();
-        if (OK != status)
-        {
-            return status;
-        }
-    }
-    if (CS_PROFILE_ACQUISITION_IDLE != pacq_ctx->profile_state)
-    {
-        EPGE_DBG(("AcquireCSProfile: deferred while Profile work is active"));
-        return OK;
-    }
-
+    profile->pending = FALSE;
+    profile->state = CS_PROFILE_ACQUISITION_ACQUIRING;
     /* Get the module info all the modules */
     status = MHCCLIENT_GetModuleInfo(APPENG_MHC_CLIENT_CS_PROFILE, 0, 1,
                                        &total_module_info_count, &module_info);
 
-    if (status == OK)
+    if ((OK != status) || (0 == total_module_info_count) ||
+        ('\0' == module_info.module_name[0]))
     {
-        if ((0 == total_module_info_count) || ('\0' == module_info.module_name[0]))
+        profile->state = CS_PROFILE_ACQUISITION_IDLE;
+        profile->pending = TRUE;
+        EPGE_ERROR_DBG(("AcquireCSProfile: module lookup failed/empty, status=%d count=%u",
+            status, total_module_info_count));
+        return (OK != status) ? status : NOT_OK;
+    }
+
+    memset_s(module, sizeof(*module), 0, sizeof(*module));
+    module->module_info = module_info;
+    status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE,
+        module->module_info.module_name, &module->module_handle);
+    if ((OK == status) && (MHC_API_INVALID_HANDLE == module->module_handle))
+    {
+        EPGE_ERROR_DBG(("AcquireCSProfile: acquisition returned an invalid handle"));
+        status = NOT_OK;
+    }
+    if (OK != status)
+    {
+        profile->pending = TRUE;
+        if (MHC_API_INVALID_HANDLE == module->module_handle)
         {
-            EPGE_ERROR_DBG(("AcquireCSProfile: no Profile module available"));
-            return ERROR;
-        }
-#ifdef SAFEC_LIB_SUPPORT
-        if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
-        {
-            pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
-            EPGE_ERROR_DBG(("AcquireCSProfile: module initialization failed"));
-            return ERROR;
-        }
-#else
-        memset_s(module, sizeof(*module), 0, sizeof(*module));
-#endif
-        module->module_info = module_info;
-        EPGE_DBG(("AcquireCSProfile module_name = %s",module->module_info.module_name));
-        EPGE_DBG(("AcquireCSProfile version = %d",module->module_info.version));
-        status = MHCCLIENT_AcquireModule(APPENG_MHC_CLIENT_CS_PROFILE,
-                                          module->module_info.module_name,
-                                          &module->module_handle);
-        if ((OK == status) && (0 != module->module_handle))
-        {
-            pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_IN_PROGRESS;
-            pacq_ctx->profile_update_pending = FALSE;
+            profile->state = CS_PROFILE_ACQUISITION_IDLE;
         }
         else
         {
-            EPGE_ERROR_DBG(("AcquireCSProfile: acquisition failed, status=%d handle=%lu",
-                status, module->module_handle));
-            if (0 != module->module_handle)
-            {
-                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
-                ReleaseCSProfile();
-            }
-            status = ERROR;
+            profile->state = CS_PROFILE_ACQUISITION_PROCESSING;
+            profile->processing_started = TRUE;
+            profile->processing_complete = TRUE;
+            /* Clean an error-returned handle without an immediate open/retry loop. */
+            ReleaseCSProfile();
         }
+        EPGE_ERROR_DBG(("AcquireCSProfile: module open failed, status=%d", status));
     }
-    else
-    {
-        EPGE_ERROR_DBG(("AcquireCSProfile: module lookup failed, status=%d", status));
-    }
-
     EPGE_DBG(("AcquireCSProfile status is %d",status));
     return status;
+}
+
+static STATUS ContinueProfileAcquisition(void)
+{
+    CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_PROFILE_ACQUISITION_CONTROL *profile = &pacq_ctx->profile;
+    STATUS status = OK;
+
+    if (CS_PROFILE_ACQUISITION_IDLE == profile->state)
+    {
+        if (profile->pending && !CSPROFILE_IsProcessing())
+        {
+            return AcquireCSProfile();
+        }
+        return CSPROFILE_ProcessPendingUpdates();
+    }
+    if ((CS_PROFILE_ACQUISITION_ACQUIRING == profile->state) ||
+        (CS_PROFILE_ACQUISITION_LOADING == profile->state))
+    {
+        return OK;
+    }
+    if (!profile->processing_started)
+    {
+        if (CSPROFILE_IsProcessing())
+        {
+            return OK;
+        }
+        profile->processing_started = TRUE;
+        /* Completion may be reported inline; release only after this call returns. */
+        profile->state = CS_PROFILE_ACQUISITION_LOADING;
+        CSPROFILE_GenerateProfileIdList();
+        profile->state = CS_PROFILE_ACQUISITION_PROCESSING;
+    }
+    if (!profile->processing_complete || CSPROFILE_IsProcessing())
+    {
+        return OK;
+    }
+    status = ReleaseCSProfile();
+    if (OK != status)
+    {
+        return status;
+    }
+    if (profile->pending)
+    {
+        return AcquireCSProfile();
+    }
+    return CSPROFILE_ProcessPendingUpdates();
 }
 
 static STATUS ReleaseCSProfile(void)
 {
     CS_ACQUISITION_CONTEXT *pacq_ctx = CSACQUISITION_GET_CONTEXT();
+    CS_PROFILE_ACQUISITION_CONTROL *profile = &pacq_ctx->profile;
     CS_ACQUISITION_MODULE *module = &pacq_ctx->modules[CS_MHC_CLIENT_PROFILE];
+    CS_ACQUISITION_MODULE empty_module = {0};
+    CS_PROFILE_ACQUISITION_CONTROL empty_control = {
+        CS_PROFILE_ACQUISITION_IDLE, FALSE, FALSE, FALSE, FALSE};
+    BOOLEAN pending = FALSE;
     STATUS status = OK;
-    UBYTE profile_file[CS_MAX_FILE_PATH_SIZE] = {0};
 
-    if (0 != module->module_handle)
+    if (!profile->processing_complete || CSPROFILE_IsProcessing())
+    {
+        EPGE_ERROR_DBG(("ReleaseCSProfile: processing is not terminal"));
+        return NOT_OK;
+    }
+    if (MHC_API_INVALID_HANDLE != module->module_handle)
     {
         status = MHCCLIENT_DeleteModuleSync(APPENG_MHC_CLIENT_CS_PROFILE, module->module_handle);
         if (OK != status)
         {
-            EPGE_ERROR_DBG(("ReleaseCSProfile: module release failed, status=%d", status));
+            EPGE_ERROR_DBG(("ReleaseCSProfile: synchronous release failed, status=%d", status));
             return status;
         }
-        module->module_handle = 0;
+        /* File-cleanup retry must not delete an already released module again. */
+        module->module_handle = MHC_API_INVALID_HANDLE;
     }
-    if ('\0' != module->module_info.module_name[0])
+    if (profile->file_cleanup_required)
     {
-        CSUTIL_CreateFileStoragePath(STORAGE_FILE_SYSTEM_RAM,
-            module->module_info.module_name, profile_file);
-        status = APIOfsObjectRemove(profile_file);
-        if ((OK != status) && (ERR_OFS_OBJECT_NOT_FOUND != status))
+        status = DeleteAcquiredFile(module->module_info.module_name, STORAGE_FILE_SYSTEM_RAM);
+        if (OK != status)
         {
-            EPGE_ERROR_DBG(("ReleaseCSProfile: file deletion failed, status=%d", status));
+            EPGE_ERROR_DBG(("ReleaseCSProfile: source-file cleanup failed, status=%d", status));
             return status;
         }
+        profile->file_cleanup_required = FALSE;
     }
-#ifdef SAFEC_LIB_SUPPORT
-    if (EOK != memset_s(module, sizeof(*module), 0, sizeof(*module)))
-    {
-        pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
-        EPGE_ERROR_DBG(("ReleaseCSProfile: module cleanup initialization failed"));
-        return ERROR;
-    }
-#else
-    memset_s(module, sizeof(*module), 0, sizeof(*module));
-#endif
-    pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_IDLE;
+    pending = profile->pending;
+    *module = empty_module;
+    *profile = empty_control;
+    profile->pending = pending;
     return OK;
 }
 
@@ -490,41 +526,33 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
     PRINT_START_TIMESTAMP(__func__);
     if (module_payload != NULL)
     {
-        if (module_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
+        if ((APPENG_MHC_CLIENT_CS_PROFILE == module_payload->client_id) &&
+            (module_payload->handle == profile_module->module_handle) &&
+            (MHC_API_INVALID_HANDLE != module_payload->handle) &&
+            (CS_PROFILE_ACQUISITION_ACQUIRING == pacq_ctx->profile.state))
         {
-            if ((CS_PROFILE_ACQUISITION_IN_PROGRESS != pacq_ctx->profile_state) ||
-                (module_payload->handle != profile_module->module_handle))
-            {
-                EPGE_ERROR_DBG(("CSHandleMHCModuleAcquire: stale Profile completion, handle=%lu",
-                    module_payload->handle));
-                return ERROR;
-            }
             EPGE_DBG(("CSHandleMHCModuleAcquire request_status = %d",module_payload->request_status));
             if (module_payload->request_status == TRUE)
             {
-                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_READY;
-                status = OK;
-                if (FALSE == CSPROFILE_IsProcessing())
-                {
-                    pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_PROCESSING;
-                    CSPROFILE_GenerateProfileIdList();
-                }
+                pacq_ctx->profile.state = CS_PROFILE_ACQUISITION_PROCESSING;
+                pacq_ctx->profile.file_cleanup_required = TRUE;
+                status = ContinueProfileAcquisition();
             }
             else
             {
-                EPGE_ERROR_DBG(("CSHandleMHCModuleAcquire Module Acquisition Failed for module name: %s",
+                EPGE_DBG(("CSHandleMHCModuleAcquire Module Acquisition Failed for module name: %s",
                     profile_module->module_info.module_name));
-                pacq_ctx->profile_state = CS_PROFILE_ACQUISITION_CLEANUP;
-                pacq_ctx->profile_update_pending = TRUE;
-                status = ReleaseCSProfile();
-                if (OK == status)
-                {
-                    status = AcquireCSProfile();
-                }
+                profile_module->module_handle = MHC_API_INVALID_HANDLE;
+                pacq_ctx->profile.state = CS_PROFILE_ACQUISITION_IDLE;
+                pacq_ctx->profile.processing_started = FALSE;
+                pacq_ctx->profile.processing_complete = FALSE;
+                pacq_ctx->profile.file_cleanup_required = FALSE;
+                pacq_ctx->profile.pending = TRUE;
+                status = AcquireCSProfile();
             }
         }
-        else if ((module_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN) &&
-            (module_payload->handle == campaign_module->module_handle))
+        else if ((APPENG_MHC_CLIENT_CS_CAMPAIGN == module_payload->client_id) &&
+                 (module_payload->handle == campaign_module->module_handle))
         {
             EPGE_DBG(("CSHandleMHCModuleAcquire request_status = %d",module_payload->request_status));
             if (module_payload->request_status == TRUE)
@@ -545,7 +573,8 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
         }
         else
         {
-            EPGE_DBG(("CSHandleMHCModuleAcquire invalid module handle"));
+            EPGE_DBG(("CSHandleMHCModuleAcquire: stale/unrelated module notification"));
+            status = OK;
         }
     }
     EPGE_DBG(("CSHandleMHCModuleAcquire status = %d",status));
@@ -556,16 +585,16 @@ static STATUS CSHandleMHCModuleAcquire(_in_ ULONG event, _in_ void *payload)
 static STATUS CSHandleVersionChanged(_in_ ULONG event, _in_ void *payload)
 {
     STATUS status = ERROR;
-    APPENG_MHC_MODULE_PAYLOAD *module_payload = (APPENG_MHC_MODULE_PAYLOAD*)payload;
+    APPENG_MHC_SESSION_PAYLOAD *session_payload = (APPENG_MHC_SESSION_PAYLOAD*)payload;
     
     EPGE_DBG(("CSHandleVersionChanged"));
-    if (module_payload != NULL)
+    if (session_payload != NULL)
     {
-        if(module_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
+        if(session_payload->client_id == APPENG_MHC_CLIENT_CS_PROFILE)
         {
             status = AcquireCSProfile();
         }
-        else if(module_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN)
+        else if(session_payload->client_id == APPENG_MHC_CLIENT_CS_CAMPAIGN)
         {
             status = AcquireCSCampaign();
         }

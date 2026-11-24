@@ -44,9 +44,9 @@
 #define MHCCLIENT_AcquireModule CSACQUISITION_Test_MHCCLIENT_AcquireModule
 #define MHCCLIENT_DeleteModule  CSACQUISITION_Test_MHCCLIENT_DeleteModule
 #define MHCCLIENT_DeleteModuleSync CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync
-#define CSPROFILE_IsProcessing CSACQUISITION_Test_CSPROFILE_IsProcessing
-#define CSPROFILE_RetryCleanup CSACQUISITION_Test_CSPROFILE_RetryCleanup
 #define CSPROFILE_GenerateProfileIdList CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList
+#define CSPROFILE_IsProcessing CSACQUISITION_Test_CSPROFILE_IsProcessing
+#define CSPROFILE_ProcessPendingUpdates CSACQUISITION_Test_CSPROFILE_ProcessPendingUpdates
 
 void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void);
 
@@ -58,9 +58,24 @@ void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void);
 #undef MHCCLIENT_AcquireModule
 #undef MHCCLIENT_DeleteModule
 #undef MHCCLIENT_DeleteModuleSync
-#undef CSPROFILE_IsProcessing
-#undef CSPROFILE_RetryCleanup
 #undef CSPROFILE_GenerateProfileIdList
+#undef CSPROFILE_IsProcessing
+#undef CSPROFILE_ProcessPendingUpdates
+
+void CSACQUISITION_ResetForTest(void)
+{
+    memset(CSACQUISITION_GET_CONTEXT(), 0, sizeof(CS_ACQUISITION_CONTEXT));
+}
+
+BOOLEAN CSACQUISITION_HasPendingProfileForTest(void)
+{
+    return CSACQUISITION_GET_CONTEXT()->profile.pending;
+}
+
+BOOLEAN CSACQUISITION_ProfileBusyForTest(void)
+{
+    return CS_PROFILE_ACQUISITION_IDLE != CSACQUISITION_GET_CONTEXT()->profile.state;
+}
 
 STATUS CSACQUISITION_CompleteCampaignForTest(void)
 {
@@ -100,5 +115,4 @@ void CSACQUISITION_SetMHCClientHooksForTest(
 
 void CSACQUISITION_ResetMHCClientHooksForTest(void)
 {
-    memset(CSACQUISITION_GET_CONTEXT(), 0, sizeof(CS_ACQUISITION_CONTEXT));
 }

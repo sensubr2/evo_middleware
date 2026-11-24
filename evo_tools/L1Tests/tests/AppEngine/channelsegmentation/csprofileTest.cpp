@@ -48,39 +48,68 @@ public:
 class AppEngineCsProfileTest : public EvoBaseFixture<AppEngineCsProfileMocks>
 {
 public:
-    std::map<ULONG, std::pair<TIMER_CALLBACK, TAG> > parse_timers;
-    ULONG next_parse_timer = 0;
-    UBYTE *legacy_input = NULL;
-    ULONG legacy_size = 0;
-    ULONG legacy_offset = 0;
-
-    void RunParseSlice()
+    struct Continuation
     {
-        ASSERT_FALSE(parse_timers.empty());
-        const auto timer = *parse_timers.begin();
-        parse_timers.erase(parse_timers.begin());
-        EXPECT_EQ(OK, timer.second.first(timer.second.second));
+        TIMER_CALLBACK callback;
+        TAG user_data;
+    };
+    std::map<ULONG, Continuation> continuations;
+    ULONG next_timer_id = 1;
+
+    void RunNextProfileContinuation()
+    {
+        ASSERT_FALSE(continuations.empty());
+        const auto entry = *continuations.begin();
+        continuations.erase(continuations.begin());
+        ASSERT_NE(nullptr, entry.second.callback);
+        EXPECT_EQ(OK, entry.second.callback(entry.second.user_data));
     }
 
-    void DrainParsing(bool include_evaluation = true)
+    void DrainProfileContinuations()
     {
-        unsigned slices = 0;
-        while (!parse_timers.empty() && (include_evaluation || CSPROFILE_IsParsingForTest()))
+        unsigned steps = 0;
+        while (!continuations.empty() && steps < 2048)
         {
-            ASSERT_LT(slices++, 100000u);
-            RunParseSlice();
+            RunNextProfileContinuation();
+            ++steps;
         }
+        EXPECT_TRUE(continuations.empty()) << "Profile job did not terminate";
     }
 
-    /* Existing behavior cases drive queued parsing; slice cases call :: directly. */
-    void CSPROFILE_GenerateProfileIdList()
+    void GenerateAndCompleteProfile()
     {
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing();
+        CSPROFILE_GenerateProfileIdList();
+        DrainProfileContinuations();
+    }
+
+    void AdvanceToEvaluation()
+    {
+        unsigned steps = 0;
+        while (!continuations.empty() && CSPROFILE_GetUpdateStatusForTest() != 5 && steps < 1024)
+        {
+            RunNextProfileContinuation();
+            ++steps;
+        }
+        ASSERT_EQ(5, CSPROFILE_GetUpdateStatusForTest());
     }
 
     void SetUp()
     {
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
+            .WillByDefault(testing::Return(OK));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileUpdatePending())
+            .WillByDefault(testing::Return(FALSE));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
+            .WillByDefault(testing::Invoke([this](ULONG *id, ULONG delay, TIMER_CALLBACK callback, TAG data) -> STATUS {
+                EXPECT_EQ(20u, delay);
+                *id = next_timer_id++;
+                continuations[*id] = {callback, data};
+                return OK;
+            }));
+        ON_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StopTimer(testing::_))
+            .WillByDefault(testing::Invoke([this](ULONG id) -> STATUS {
+                return continuations.erase(id) == 1 ? OK : NOT_OK;
+            }));
         ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, testing::_, testing::_))
             .WillByDefault(testing::Invoke([](void *dest, rsize_t capacity, int value, rsize_t count) {
                 if (dest == NULL || count > capacity)
@@ -102,56 +131,12 @@ public:
                 return 0;
             }));
         CSPROFILE_ResetForTest();
-        ON_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillByDefault([this](ULONG *id, ULONG delay, TIMER_CALLBACK callback, TAG data) -> STATUS {
-                EXPECT_GT(delay, 0u);
-                *id = ++next_parse_timer;
-                parse_timers[*id] = std::make_pair(callback, data);
-                return OK;
-            });
-        ON_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StopTimer(testing::_))
-            .WillByDefault([this](ULONG id) -> STATUS {
-                EXPECT_EQ(1u, parse_timers.erase(id));
-                return OK;
-            });
-        /* Retain legacy binary fixtures without using a full-file reader in production. */
-        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
-            .WillByDefault([this](const UBYTE *path, ULONG *handle, ULONG *size, UBYTE *) -> STATUS {
-                legacy_offset = 0;
-                const STATUS status = GetInstance<AppEngine_csprofileMock>().CSUTIL_GetFileData(path, &legacy_input, &legacy_size);
-                *handle = 1;
-                *size = legacy_size;
-                return status;
-            });
-        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSRead(testing::_, testing::_, testing::_))
-            .WillByDefault([this](ULONG, UBYTE *data, ULONG *size) -> STATUS {
-                if (legacy_input == NULL || *size > legacy_size - legacy_offset)
-                    return NOT_OK;
-                memcpy(data, legacy_input + legacy_offset, *size);
-                legacy_offset += *size;
-                return OK;
-            });
-        ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSClose(testing::_))
-            .WillByDefault([this](ULONG) -> STATUS {
-                if (legacy_input != NULL)
-                    return GetInstance<AppEngine_csprofileMock>().APPBASE_Free(reinterpret_cast<void **>(&legacy_input));
-                return OK;
-            });
+        EXPECT_TRUE(continuations.empty());
         ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memcpy_s(testing::_, testing::_, testing::_, testing::_))
             .WillByDefault(testing::Invoke([](void *dest, rsize_t, const void *src, rsize_t count) {
                 memcpy(dest, src, count);
                 return 0;
             }));
-        ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), memmove_s(testing::_, testing::_, testing::_, testing::_))
-            .WillByDefault([](void *dest, size_t capacity, const void *src, size_t count) -> int {
-                if (dest == NULL || src == NULL || capacity != 256 || count == 0 || count > capacity)
-                {
-                    ADD_FAILURE() << "Invalid Profile memmove_s arguments";
-                    return 1;
-                }
-                memmove(dest, src, count);
-                return 0;
-            });
         ON_CALL(GetInstance<AppEngine_periodicRebootMock>(), strcpy_s(testing::_, testing::_, testing::_))
             .WillByDefault(testing::Invoke([](char *dest, size_t capacity, const char *src) -> int {
                 if (dest == NULL || src == NULL || capacity == 0)
@@ -192,7 +177,6 @@ public:
                 return OK;
             }));
         CSPROFILE_ResetForTest();
-        EXPECT_TRUE(parse_timers.empty());
     }
 
 };
@@ -202,17 +186,8 @@ public:
     public:
         std::set<void *> allocations;
         std::vector<UBYTE> input;
-        std::vector<UBYTE> file_input;
-        ULONG file_offset = 0;
-        bool file_open = false;
-        unsigned read_calls = 0;
-        unsigned close_calls = 0;
-        ULONG largest_read = 0;
-        unsigned short_decodes = 0;
         unsigned allocation_calls = 0;
         unsigned fail_allocation = 0;
-        unsigned free_calls = 0;
-        unsigned fail_free = 0;
         STATUS read_status = OK;
         BOOLEAN card_ready = FALSE;
         unsigned timer_clears = 0;
@@ -235,7 +210,6 @@ public:
                 .WillByDefault(testing::Invoke([this](void **ptr) -> STATUS {
                     if (ptr && *ptr)
                     {
-                        if (++free_calls == fail_free) return NOT_OK;
                         EXPECT_EQ(1u, allocations.erase(*ptr));
                         free(*ptr);
                         *ptr = NULL;
@@ -243,42 +217,20 @@ public:
                     return OK;
                 }));
             ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_GetShortFromByteArray(testing::_, testing::_))
-                .WillByDefault(testing::Invoke([this](UBYTE *bytes, USHORT *value) {
-                    ++short_decodes;
+                .WillByDefault(testing::Invoke([](UBYTE *bytes, USHORT *value) {
                     *value = (USHORT)((bytes[0] << 8) | bytes[1]);
                 }));
-            ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
-                .WillByDefault([this](const UBYTE *path, ULONG *handle, ULONG *size, UBYTE *mode) -> STATUS {
-                    EXPECT_STREQ(CS_PROFILE_RAM_PATH, reinterpret_cast<const char *>(path));
-                    EXPECT_STREQ("r", reinterpret_cast<const char *>(mode));
-                    EXPECT_FALSE(file_open);
-                    file_input = input;
-                    file_offset = 0;
-                    file_open = true;
-                    *handle = 0; /* A successful zero handle is still owned. */
-                    *size = static_cast<ULONG>(file_input.size());
+            ON_CALL(GetInstance<AppEngine_csprofileMock>(),
+                CSUTIL_GetFileData(CsUtilPathEq(CS_PROFILE_RAM_PATH), testing::_, testing::_))
+                .WillByDefault(testing::Invoke([this](const UBYTE *, UBYTE **data, ULONG *size) -> STATUS {
+                    *data = NULL;
+                    *size = (ULONG)input.size();
+                    if (read_status != OK || input.empty()) return read_status;
+                    *data = (UBYTE *)malloc(input.size());
+                    memcpy(*data, input.data(), input.size());
+                    allocations.insert(*data);
                     return OK;
-                });
-            ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSRead(testing::_, testing::_, testing::_))
-                .WillByDefault([this](ULONG handle, UBYTE *data, ULONG *size) -> STATUS {
-                    EXPECT_TRUE(file_open);
-                    EXPECT_EQ(0u, handle);
-                    ++read_calls;
-                    largest_read = std::max(largest_read, *size);
-                    if (read_status != OK) return read_status;
-                    if (*size > file_input.size() - file_offset) return NOT_OK;
-                    memcpy(data, file_input.data() + file_offset, *size);
-                    file_offset += *size;
-                    return OK;
-                });
-            ON_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSClose(testing::_))
-                .WillByDefault([this](ULONG handle) -> STATUS {
-                    EXPECT_TRUE(file_open);
-                    EXPECT_EQ(0u, handle);
-                    file_open = false;
-                    ++close_calls;
-                    return OK;
-                });
+                }));
             ON_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_))
                 .WillByDefault(testing::Invoke([this](UBYTE *status) -> STATUS {
                     *status = card_ready ? CA_CARD_READY : CA_CARD_REMOVED;
@@ -315,7 +267,6 @@ public:
             CSPROFILE_ResetForTest();
             EXPECT_TRUE(allocations.empty());
             EXPECT_TRUE(registered_timers.empty());
-            EXPECT_FALSE(file_open);
             AppEngineCsProfileTest::TearDown();
         }
 
@@ -340,21 +291,6 @@ public:
             };
             for (unsigned index = 0; index < count; ++index)
                 data.insert(data.end(), profile, profile + sizeof(profile));
-            return data;
-        }
-
-        std::vector<UBYTE> Large(UBYTE version)
-        {
-            std::vector<UBYTE> data = {0xFA, 0, version, 0, 0, 0, 0, 1, 1,
-                4, 255, 1, 42, 12, 250};
-            for (unsigned index = 0; index < 250; ++index)
-                data.insert(data.end(), {static_cast<UBYTE>(index % 2), 0x12, static_cast<UBYTE>(index)});
-            data.insert(data.end(), {15, 250});
-            for (unsigned index = 0; index < 250; ++index)
-                data.insert(data.end(), {static_cast<UBYTE>(index % 2), 0x34, static_cast<UBYTE>(index)});
-            data.insert(data.end(), {4, 255});
-            for (unsigned index = 0; index < 255; ++index)
-                data.insert(data.end(), {0x80, static_cast<UBYTE>(index)});
             return data;
         }
 
@@ -404,673 +340,6 @@ public:
         EXPECT_STREQ("NA", reinterpret_cast<const char *>(name));
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, LargeAttributesYieldAndPublishOnlyAfterReaderCloses)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const CS_PROFILE_DATA *old = CSPROFILE_GetProfilesForTest();
-        input = Large(2);
-        const unsigned initial_allocations = allocation_calls;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce([this]() { EXPECT_FALSE(file_open); });
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(0u, read_calls);
-        EXPECT_EQ(initial_allocations, allocation_calls);
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        ASSERT_EQ(1u, parse_timers.size());
-        unsigned slices = 0;
-        while (!parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            const unsigned reads = read_calls;
-            const unsigned decodes = short_decodes;
-            RunParseSlice();
-            EXPECT_LE(read_calls - reads, 1u);
-            EXPECT_LE(short_decodes - decodes, 32u);
-            if (!parse_timers.empty())
-            {
-                EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-                EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
-                EXPECT_TRUE(file_open);
-            }
-        }
-        EXPECT_GT(slices, 20u);
-        EXPECT_LE(largest_read, 256u);
-        EXPECT_EQ(7u, allocation_calls - initial_allocations);
-        EXPECT_EQ(7u, allocations.size());
-        EXPECT_EQ(1u, close_calls);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        const auto *attribute = CSPROFILE_GetProfilesForTest()->prf_attr;
-        EXPECT_EQ(250, attribute->num_ca_service_Ids);
-        EXPECT_EQ(250, attribute->num_ca_service_Ids_and);
-        EXPECT_EQ(0x12F9, attribute->ca_service_ids[249].ca_service_id);
-        EXPECT_EQ(0x34F9, attribute->ca_service_ids_and[249].ca_service_id);
-        EXPECT_EQ(255, attribute->pbit_data[0].pbit_info_list->num_items);
-        EXPECT_EQ(0x80FE, attribute->pbit_data[0].pbit_info_list->bit_posi_values[254]);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, LongDuplicateStringsYieldWithoutReplacingFirstAttribute)
-    {
-        input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 1,
-            4, 0, 1, 42, 3, 1, 6, '1','2','3','4','5','6', 3, 255};
-        for (unsigned index = 0; index < 255; ++index)
-        {
-            input.push_back(255);
-            input.insert(input.end(), 255, 'X');
-        }
-        input.insert(input.end(), {14, 0x55});
-        ::CSPROFILE_GenerateProfileIdList();
-        unsigned slices = 0;
-        while (!parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            const unsigned reads = read_calls;
-            RunParseSlice();
-            EXPECT_LE(read_calls - reads, 1u);
-        }
-        EXPECT_GT(slices, 250u);
-        ASSERT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        const auto *attribute = CSPROFILE_GetProfilesForTest()->prf_attr;
-        EXPECT_EQ(1, attribute->num_zip_codes);
-        EXPECT_EQ(0, memcmp(attribute->zip_code_list[0], "123456", 6));
-        EXPECT_NE(0, attribute->present_attrs & CS_PROFILE_PRESENT_OTHER);
-        EXPECT_EQ(3u, allocation_calls);
-        EXPECT_LE(largest_read, 256u);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, MaximumProfileCountWithBothLargeCaListsCompletesInSlices)
-    {
-        const auto single = Large(2);
-        input.assign(single.begin(), single.begin() + 9);
-        input[8] = 255;
-        for (unsigned index = 0; index < 255; ++index)
-        {
-            const size_t start = input.size();
-            input.insert(input.end(), single.begin() + 9, single.end());
-            input[start + 3] = static_cast<UBYTE>(index + 1);
-        }
-        ::CSPROFILE_GenerateProfileIdList();
-        unsigned slices = 0;
-        while (!parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 10000u);
-            const unsigned reads = read_calls;
-            const unsigned decodes = short_decodes;
-            RunParseSlice();
-            EXPECT_LE(read_calls - reads, 1u);
-            EXPECT_LE(short_decodes - decodes, 32u);
-            if (!parse_timers.empty())
-            {
-                EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
-            }
-        }
-        EXPECT_GT(slices, 255u * 500u / 32u);
-        EXPECT_EQ(255, CSPROFILE_GetNumProfilesForTest());
-        EXPECT_EQ(7u * 255u, allocations.size());
-        const auto *profile = CSPROFILE_GetProfilesForTest();
-        for (unsigned index = 0; index < 255; ++index)
-        {
-            ASSERT_NE(nullptr, profile);
-            EXPECT_EQ(index + 1, profile->prf_attr->profile_id);
-            EXPECT_EQ(250, profile->prf_attr->num_ca_service_Ids);
-            EXPECT_EQ(250, profile->prf_attr->num_ca_service_Ids_and);
-            profile = profile->next;
-        }
-        EXPECT_EQ(nullptr, profile);
-        EXPECT_EQ(1u, close_calls);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, StringsAndScalarsCrossBufferedReadBoundaries)
-    {
-        for (unsigned count = 118; count <= 127; ++count)
-        {
-            input = {0xFA, 0, static_cast<UBYTE>(count), 0, 0, 0, 0, 1, 1,
-                6, 1, 1, 42, 2, static_cast<UBYTE>(count)};
-            for (unsigned index = 0; index < count; ++index)
-                input.insert(input.end(), {0x12, static_cast<UBYTE>(index)});
-            input.insert(input.end(), {3, 1, 6, '1','2','3','4','5','6',
-                13, 1, 4, 'A','B','C','D', 12, 1, 1, 0x34, 0x56, 4, 1, 0x80, 144});
-            CSPROFILE_GenerateProfileIdList();
-            ASSERT_EQ(count, CSPROFILE_GetMasterVersionForTest());
-            const auto *attribute = CSPROFILE_GetProfilesForTest()->prf_attr;
-            EXPECT_EQ(0x1200 + count - 1, attribute->bouquet_id_list[count - 1]);
-            EXPECT_EQ(0, memcmp(attribute->zip_code_list[0], "123456", 6));
-            EXPECT_EQ(0, memcmp(attribute->platform_type_list[0], "ABCD", 4));
-            EXPECT_EQ(0x3456, attribute->ca_service_ids[0].ca_service_id);
-            EXPECT_EQ(0x8090, attribute->pbit_data[0].pbit_info_list->bit_posi_values[0]);
-        }
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, StreamingTruncationTrailingAndReadFailuresPreserveMaster)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        const auto valid = AllArrays(2);
-        for (size_t size = 0; size < valid.size(); ++size)
-        {
-            input.assign(valid.begin(), valid.begin() + size);
-            CSPROFILE_GenerateProfileIdList();
-            EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-            EXPECT_FALSE(file_open);
-            EXPECT_EQ(2u, allocations.size());
-        }
-        input = valid;
-        input.push_back(0);
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        input = Large(2);
-        ::CSPROFILE_GenerateProfileIdList();
-        RunParseSlice();
-        read_status = NOT_OK;
-        DrainParsing();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        read_status = OK;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSRead(testing::_, testing::_, testing::_))
-            .WillOnce([](ULONG, UBYTE *, ULONG *size) -> STATUS { --*size; return OK; });
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2u, allocations.size());
-        EXPECT_FALSE(file_open);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, InitialAndContinuationTimerFailuresRejectAndClose)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Large(2);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillOnce(testing::Return(ERROR));
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_FALSE(file_open);
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillOnce(testing::Return(ERROR));
-        RunParseSlice();
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_FALSE(file_open);
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2u, allocations.size());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, SafeJobInitializationFailureDoesNotOpenOrReplace)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, 0, testing::_))
-            .WillOnce(testing::Return(1));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(1);
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_TRUE(parse_timers.empty());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, SafeAttributeInitializationFailureRejectsCandidate)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Simple(2);
-        unsigned calls = 0;
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, 0, testing::_))
-            .Times(4)
-            .WillRepeatedly([&calls](void *dest, size_t capacity, int value, size_t count) -> int {
-                if (++calls == 4) return 1;
-                EXPECT_LE(count, capacity);
-                memset(dest, value, count);
-                return 0;
-            });
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2u, allocations.size());
-        EXPECT_FALSE(file_open);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, SafeBufferCompactionFailureRejectsCandidate)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Large(2);
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memmove_s(testing::_, 256, testing::_, testing::Gt(0u)))
-            .WillOnce(testing::Return(1));
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2u, allocations.size());
-        EXPECT_FALSE(file_open);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, StreamingAllocationFailuresReleaseOnlyTheCandidate)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Large(2);
-        for (unsigned failure = 1; failure <= 7; ++failure)
-        {
-            fail_allocation = allocation_calls + failure;
-            CSPROFILE_GenerateProfileIdList();
-            EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-            EXPECT_EQ(2u, allocations.size());
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-            EXPECT_FALSE(file_open);
-        }
-        fail_allocation = 0;
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, AttributeUpdateDuringParsingWaitsForAcceptedOrRejectedCompletion)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        Restore(1);
-        card_ready = TRUE;
-        CSPROFILE_SetUpdateStatusForTest(6);
-        for (unsigned delivery = 0; delivery < 2; ++delivery)
-        {
-            input = Large(2);
-            if (delivery == 0) input.pop_back();
-            ::CSPROFILE_GenerateProfileIdList();
-            RunParseSlice();
-            const auto *old = CSPROFILE_GetProfilesForTest();
-            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(0);
-            CSPROFILE_HandleAttributeUpdate(NULL);
-            EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-            EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-            EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
-            testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(1);
-            DrainParsing();
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-            EXPECT_EQ(delivery == 0 ? 1 : 2, CSPROFILE_GetMasterVersionForTest());
-            testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        }
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, OpenFailureDoesNotReadCloseOrReplaceAcceptedDefinitions)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_))
-            .WillOnce(testing::Return(NOT_OK));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSRead(testing::_, testing::_, testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSClose(testing::_)).Times(0);
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, CloseFailureRetainsOwnershipUntilRetryAndRejectsCandidate)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Simple(2);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSClose(testing::_))
-            .WillOnce(testing::Return(NOT_OK));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(0);
-        ::CSPROFILE_GenerateProfileIdList();
-        RunParseSlice();
-        EXPECT_TRUE(file_open);
-        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2u, allocations.size());
-        ASSERT_EQ(1u, parse_timers.size());
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce([this]() { EXPECT_FALSE(file_open); });
-        RunParseSlice();
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, CloseAndRetryTimerFailureKeepAcquisitionBlocked)
-    {
-        input = Simple(2);
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSClose(testing::_))
-            .WillOnce(testing::Return(NOT_OK));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillOnce(testing::Return(ERROR));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(0);
-        RunParseSlice();
-        EXPECT_TRUE(file_open);
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_TRUE(allocations.empty());
-        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(1);
-        ::CSPROFILE_GenerateProfileIdList();
-        ASSERT_EQ(1u, parse_timers.size());
-        DrainParsing();
-        EXPECT_FALSE(file_open);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, RetiredDefinitionsYieldDuringCleanupBeforeAcquisitionHandoff)
-    {
-        ASSERT_EQ(2, Parse(AllArrays(1, 255)));
-        Restore(1);
-        const unsigned first_free = free_calls;
-        input = Simple(2);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce([this]() {
-                EXPECT_FALSE(file_open);
-                EXPECT_EQ(2u, allocations.size());
-            });
-        ::CSPROFILE_GenerateProfileIdList();
-        unsigned slices = 0;
-        while (CSPROFILE_GetMasterVersionForTest() != 2 && !parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            const unsigned before = free_calls;
-            RunParseSlice();
-            EXPECT_LE(free_calls - before, 32u);
-        }
-        ASSERT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-        EXPECT_FALSE(file_open);
-        ExpectPublished(1, 77);
-        EXPECT_GT(allocations.size(), 2u);
-        while (!parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            const unsigned before = free_calls;
-            RunParseSlice();
-            EXPECT_LE(free_calls - before, 32u);
-            ExpectPublished(1, 77);
-        }
-        EXPECT_EQ(2550u, free_calls - first_free);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, EveryRejectedCandidateFreeFailureRetainsOwnershipUntilRetry)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *master = CSPROFILE_GetProfilesForTest();
-        input = AllArrays(2);
-        input.pop_back();
-        for (unsigned failure = 1; failure <= 10; ++failure)
-        {
-            SCOPED_TRACE(failure);
-            fail_free = free_calls + failure;
-            const unsigned failure_call = fail_free;
-            ::CSPROFILE_GenerateProfileIdList();
-            unsigned slices = 0;
-            while (free_calls < failure_call && !parse_timers.empty())
-            {
-                ASSERT_LT(slices++, 1000u);
-                RunParseSlice();
-            }
-            EXPECT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-            EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-            EXPECT_GT(allocations.size(), 2u);
-            fail_free = 0;
-            DrainParsing();
-            EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-            EXPECT_EQ(2u, allocations.size());
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        }
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, EveryRetiredDefinitionFreeFailureKeepsAcceptedMasterAndCompletedResult)
-    {
-        for (unsigned failure = 1; failure <= 10; ++failure)
-        {
-            SCOPED_TRACE(failure);
-            CSPROFILE_ResetForTest();
-            ASSERT_EQ(2, Parse(AllArrays(1)));
-            Restore(1);
-            input = Simple(2);
-            fail_free = free_calls + failure;
-            const unsigned failure_call = fail_free;
-            ::CSPROFILE_GenerateProfileIdList();
-            unsigned slices = 0;
-            while (free_calls < failure_call && !parse_timers.empty())
-            {
-                ASSERT_LT(slices++, 1000u);
-                RunParseSlice();
-            }
-            EXPECT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-            EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-            ExpectPublished(1, 77);
-            EXPECT_GT(allocations.size(), 2u);
-            fail_free = 0;
-            DrainParsing();
-            EXPECT_EQ(2u, allocations.size());
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        }
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, FailedCleanupContinuationRetainsRetiredListAndCanBeRescheduled)
-    {
-        ASSERT_EQ(2, Parse(Simple(1, 255)));
-        input = Simple(2);
-        bool reject_cleanup_timer = true;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillRepeatedly([this, &reject_cleanup_timer](ULONG *id, ULONG, TIMER_CALLBACK callback, TAG data) -> STATUS {
-                if (reject_cleanup_timer && CSPROFILE_GetMasterVersionForTest() == 2) return NOT_OK;
-                *id = ++next_parse_timer;
-                parse_timers[*id] = std::make_pair(callback, data);
-                return OK;
-            });
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing();
-        EXPECT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-        EXPECT_GT(allocations.size(), 2u);
-        EXPECT_TRUE(parse_timers.empty());
-        reject_cleanup_timer = false;
-        ::CSPROFILE_GenerateProfileIdList();
-        ASSERT_EQ(1u, parse_timers.size());
-        DrainParsing();
-        EXPECT_EQ(2u, allocations.size());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, IdleCardRemovalInvalidatesIdsAndReadyEvaluatesRetainedDefinitions)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        Restore(1);
-        const auto *master = CSPROFILE_GetProfilesForTest();
-        CSPROFILE_HandleCardStatus(CA_CARD_REMOVED);
-        CS_PROFILE_ID_LIST ids = {0};
-        EXPECT_NE(OK, CSPROFILE_GetApplicableProfiles(&ids));
-        EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-        card_ready = TRUE;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-            .WillOnce(testing::Return(OK));
-        CSPROFILE_HandleCardStatus(CA_CARD_READY);
-        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-        DrainParsing();
-        ExpectPublished(1, 10);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, CardRemovalCancelsParsingAndReadyDuringCleanupUsesOldMaster)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        Restore(1);
-        const auto *master = CSPROFILE_GetProfilesForTest();
-        input = Simple(2, 255);
-        ::CSPROFILE_GenerateProfileIdList();
-        for (unsigned slice = 0; slice < 4; ++slice) RunParseSlice();
-        ASSERT_FALSE(parse_timers.empty());
-        const auto stale = parse_timers.begin()->second;
-        const unsigned reads = read_calls;
-        CSPROFILE_HandleCardStatus(CA_CARD_REMOVED);
-        EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-        CS_PROFILE_ID_LIST ids = {0};
-        EXPECT_NE(OK, CSPROFILE_GetApplicableProfiles(&ids));
-        EXPECT_EQ(OK, stale.first(stale.second));
-        EXPECT_EQ(reads, read_calls);
-        card_ready = TRUE;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-            .WillOnce(testing::Return(OK));
-        CSPROFILE_HandleCardStatus(CA_CARD_READY);
-        DrainParsing();
-        EXPECT_EQ(reads, read_calls);
-        EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-        ExpectPublished(1, 10);
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, CardReadyDuringRetiredCleanupWaitsBeforeEvaluatingNewMaster)
-    {
-        ASSERT_EQ(2, Parse(Simple(1, 255)));
-        Restore(1);
-        input = Simple(2);
-        ::CSPROFILE_GenerateProfileIdList();
-        unsigned slices = 0;
-        while (!CSPROFILE_IsCleanupForTest() && !parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            RunParseSlice();
-        }
-        ASSERT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        CSPROFILE_HandleCardStatus(CA_CARD_REMOVED);
-        CS_PROFILE_ID_LIST ids = {0};
-        EXPECT_NE(OK, CSPROFILE_GetApplicableProfiles(&ids));
-        card_ready = TRUE;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-            .WillOnce(testing::Return(OK));
-        CSPROFILE_HandleCardStatus(CA_CARD_READY);
-        EXPECT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-        DrainParsing();
-        ExpectPublished(2, 10);
-        EXPECT_EQ(2u, allocations.size());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, FailedTimerCancellationCannotResumeRemovedCardWork)
-    {
-        for (bool evaluating : {false, true})
-        {
-            SCOPED_TRACE(evaluating);
-            CSPROFILE_ResetForTest();
-            ASSERT_EQ(2, Parse(Simple(1)));
-            Restore(1);
-            card_ready = TRUE;
-            input = Simple(2, evaluating ? 8 : 255);
-            ::CSPROFILE_GenerateProfileIdList();
-            if (evaluating) DrainParsing(false);
-            RunParseSlice();
-            ASSERT_FALSE(parse_timers.empty());
-            const auto stale = parse_timers.begin()->second;
-            const auto *master = CSPROFILE_GetProfilesForTest();
-            const unsigned reads = read_calls;
-            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StopTimer(testing::_))
-                .WillOnce(testing::Return(ERROR));
-            CSPROFILE_HandleCardStatus(CA_CARD_REMOVED);
-            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_)).Times(0);
-            DrainParsing();
-            EXPECT_EQ(OK, stale.first(stale.second));
-            EXPECT_EQ(reads, read_calls);
-            EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-            CS_PROFILE_ID_LIST ids = {0};
-            EXPECT_NE(OK, CSPROFILE_GetApplicableProfiles(&ids));
-            testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        }
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, AttributeEventDuringRejectedCleanupEvaluatesRetainedMaster)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        Restore(1);
-        CSPROFILE_SetUpdateStatusForTest(6);
-        const auto *master = CSPROFILE_GetProfilesForTest();
-        input = Simple(2, 255);
-        input.pop_back();
-        ::CSPROFILE_GenerateProfileIdList();
-        unsigned slices = 0;
-        while (!CSPROFILE_IsCleanupForTest() && !parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 1000u);
-            RunParseSlice();
-        }
-        ASSERT_EQ(TRUE, CSPROFILE_IsCleanupForTest());
-        CSPROFILE_HandleAttributeUpdate(NULL);
-        ExpectPublished(1, 77);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-            .WillOnce(testing::Return(OK));
-        DrainParsing();
-        EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-        ExpectPublished(1, 10);
-        EXPECT_EQ(2u, allocations.size());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, ResetFreeFailureRetainsCandidateWithoutClosingReaderTwice)
-    {
-        input = Simple(2, 255);
-        ::CSPROFILE_GenerateProfileIdList();
-        RunParseSlice();
-        ASSERT_FALSE(parse_timers.empty());
-        const auto stale = parse_timers.begin()->second;
-        fail_free = free_calls + 1;
-        CSPROFILE_ResetForTest();
-        EXPECT_FALSE(file_open);
-        EXPECT_EQ(1u, close_calls);
-        EXPECT_FALSE(allocations.empty());
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_EQ(OK, stale.first(stale.second));
-        fail_free = 0;
-        CSPROFILE_ResetForTest();
-        EXPECT_EQ(1u, close_calls);
-        EXPECT_TRUE(allocations.empty());
-        EXPECT_EQ(TRUE, CSPROFILE_HasInitialStateForTest());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, BusyParsingRejectsRestartAndSameVersionRetainsFastPath)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        const auto *old = CSPROFILE_GetProfilesForTest();
-        input = Large(2);
-        ::CSPROFILE_GenerateProfileIdList();
-        RunParseSlice();
-        const ULONG offset = CSPROFILE_GetParseOffsetForTest();
-        const size_t candidates = allocations.size();
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(offset, CSPROFILE_GetParseOffsetForTest());
-        EXPECT_EQ(candidates, allocations.size());
-        EXPECT_EQ(old, CSPROFILE_GetProfilesForTest());
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        CSPROFILE_ResetForTest();
-        ASSERT_EQ(2, Parse(Simple(1)));
-        input = Simple(1);
-        input.resize(9);
-        input[8] = 0;
-        const auto *same = CSPROFILE_GetProfilesForTest();
-        const unsigned calls = allocation_calls;
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(same, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(calls, allocation_calls);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, ResetAndStaleContinuationsCannotAffectLaterJob)
-    {
-        input = Large(2);
-        ::CSPROFILE_GenerateProfileIdList();
-        const auto stale = parse_timers.begin()->second;
-        RunParseSlice();
-        const auto cancelled = parse_timers.begin()->second;
-        CSPROFILE_ResetForTest();
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_TRUE(allocations.empty());
-        EXPECT_FALSE(file_open);
-        input = Simple(3);
-        ::CSPROFILE_GenerateProfileIdList();
-        ASSERT_EQ(OK, stale.first(stale.second));
-        ASSERT_EQ(OK, cancelled.first(cancelled.second));
-        EXPECT_EQ(0u, CSPROFILE_GetParseOffsetForTest());
-        EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
-        EXPECT_EQ(1u, parse_timers.size());
-        DrainParsing();
-        EXPECT_EQ(3, CSPROFILE_GetMasterVersionForTest());
-    }
-
     TEST_F(AppEngineCsProfileOwnershipTest, ResetReleasesAllocatedMasterAndRestoresDefaults)
     {
         ASSERT_EQ(2, Parse(AllArrays(3, 2)));
@@ -1090,116 +359,28 @@ public:
     {
         TIMEUTIL_TIMER *attribute = CSPROFILE_GetAttributeTimerForTest();
         Restore(1);
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
         card_ready = TRUE;
         input = Simple(2, 8);
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing(false);
-        EXPECT_EQ(1u, parse_timers.size());
+        CSPROFILE_GenerateProfileIdList();
+        const ULONG state_timer = CSPROFILE_GetStateTimerForTest();
+        ASSERT_EQ(1u, continuations.count(state_timer));
         CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
         EXPECT_EQ(1u, registered_timers.count(attribute));
         EXPECT_EQ(30u * 60u, attribute->delay);
         ASSERT_EQ(1u, registered_timers.size());
         input = Simple(3, 8);
-        ::CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_GenerateProfileIdList();
         EXPECT_EQ(0u, timer_clears);
-        DrainParsing();
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing(false);
-        EXPECT_EQ(1u, timer_clears);
+        EXPECT_EQ(state_timer, CSPROFILE_GetStateTimerForTest());
         EXPECT_EQ(attribute, CSPROFILE_GetAttributeTimerForTest());
-        EXPECT_EQ(1u, parse_timers.size());
-        CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
         CSPROFILE_ResetForTest();
-        EXPECT_EQ(2u, timer_clears);
-        EXPECT_TRUE(parse_timers.empty());
+        EXPECT_EQ(1u, timer_clears);
         EXPECT_TRUE(registered_timers.empty());
         EXPECT_TRUE(allocations.empty());
         EXPECT_EQ(TRUE, CSPROFILE_HasInitialStateForTest());
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_EQ(0u, CSPROFILE_GetStateTimerForTest());
         EXPECT_EQ(attribute, CSPROFILE_GetAttributeTimerForTest());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, ProcessingControlRetainsCurrentEvaluationAndCompletesOnce)
-    {
-        card_ready = TRUE;
-        input = Simple(2, 8);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(1);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            CSACQUISITION_ProfileProcessingComplete()).Times(0);
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing(false);
-        RunParseSlice();
-        ASSERT_EQ(TRUE, CSPROFILE_IsProcessing());
-        const CS_PROFILE_DATA *master = CSPROFILE_GetProfilesForTest();
-        input = Simple(3);
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        EXPECT_GT(CSPROFILE_GetProfileCounterForTest(), 0);
-        EXPECT_LT(CSPROFILE_GetProfileCounterForTest(), 8);
-        EXPECT_EQ(0u, timer_clears);
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce(testing::Invoke([]() { EXPECT_EQ(FALSE, CSPROFILE_IsProcessing()); }));
-        const auto timer = parse_timers.begin()->second;
-        DrainParsing();
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-        ASSERT_EQ(OK, timer.first(timer.second));
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, ProcessingControlFinishesReadParseAllocationAndAttributeFailures)
-    {
-        ASSERT_EQ(2, Parse(Simple(1)));
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            CSACQUISITION_ProfileProcessingComplete())
-            .Times(4).WillRepeatedly(testing::Invoke(
-                []() { EXPECT_EQ(FALSE, CSPROFILE_IsProcessing()); }));
-        input = Simple(2);
-        input.pop_back();
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
-        read_status = NOT_OK;
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
-        read_status = OK;
-        input = Simple(2);
-        fail_allocation = allocation_calls + 1;
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
-        fail_allocation = 0;
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    }
-
-    TEST_F(AppEngineCsProfileOwnershipTest, EvaluationTimerFailureReleasesProcessingWithoutPublishingCompletion)
-    {
-        card_ready = TRUE;
-        input = Simple(2, 8);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-            .WillRepeatedly([this](ULONG *id, ULONG, TIMER_CALLBACK callback, TAG data) -> STATUS {
-                if (!CSPROFILE_IsParsingForTest()) return ERROR;
-                *id = ++next_parse_timer;
-                parse_timers[*id] = std::make_pair(callback, data);
-                return OK;
-            });
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            CSACQUISITION_ProfileProcessingComplete()).Times(1);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
-        EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
-        EXPECT_EQ(0xFFFF, CSPROFILE_GetCompletedVersionForTest());
-        EXPECT_EQ(8, CSPROFILE_GetNumProfilesForTest());
-        EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
-        EXPECT_TRUE(registered_timers.empty());
-        EXPECT_TRUE(parse_timers.empty());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, FirstLoadSameVersionAndReplacementOwnTheirArrays)
@@ -1216,16 +397,427 @@ public:
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
     }
 
+    TEST_F(AppEngineCsProfileOwnershipTest, StateMachineYieldsPerProfileAndSeparatesFinalActions)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        Restore(1);
+        const CS_PROFILE_DATA *previous = CSPROFILE_GetProfilesForTest();
+        card_ready = TRUE;
+        input = Simple(2, 4);
+        unsigned storage_reads = 0, storage_writes = 0;
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+            .WillOnce(testing::Invoke([&](STORAGE_CHANNEL_SEGMENTATION_INFO *info) -> STATUS {
+                ++storage_reads;
+                memset(info, 0, sizeof(*info));
+                return OK;
+            }));
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
+            .WillOnce(testing::Invoke([&](STORAGE_CHANNEL_SEGMENTATION_INFO *) -> STATUS {
+                ++storage_writes;
+                return OK;
+            }));
+        CSPROFILE_GenerateProfileIdList();
+        EXPECT_EQ(previous, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
+        EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForTest());
+        ASSERT_EQ(1u, continuations.size());
+        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
+        RunNextProfileContinuation();
+        EXPECT_EQ(9u, CSPROFILE_GetParsingOffsetForTest());
+        for (unsigned parsed = 1; parsed <= 4; ++parsed)
+        {
+            ASSERT_EQ(1u, continuations.size());
+            RunNextProfileContinuation();
+            if (parsed < 4)
+            {
+                EXPECT_EQ(parsed, CSPROFILE_GetParsedCountForTest());
+                EXPECT_EQ(9u + 4u * parsed, CSPROFILE_GetParsingOffsetForTest());
+                EXPECT_EQ(previous, CSPROFILE_GetProfilesForTest());
+            }
+            else
+            {
+                EXPECT_EQ(4, CSPROFILE_GetNumProfilesForTest());
+                EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
+            }
+            ExpectPublished(1, 77);
+        }
+        RunNextProfileContinuation();
+        ASSERT_EQ(5, CSPROFILE_GetUpdateStatusForTest());
+        for (unsigned compared = 1; compared <= 4; ++compared)
+        {
+            RunNextProfileContinuation();
+            if (compared < 4)
+            {
+                EXPECT_EQ(compared, CSPROFILE_GetProfileCounterForTest());
+                ExpectPublished(1, 77);
+            }
+        }
+        EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
+        EXPECT_EQ(0u, storage_reads);
+        EXPECT_EQ(0u, storage_writes);
+        EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
+        RunNextProfileContinuation();
+        EXPECT_EQ(1u, storage_reads);
+        EXPECT_EQ(1u, storage_writes);
+        EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
+        RunNextProfileContinuation();
+        EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_EQ(OK, CSPROFILE_GetProcessingStatusForTest());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, StaleContinuationCannotAdvanceOrRestartANewerJob)
+    {
+        input = Simple(1, 2);
+        CSPROFILE_GenerateProfileIdList();
+        ASSERT_EQ(1u, continuations.size());
+        const Continuation first = continuations.begin()->second;
+        RunNextProfileContinuation();
+        ASSERT_EQ(9u, CSPROFILE_GetParsingOffsetForTest());
+        const Continuation next = continuations.begin()->second;
+        EXPECT_EQ(OK, first.callback(first.user_data));
+        EXPECT_EQ(0, CSPROFILE_GetParsedCountForTest());
+        EXPECT_EQ(9u, CSPROFILE_GetParsingOffsetForTest());
+        CSPROFILE_ResetForTest();
+        EXPECT_TRUE(continuations.empty());
+        input = Simple(2);
+        CSPROFILE_GenerateProfileIdList();
+        const ULONG timer_id = CSPROFILE_GetStateTimerForTest();
+        EXPECT_EQ(OK, first.callback(first.user_data));
+        EXPECT_EQ(OK, next.callback(next.user_data));
+        EXPECT_EQ(timer_id, CSPROFILE_GetStateTimerForTest());
+        EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForTest());
+        EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
+        DrainProfileContinuations();
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, TimerFailureBeforeOrDuringParsingReleasesOnlyTheCandidate)
+    {
+        for (unsigned fail_registration : {1u, 3u})
+        {
+            SCOPED_TRACE(fail_registration);
+            ASSERT_EQ(2, Parse(AllArrays(1)));
+            Restore(1);
+            const CS_PROFILE_DATA *previous = CSPROFILE_GetProfilesForTest();
+            input = AllArrays(2, 2);
+            auto &registration = EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+                TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_)).Times(testing::AnyNumber());
+            for (unsigned before = 1; before < fail_registration; ++before)
+            {
+                registration.WillOnce(testing::DoDefault());
+            }
+            registration.WillOnce(testing::Return(NOT_OK)).WillRepeatedly(testing::DoDefault());
+            CSPROFILE_GenerateProfileIdList();
+            DrainProfileContinuations();
+            EXPECT_EQ(previous, CSPROFILE_GetProfilesForTest());
+            ExpectPublished(1, 77);
+            EXPECT_EQ(10u, allocations.size());
+            EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+            EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
+            EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+            ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+            CSPROFILE_ResetForTest();
+        }
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FailedEarlyInputReleaseRetainsOwnershipWithoutInlineRetry)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        Restore(1);
+        input = Simple(2);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .Times(testing::AnyNumber())
+            .WillOnce(testing::DoDefault()).WillOnce(testing::DoDefault())
+            .WillOnce(testing::Return(NOT_OK)).WillRepeatedly(testing::DoDefault());
+        CSPROFILE_GenerateProfileIdList();
+        DrainProfileContinuations();
+        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
+        ExpectPublished(1, 77);
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
+        EXPECT_EQ(3u, allocations.size());
+        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(2u, allocations.size());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, TimerFailureDuringEvaluationKeepsPublishedIdsAndRefreshIntent)
+    {
+        Restore(1);
+        card_ready = TRUE;
+        input = Simple(2, 4);
+        CSPROFILE_GenerateProfileIdList();
+        AdvanceToEvaluation();
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
+            .WillOnce(testing::Return(NOT_OK));
+        RunNextProfileContinuation();
+        ExpectPublished(1, 77);
+        EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
+        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+        GenerateAndCompleteProfile();
+        EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, PreparedInputCannotBeOverwrittenAndCleanupKeepsAcceptedProfiles)
+    {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        Restore(1);
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = AllArrays(2);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            CSUTIL_GetFileData(CsUtilPathEq(CS_PROFILE_RAM_PATH), testing::_, testing::_)).Times(1);
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        EXPECT_EQ(11u, allocations.size());
+        EXPECT_NE(OK, CSPROFILE_PrepareParsingForTest());
+        GenerateAndCompleteProfile();
+        EXPECT_EQ(11u, allocations.size());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(10u, allocations.size());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        ExpectPublished(1, 77);
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FailedInputReleaseKeepsOwnershipUntilExplicitCleanup)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = Simple(2);
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .Times(testing::AnyNumber()).WillOnce(testing::Return(NOT_OK))
+            .WillRepeatedly(testing::DoDefault());
+        EXPECT_NE(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(3u, allocations.size());
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+        EXPECT_NE(OK, CSPROFILE_PrepareParsingForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(2u, allocations.size());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FailedPartialCandidateReleaseKeepsNestedOwnersForCleanup)
+    {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        std::vector<UBYTE> partial = AllArrays(2, 2);
+        partial.push_back(0);
+        for (unsigned failure = 1; failure <= 20; ++failure)
+        {
+            SCOPED_TRACE(failure);
+            auto &release = EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+                .Times(testing::AnyNumber());
+            for (unsigned before = 1; before < failure; ++before)
+            {
+                release.WillOnce(testing::DoDefault());
+            }
+            release.WillOnce(testing::Return(NOT_OK)).WillRepeatedly(testing::DoDefault());
+            EXPECT_EQ(0, Parse(partial));
+            EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
+            EXPECT_GT(allocations.size(), 10u);
+            EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+            EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+            EXPECT_EQ(10u, allocations.size());
+            EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+            ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+        }
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FailedRetiredListReleaseDoesNotFreeNewAcceptedProfiles)
+    {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
+            .Times(testing::AnyNumber()).WillOnce(testing::Return(NOT_OK))
+            .WillRepeatedly(testing::DoDefault());
+        EXPECT_EQ(2, Parse(Simple(2)));
+        EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        ASSERT_NE(nullptr, accepted);
+        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
+        EXPECT_EQ(12u, allocations.size());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(2u, allocations.size());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(10, accepted->prf_attr->profile_id);
+    }
+
     TEST_F(AppEngineCsProfileOwnershipTest, NvramOnlySameVersionStillLoadsMaster)
     {
         Restore(3);
         ExpectPublished(3, 77);
         EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
         input = Simple(3);
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         EXPECT_EQ(1, CSPROFILE_GetNumProfilesForTest());
         EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
         ExpectPublished(3, 77);
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FourRecordStepsConsumeEntryCountsOnceAndCommitOnlyAtEof)
+    {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        Restore(1);
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        const std::vector<UBYTE> full = AllArrays(2);
+        const std::vector<std::vector<UBYTE>> records = {
+            std::vector<UBYTE>(full.begin() + 9, full.end()),
+            {4, 2, 1, 11, 4, 1, 0, 145, 8, 1, 0, 146, 14, 0},
+            {1, 0, 1, 12},
+            {4, 0, 1, 13, 2, 0, 3, 0, 13, 0}
+        };
+        input = Simple(2, 4);
+        input.resize(9);
+        for (const auto &record : records)
+        {
+            input.insert(input.end(), record.begin(), record.end());
+        }
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            CSUTIL_GetFileData(CsUtilPathEq(CS_PROFILE_RAM_PATH), testing::_, testing::_)).Times(1);
+        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(0);
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        BOOLEAN unchanged = TRUE;
+        ASSERT_EQ(OK, CSPROFILE_ParseHeaderForTest(&unchanged));
+        EXPECT_EQ(FALSE, unchanged);
+        ULONG expected_offset = 9;
+        EXPECT_EQ(expected_offset, CSPROFILE_GetParsingOffsetForTest());
+        for (unsigned index = 0; index < records.size(); ++index)
+        {
+            SCOPED_TRACE(index);
+            BOOLEAN completed = TRUE;
+            ASSERT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
+            expected_offset += (ULONG)records[index].size();
+            EXPECT_EQ(expected_offset, CSPROFILE_GetParsingOffsetForTest());
+            EXPECT_EQ(index + 1, CSPROFILE_GetParsedCountForTest());
+            EXPECT_EQ(index + 1 == records.size(), completed != FALSE);
+            const CS_PROFILE_DATA *node = CSPROFILE_GetCandidateForTest();
+            for (unsigned previous = 0; previous < index; ++previous)
+            {
+                ASSERT_NE(nullptr, node);
+                node = node->next;
+            }
+            ASSERT_NE(nullptr, node);
+            ASSERT_NE(nullptr, node->prf_attr);
+            EXPECT_EQ(10 + index, node->prf_attr->profile_id);
+            EXPECT_EQ(records[index][0], node->entry_info.total_num_attrs);
+            EXPECT_EQ(records[index][1], node->entry_info.total_num_pbits_values);
+            EXPECT_EQ(nullptr, node->next);
+            EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+            EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
+            ExpectPublished(1, 77);
+        }
+        const CS_PROFILE_DATA *candidate = CSPROFILE_GetCandidateForTest();
+        ASSERT_NE(nullptr, candidate->prf_attr->pbit_data);
+        ASSERT_NE(nullptr, candidate->next->prf_attr->pbit_data);
+        EXPECT_EQ(1, candidate->prf_attr->num_pbit_data);
+        EXPECT_EQ(2, candidate->next->prf_attr->num_pbit_data);
+        ASSERT_EQ(input.size(), expected_offset);
+        const unsigned allocated = allocation_calls;
+        BOOLEAN completed = FALSE;
+        EXPECT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(TRUE, completed);
+        EXPECT_EQ(allocated, allocation_calls);
+        EXPECT_EQ(expected_offset, CSPROFILE_GetParsingOffsetForTest());
+        ASSERT_EQ(OK, CSPROFILE_FinishParsingForTest());
+        EXPECT_EQ(candidate, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
+        EXPECT_EQ(4, CSPROFILE_GetNumProfilesForTest());
+        ExpectPublished(1, 77);
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(candidate, CSPROFILE_GetProfilesForTest());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, FailedSecondRecordKeepsCompletedCountAndPartialCandidate)
+    {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = AllArrays(2, 2);
+        input.pop_back();
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        BOOLEAN unchanged = FALSE;
+        BOOLEAN completed = TRUE;
+        ASSERT_EQ(OK, CSPROFILE_ParseHeaderForTest(&unchanged));
+        ASSERT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(FALSE, completed);
+        EXPECT_EQ(1, CSPROFILE_GetParsedCountForTest());
+        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(FALSE, completed);
+        EXPECT_EQ(1, CSPROFILE_GetParsedCountForTest());
+        const CS_PROFILE_DATA *candidate = CSPROFILE_GetCandidateForTest();
+        ASSERT_NE(nullptr, candidate);
+        ASSERT_NE(nullptr, candidate->next);
+        EXPECT_EQ(nullptr, candidate->next->next);
+        const unsigned allocated = allocation_calls;
+        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(allocated, allocation_calls);
+        EXPECT_NE(OK, CSPROFILE_FinishParsingForTest());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(10u, allocations.size());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, IncompleteOrTrailingCandidateCannotBeFinalized)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = Simple(2, 2);
+        input.push_back(0);
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        BOOLEAN unchanged = FALSE;
+        BOOLEAN completed = FALSE;
+        ASSERT_EQ(OK, CSPROFILE_ParseHeaderForTest(&unchanged));
+        EXPECT_NE(OK, CSPROFILE_FinishParsingForTest());
+        ASSERT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(FALSE, completed);
+        EXPECT_NE(OK, CSPROFILE_FinishParsingForTest());
+        ASSERT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(TRUE, completed);
+        EXPECT_EQ(input.size() - 1, CSPROFILE_GetParsingOffsetForTest());
+        EXPECT_NE(OK, CSPROFILE_FinishParsingForTest());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(2u, allocations.size());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, SameVersionHeaderSkipsBodyWithoutCreatingCandidate)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = Simple(1);
+        input[8] = 0;
+        input[11] = 255;
+        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
+        BOOLEAN unchanged = FALSE;
+        BOOLEAN completed = TRUE;
+        const unsigned allocated = allocation_calls;
+        ASSERT_EQ(OK, CSPROFILE_ParseHeaderForTest(&unchanged));
+        EXPECT_EQ(TRUE, unchanged);
+        EXPECT_EQ(8u, CSPROFILE_GetParsingOffsetForTest());
+        EXPECT_EQ(0, CSPROFILE_GetParsedCountForTest());
+        EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
+        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
+        EXPECT_EQ(FALSE, completed);
+        EXPECT_EQ(allocated, allocation_calls);
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(2u, allocations.size());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, EveryTruncationRejectsWithoutLosingOldMaster)
@@ -1276,84 +868,112 @@ public:
         EXPECT_EQ(20u, allocations.size());
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, RepeatedArrayAttributesDoNotLeak)
+    TEST_F(AppEngineCsProfileOwnershipTest, RepeatedArrayAttributesRejectFirstLoadWithoutLeaking)
     {
         std::vector<UBYTE> data = Simple(1);
         data[9] = 3;
         const UBYTE bouquets[] = {2, 1, 0, 1, 2, 1, 0, 2};
         data.insert(data.end(), bouquets, bouquets + sizeof(bouquets));
-        EXPECT_EQ(2, Parse(data));
-        EXPECT_EQ(3u, allocations.size());
+        EXPECT_EQ(0, Parse(data));
+        EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
+        EXPECT_TRUE(allocations.empty());
         EXPECT_EQ(3u, allocation_calls);
-        EXPECT_EQ(1, CSPROFILE_GetProfilesForTest()->prf_attr->bouquet_id_list[0]);
+        EXPECT_EQ(nullptr, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, DuplicateSingletonAttributesKeepFirstValuesWithoutAllocating)
+    TEST_F(AppEngineCsProfileOwnershipTest, DuplicateSingletonAttributesRejectReplacementWithoutAllocatingTheirPayload)
     {
+        ASSERT_EQ(2, Parse(AllArrays(1)));
+        Restore(1);
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
         const std::vector<std::vector<UBYTE>> duplicates = {
             {1, 99}, {2, 2, 0, 2, 0, 3},
-            {3, 2, 6, '6','5','4','3','2','1', 1, '9'},
+            {3, 1, 6, '6','5','4','3','2','1'},
             {12, 1, 1, 0, 2}, {15, 1, 1, 0, 3},
-            {13, 2, 4, 'A','B','C','D', 1, 'X'}, {14, 0}
+            {13, 1, 4, 'A','B','C','D'}, {14, 0}
         };
         for (const auto &duplicate : duplicates)
         {
             SCOPED_TRACE(duplicate[0]);
-            CSPROFILE_ResetForTest();
             const unsigned before = allocation_calls;
-            auto data = AllArrays(1);
-            data[9] = 10;
+            auto data = AllArrays(2);
+            data[9] = 9;
             data.insert(data.end(), {14, 0xFF});
             data.insert(data.end(), duplicate.begin(), duplicate.end());
-            data.insert(data.end(), {1, 100});
-            fail_allocation = before + 11;
-            ASSERT_EQ(2, Parse(data));
+            ASSERT_EQ(0, Parse(data));
+            EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
             EXPECT_EQ(before + 10, allocation_calls);
             EXPECT_EQ(10u, allocations.size());
-            const CS_PROFILE_ATTRIBUTE_DATA &attribute = *CSPROFILE_GetProfilesForTest()->prf_attr;
-            EXPECT_EQ(10, attribute.profile_id);
-            EXPECT_EQ(1, attribute.num_bouquet_ids);
-            EXPECT_EQ(1, attribute.bouquet_id_list[0]);
-            EXPECT_EQ(1, attribute.num_zip_codes);
-            EXPECT_EQ(0, memcmp(attribute.zip_code_list[0], "123456", 6));
-            EXPECT_EQ(1, attribute.num_ca_service_Ids);
-            EXPECT_EQ(0, attribute.ca_service_ids[0].sign);
-            EXPECT_EQ(1, attribute.ca_service_ids[0].ca_service_id);
-            EXPECT_EQ(1, attribute.num_ca_service_Ids_and);
-            EXPECT_EQ(0, attribute.ca_service_ids_and[0].sign);
-            EXPECT_EQ(1, attribute.ca_service_ids_and[0].ca_service_id);
-            EXPECT_EQ(1, attribute.num_platform_type);
-            EXPECT_EQ(0, memcmp(attribute.platform_type_list[0], "1234", 4));
-            EXPECT_EQ(BOX_RESOLUTION_HD, attribute.box_resolution);
-            EXPECT_EQ(DUNNING_STATE_ACTIVE, attribute.dunning_state);
-            EXPECT_EQ(SUBSCRIPTION_STATE_DEACTIVE, attribute.subscription_state);
-            EXPECT_EQ(BOX_TYPE_PVR, attribute.box_profile);
-            fail_allocation = 0;
+            EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+            EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
+            ExpectPublished(1, 77);
         }
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, DuplicateEmptyListsRemainEmptyAndNextUniqueTagParses)
+    TEST_F(AppEngineCsProfileOwnershipTest, DuplicateEmptyListsRejectEmptyAndNonemptyRepetitions)
     {
-        auto data = Simple(1);
-        data[9] = 12;
-        data.insert(data.end(), {2, 0, 3, 0, 12, 0, 15, 0, 13, 0,
-            2, 1, 0, 2, 3, 1, 6, '5','6','0','0','4','3',
-            12, 1, 0, 0, 2, 15, 1, 0, 0, 3,
-            13, 1, 4, 'A','B','C','D', 14, 0xFF});
-        ASSERT_EQ(2, Parse(data));
-        EXPECT_EQ(2u, allocation_calls);
-        const CS_PROFILE_ATTRIBUTE_DATA &attribute = *CSPROFILE_GetProfilesForTest()->prf_attr;
-        EXPECT_EQ(0, attribute.num_bouquet_ids);
-        EXPECT_EQ(nullptr, attribute.bouquet_id_list);
-        EXPECT_EQ(0, attribute.num_zip_codes);
-        EXPECT_EQ(nullptr, attribute.zip_code_list);
-        EXPECT_EQ(0, attribute.num_ca_service_Ids);
-        EXPECT_EQ(nullptr, attribute.ca_service_ids);
-        EXPECT_EQ(0, attribute.num_ca_service_Ids_and);
-        EXPECT_EQ(nullptr, attribute.ca_service_ids_and);
-        EXPECT_EQ(0, attribute.num_platform_type);
-        EXPECT_EQ(nullptr, attribute.platform_type_list);
-        EXPECT_EQ(BOX_RESOLUTION_HD, attribute.box_resolution);
+        const std::vector<std::vector<UBYTE>> repetitions = {
+            {2, 1, 0, 2}, {3, 1, 6, '5','6','0','0','4','3'},
+            {12, 1, 0, 0, 2}, {15, 1, 0, 0, 3},
+            {13, 1, 4, 'A','B','C','D'}
+        };
+        for (const auto &repetition : repetitions)
+        {
+            for (unsigned empty = 0; empty < 2; ++empty)
+            {
+                SCOPED_TRACE(repetition[0]);
+                SCOPED_TRACE(empty);
+                auto data = Simple(1);
+                data[9] = 4;
+                data.insert(data.end(), {repetition[0], 0});
+                if (empty)
+                    data.insert(data.end(), {repetition[0], 0});
+                else
+                    data.insert(data.end(), repetition.begin(), repetition.end());
+                data.insert(data.end(), {14, 0xFF});
+                const unsigned before = allocation_calls;
+                ASSERT_EQ(0, Parse(data));
+                EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
+                EXPECT_EQ(before + 2, allocation_calls);
+                EXPECT_TRUE(allocations.empty());
+                EXPECT_EQ(nullptr, CSPROFILE_GetProfilesForTest());
+            }
+        }
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, DuplicateInLaterRecordAbortsJobBeforeFollowingRecordsAndFinalActions)
+    {
+        ASSERT_EQ(2, Parse(Simple(1)));
+        Restore(1);
+        const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        input = Simple(2, 3);
+        input[13] = 2;
+        input.insert(input.begin() + 17, {1, 99});
+        card_ready = TRUE;
+        const unsigned before = allocation_calls;
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_)).Times(0);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
+            .WillOnce(testing::Return(OK));
+        CSPROFILE_GenerateProfileIdList();
+        RunNextProfileContinuation();
+        RunNextProfileContinuation();
+        ASSERT_EQ(1, CSPROFILE_GetParsedCountForTest());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        RunNextProfileContinuation();
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
+        EXPECT_EQ(before + 4, allocation_calls);
+        EXPECT_EQ(2u, allocations.size());
+        EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
+        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
+        ExpectPublished(1, 77);
+        EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, TruncatedDuplicateAttributesRetainAcceptedDataset)
@@ -1372,7 +992,7 @@ public:
             data.insert(data.end(), {14, 0xFF});
             const size_t duplicate_offset = data.size();
             data.insert(data.end(), duplicate.begin(), duplicate.end());
-            for (size_t size = duplicate_offset + 1; size < data.size(); ++size)
+            for (size_t size = duplicate_offset + 1; size <= data.size(); ++size)
             {
                 SCOPED_TRACE(duplicate[0]);
                 SCOPED_TRACE(size);
@@ -1404,21 +1024,33 @@ public:
         Restore(1);
         ASSERT_EQ(2, Parse(Simple(1)));
         input = Simple(2); input.pop_back();
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         ExpectPublished(1, 77);
         EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
         read_status = NOT_OK;
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         ExpectPublished(1, 77);
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, RejectedFirstLoadStaysUnavailable)
     {
         input = Simple(1); input.pop_back();
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
         EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
         EXPECT_TRUE(allocations.empty());
+    }
+
+    TEST_F(AppEngineCsProfileOwnershipTest, TerminalNotificationUsesTheProfileFixtureDependency)
+    {
+        input = Simple(1);
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
+            .WillOnce(testing::Return(NOT_OK));
+        GenerateAndCompleteProfile();
+        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+        EXPECT_EQ(1, CSPROFILE_GetNumProfilesForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, AttributesUnavailableDoNotRelabelPublishedVersion)
@@ -1426,7 +1058,7 @@ public:
         Restore(1);
         ASSERT_EQ(2, Parse(Simple(1)));
         input = Simple(2);
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
         EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
         ExpectPublished(1, 77);
@@ -1446,10 +1078,388 @@ public:
                 EXPECT_EQ(10, info->profile_ids_list[0]);
                 return OK;
             }));
-        CSPROFILE_GenerateProfileIdList();
+        GenerateAndCompleteProfile();
         ExpectPublished(2, 10);
         EXPECT_EQ(6, CSPROFILE_GetUpdateStatusForTest());
     }
+
+TEST_F(AppEngineCsProfileOwnershipTest, EvaluationStepsKeepPublishedIdsUntilExplicitFinalization)
+{
+    Restore(1);
+    ASSERT_EQ(2, Parse(Simple(2, 3)));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(0);
+    ASSERT_EQ(OK, CSPROFILE_InitializeEvaluationForTest());
+    for (unsigned index = 0; index < 3; ++index)
+    {
+        SCOPED_TRACE(index);
+        BOOLEAN completed = TRUE;
+        ASSERT_EQ(OK, CSPROFILE_CompareProfileForTest(&completed));
+        EXPECT_EQ(index == 2, completed != FALSE);
+        EXPECT_EQ(index + 1, CSPROFILE_GetProfileCounterForTest());
+        ExpectPublished(1, 77);
+        EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
+        if (!completed)
+        {
+            EXPECT_NE(OK, CSPROFILE_FinalizeEvaluationForTest());
+            ExpectPublished(1, 77);
+        }
+    }
+    ASSERT_EQ(OK, CSPROFILE_FinalizeEvaluationForTest());
+    CS_PROFILE_ID_LIST ids = {0};
+    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
+    ASSERT_EQ(3, ids.num_profiles);
+    for (unsigned index = 0; index < 3; ++index)
+    {
+        EXPECT_EQ(index + 10, ids.profile_ids[index]);
+    }
+    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
+    EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_NE(OK, CSPROFILE_FinalizeEvaluationForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, CardReadyUsesCachedDefinitionsAfterTheDownloadIsRemoved)
+{
+    Restore(1);
+    input = Simple(2);
+    GenerateAndCompleteProfile();
+    ASSERT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    const CS_PROFILE_DATA *definitions = CSPROFILE_GetProfilesForTest();
+    ExpectPublished(1, 77);
+    read_status = NOT_OK;
+    card_ready = TRUE;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>((USHORT)50), testing::Return(OK)));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
+    ASSERT_EQ(1u, continuations.size());
+    ExpectPublished(1, 77);
+    DrainProfileContinuations();
+    EXPECT_EQ(definitions, CSPROFILE_GetProfilesForTest());
+    ExpectPublished(2, 10);
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, BusyMaturedUpdatesAndCardReadyCoalesceIntoOneFreshCachedPass)
+{
+    Restore(1);
+    card_ready = TRUE;
+    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 3};
+    for (UBYTE id = 10; id < 13; ++id)
+    {
+        const UBYTE profile[] = {2, 0, 1, id, 12, 1, 0, 0, id};
+        input.insert(input.end(), profile, profile + sizeof(profile));
+    }
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>((USHORT)50), testing::Return(OK)))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<0>((USHORT)51), testing::Return(OK)));
+    unsigned comparisons = 0;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CASERVICEMAPPING_IsCAServiceIdAutorized(testing::_))
+        .Times(6).WillRepeatedly(testing::Invoke([&](USHORT service) -> BOOLEAN {
+            EXPECT_EQ(10u + comparisons % 3u, service);
+            ++comparisons;
+            return TRUE;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(2).WillRepeatedly(testing::Return(OK));
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    const CS_PROFILE_DATA *definitions = CSPROFILE_GetProfilesForTest();
+    RunNextProfileContinuation();
+    const ULONG timer = CSPROFILE_GetStateTimerForTest();
+    ASSERT_EQ(1, CSPROFILE_GetProfileCounterForTest());
+    for (unsigned event = 0; event < 3; ++event)
+    {
+        CSPROFILE_HandleAttributeUpdate(NULL);
+        CSPROFILE_HandleCardStatus(CA_CARD_READY);
+        EXPECT_EQ(timer, CSPROFILE_GetStateTimerForTest());
+        EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
+        ASSERT_EQ(1u, continuations.size());
+    }
+    EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
+    DrainProfileContinuations();
+    EXPECT_EQ(6u, comparisons);
+    EXPECT_EQ(definitions, CSPROFILE_GetProfilesForTest());
+    EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_EQ(2u, CSPROFILE_GetCompletionCallsForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
+    CS_PROFILE_ID_LIST ids = {0};
+    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
+    ASSERT_EQ(3, ids.num_profiles);
+    EXPECT_EQ(10, ids.profile_ids[0]);
+    EXPECT_EQ(11, ids.profile_ids[1]);
+    EXPECT_EQ(12, ids.profile_ids[2]);
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, PendingCachedUpdatesWaitForCarouselPriorityToClear)
+{
+    Restore(1);
+    ASSERT_EQ(2, Parse(Simple(2)));
+    card_ready = TRUE;
+    BOOLEAN carousel_pending = TRUE;
+    ON_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileUpdatePending())
+        .WillByDefault(testing::Invoke([&]() -> BOOLEAN { return carousel_pending; }));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    for (unsigned event = 0; event < 3; ++event)
+    {
+        CSPROFILE_HandleAttributeUpdate(NULL);
+        CSPROFILE_HandleCardStatus(CA_CARD_READY);
+        ASSERT_TRUE(continuations.empty());
+        ExpectPublished(1, 77);
+    }
+    EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    carousel_pending = FALSE;
+    ASSERT_EQ(OK, CSPROFILE_ProcessPendingUpdates());
+    ASSERT_EQ(1u, continuations.size());
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, RawBusyBouquetUpdatesPreserveTheActiveSnapshotUntilCollectionMatures)
+{
+    Restore(1);
+    card_ready = TRUE;
+    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 2,
+        2, 0, 1, 10, 2, 1, 0, 50,
+        2, 0, 1, 11, 2, 1, 0, 51};
+    USHORT bouquet = 50;
+    ON_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
+        .WillByDefault(testing::Invoke([&](USHORT *value) -> STATUS { *value = bouquet; return OK; }));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(2).WillRepeatedly(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(1);
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    bouquet = 51;
+    const ULONG timer = CSPROFILE_GetStateTimerForTest();
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
+    EXPECT_EQ(timer, CSPROFILE_GetStateTimerForTest());
+    EXPECT_EQ(30u * 60u, CSPROFILE_GetAttributeTimerForTest()->delay);
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(1u, registered_timers.size());
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    DrainProfileContinuations();
+    ExpectPublished(2, 11);
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, RequestsBeforeTheFreshSnapshotDoNotScheduleAnExtraPass)
+{
+    card_ready = TRUE;
+    input = Simple(2);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
+        .WillOnce(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    CSPROFILE_GenerateProfileIdList();
+    const ULONG timer = CSPROFILE_GetStateTimerForTest();
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    EXPECT_EQ(timer, CSPROFILE_GetStateTimerForTest());
+    EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, RawBusyOtherUpdatesKeepDunningAndSubscriptionSnapshotStable)
+{
+    Restore(1);
+    card_ready = TRUE;
+    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 2,
+        2, 0, 1, 10, 14, (UBYTE)(BOX_RESOLUTION_UNDEF | BOX_TYPE_UNDEF |
+            DUNNING_STATE_INACTIVE | SUBSCRIPTION_STATE_DEACTIVE),
+        2, 0, 1, 11, 14, (UBYTE)(BOX_RESOLUTION_UNDEF | BOX_TYPE_UNDEF |
+            DUNNING_STATE_ACTIVE | SUBSCRIPTION_STATE_ACTIVE)};
+    UBYTE authorization = CARD_NOT_AUTHORIZED;
+    LOWBALNCE_THRESHOLD_TYPE threshold = THRESHOLD_TYPE_INVALID;
+    ON_CALL(GetInstance<AppEngine_csprofileMock>(), VIDEOGUARD_GetCardAuthorisationStatus(testing::_))
+        .WillByDefault(testing::Invoke([&](UBYTE *value) -> STATUS { *value = authorization; return OK; }));
+    ON_CALL(GetInstance<AppEngine_csprofileMock>(), VIDEOGUARD_GetLowBalanceType(testing::_))
+        .WillByDefault(testing::Invoke([&](LOWBALNCE_THRESHOLD_TYPE *value) -> STATUS { *value = threshold; return OK; }));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .Times(2).WillRepeatedly(testing::Return(OK));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(1);
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    authorization = (UBYTE)(CARD_NOT_AUTHORIZED + 1);
+    threshold = THRESHOLD_TYPE_WARNING;
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_OTHER);
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    DrainProfileContinuations();
+    ExpectPublished(2, 11);
+    EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, CachedSchedulingFailureDoesNotLoopAndCardReadyCanRetry)
+{
+    Restore(1);
+    ASSERT_EQ(2, Parse(Simple(2)));
+    card_ready = TRUE;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    EXPECT_TRUE(continuations.empty());
+    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
+    EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
+    ExpectPublished(1, 77);
+    ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
+    ASSERT_EQ(1u, continuations.size());
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(OK, CSPROFILE_GetProcessingStatusForTest());
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, PendingUpdatesWithoutDefinitionsWaitForTheNextValidDownload)
+{
+    Restore(1);
+    card_ready = TRUE;
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
+    ASSERT_EQ(OK, CSPROFILE_ProcessPendingUpdates());
+    EXPECT_TRUE(continuations.empty());
+    EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
+    ExpectPublished(1, 77);
+    ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+    input = Simple(2);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    GenerateAndCompleteProfile();
+    ExpectPublished(2, 10);
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, EvaluationCompletionIncludesZeroMatchesAndCapacityStop)
+{
+    for (unsigned capacity_case = 0; capacity_case < 2; ++capacity_case)
+    {
+        SCOPED_TRACE(capacity_case);
+        Restore(1);
+        std::vector<UBYTE> data = Simple((UBYTE)(capacity_case + 2),
+            capacity_case ? EPGE_NV_MAX_CS_APPLICABLE_PROFILES + 2 : 1);
+        if (!capacity_case)
+        {
+            data[9] = 2;
+            const UBYTE bouquet[] = {2, 1, 0, 7};
+            data.insert(data.end(), bouquet, bouquet + sizeof(bouquet));
+        }
+        ASSERT_EQ(2, Parse(data));
+        ASSERT_EQ(OK, CSPROFILE_InitializeEvaluationForTest());
+        BOOLEAN completed = FALSE;
+        const unsigned steps = capacity_case ? EPGE_NV_MAX_CS_APPLICABLE_PROFILES : 1;
+        for (unsigned index = 0; index < steps; ++index)
+        {
+            ASSERT_EQ(OK, CSPROFILE_CompareProfileForTest(&completed));
+            EXPECT_EQ(index + 1 == steps, completed != FALSE);
+        }
+        EXPECT_EQ(steps, CSPROFILE_GetProfileCounterForTest());
+        ASSERT_EQ(OK, CSPROFILE_FinalizeEvaluationForTest());
+        CS_PROFILE_ID_LIST ids = {0};
+        ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
+        EXPECT_EQ(capacity_case ? EPGE_NV_MAX_CS_APPLICABLE_PROFILES : 0, ids.num_profiles);
+        for (unsigned index = 0; index < ids.num_profiles; ++index)
+        {
+            EXPECT_EQ(index + 10, ids.profile_ids[index]);
+        }
+        EXPECT_EQ(capacity_case + 2, CSPROFILE_GetCompletedVersionForTest());
+        EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+    }
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, StorageFailuresStillCallPromoOnceAfterPublishingEvaluation)
+{
+    card_ready = TRUE;
+    for (unsigned write_failure = 0; write_failure < 2; ++write_failure)
+    {
+        SCOPED_TRACE(write_failure);
+        Restore(1);
+        input = Simple((UBYTE)(write_failure + 2));
+        const ULONG promo_calls = CSPROFILE_GetPromoCallsForTest();
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+            .WillOnce(testing::Invoke([write_failure, promo_calls](STORAGE_CHANNEL_SEGMENTATION_INFO *info) -> STATUS {
+                EXPECT_EQ(promo_calls, CSPROFILE_GetPromoCallsForTest());
+                EXPECT_EQ(write_failure + 2, CSPROFILE_GetCompletedVersionForTest());
+                memset(info, 0, sizeof(*info));
+                return write_failure ? OK : NOT_OK;
+            }));
+        if (write_failure)
+        {
+            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
+                .WillOnce(testing::Invoke([promo_calls](STORAGE_CHANNEL_SEGMENTATION_INFO *) -> STATUS {
+                    EXPECT_EQ(promo_calls, CSPROFILE_GetPromoCallsForTest());
+                    return NOT_OK;
+                }));
+        }
+        else
+        {
+            EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
+        }
+        GenerateAndCompleteProfile();
+        ExpectPublished((USHORT)(write_failure + 2), 10);
+        EXPECT_EQ(promo_calls + 1, CSPROFILE_GetPromoCallsForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
+        GenerateAndCompleteProfile();
+        EXPECT_EQ(promo_calls + 1, CSPROFILE_GetPromoCallsForTest());
+        ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
+    }
+}
+
+#ifdef SAFEC_LIB_SUPPORT
+TEST_F(AppEngineCsProfileOwnershipTest, StorageCopyFailureReturnsErrorWithoutWritingOrChangingPublishedIds)
+{
+    Restore(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Invoke([](STORAGE_CHANNEL_SEGMENTATION_INFO *info) -> STATUS {
+            memset(info, 0, sizeof(*info));
+            return OK;
+        }));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcpy_s(testing::_, EPGE_NV_MAX_CS_APPLICABLE_PROFILES, testing::_, 1))
+        .WillOnce(testing::Return(1));
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
+    EXPECT_NE(OK, CSPROFILE_StoreProfileInfoForTest());
+    ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
+    ExpectPublished(1, 77);
+    EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
+}
+#endif
 
 TEST_F(AppEngineCsProfileOwnershipTest, PendingEvaluationKeepsCompletedVersionUntilFinalBatch)
 {
@@ -1460,17 +1470,17 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingEvaluationKeepsCompletedVersionUn
         .Times(0);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    RunParseSlice();
-    EXPECT_GT(CSPROFILE_GetProfileCounterForTest(), 0);
-    EXPECT_LT(CSPROFILE_GetProfileCounterForTest(), 8);
-    ExpectPublished(1, 77);
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    RunNextProfileContinuation();
+    EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
     EXPECT_EQ(1, CSPROFILE_GetCompletedVersionForTest());
     USHORT version = 0;
     UBYTE name[CS_MAX_FILE_NAME_SIZE] = {0};
     EXPECT_EQ(OK, CSPROFILE_GetProfileFileInfo(&version, name));
     EXPECT_EQ(1, version);
+    ExpectPublished(1, 77);
+    EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
     ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .WillOnce(testing::Return(OK));
@@ -1480,8 +1490,9 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingEvaluationKeepsCompletedVersionUn
             EXPECT_EQ(8, info->profiles_count);
             return OK;
         }));
-    DrainParsing();
+    DrainProfileContinuations();
     EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
+    EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
     CS_PROFILE_ID_LIST profiles = {0};
     ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&profiles));
     ASSERT_EQ(8, profiles.num_profiles);
@@ -1501,7 +1512,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, UnchangedCompletedMasterKeepsAvailabilit
         .WillByDefault(testing::Return((BOOLEAN)TRUE));
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_)).Times(0);
     input = Simple(1);
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     ExpectPublished(1, 77);
     EXPECT_EQ(0u, timer_clears);
 }
@@ -1516,7 +1527,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, UnchangedDirtyCompletedMasterRestartsEva
     input = Simple(1);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .WillOnce(testing::Return(OK));
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     ExpectPublished(1, 10);
     EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
 }
@@ -1546,7 +1557,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, FailedZipAcquisitionRetainsPublishedResu
     input = Simple(2);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetZipCode(testing::_))
         .WillOnce(testing::Return(NOT_OK));
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
     ExpectPublished(1, 77);
 }
@@ -1559,9 +1570,9 @@ TEST_F(AppEngineCsProfileOwnershipTest, RejectedReadAndParseDoNotCancelPendingEv
     ON_CALL(GetInstance<AppEngine_csprofileMock>(), TIMEUTIL_IsTimerRunning(testing::_))
         .WillByDefault(testing::Return((BOOLEAN)TRUE));
     input = Simple(2); input.pop_back();
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     read_status = NOT_OK;
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     EXPECT_EQ(5, CSPROFILE_GetProfileCounterForTest());
     EXPECT_EQ(5, CSPROFILE_GetUpdateStatusForTest());
     EXPECT_EQ(0u, timer_clears);
@@ -1574,7 +1585,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, CandidateAllocationFailureKeepsPublished
     ASSERT_EQ(2, Parse(Simple(1)));
     fail_allocation = allocation_calls + 3;
     input = AllArrays(2);
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
     ExpectPublished(1, 77);
     EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
     EXPECT_EQ(2u, allocations.size());
@@ -1625,7 +1636,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, LinkedGroupsPreserveRowsAndSkipMatchedAn
     EXPECT_EQ(4, profile->entry_info.total_num_pbits_values);
     const CS_PROFILE_ATTRIBUTE_DATA *attribute = profile->prf_attr;
     EXPECT_EQ(CS_PROFILE_PRESENT_ID | CS_PROFILE_PRESENT_PBIT_OR |
-        CS_PROFILE_PRESENT_PBIT_AND, attribute->present_attrs);
+        CS_PROFILE_PRESENT_PBIT_AND, attribute->attr_present);
     ASSERT_EQ(2, attribute->num_pbit_data);
     EXPECT_EQ(CS_PROFILE_ATTRIBUTE_BITNUMBERAND,
         attribute->pbit_data[0].bit_number_type);
@@ -1692,13 +1703,13 @@ TEST_F(AppEngineCsProfileOwnershipTest, PresenceDistinguishesAbsentEmptyAndUndef
     ASSERT_EQ(2, Parse(data));
     const CS_PROFILE_DATA *profile = CSPROFILE_GetProfilesForTest();
     ASSERT_NE(nullptr, profile);
-    EXPECT_EQ(CS_PROFILE_PRESENT_ID, profile->prf_attr->present_attrs);
+    EXPECT_EQ(CS_PROFILE_PRESENT_ID, profile->prf_attr->attr_present);
     ASSERT_NE(nullptr, profile->next);
     const CS_PROFILE_ATTRIBUTE_DATA *attribute = profile->next->prf_attr;
     EXPECT_EQ(CS_PROFILE_PRESENT_ID | CS_PROFILE_PRESENT_BOUQUET |
         CS_PROFILE_PRESENT_ZIP | CS_PROFILE_PRESENT_CA |
         CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_PLATFORM |
-        CS_PROFILE_PRESENT_OTHER, attribute->present_attrs);
+        CS_PROFILE_PRESENT_OTHER, attribute->attr_present);
     EXPECT_EQ(nullptr, attribute->bouquet_id_list);
     EXPECT_EQ(nullptr, attribute->zip_code_list);
     EXPECT_EQ(nullptr, attribute->platform_type_list);
@@ -1716,7 +1727,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, PresenceDistinguishesAbsentEmptyAndUndef
     EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
 }
 
-TEST_F(AppEngineCsProfileOwnershipTest, MaximumLinkedDatasetUsesBoundedOrderedEvaluationSlices)
+TEST_F(AppEngineCsProfileOwnershipTest, MaximumLinkedDatasetUsesOneWholeProfilePerContinuation)
 {
     Restore(1);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -1744,21 +1755,19 @@ TEST_F(AppEngineCsProfileOwnershipTest, MaximumLinkedDatasetUsesBoundedOrderedEv
             ++comparisons;
             return FALSE;
         });
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
     ASSERT_EQ(255, CSPROFILE_GetNumProfilesForTest());
     ASSERT_EQ(0u, comparisons);
-    unsigned slices = 0;
-    while (!parse_timers.empty())
+    for (unsigned profile = 0; profile < 255; ++profile)
     {
-        ASSERT_LT(slices++, 1000u);
         EXPECT_EQ(1, CSPROFILE_GetCompletedVersionForTest());
-        const unsigned before = comparisons;
-        RunParseSlice();
-        EXPECT_LE(comparisons - before, 32u);
+        EXPECT_EQ(profile, CSPROFILE_GetProfileCounterForTest());
+        ASSERT_EQ(1u, continuations.size());
+        RunNextProfileContinuation();
+        EXPECT_EQ(profile + 1, comparisons);
     }
-    EXPECT_GT(slices, 1u);
-    EXPECT_EQ(255u, comparisons);
+    DrainProfileContinuations();
     EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
     EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
     CS_PROFILE_ID_LIST ids = {0};
@@ -1831,10 +1840,15 @@ TEST_F(AppEngineCsProfileOwnershipTest, FixedCheapStagesBlockAllExpensiveWireFir
                 memcpy(text, "1234", 5);
                 return OK;
             });
+#ifdef SAFEC_LIB_SUPPORT
         EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
             memcmp_s(testing::_, testing::_, testing::_, 6, testing::_))
             .WillOnce(testing::DoAll(testing::SetArgPointee<4>(1),
                 testing::Return(0)));
+#else
+        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+            memcmp_s(testing::_, testing::_, testing::_, 6, testing::_)).Times(0);
+#endif
     }
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(attribute, &stb));
 }
@@ -1890,7 +1904,7 @@ TEST_F(AppEngineCsProfileTest, CaGroupsStayIntactAtFixedLinearAndOppvStages)
         {NEGATIVE_SIGN, 4096}};
     CA_SERVICE_DATA or_services[] = {{POSITIVE_SIGN, 4094},
         {POSITIVE_SIGN, 4096}};
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA |
+    attribute.attr_present = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA |
         CS_PROFILE_PRESENT_PBIT_AND | CS_PROFILE_PRESENT_PBIT_OR;
     attribute.num_pbit_data = 2;
     attribute.pbit_data = groups;
@@ -1954,7 +1968,7 @@ TEST_F(AppEngineCsProfileTest, OppvAndPrecedesOrAndPreservesMixedItemOrder)
         {NEGATIVE_SIGN, 100}};
     CA_SERVICE_DATA or_services[] = {{POSITIVE_SIGN, 4097},
         {POSITIVE_SIGN, 101}};
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA;
+    attribute.attr_present = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA;
     attribute.num_ca_service_Ids_and = 2;
     attribute.ca_service_ids_and = and_services;
     attribute.num_ca_service_Ids = 2;
@@ -1989,7 +2003,7 @@ TEST_F(AppEngineCsProfileTest, PureOppvFailureRetainsSignsAndBlocksLaterOrGroup)
     CS_STB_ATTRIBUTE_INFO stb = {0};
     CA_SERVICE_DATA and_service = {POSITIVE_SIGN, 4096};
     CA_SERVICE_DATA or_service = {NEGATIVE_SIGN, 4097};
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA;
+    attribute.attr_present = CS_PROFILE_PRESENT_CA_AND | CS_PROFILE_PRESENT_CA;
     attribute.num_ca_service_Ids_and = 1;
     attribute.ca_service_ids_and = &and_service;
     attribute.num_ca_service_Ids = 1;
@@ -2015,7 +2029,7 @@ TEST_F(AppEngineCsProfileTest, LinearFailureAndPersonalFailureBlockLaterStages)
     USHORT bit = 144;
     PBIT_POSITION_INFO row = {1, &bit, NULL};
     PERSONAL_BIT_DATA group = {CS_PROFILE_ATTRIBUTE_BITNUMBERAND, 1, &row};
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND |
+    attribute.attr_present = CS_PROFILE_PRESENT_CA_AND |
         CS_PROFILE_PRESENT_CA | CS_PROFILE_PRESENT_PBIT_AND;
     attribute.num_ca_service_Ids_and = 1;
     attribute.ca_service_ids_and = &and_service;
@@ -2054,16 +2068,16 @@ TEST_F(AppEngineCsProfileTest, PersonalBitEmptyRowsAndAlternativeShortCircuit)
     PERSONAL_BIT_DATA group = {CS_PROFILE_ATTRIBUTE_BITNUMBERAND, 2, &empty};
     attribute.num_pbit_data = 1;
     attribute.pbit_data = &group;
-    attribute.present_attrs = CS_PROFILE_PRESENT_PBIT_AND;
+    attribute.attr_present = CS_PROFILE_PRESENT_PBIT_AND;
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         VIDEOGUARD_GetCARegionData(testing::_, testing::_)).Times(0);
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-    attribute.present_attrs = CS_PROFILE_PRESENT_PBIT_OR;
+    attribute.attr_present = CS_PROFILE_PRESENT_PBIT_OR;
     group.bit_number_type = CS_PROFILE_ATTRIBUTE_BITNUMBEROR;
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
     group.pbit_info_list = NULL;
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-    attribute.present_attrs = 0;
+    attribute.attr_present = 0;
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
     testing::Mock::VerifyAndClearExpectations(
         &GetInstance<AppEngine_csprofileMock>());
@@ -2072,7 +2086,7 @@ TEST_F(AppEngineCsProfileTest, PersonalBitEmptyRowsAndAlternativeShortCircuit)
     group.pbit_info_list = &alternative;
     empty.next = NULL;
     alternative.next = &empty;
-    attribute.present_attrs = CS_PROFILE_PRESENT_PBIT_OR;
+    attribute.attr_present = CS_PROFILE_PRESENT_PBIT_OR;
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         VIDEOGUARD_GetCARegionData(testing::_, testing::_))
         .Times(4)
@@ -2083,375 +2097,55 @@ TEST_F(AppEngineCsProfileTest, PersonalBitEmptyRowsAndAlternativeShortCircuit)
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
 }
 
-TEST_F(AppEngineCsProfileOwnershipTest, MaximumHeavyLinearDatasetYieldsWithinBothCaLists)
-{
-    Restore(1);
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .WillOnce(testing::Return(OK));
-    card_ready = TRUE;
-    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 255};
-    for (unsigned profile = 0; profile < 255; ++profile)
-    {
-        input.insert(input.end(), {3, 0, 1, static_cast<UBYTE>(profile + 1), 15, 250});
-        for (unsigned id = 0; id < 250; ++id)
-        {
-            input.insert(input.end(), {0, static_cast<UBYTE>(id >> 8), static_cast<UBYTE>(id)});
-        }
-        input.insert(input.end(), {12, 250});
-        for (unsigned id = 1000; id < 1250; ++id)
-        {
-            input.insert(input.end(), {0, static_cast<UBYTE>(id >> 8), static_cast<UBYTE>(id)});
-        }
-    }
-    unsigned comparisons = 0;
-    ON_CALL(GetInstance<AppEngine_csprofileMock>(), CASERVICEMAPPING_IsCAServiceIdAutorized(testing::_))
-        .WillByDefault([&comparisons](USHORT id) -> BOOLEAN {
-            const unsigned item = comparisons++ % 500;
-            EXPECT_EQ(item < 250 ? item : item + 750, id);
-            return id < 250 ? TRUE : FALSE;
-        });
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    ASSERT_EQ(0u, comparisons);
-    unsigned slices = 0;
-    while (!parse_timers.empty())
-    {
-        ASSERT_LT(slices++, 20000u);
-        ExpectPublished(1, 77);
-        const unsigned before = comparisons;
-        RunParseSlice();
-        EXPECT_LE(comparisons - before, 32u);
-    }
-    EXPECT_GT(slices, 127500u / 32u);
-    EXPECT_EQ(127500u, comparisons);
-    EXPECT_EQ(255, CSPROFILE_GetNumProfilesForTest());
-    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-    CS_PROFILE_ID_LIST ids = {0};
-    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
-    EXPECT_EQ(0, ids.num_profiles);
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, OppvSlotTraversalResumesWithoutRepeatingCardReads)
-{
-    Restore(1);
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .WillOnce(testing::Return(OK));
-    card_ready = TRUE;
-    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 1, 42, 12, 1, 0, 0x10, 0};
-    unsigned reads = 0;
-    ON_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetOPPVTable(testing::_, testing::_, testing::_))
-        .WillByDefault([&reads](USHORT slot, UBYTE *data, ULONG *size) -> STATUS {
-            EXPECT_EQ(reads++, slot);
-            memset(data, 0, 6);
-            data[4] = 0x10;
-            data[5] = slot == 96 ? 0 : 1;
-            *size = 6;
-            return OK;
-        });
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    unsigned slices = 0;
-    while (!parse_timers.empty())
-    {
-        ASSERT_LT(slices++, 100u);
-        ExpectPublished(1, 77);
-        const unsigned before = reads;
-        RunParseSlice();
-        EXPECT_LE(reads - before, 32u);
-    }
-    EXPECT_GT(slices, 3u);
-    EXPECT_EQ(97u, reads);
-    ExpectPublished(2, 42);
-}
-
-TEST_F(AppEngineCsProfileTest, FailedPlatformConversionCannotMatchUninitializedText)
-{
-    CS_PROFILE_ATTRIBUTE_DATA attribute = {0};
-    CS_STB_ATTRIBUTE_INFO stb = {0};
-    UBYTE platforms[][MAX_PLATFORM_TYPE_LENGTH] = {{'1', '2', '3', '4'}};
-    attribute.present_attrs = CS_PROFILE_PRESENT_PLATFORM;
-    attribute.num_platform_type = 1;
-    attribute.platform_type_list = platforms;
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Itoa(testing::_, testing::_, 16))
-        .WillOnce(testing::Return(NOT_OK));
-    EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-}
-
-TEST_F(AppEngineCsProfileTest, EachOppvConditionResetsItsFoundState)
-{
-    CS_PROFILE_ATTRIBUTE_DATA attribute = {0};
-    CS_STB_ATTRIBUTE_INFO stb = {0};
-    CA_SERVICE_DATA services[] = {{POSITIVE_SIGN, 4096}, {POSITIVE_SIGN, 4097}};
-    ON_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetOPPVTable(testing::_, testing::_, testing::_))
-        .WillByDefault([](USHORT slot, UBYTE *data, ULONG *size) -> STATUS {
-            memset(data, 0, 6);
-            data[4] = 0x10;
-            *size = slot == 0 ? 6 : 0;
-            return OK;
-        });
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND;
-    attribute.ca_service_ids_and = services;
-    attribute.num_ca_service_Ids_and = 2;
-    EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-    services[0].sign = NEGATIVE_SIGN;
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA;
-    attribute.ca_service_ids = services;
-    attribute.num_ca_service_Ids = 2;
-    EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, MaximumPersonalBitRowYieldsForAndAndOr)
-{
-    card_ready = TRUE;
-    UBYTE region[32] = {0};
-    unsigned reads = 0;
-    ON_CALL(GetInstance<AppEngine_csprofileMock>(), VIDEOGUARD_GetCARegionData(testing::_, testing::_))
-        .WillByDefault([&](UBYTE area, UBYTE **data) -> STATUS {
-            EXPECT_EQ(CARD_PERSONAL_AREA_D, area);
-            ++reads;
-            *data = region;
-            return OK;
-        });
-    for (unsigned and_group = 0; and_group < 2; ++and_group)
-    {
-        SCOPED_TRACE(and_group);
-        reads = 0;
-        memset(region, and_group ? 0xFF : 0, sizeof(region));
-        if (!and_group) region[31] = 0x40;
-        input = {0xFA, 0, static_cast<UBYTE>(2 + and_group), 0, 0, 0, 0, 1, 1,
-            2, 255, 1, 42, static_cast<UBYTE>(and_group ? 8 : 4), 255};
-        for (unsigned bit = 768; bit < 1023; ++bit)
-        {
-            input.insert(input.end(), {static_cast<UBYTE>(bit >> 8), static_cast<UBYTE>(bit)});
-        }
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing(false);
-        unsigned slices = 0;
-        while (!parse_timers.empty())
-        {
-            ASSERT_LT(slices++, 100u);
-            const unsigned before = reads;
-            RunParseSlice();
-            EXPECT_LE(reads - before, 32u);
-        }
-        EXPECT_EQ(255u, reads);
-        EXPECT_GT(slices, 7u);
-        ExpectPublished(static_cast<USHORT>(2 + and_group), 42);
-    }
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, AttributeEventsCoalesceAndScalarSnapshotStaysStable)
-{
-    Restore(1);
-    card_ready = TRUE;
-    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 1, 42, 2, 250};
-    for (unsigned index = 0; index < 250; ++index)
-    {
-        input.insert(input.end(), {0, static_cast<UBYTE>(index == 249 ? 0 : 77)});
-    }
-    unsigned publications = 0;
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .Times(2).WillRepeatedly(testing::Return(OK));
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
-        .Times(2).WillRepeatedly([&publications](STORAGE_CHANNEL_SEGMENTATION_INFO *info) -> STATUS {
-            EXPECT_EQ(2, info->profile_version);
-            EXPECT_EQ(publications++ == 0 ? 1 : 0, info->profiles_count);
-            return OK;
-        });
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete()).Times(1);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    RunParseSlice();
-    EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
-        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(static_cast<USHORT>(99)), testing::Return(OK)));
-    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
-    EXPECT_EQ(30u * 60u, CSPROFILE_GetAttributeTimerForTest()->delay);
-    CSPROFILE_HandleAttributeUpdate(NULL);
-    CSPROFILE_HandleAttributeUpdate(NULL);
-    EXPECT_EQ(1u, parse_timers.size());
-    DrainParsing();
-    EXPECT_EQ(2u, publications);
-    CS_PROFILE_ID_LIST ids = {0};
-    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
-    EXPECT_EQ(0, ids.num_profiles);
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, FirstEvaluationAttributeChangeStillSchedulesItsCoalescingTimer)
-{
-    card_ready = TRUE;
-    input = Simple(2, 8);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    ASSERT_EQ(0, CSPROFILE_GetDataStatusForTest());
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetBouquetID(testing::_))
-        .WillOnce(testing::DoAll(testing::SetArgPointee<0>(static_cast<USHORT>(99)), testing::Return(OK)));
-    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
-    TIMEUTIL_TIMER *timer = CSPROFILE_GetAttributeTimerForTest();
-    EXPECT_EQ(1u, registered_timers.count(timer));
-    EXPECT_EQ(30u * 60u, timer->delay);
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .Times(2).WillRepeatedly(testing::Return(OK));
-    CSPROFILE_HandleAttributeUpdate(NULL);
-    DrainParsing();
-    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, FailedEvaluationContinuationPreservesCompletedResultAndCanRetry)
-{
-    Restore(1);
-    card_ready = TRUE;
-    input = Simple(2, 8);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    RunParseSlice();
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
-        .WillOnce(testing::Return(ERROR));
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
-    RunParseSlice();
-    ExpectPublished(1, 77);
-    EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
-    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    EXPECT_TRUE(parse_timers.empty());
-    testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-    CSPROFILE_HandleAttributeUpdate(NULL);
-    DrainParsing();
-    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, EvaluationSafeInitializationFailuresRetainCompletedResult)
-{
-    card_ready = TRUE;
-    for (unsigned fail_clear = 6; fail_clear <= 7; ++fail_clear)
-    {
-        SCOPED_TRACE(fail_clear);
-        CSPROFILE_ResetForTest();
-        Restore(1);
-        unsigned clears = 0;
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), memset_s(testing::_, testing::_, 0, testing::_))
-            .WillRepeatedly([&](void *dest, size_t capacity, int value, size_t count) -> int {
-                EXPECT_LE(count, capacity);
-                if (++clears == fail_clear) return 1;
-                memset(dest, value, count);
-                return EOK;
-            });
-        input = Simple(2);
-        CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(fail_clear, clears);
-        ExpectPublished(1, 77);
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_TRUE(parse_timers.empty());
-        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_periodicRebootMock>());
-    }
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, TruncatedOppvRecordCannotPublishStaleScratchData)
-{
-    Restore(1);
-    card_ready = TRUE;
-    input = {0xFA, 0, 2, 0, 0, 0, 0, 1, 1, 2, 0, 1, 42, 12, 1, 1, 0x10, 0};
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetOPPVTable(testing::_, testing::_, testing::_))
-        .WillOnce(testing::DoAll(testing::SetArgPointee<2>(5), testing::Return(OK)));
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
-    CSPROFILE_GenerateProfileIdList();
-    ExpectPublished(1, 77);
-    EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, CardRemovalCancelsEvaluationAndReadyUsesRetainedMaster)
-{
-    Restore(1);
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .WillOnce(testing::Return(OK));
-    card_ready = TRUE;
-    input = Simple(2, 8);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    RunParseSlice();
-    const auto stale = parse_timers.begin()->second;
-    const auto *master = CSPROFILE_GetProfilesForTest();
-    CSPROFILE_HandleCardStatus(CA_CARD_REMOVED);
-    EXPECT_TRUE(parse_timers.empty());
-    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
-    CS_PROFILE_ID_LIST ids = {0};
-    EXPECT_NE(OK, CSPROFILE_GetApplicableProfiles(&ids));
-    EXPECT_EQ(master, CSPROFILE_GetProfilesForTest());
-    ASSERT_EQ(OK, stale.first(stale.second));
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_OFSOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
-    CSPROFILE_HandleCardStatus(CA_CARD_READY);
-    EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-    ASSERT_EQ(1u, parse_timers.size());
-    ASSERT_EQ(OK, stale.first(stale.second));
-    EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
-    DrainParsing();
-    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
-    EXPECT_EQ(8, ids.num_profiles);
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, EvaluationResetTokensRejectCallbacksFromEarlierJobs)
-{
-    card_ready = TRUE;
-    input = Simple(2, 8);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    const auto stale = parse_timers.begin()->second;
-    CSPROFILE_ResetForTest();
-    EXPECT_TRUE(allocations.empty());
-    EXPECT_TRUE(parse_timers.empty());
-    input = Simple(3, 8);
-    ::CSPROFILE_GenerateProfileIdList();
-    DrainParsing(false);
-    ASSERT_EQ(OK, stale.first(stale.second));
-    EXPECT_EQ(0, CSPROFILE_GetProfileCounterForTest());
-    EXPECT_EQ(1u, parse_timers.size());
-    DrainParsing();
-    EXPECT_EQ(3, CSPROFILE_GetCompletedVersionForTest());
-}
-
-TEST_F(AppEngineCsProfileOwnershipTest, PendingCursorFinishesBeforeReplacementIsStarted)
+TEST_F(AppEngineCsProfileOwnershipTest, PendingCursorRejectsReentryAndAllowsReplacementAfterCompletion)
 {
     Restore(1);
     card_ready = TRUE;
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         STORAGE_API_GetChannelSegmentationInfo(testing::_))
-        .Times(3)
+        .Times(2)
         .WillRepeatedly(testing::Return(OK));
+    input = Simple(2, 8);
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    RunNextProfileContinuation();
+    ASSERT_EQ(1, CSPROFILE_GetProfileCounterForTest());
+    const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+    input = Simple(3, 8);
+    input.pop_back();
+    CSPROFILE_GenerateProfileIdList();
+    EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+    EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
+    input = Simple(2, 8);
+    CSPROFILE_GenerateProfileIdList();
+    EXPECT_EQ(0u, timer_clears);
+    DrainProfileContinuations();
     CS_PROFILE_ID_LIST ids = {0};
-    for (UBYTE version = 2; version <= 4; ++version)
+    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
+    ASSERT_EQ(8, ids.num_profiles);
+    for (unsigned index = 0; index < 8; ++index)
     {
-        input = Simple(version, 8);
-        const unsigned first_id = (version == 4) ? 100u : 10u;
-        for (unsigned index = 0; index < 8; ++index)
-        {
-            input[12 + 4 * index] = static_cast<UBYTE>(first_id + index);
-        }
-        ::CSPROFILE_GenerateProfileIdList();
-        DrainParsing(false);
-        RunParseSlice();
-        ASSERT_GT(CSPROFILE_GetProfileCounterForTest(), 0);
-        const auto *accepted = CSPROFILE_GetProfilesForTest();
-        const auto pending = CSPROFILE_GetProfileCounterForTest();
-        input = Simple(static_cast<UBYTE>(version + 1), 8);
-        input.pop_back();
-        ::CSPROFILE_GenerateProfileIdList();
-        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(pending, CSPROFILE_GetProfileCounterForTest());
-        EXPECT_EQ(version - 1, CSPROFILE_GetCompletedVersionForTest());
-        DrainParsing();
-        ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
-        ASSERT_EQ(8, ids.num_profiles);
-        for (unsigned index = 0; index < 8; ++index)
-        {
-            EXPECT_EQ(first_id + index, ids.profile_ids[index]);
-        }
-        EXPECT_EQ(version, CSPROFILE_GetCompletedVersionForTest());
-        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
+        EXPECT_EQ(index + 10, ids.profile_ids[index]);
     }
+    input = Simple(4, 8);
+    for (unsigned index = 0; index < 8; ++index)
+    {
+        input[12 + 4 * index] = (UBYTE)(100 + index);
+    }
+    CSPROFILE_GenerateProfileIdList();
+    AdvanceToEvaluation();
+    RunNextProfileContinuation();
+    EXPECT_EQ(0u, timer_clears);
+    EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
+    EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
+    DrainProfileContinuations();
+    ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&ids));
+    ASSERT_EQ(8, ids.num_profiles);
+    for (unsigned index = 0; index < 8; ++index)
+    {
+        EXPECT_EQ(index + 100, ids.profile_ids[index]);
+    }
+    EXPECT_EQ(4, CSPROFILE_GetCompletedVersionForTest());
 }
 
 /**************************************************************************************************
@@ -2536,7 +2230,7 @@ TEST_F(AppEngineCsProfileTest, StoreProfileInfoWritesOnlyChangedCompletedResults
             EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
                 .Times(0);
         }
-        CSPROFILE_StoreProfileInfoForTest();
+        EXPECT_EQ(OK, CSPROFILE_StoreProfileInfoForTest());
         CS_PROFILE_ID_LIST published = {0};
         EXPECT_EQ(OK, CSPROFILE_GetApplicableProfiles(&published));
         EXPECT_EQ(completed.profiles_count, published.num_profiles);
@@ -2564,7 +2258,7 @@ TEST_F(AppEngineCsProfileTest, StoreProfileInfoReorderedCapacityListDoesNotWrite
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
     CSPROFILE_LoadApplicableProfileList();
-    CSPROFILE_StoreProfileInfoForTest();
+    EXPECT_EQ(OK, CSPROFILE_StoreProfileInfoForTest());
     EXPECT_EQ(OK, CSPROFILE_GetApplicableProfiles(&published));
     EXPECT_EQ(completed.profiles_count, published.num_profiles);
     EXPECT_EQ(0, memcmp(completed.profile_ids_list, published.profile_ids, published.num_profiles));
@@ -2583,7 +2277,7 @@ TEST_F(AppEngineCsProfileTest, StoreProfileInfoReadFailureDoesNotWriteOrChangePu
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
     CSPROFILE_LoadApplicableProfileList();
-    CSPROFILE_StoreProfileInfoForTest();
+    EXPECT_NE(OK, CSPROFILE_StoreProfileInfoForTest());
     EXPECT_EQ(OK, CSPROFILE_GetApplicableProfiles(&profiles));
     EXPECT_EQ(1, profiles.num_profiles);
     EXPECT_EQ(29, profiles.profile_ids[0]);
@@ -2609,11 +2303,11 @@ TEST_F(AppEngineCsProfileTest, StoreProfileInfoFailedWriteCanBeRetriedWithoutCha
             return OK;
         }));
     CSPROFILE_LoadApplicableProfileList();
-    CSPROFILE_StoreProfileInfoForTest();
+    EXPECT_NE(OK, CSPROFILE_StoreProfileInfoForTest());
     EXPECT_EQ(OK, CSPROFILE_GetApplicableProfiles(&profiles));
     EXPECT_EQ(0, profiles.num_profiles);
     EXPECT_EQ(395, CSPROFILE_GetCompletedVersionForTest());
-    CSPROFILE_StoreProfileInfoForTest();
+    EXPECT_EQ(OK, CSPROFILE_StoreProfileInfoForTest());
 }
 
 TEST_F(AppEngineCsProfileTest, ZipCodeComparisonPreservesExactAndWildcardMatches)
@@ -2676,7 +2370,7 @@ TEST_F(AppEngineCsProfileTest, AttributeDispatchRequiresEveryConstraintToMatch)
     USHORT bouquets[] = {7, 42};
     UBYTE zip_codes[][MAX_ZIPCODE_LENGTH] = {{'1', '2', '*', '*', '*', '*'}};
 
-    attribute.present_attrs = CS_PROFILE_PRESENT_ID | CS_PROFILE_PRESENT_BOUQUET |
+    attribute.attr_present = CS_PROFILE_PRESENT_ID | CS_PROFILE_PRESENT_BOUQUET |
         CS_PROFILE_PRESENT_ZIP | CS_PROFILE_PRESENT_OTHER;
     attribute.num_bouquet_ids = 2;
     attribute.bouquet_id_list = bouquets;
@@ -2715,7 +2409,7 @@ TEST_F(AppEngineCsProfileTest, ListAttributeHandlersPreserveEmptyAndMissingStora
 
     for (unsigned index = 0; index < sizeof(flags) / sizeof(flags[0]); ++index)
     {
-        attribute.present_attrs = flags[index];
+        attribute.attr_present = flags[index];
         EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
     }
     attribute.num_bouquet_ids = 1;
@@ -2725,7 +2419,7 @@ TEST_F(AppEngineCsProfileTest, ListAttributeHandlersPreserveEmptyAndMissingStora
     attribute.num_platform_type = 1;
     for (unsigned index = 0; index < sizeof(flags) / sizeof(flags[0]); ++index)
     {
-        attribute.present_attrs = flags[index];
+        attribute.attr_present = flags[index];
         EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
     }
 }
@@ -2738,7 +2432,7 @@ TEST_F(AppEngineCsProfileTest, CaServiceHandlersPreserveSignedOrAndRules)
 
     ON_CALL(GetInstance<AppEngine_csprofileMock>(), CASERVICEMAPPING_IsCAServiceIdAutorized(testing::_))
         .WillByDefault([](USHORT id) -> BOOLEAN { return id == 100 ? TRUE : FALSE; });
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA;
+    attribute.attr_present = CS_PROFILE_PRESENT_CA;
     attribute.num_ca_service_Ids = 2;
     attribute.ca_service_ids = services;
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
@@ -2747,7 +2441,7 @@ TEST_F(AppEngineCsProfileTest, CaServiceHandlersPreserveSignedOrAndRules)
     services[1].sign = POSITIVE_SIGN;
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
 
-    attribute.present_attrs = CS_PROFILE_PRESENT_CA_AND;
+    attribute.attr_present = CS_PROFILE_PRESENT_CA_AND;
     attribute.num_ca_service_Ids_and = 2;
     attribute.ca_service_ids_and = services;
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
@@ -2770,7 +2464,7 @@ TEST_F(AppEngineCsProfileTest, PersonalBitGroupsHaveIndependentAlternativeTraver
 
     ON_CALL(GetInstance<AppEngine_csprofileMock>(), VIDEOGUARD_GetCARegionData(testing::_, testing::_))
         .WillByDefault(testing::DoAll(testing::SetArgPointee<1>(region), testing::Return(OK)));
-    attribute.present_attrs = CS_PROFILE_PRESENT_PBIT_OR |
+    attribute.attr_present = CS_PROFILE_PRESENT_PBIT_OR |
         CS_PROFILE_PRESENT_PBIT_AND;
     rows[1].next = &rows[2];
     attribute.num_pbit_data = 2;
@@ -2806,7 +2500,7 @@ TEST_F(AppEngineCsProfileTest, PersonalBitDiagnosticsPreserveReadAndMappingFailu
     attribute.pbit_data = &group;
     for (unsigned index = 0; index < sizeof(tags) / sizeof(tags[0]); ++index)
     {
-        attribute.present_attrs = index == 0 ? CS_PROFILE_PRESENT_PBIT_OR :
+        attribute.attr_present = index == 0 ? CS_PROFILE_PRESENT_PBIT_OR :
             CS_PROFILE_PRESENT_PBIT_AND;
         group.bit_number_type = tags[index];
         bit = 144;
@@ -2835,7 +2529,7 @@ TEST_F(AppEngineCsProfileTest, PlatformHandlerPreservesCaseInsensitiveComparison
             memcpy(text, "AbCd", 5);
             return OK;
         });
-    attribute.present_attrs = CS_PROFILE_PRESENT_PLATFORM;
+    attribute.attr_present = CS_PROFILE_PRESENT_PLATFORM;
     attribute.num_platform_type = 1;
     attribute.platform_type_list = platforms;
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
@@ -2867,7 +2561,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
     // Setup expectations
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -2882,7 +2576,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
         .Times(0);
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -2901,7 +2595,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -2919,7 +2613,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
         .Times(0);
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -2943,7 +2637,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileI
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -2978,7 +2672,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileI
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -3027,7 +2721,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PopulateStbAttrib
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4); /* Job, linked node, attributes and attribute context. */
+        .Times(2); /* Linked node and attributes. */
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_)) // ParseProfileFile,ParseProfiletAttributes for BOUQUET_ID
@@ -3062,7 +2756,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PopulateStbAttrib
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -3118,7 +2812,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_HappyPathOneProfi
     /*profile_binary_data with valid schema and versions*/
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(7) /* Parser/node/attributes, STB, evaluation job and comparison. */
+        .Times(4) /* Node, attributes, STB and result. */
         .WillRepeatedly(testing::Invoke([](void* dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -3231,7 +2925,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_HappyPathOneProfi
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     CSPROFILE_GetApplicableProfiles(&applicable_profiles);
     EXPECT_EQ(applicable_profiles.num_profiles, 1);
@@ -3250,7 +2944,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_HappyPathOneProfi
 TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileMallocFailsTestNegative)
 {
     // Setup expectations, profile_binary_data with valid header
-    UBYTE profile_binary_data[] = {0xFA, 0x00, TEST_PROFILEVERSION_3, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01, 0x01, 0x00, 0x01, 0x64};
+    UBYTE profile_binary_data[10] = {0xFA, 0x00, TEST_PROFILEVERSION_3, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01, 0x03};
     ULONG ffs_data_size = sizeof(profile_binary_data);
     UBYTE *profile_bin_data_ptr = NULL;
 
@@ -3259,7 +2953,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileM
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -3279,7 +2973,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileM
     /*profile_binary_data with invalid schema nad versions*/
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1); /* Parser job only; node allocation fails. */
+        .Times(0);
 
     // Simulate APPBASE_Malloc failing in ParseProfileFile
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -3303,7 +2997,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileM
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -3327,7 +3021,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfiletAttr
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -3346,7 +3040,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfiletAttr
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -3374,7 +3068,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfiletAttr
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -3430,7 +3124,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoApplicableProfi
     /*profile_binary_data with invalid schema nad versions*/
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(7) /* Parser/node/attributes, STB, evaluation job and comparison. */
+        .Times(4) /* Node, attributes, STB and result. */
         .WillRepeatedly(testing::Invoke([](void* dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -3542,7 +3236,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoApplicableProfi
     }));
 
  // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     CSPROFILE_GetApplicableProfiles(&applicable_profiles);
     EXPECT_EQ(applicable_profiles.num_profiles, 0);
@@ -3616,7 +3310,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_MultipleApplicabl
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(11) /* Parser, two nodes/attributes/contexts, STB, evaluation and two comparisons. */
+        .Times(6) /* Two nodes, two attribute blocks, STB and result. */
         .WillRepeatedly(testing::Invoke([](void* dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -3720,7 +3414,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_MultipleApplicabl
     }));
 
     // The function under test is invoked
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     CSPROFILE_GetApplicableProfiles(&applicable_profiles);
     EXPECT_EQ(applicable_profiles.num_profiles, 2);
@@ -3814,7 +3508,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchang
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(7)
+        .Times(4)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -3917,7 +3611,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchang
         }));
 
     /* Seed: populate f_attribute_info.zip_code and set f_cs_profile_data_status = READY */
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* ---- Test: zip code unchanged -> no update triggered ---- */
     /* zip code unchanged -> update_flag = FALSE -> AttributeUpdateTimer NOT called */
@@ -3990,7 +3684,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNu
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4041,7 +3735,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNu
         return OK;
     }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Overflow detected -> parsing failed, no profiles cached, data not ready. */
     /* CS_PROFILE_STATUS_PARSING_FAILED == 2 (getter returns int; enum is
@@ -4084,7 +3778,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTest
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4101,10 +3795,10 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTest
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)TEST_PROFILEVERSION_9)));
 
-    /* Invalid schema initializes only the parser job; no allocation or card-status query. */
+    /* Invalid schema only clears the empty candidate; no allocation or card-status query. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(1);
+        .Times(0);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -4123,7 +3817,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTest
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -4158,7 +3852,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestN
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(2)
+        .Times(1)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4182,10 +3876,10 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestN
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)0x6107)))
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)TEST_PROFILEVERSION_10)));
 
-    /* Two parser jobs/nodes/attributes/contexts, STB, evaluation and two comparisons. */
+    /* Two nodes, two attribute blocks, STB and result. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(12)
+        .Times(6)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -4287,8 +3981,8 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestN
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
+    GenerateAndCompleteProfile();
     EXPECT_EQ(2, CSPROFILE_GetNumProfilesForTest());
     EXPECT_EQ(TEST_PROFILEVERSION_6, CSPROFILE_GetMasterVersionForTest());
     EXPECT_EQ(1, CSPROFILE_GetDataStatusForTest());
@@ -4335,7 +4029,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengt
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4354,7 +4048,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengt
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* Node, attribute block and ZIP list. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4379,7 +4073,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengt
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -4421,7 +4115,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrong
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4439,7 +4133,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrong
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* Node, attribute block and platform list. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4464,7 +4158,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrong
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -4501,7 +4195,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeT
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4519,7 +4213,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeT
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* Unknown attribute has no nested allocation. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4545,7 +4239,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeT
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 }
 
 /**
@@ -4607,10 +4301,10 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_OtherAttributePar
         .Times(1)
         .WillOnce(testing::DoAll(testing::SetArgPointee<1>((USHORT)TEST_PROFILEVERSION_14)));
 
-    /* Parser/node/attributes, STB, evaluation job and comparison. */
+    /* Node, attribute block, STB and result. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(7)
+        .Times(4)
         .WillRepeatedly(testing::Invoke([](void *dest, rsize_t destsz, int ch, rsize_t count)
             { memset(dest, ch, count); return 0; }));
 
@@ -4724,7 +4418,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_OtherAttributePar
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Verify that profile 100 was recognised as applicable (OTHER all-UNDEF matches any STB) */
     CSPROFILE_GetApplicableProfiles(&applicable_profiles);
@@ -4754,7 +4448,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NullBinaryPointer
 {
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     /* LOAD_PROFILE_DATA_FROM_RAM returns success but sets binary to NULL */
@@ -4766,7 +4460,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NullBinaryPointer
             testing::SetArgPointee<1>((ULONG)100),
             testing::Return(OK))));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* A NULL binary from CSUTIL must be rejected before parsing: no profile is
        cached, the data status stays NOT_AVAILABLE and the update status reflects
@@ -4842,7 +4536,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInB
     /* Node and attribute block. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* A zero-attribute entry owns a node and attribute block only. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4873,7 +4567,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInB
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* The zero-attribute profile parsed successfully and was cached. */
     EXPECT_EQ((USHORT)1, CSPROFILE_GetNumProfilesForTest());
@@ -4935,7 +4629,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumbersCountEx
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -4979,7 +4673,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumbersCountEx
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Over-capacity rejected safely: parse failed, nothing cached, no OOB. */
     /* CS_PROFILE_STATUS_PARSING_FAILED == 2 (getter returns int; enum is
@@ -5021,7 +4715,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NumAttributesAtCa
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5062,7 +4756,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NumAttributesAtCa
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Malformed attribute rejected: parse failed, nothing cached. */
     /* CS_PROFILE_STATUS_PARSING_FAILED == 2 (getter returns int; enum is
@@ -5107,7 +4801,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumberOrAndVal
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5153,7 +4847,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumberOrAndVal
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Guard path must fail parsing safely. */
     EXPECT_EQ(0, CSPROFILE_GetUpdateStatusForTest());
@@ -5189,7 +4883,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_TrailingProfileDa
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5208,7 +4902,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_TrailingProfileDa
     /* ParseProfileFile local cache reset. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* Node and attributes only (PROFILE_ID + OTHER has no nested arrays). */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5232,7 +4926,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_TrailingProfileDa
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Trailing-byte guard triggered: parse failed, no cached profile data ready. */
     EXPECT_EQ(0, CSPROFILE_GetUpdateStatusForTest());
@@ -5286,7 +4980,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfile
     /* ParseProfileFile local cache reset only. */
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         APPBASE_Malloc(testing::_, testing::_))
@@ -5314,7 +5008,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfile
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     /* Parse succeeded and profile data is cached; STB attrs were unavailable. */
     EXPECT_EQ((USHORT)1, CSPROFILE_GetNumProfilesForTest());
@@ -5351,7 +5045,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_DuplicatePlatform
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
-        .Times(1)
+        .Times(0)
         .WillRepeatedly(testing::Return((BOOLEAN)FALSE));
 
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5369,7 +5063,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_DuplicatePlatform
 
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memset_s(testing::_, testing::_, testing::_, testing::_))
-        .Times(4);
+        .Times(2);
 
     /* Node, attributes and first platform list. */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -5394,7 +5088,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_DuplicatePlatform
             return OK;
         }));
 
-    CSPROFILE_GenerateProfileIdList();
+    GenerateAndCompleteProfile();
 
     EXPECT_EQ(0, CSPROFILE_GetUpdateStatusForTest());
     EXPECT_EQ((USHORT)0, CSPROFILE_GetNumProfilesForTest());

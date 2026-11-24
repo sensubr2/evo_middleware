@@ -18,10 +18,12 @@ when card-authorization retrieval fails but primary-context CA-status retrieval
 succeeds, the latter status is returned and a card-not-authorised message still
 sets the subscription state to DEACTIVE.
 
-Duplicate non-personal-bit attribute tags retain the first parsed value, including
-empty lists. Later payloads are bounds-checked and skipped without replacement
-allocations; length-prefixed strings are consumed using their encoded lengths.
-Truncated duplicate payloads reject only the candidate and preserve accepted data.
+Duplicate non-personal-bit attribute tags abort the current Profile file job as
+soon as the repeated tag is read, including repetitions of an empty list.
+``RejectDuplicateProfileAttribute`` logs the tag/offset and returns ``NOT_OK``;
+the duplicate payload and remaining records are not consumed. Candidate/input
+cleanup preserves accepted definitions and completed IDs/version. No STB
+evaluation, storage or promo action is started for the rejected replacement.
 Repeated bitNumberOR/bitNumberAND tags remain supported as linked rows within the
 existing combined row/value limits.
 
@@ -29,220 +31,206 @@ Profile element allocations use the private typed
 ``AllocateMemoryForProfileElements`` helper, which preserves the allocator's
 STATUS and computes sizes for nodes, attribute objects, lists and personal-bit
 rows/values. ``DeAllocateMemoryForProfileElements`` centralizes release and
-clears pointers after successful freeing and propagates failures to the cleanup
-owner. Existing initialization and allocation-failure rejection behaviour are
-unchanged; Step 5 below bounds nested cleanup and retains failed allocations.
+clears pointers after successful freeing. Existing initialization, nested
+ownership and allocation-failure rejection behaviour are unchanged.
+
+Retained parsing ownership (Part 1)
+---------------------------------
+
+The private context now owns the full-file input buffer and candidate metadata,
+list, append pointer and current node. Part 1 introduced ownership without
+activating slicing; Part 5 below activates the retained state machine.
+
+Preparation cannot overwrite retained input or a candidate. Candidate parsing
+still validates the complete file before acceptance. At commit, the validated
+candidate becomes accepted and the retired list becomes cleanup-owned, so a
+release failure cannot lose the retired allocations or destroy the new accepted
+definitions. Nested cleanup advances its owning links only after successful
+freeing; failed allocations remain reachable for explicit cleanup.
+
+Four focused ownership regressions cover preparation/reentry protection,
+failed input release, partial-candidate release and retired-list release.
+Node/attribute initialization uses one unconditional ``memset_s`` call with
+the actual object size; the existing non-SafeC macro maps it to ``memset``.
+Test reset releases
+transient ownership before resetting accepted data and restores candidate defaults.
 
 The test suite for `csprofile` primarily targets the `CSPROFILE_GenerateProfileIdList` function. This function is responsible for generating a list of applicable channel segmentation profile IDs by processing profile data (typically from a binary file) and considering various STB attributes. The tests aim to ensure the robustness and correctness of this process by covering:
 
-The current checked-in suite comprises 120 active test cases.
+Part 1 originally added five retained-ownership regressions. The later approved
+single-call initialization change removed the initialization-return fault
+injection case; the four remaining ownership cases also apply to fallback builds.
 
-Processing control (Step 2)
---------------------------
+Whole-Profile parsing step (Part 2)
+----------------------------------
 
-``PROFILE_CONTEXT`` owns an explicit private processing phase:
-IDLE, PARSING, EVALUATING or CLEANUP. ``CSPROFILE_IsProcessing`` reports whether
-Profile work is active, including attribute-only evaluation. A direct generation
-request while busy does not read or replace the active dataset or reset its
-cursor/timer. Acquisition separately coalesces MHC notifications for later work.
+``ParseProfileFileHeader`` validates the header/count and retains the existing
+same-version shortcut. ``ParseProfileNodes`` consumes one complete Profile per
+call using the unchanged ``ParseProfiletAttributes`` parser, which reads the
+two entry-count bytes and every attribute exactly once. Its completion output
+is false while more declared Profiles remain and true when all are parsed.
+Failed records do not increment the completed-Profile count and remain owned
+by the candidate for cleanup; another record call cannot resume an aborted parse.
 
-``CSACQUISITION_ProfileProcessingComplete`` is notified after processing becomes
-idle, both for synchronous rejection and after the final evaluation
-slice. Read, parse, allocation and STB-attribute failures also finish ownership.
-The L1 support translation unit redirects this notification to the Profile mock
-so acquisition state cannot leak into an independent Profile test.
+``FinalizeProfileParsing`` requires all declared records and exact EOF before
+transferring the candidate into accepted definitions. The compatibility
+``ParseProfileFile`` compatibility driver used these helpers synchronously
+during Part 2. Part 5 removes that production driver; parser-only L1 tests
+compose the same helpers synchronously inside their test adapter.
 
-Failure to schedule an evaluation continuation logs an error, retains the parsed
-master and last completed result, marks refresh-required, resets the cursor and finishes
-the job without storing a completed version or rematching promo. No automatic
-timer retry is added. Inactive evaluation callbacks are ignored.
+Four additional regressions cover mixed four-record boundaries and independent
+personal-bit state, a partially parsed second record, incomplete/trailing-data
+finalization rejection and the same-version body skip. All four new cases
+also apply to fallback builds.
 
-Three focused regressions cover active-job preservation and exactly-once
-completion, read/parse/allocation/attribute failures, and evaluation-timer failure.
-Existing timer/cursor regressions now finish the current evaluation before
-starting a replacement, matching the accepted finish-current-then-latest policy.
+The native L1 executable links the real Campaign implementation.
+``CSCAMPAIGN_ParsePromoBlockAndPopulateData`` is not a member of
+``AppEngine_cscampaignMock`` and must not be used in an ``EXPECT_CALL`` on that
+mock. The direct parsing-step tests assert Profile boundaries and ownership;
+they do not mock the Campaign promo API.
 
-Step 2 established processing ownership and Step 3 introduced buffered parsing.
-Step 4 below replaces the five-Profile/five-second evaluation batches with
-item-level continuations. The attribute coalescing window remains 30 minutes.
+Evaluation and finalization split (Part 3)
+-----------------------------------------
 
-Buffered parsing slices (Step 3)
--------------------------------
+``InitializeProfileEvaluation`` clears only the working applicable-ID list.
+``CompareAndPopulateApplicableProfiles`` compares one whole Profile per call,
+retains the cursor/count and reports whether evaluation is complete. It does
+not store, process promo or register timers. ``FinalizeApplicableProfiles``
+publishes the working IDs/count/version only when the list is exhausted or
+the applicable-ID capacity is reached; zero matches is a valid completed result.
+Readers keep the previous completed IDs while comparison is in progress.
 
-Generation opens the TMPFS Profile file, schedules a 10-ms AppEngine continuation
-and returns without reading/parsing the payload. Without TMPFS, generation logs
-the unsupported configuration and finishes without file I/O. The private parse
-job owns a 256-byte reader buffer, candidate list, entry/attribute/item cursors
-and personal-bit row tails. No complete binary input allocation is made.
+Part 3 separated comparison, publication, storage and the real void promo API.
+Part 5 below replaces the compatibility batch timer with one-Profile
+continuations and separate storage/promo callbacks. Storage errors remain
+logged and observable, with no automatic storage retry or Campaign change.
+Working-ID initialization now uses one unconditional ``memset_s`` call.
+Allocation, parser, scheduling and storage failure handling is unchanged.
 
-Each continuation performs at most 32 parser steps and one buffer refill.
-List entries, personal-bit values and duplicate entries are individual steps;
-duplicate strings use their encoded length, including 255-byte strings.
-Partial scalars/strings are retained across refills. A positive short read is
-rejected, as are read errors, invalid/truncated descriptors and trailing bytes.
-Parser job/attribute initialization uses ``memset_s`` with the complete object
-capacity. Buffer compaction uses overlap-safe ``memmove_s`` with the complete
-buffer capacity and skips empty moves. Initialization/compaction errors are
-logged and reject processing without replacing the accepted definitions.
-Three regressions cover these Safe C failure paths; existing boundary tests
-exercise successful compaction and resumption.
-All candidates remain unpublished until declared Profiles reach exact EOF and
-the reader closes successfully. The existing same-version header fast path,
-first-occurrence ordinary attributes and repeated personal-bit rows are retained.
+The L1 adapter counts Profile-triggered promo calls using a test-only wrapper
+that delegates to the real Campaign implementation, rather than adding a
+nonexistent mock method. Five new cases cover deferred publication, zero/capacity
+completion, storage-error/promo sequencing and checked storage-copy rejection.
+The original initialization-return fault injection case was removed after
+single-call initialization was approved. Storage-copy rejection remains SafeC-only.
+The completion-dependency routing regression remains part of the suite.
 
-Private jobs are accessed through ``CSPROFILE_GET_PARSE_JOB`` and
-``CSPROFILE_GET_EVALUATION_JOB`` into function-local pointers, not by direct
-references to their backing globals. Each job owns its continuation-token
-counter; no separate token global is used. The counter is preserved when a
-job is initialized, when initialization fails, and across L1/L2 state resets.
-The direct-memory test seam also preserves it when retaining failed cleanup.
-Timer tokens change on every scheduled continuation and survive test resets.
-Stale, cancelled and duplicate callbacks cannot advance a later job. Test reset
-cancels a pending millisecond timer, closes an owned reader and frees a partial
-candidate; the executing timer is left to the dispatcher.
+Profile terminal notification (Part 4)
+-------------------------------------
 
-Close failure rejects the candidate, retains the reader and MHC ownership, and
-requests a 1-second close retry. If that retry timer also cannot be created,
-processing remains visibly blocked in CLEANUP rather than releasing an open
-input. Step 5 adds recovery on a later acquisition/generation request.
-Ordinary parser/timer failures
-close and release processing ownership. No success/completion is reported while
-reader close is outstanding.
+``CSPROFILE_IsProcessing`` reports retained parsing ownership or active
+evaluation. Generation without evaluation notifies acquisition once after
+cleanup; sliced evaluation notifies only after final storage/promo processing.
+Evaluation abort also notifies after resetting active traversal. A retained
+allocation after failed cleanup remains active and must not permit reacquisition.
+The Profile L1 adapter counts notifications and routes completion to a
+``CSACQUISITION_ProfileProcessingComplete`` dependency mock owned by the Profile
+fixture. It must not enter the real acquisition test translation unit, whose
+separate acquisition mock is absent from Profile fixtures. A focused regression
+checks this routing even when the dependency returns an error. Production and
+L2 continue to use the real acquisition completion interface.
 
-An attribute-update event during parsing is coalesced until parsing/close finishes.
-It cannot start evaluation on the old master while the candidate is incomplete.
-After a rejected replacement, a pending attribute update can still evaluate the
-retained master. Acquisition's Step 2 pending-latest policy is unchanged.
+Activated memory-based slicing (Part 5)
+---------------------------------------
 
-Thirteen new regressions cover start/yield/publication, 250-entry CA OR and AND
-lists, 255 personal-bit values, all 255 Profile IDs, long duplicate strings,
-buffer-boundary values/strings, streamed truncation/trailing data/read errors,
-all candidate allocation failures, initial/continuation timer failures,
-open/close failures, close-retry exhaustion, stale/reset callbacks, busy requests,
-same-version skipping and interleaved attribute updates.
+Generation loads the full file into an independently owned heap buffer and closes
+the file before returning. The first parsing work is scheduled, not performed
+inline. ``PauseProfileProcessing`` owns a single 20-ms ``TIMERUTIL`` continuation.
+Callbacks execute on AppEngine, validate the saved nonzero ``user_ref_id`` and
+clear logical timer ownership before processing; the dispatcher removes the expired
+registration afterward. Stale callbacks cannot advance a new job.
 
-Legacy behavior fixtures explicitly drain queued parser callbacks; dedicated
-slice cases call the production start interface directly and dispatch one timer
-at a time. File/timer dependencies use Profile-only test redirects so combined
-L1 suites do not gain duplicate global file/timer definitions. The direct memory
-parser seam drives the same state machine, not a second grammar.
+``PROFILE_TIMERS.user_ref_id`` is the single reference counter and current
+expected callback identity; no separate global counter remains. Each registration
+attempt increments it and skips zero, passing its value rather than its address.
+Completion, cancellation and registration failure clear pending/timer-ID state
+without clearing this reference. Both L1/L2 reset adapters preserve it across
+context clearing, so an old callback cannot match the next job simply because
+its reference sequence restarted.
 
-These are operation/I/O quotas, not a guaranteed wall-clock deadline: one file
-API or allocation may block. Step 5 bounds old/candidate cleanup; STB-attribute
-retrieval remains synchronous. Strict single-dataset mode and target
-UI/latency/peak-memory validation remain later work.
+The outer states handle header, one full Profile record, STB preparation, one
+full Profile comparison, storage and promo. More records/comparisons stay in the
+same phase. Exact EOF commits definitions; input/retired parsing ownership is
+released before evaluation. Applicable IDs are published only on evaluation DONE.
+Storage and promo each occur once in their own callback. ALL_DONE/ABORTED are
+finished inline and do not schedule another timer.
 
-Item-level evaluation slices (Step 4)
-------------------------------------
+Timer failure rejects incomplete work and preserves prior completed IDs. Failed
+early release remains owned without an inline retry or an acquisition completion
+notification. Successful terminal cleanup notifies the acquisition gate, which
+performs Profile-only Sync module release/file removal before latest pending.
+The callback's OK return means the timer event was handled, not that storage or
+all processing succeeded; processing errors remain logged and retained in context.
 
-``PopulateApplicableProfiles`` initializes a private ``PROFILE_EVALUATION_JOB``
-and schedules a 10-ms AppEngine continuation. There is no synchronous first
-batch. Each callback performs at most 32 evaluation steps. A step handles one
-list comparison, one personal-bit value, one OPPV-slot read, or a bounded stage
-transition; per-Profile CA classification is also resumable. A single external
-card API can still exceed the desired latency; these are operation quotas.
+Completed-result L1 tests explicitly drive their saved continuations; L2 fixtures
+drive real ``TIMERUTIL_Handler`` events. No wrapper makes production generation
+appear synchronous. Five new regressions verify per-Profile parse/compare limits,
+separate final actions, stale tokens, registration failures, retained cleanup
+ownership and evaluation refresh intent. The maximum dataset comparison checks
+255 ordered one-Profile callbacks. Part 5 completed with 99 SafeC-enabled cases.
 
-The job retains stage/list/row/OPPV-slot cursors, one 256-byte OPPV scratch
-buffer, a small scalar STB-attribute copy and a capacity-limited working ID list.
-No full binary, rules or personal-bit data snapshot is allocated. Personal-bit
-and CA data continue to use their existing live getters.
+Cached update and card-ready coalescing (Part 6)
+----------------------------------------------
 
-Matching remains cheap-first: OTHER, bouquet, platform, ZIP, pure-linear CA AND,
-pure-linear CA OR, personal-bit AND, personal-bit OR, mixed/OPPV CA AND and OR.
-AND rows are alternatives; every received OR row remains a constraint. Missing
-lists differ from received empty lists. CA conditions preserve sign handling
-and original item order. Each OPPV condition now starts with an independent
-found state, fixing the prior carry-over from a different condition. OPPV
-no-data/read-error negative-sign semantics are retained with explicit logging;
-truncated/oversized records and slot-index exhaustion abort rather than decode
-stale scratch bytes or wrap the slot counter. Platform conversion failure also
-aborts without publishing a candidate result.
+Matured attribute updates and eligible card-ready events share one
+``reevaluation_pending`` flag. Busy requests do not reset the active cursor or
+replace its continuation. A request before fresh STB preparation is covered by
+that snapshot; requests after preparation coalesce into one following pass.
+Cached evaluation starts at STB preparation, reuses accepted definitions and
+never opens or reparses a Profile file. This also allows recovery after the
+download was removed following an unavailable-STB result.
 
-Completed IDs, count and version remain unchanged while working IDs are built.
-Publication occurs only after all required Profiles finish, or the existing
-applicability capacity is reached. Storage and promo rematching retain their
-existing call order after publication. Timer/Safe C/evaluation failures preserve
-the last completed result and accepted definitions, set refresh-required and
-finish processing; no success result or partial IDs are published.
+``CSPROFILE_ProcessPendingUpdates`` defers while processing, carousel acquisition,
+cleanup or a queued carousel lookup has priority. A queued cached request alone
+does not make ``CSPROFILE_IsProcessing`` true. With no accepted definitions, it
+waits for a valid download rather than reopening a removed file. Terminal
+processing notifies acquisition first; successful cleanup services latest
+carousel work before waking cached reevaluation.
 
-Attribute-update events during evaluation coalesce into one follow-up pass,
-without resetting a partially evaluated Profile. Updated scalar attributes do
-not alter the current job's copy. The existing 30-minute notification window is
-unchanged, including attribute changes during the first evaluation before IDs
-are available. The processing/acquisition gate remains held through a pending pass.
-Card removal cancels evaluation, makes card-dependent results unavailable and
-retains accepted definitions. Card ready reevaluates those definitions without
-reopening a deleted acquired file. Generation tokens reject stale, duplicate
-and cancelled callbacks; resets cancel both parse and evaluation continuations
-before freeing their borrowed nodes.
+Raw changes retain the 30-minute collection delay. Bouquet, ZIP, dunning and
+subscription updates do not alter an active basic-attribute snapshot. Personal
+bits and CA-service matching retain their existing live getter behavior.
+Scheduling consumes the pending request before registering a timer; failure
+keeps the previous result and refresh intent without an automatic retry loop.
+A later eligible card-ready or matured update may retry.
 
-Twelve focused regressions cover 255 Profiles with 250 CA AND and 250 CA OR
-conditions each, bounded/non-repeated OPPV slot reads, independent found state,
-255-value AND/OR rows, scalar/event coalescing, continuation failure/retry,
-Safe C initialization failures, platform conversion failure, short OPPV records, card removal/ready and stale
-callbacks after reset. Legacy tests explicitly drive the new callbacks instead
-of relying on five-second timer registrations. Production debug additions are
-plain start/completion/error prints, not per-slice events or timing instrumentation.
+Eight focused cases cover cached recovery, busy coalescing, carousel priority,
+raw bouquet/dunning/subscription snapshot stability, pre-snapshot requests,
+scheduling retry and missing definitions. After initialization simplification,
+the SafeC-enabled suite has 106 cases after the duplicate-abort regression. Acquisition
+priority is a Profile-fixture-owned mock dependency, just like completion;
+it must not require an acquisition fixture's mock.
 
-Ownership and cleanup (Step 5)
------------------------------
+Final integration evidence (Part 7)
+----------------------------------
 
-``ReleaseProfileData`` now performs at most 32 cleanup steps per call using a
-persistent ``PROFILE_RELEASE_CONTEXT``. A step frees one allocation or advances
-a bounded ownership stage. Personal-bit value arrays and row nodes are separate
-steps; row/profile links advance only after successful freeing. A child-free
-failure stops cleanup before its parent is freed. The remaining root and stage
-stay owned, so retries cannot lose allocations or double-free earlier children.
+The host L2 slicing selection executes four new checked-in component cases
+and the corrected ZIP-allocation failure case. AppEngine Profile/acquisition,
+file utilities and the actual APPBASE allocation/OFS/TIMERUTIL functions are
+real code; the core and SafeC dependencies retain their checked-in mock
+signatures. The cases verify closed full-file input before the first parsing
+callback, four separate record boundaries, transactional rejection at the
+fourth record and core timer registration/node-allocation failures.
 
-Successful EOF and reader close still establish candidate acceptance. Publication
-transfers the old master into the parse job's cleanup root without creating a
-third dataset. ``candidate_published`` prevents repeated ownership transfer.
-Rejected data instead leaves the old master unchanged and cleans only the
-candidate. Borrowed parser tails/row pointers and evaluation row/cursor references
-are cleared before their backing nodes can be released.
+The existing four-Profile HE-shaped reference encoding was also replayed
+through real continuations: 7,382 bytes, four parsing and four comparison
+callbacks, twelve total callbacks and applicable ID 201 at version 240.
+A 255-Profile reference dataset repeats the maximum sixteen-attribute Profile
+with 255-item lists: 1,439,229 bytes, 255 parsing and 255 comparison callbacks,
+514 total callbacks and zero applicable IDs at version 241.
+Both verify exact offsets, no resumed file reads, one storage/promo action,
+terminal Sync-before-file-removal ordering and zero owned allocations at
+teardown under ASan/UBSan. Reference encoding and boundary stubs are not
+actual HE delivery or STB runtime evidence.
 
-Cleanup runs on the existing tokenized AppEngine parse continuation while the
-processing phase is CLEANUP. Ordinary progress requests a 10-ms continuation;
-close/free failure requests a 1-second retry. A timer registration failure keeps
-ownership and processing visibly blocked. ``CSPROFILE_RetryCleanup`` allows a
-later acquisition/generation request to reschedule blocked cleanup without
-opening a new file or resetting active work. Repeated retry calls with a pending
-continuation do not register another timer. ``FinishProfileProcessing`` cannot
-handoff to acquisition while a reader, cleanup root or continuation is owned.
-
-Evaluation waits until cleanup finishes. Completed IDs/version remain available
-during replacement cleanup unless card removal explicitly invalidates them.
-Evaluation failures do not roll back already accepted definitions. Successful
-evaluation clears refresh-required; storage/promo publication order is unchanged.
-
-Card removal invalidates results in every processing phase. During parsing it
-cancels logical parser work, rejects the candidate and closes/cleans it; during
-evaluation it cancels the working result. Idle or cleanup removal retains accepted
-definitions. An explicit removed-card flag prevents getters reporting READY from
-restarting evaluation before a card-ready event. Card ready or matured attribute
-events during cleanup coalesce until ownership finishes, then evaluate the
-appropriate accepted master. Cancellation failures are logged; generation tokens
-make remaining queued callbacks harmless.
-
-Ten new regressions plus the extended blocked-close test cover 255 retired
-Profiles with nested arrays (2,550 allocations), every free-failure position in
-rejected/retired trees, blocked cleanup continuation recovery, idle/parser/cleanup
-card changes, failed timer cancellation, attribute events during rejected-data
-cleanup and retrying reset cleanup without closing a reader twice. Existing L1/L2
-reset seams cancel continuations before releasing borrowed nodes and retain
-ownership rather than zeroing state on cleanup failure. Successful reader close
-is recorded before freeing allocations, so a later cleanup retry cannot close
-an already closed handle.
-
-Cleanup quotas do not impose a wall-clock deadline on a single free/close API.
-Basic STB acquisition, storage and promo rematching remain synchronous. No strict
-single-dataset flag, extra binary/rule snapshot, worker thread or debug timing
-state is added.
+Native L1/L2 configuration was attempted but CMake is unavailable locally.
+Product compilation, actual HE/carousel/card behavior and STB execution/latency
+remain pending; passing host tests are not target sign-off.
 
 Completed-result storage comparison
 -----------------------------------
 
-``StoreProfileInfo`` compares completed version, applicable count and active IDs
+``StoreApplicableProfiles`` compares completed version, applicable count and active IDs
 for both empty and nonempty lists. Identical empty results skip the write; an empty
 result with a changed version still writes. Nonempty-to-empty transitions clear the
 stored count, and changed counts or active IDs still write. Count or version
@@ -256,6 +244,9 @@ storage, preserving unrelated fields and existing unused-byte behavior.
 Storage read failure logs an error and does not write. Write failure logs an error
 without changing the published result; a later call compares against storage again
 and can retry. No automatic retry mechanism or persistence-pending state is added.
+Read/write status is returned; with SafeC enabled, an ID-copy failure returns
+its error without issuing a storage write. Fallback pointer-returning copy macros
+are not interpreted as STATUS values.
 The four regressions cover sixteen equality/change scenarios (including reordered
 duplicates and different multiplicities), a reversed maximum-capacity list, read
 failure and failed write followed by an explicit retry. Published ordering is
@@ -286,11 +277,10 @@ fields/reasons for both signs and absence of failure lines for successful matche
 Private byte guards
 -------------------
 
-``CSPROFILE_EOF_BREAK`` and ``CSPROFILE_EOF_RETURN``
+``CSPROFILE_REQUIRE_BYTES_OR_BREAK`` and ``CSPROFILE_REQUIRE_BYTES_OR_RETURN``
 wrap the shared ``CSUTIL_HAS_BYTES`` predicate, snapshot each bound once and log
-function, line, offset, size and required bytes. The buffered reader uses the
-same predicate before each requested span; personal-bit setup validates the
-whole row's remaining payload before allocation.
+function, line, offset, size and required bytes. All 20 Profile bounds checks
+use these private macros (19 break sites and one return site).
 The break form sets ``status`` to ``NOT_OK`` and exits the caller's nearest loop
 or switch; it deliberately has no macro-local loop. The return form returns the
 specified failure value. Parser cleanup and partial offsets remain unchanged.
@@ -304,14 +294,12 @@ Private attribute handlers
 
 ``ParseProfiletAttributes`` reads the attribute header and dispatches each tag to
 a private static parser: ``ParseProfileIdAttribute``, ``ParseBouquetIdAttribute``,
-``ParseZipCodeAttribute``, ``ParseCAServiceIdAttribute`` (shared CA OR/AND decoder),
-``ParsePlatformTypeAttribute``,
+``ParseZipCodeAttribute``, ``ParseCAServiceIdAttribute``,
+``ParseCAServiceIdAndAttribute``, ``ParsePlatformTypeAttribute``,
 ``ParseOtherAttribute`` and ``ParsePersonalBitAttribute``.
 Personal-bit OR/AND share the same wire format and parser, retaining the actual
-tag in the parsed descriptor. ``StartProfileAttribute`` commits a count and
-allocation once, before resumable item decoding. The job-owned
-``PROFILE_ATTRIBUTE_PARSE_CONTEXT`` holds attribute/item progress and personal-bit
-counters/tails; the input reader owns size, offset and buffered bytes.
+tag in the parsed descriptor. The local ``PROFILE_ATTRIBUTE_PARSE_CONTEXT``
+holds the borrowed input, size, offset and personal-bit counters.
 Allocation ownership stays with the candidate; partial failures still propagate
 to the existing owner cleanup.
 
@@ -325,8 +313,7 @@ still fail parsing.
 The local ``PROFILE_ATTRIBUTE_COMPARE_CONTEXT`` contains list and CA scratch
 storage only. Personal-bit groups use independent, function-local linked-row
 traversal; no shared OR/AND cursor or previous-group match state remains.
-The comparison scratch context remains local; parsing progress survives callbacks
-inside the private active job.
+Neither context is global or survives its calling function.
 
 The five dispatch regressions cover combined bouquet/ZIP/other constraints,
 received empty lists versus absent attributes/missing storage, signed linear
@@ -339,13 +326,18 @@ SafeC memory operations
 ----------------------
 
 Candidate initialization, ownership-transfer clearing and owner cleanup use
-``memset_s`` with the actual destination capacity. With ``SAFEC_LIB_SUPPORT``,
-parser/evaluation job and attribute-context initialization and input compaction
-check SafeC status codes. Failures reject the candidate or abort evaluation
-without publishing partial results. ZIP updates and exact/prefix matching use
-``memcmp_s``; comparison errors are logged and do not produce a match or update
-the cached ZIP. Without SafeC, the shared standard-library memory fallbacks and
-``memcmp`` are used; pointer-returning memory operations are not compared to EOK.
+``memset_s`` with the actual destination capacity. ZIP updates and exact/prefix
+matching use ``memcmp_s`` directly. Profile node, attribute and working-ID
+initialization each use a single unconditional call without checking its return
+or branching on ``SAFEC_LIB_SUPPORT``. Existing fallback macros map
+``memset_s``/``memcpy_s`` to standard memory functions when that feature is disabled.
+With SafeC enabled, ZIP comparisons use ``memcmp_s`` and check its status
+against ``EOK``. Without SafeC, they call standard ``memcmp`` directly;
+that branch requires neither ``memcmp_s`` nor ``EOK``. There is no comparison
+fallback wrapper or additional status macro in the shared header. Profile
+SafeC headers are included only when ``SAFEC_LIB_SUPPORT`` is enabled.
+Comparison errors are logged and do not
+produce a match or update the cached ZIP.
 
 The ZIP regressions cover exact equality/difference, matching/mismatching wildcard
 prefixes, a final-byte wildcard, a leading wildcard without a zero-byte SafeC call,
@@ -356,12 +348,10 @@ Private state container (behavior-preserving)
 ---------------------------------------------
 
 One static ``PROFILE_CONTEXT`` groups the accepted ``PROFILE_HEADER``,
-``USHORT num_profiles``, linked ``prf_list``, ``PROFILE_USER_DATA`` (availability,
+``USHORT accepted_num_profiles``, linked ``prf_list``, ``PROFILE_USER_DATA`` (availability,
 update status, USHORT evaluation index, persistent node cursor, applicable count
 and refresh flag), ``APPLICABLE_PROFILES`` (completed version and IDs), and
-``PROFILE_TIMERS`` (the attribute-update timer). Evaluation's millisecond
-timer identity and continuation state belong to ``PROFILE_EVALUATION_JOB``.
-STB attributes are
+``PROFILE_TIMERS`` (attribute-update and evaluation timers). STB attributes are
 separate ``CS_STB_ATTRIBUTE_INFO f_stb_attributes`` state, accessed through
 ``GET_STB_ATTRIBUTES_INFO()``.
 State-using functions obtain a local pointer via ``CSPROFILE_GET_CONTEXT()``;
@@ -502,11 +492,12 @@ The registered Linux command remains
 its Change B run, full product/L2/STB integration and target acceptance remain
 not run locally (Windows CMake unavailable).
 
-The historical Change B scope did not implement pending-ID storage. Step 4 above
-now provides working IDs, atomic completed-result publication, coalesced update
-events and card-ready cached-rule evaluation. Storage retry policy and target
-peak-memory/performance acceptance remain outside Step 4; no STB acceptance is
-claimed here.
+This bounded change does not implement pending-ID storage: the existing evaluator
+still clears/writes the exposed ID array between batches. Atomic IDs/count/version
+publication, queued-event freshness, card-ready cached-rule evaluation and
+timer/storage failure recovery remain future work. Target peak memory must include
+the old master, candidate and input simultaneously; no STB memory/performance
+acceptance is claimed.
 
 *   **Profile Data Handling:**
     *   Successful retrieval and parsing of profile data.
@@ -643,6 +634,6 @@ The following table provides a detailed breakdown of the test cases, their objec
    * - 26
      - ``CSPROFILE_GenerateProfileIdList_DuplicatePlatformTypeAttribute_TestNegative``
      - Profile payload contains one valid ``PLATFORM_TYPE`` attribute followed by the same ``PLATFORM_TYPE`` tag again in the same profile.
-     - The second tag is truncated before its count byte, so parsing fails and candidate allocations are released. This is not a singleton-duplicate-policy test.
+     - The repeated tag is rejected immediately even without a payload; parsing aborts and candidate allocations are released.
 
 **Total Test Cases: 45**

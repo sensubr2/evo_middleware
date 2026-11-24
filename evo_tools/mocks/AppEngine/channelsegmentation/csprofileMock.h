@@ -93,18 +93,35 @@ extern "C" {
 #include "states.h"
 
 void CSPROFILE_ResetForTest(void);
-void CSPROFILE_Test_CSACQUISITION_ProfileProcessingComplete(void);
-void CSPROFILE_StoreProfileInfoForTest(void);
+STATUS CSPROFILE_StoreProfileInfoForTest(void);
+ULONG CSPROFILE_GetPromoCallsForTest(void);
+ULONG CSPROFILE_GetCompletionCallsForTest(void);
+BOOLEAN CSPROFILE_GetReevaluationPendingForTest(void);
+BOOLEAN CSPROFILE_Test_AcquisitionPending(void);
+STATUS CSPROFILE_Test_AcquisitionComplete(void);
+STATUS CSPROFILE_InitializeEvaluationForTest(void);
+STATUS CSPROFILE_CompareProfileForTest(BOOLEAN *completed);
+STATUS CSPROFILE_FinalizeEvaluationForTest(void);
 STATUS CSPROFILE_GetSubscriptionStateForTest(UBYTE *subscription_state);
 STATUS CSPROFILE_RequireBytesBreakForTest(ULONG size, ULONG offset, ULONG need, BOOLEAN *continued);
 STATUS CSPROFILE_RequireBytesReturnForTest(ULONG size, ULONG offset, ULONG need, BOOLEAN *continued);
 BOOLEAN CSPROFILE_MatchZipCodeForTest(const UBYTE *str, const UBYTE *pattern);
 BOOLEAN CSPROFILE_CompareAttributesForTest(CS_PROFILE_ATTRIBUTE_DATA *attribute, CS_STB_ATTRIBUTE_INFO *stb_attributes);
 const CS_PROFILE_DATA *CSPROFILE_GetProfilesForTest(void);
+STATUS CSPROFILE_PrepareParsingForTest(void);
+STATUS CSPROFILE_ReleaseParsingForTest(void);
+STATUS CSPROFILE_ParseHeaderForTest(BOOLEAN *unchanged);
+STATUS CSPROFILE_ParseNodeForTest(BOOLEAN *completed);
+STATUS CSPROFILE_FinishParsingForTest(void);
+ULONG CSPROFILE_GetParsingOffsetForTest(void);
+USHORT CSPROFILE_GetParsedCountForTest(void);
+const CS_PROFILE_DATA *CSPROFILE_GetCandidateForTest(void);
 BOOLEAN CSPROFILE_HasInitialStateForTest(void);
 TIMEUTIL_TIMER *CSPROFILE_GetAttributeTimerForTest(void);
-BOOLEAN CSPROFILE_IsParsingForTest(void);
-BOOLEAN CSPROFILE_IsCleanupForTest(void);
+ULONG CSPROFILE_GetStateTimerForTest(void);
+STATUS CSPROFILE_GetProcessingStatusForTest(void);
+STATUS CSPROFILE_Test_StartTimer(ULONG *timer_id, ULONG delay, TIMER_CALLBACK callback, TAG user_data);
+STATUS CSPROFILE_Test_StopTimer(ULONG timer_id);
 
 /* Read-only accessors for csprofile module state, used by L1 tests to assert on
    the parse outcome. CSPROFILE_GetUpdateStatusForTest() returns the
@@ -116,11 +133,8 @@ USHORT CSPROFILE_GetNumProfilesForTest(void);
 int CSPROFILE_GetDataStatusForTest(void);
 int CSPROFILE_GetUpdateStatusForTest(void);
 
-/* Write accessor for the CS_PROFILE_UPDATE_STATUS module state, used by L1 tests
-   that need to drive CSPROFILE_HandleCardStatus into its forwarding branch (which
-   only re-triggers generation when the state is
-   CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == 4). The enum is private to
-   csprofile.c, hence the int-based setter. */
+/* Write accessor for private update state, including STB-unavailable == 4.
+   Card-ready recovery schedules cached evaluation, not file generation. */
 void CSPROFILE_SetUpdateStatusForTest(int update_status);
 /* Private parser outcomes: rejected=0, unchanged=1, updated=2. */
 int CSPROFILE_ParseForTest(const UBYTE *data, ULONG size);
@@ -130,7 +144,6 @@ USHORT CSPROFILE_GetCompletedVersionForTest(void);
 void CSPROFILE_SetPendingForTest(UBYTE profile_counter, UBYTE applicable_counter, BOOLEAN refresh);
 UBYTE CSPROFILE_GetProfileCounterForTest(void);
 BOOLEAN CSPROFILE_GetRefreshForTest(void);
-ULONG CSPROFILE_GetParseOffsetForTest(void);
 
 #ifdef __cplusplus
 }
@@ -161,13 +174,11 @@ public:
 
     /* Mock APIs */
     MOCK_METHOD(void, CSPROFILE_HandleCardStatus, (UBYTE card_status), ());
-    MOCK_METHOD(void, CSACQUISITION_ProfileProcessingComplete, (), ());
+    MOCK_METHOD(STATUS, CSACQUISITION_ProfileProcessingComplete, (), ());
+    MOCK_METHOD(BOOLEAN, CSACQUISITION_ProfileUpdatePending, (), ());
+    MOCK_METHOD(STATUS, TIMERUTIL_StartTimer, (ULONG *timer_id, ULONG delay, TIMER_CALLBACK callback, TAG user_data), ());
+    MOCK_METHOD(STATUS, TIMERUTIL_StopTimer, (ULONG timer_id), ());
     MOCK_METHOD(STATUS, CSUTIL_GetFileData, (const UBYTE *path, UBYTE **profile_binary_data, ULONG *ffs_data_size), ());
-    MOCK_METHOD(STATUS, APPBASE_OFSOpen, (const UBYTE *path, ULONG *handle, ULONG *size, UBYTE *mode), ());
-    MOCK_METHOD(STATUS, APPBASE_OFSRead, (ULONG handle, UBYTE *data, ULONG *size), ());
-    MOCK_METHOD(STATUS, APPBASE_OFSClose, (ULONG handle), ());
-    MOCK_METHOD(STATUS, TIMERUTIL_StartTimer, (ULONG *id, ULONG delay, TIMER_CALLBACK callback, TAG data), ());
-    MOCK_METHOD(STATUS, TIMERUTIL_StopTimer, (ULONG id), ());
     MOCK_METHOD(STATUS, APPBASE_Malloc, (ULONG size, void **ptr), ());
     MOCK_METHOD(STATUS, APPBASE_Free, (void **ptr), ());
     MOCK_METHOD(STATUS, STORAGE_API_GetChannelSegmentationInfo, (STORAGE_CHANNEL_SEGMENTATION_INFO *channel_seg_info), ());

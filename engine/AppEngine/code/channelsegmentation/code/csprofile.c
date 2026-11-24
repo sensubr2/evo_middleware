@@ -25,12 +25,12 @@
 /* General Includes */
 
 #include <time.h>
+#include <stdint.h>
 #include "type.h"
 #include "device.h"
 
 #include<stdio.h> 
 #include <string.h> 
-#include <stdint.h>
 
 /* XTV includes */
 #include "xtv1_037.h"
@@ -116,6 +116,33 @@ typedef enum _CS_PROFILE_UPDATE_RESULT
     CS_PROFILE_UPDATE_UPDATED
 }CS_PROFILE_UPDATE_RESULT;
 
+typedef enum _CS_PROFILE_STATE
+{
+    CS_PROFILE_STATE_IDLE,
+    CS_PROFILE_STATE_ACQ_COMPLETED,
+    CS_PROFILE_STATE_HEADER_PARSING,
+    CS_PROFILE_STATE_PRF_NODE_PARSING,
+    CS_PROFILE_STATE_POP_STB_ATTRIBUTES,
+    CS_PROFILE_STATE_COMPARE_ATTRIBUTES,
+    CS_PROFILE_STATE_STORE_APPL_PROFILES,
+    CS_PROFILE_STATE_PARSE_PROMO_TEXT,
+    CS_PROFILE_STATE_ALL_DONE,
+    CS_PROFILE_STATE_ABORTED,
+    CS_PROFILE_STATE_LAST
+}CS_PROFILE_STATE;
+
+typedef enum _CS_PROFILE_NODE_STATE
+{
+    CS_PROFILE_NODE_STATE_IDLE,
+    CS_PROFILE_NODE_STATE_NEW_NODE,
+    CS_PROFILE_NODE_STATE_PRF_ENTRY,
+    CS_PROFILE_NODE_STATE_ATTRIBUTE_PARSING,
+    CS_PROFILE_NODE_STATE_ATTRIBUTE_ERROR,
+    CS_PROFILE_NODE_STATE_ATTRIBUTE_PARSING_HALTED,
+    CS_PROFILE_NODE_STATE_ALL_NODE_DONE,
+    CS_PROFILE_NODE_STATE_LAST
+}CS_PROFILE_NODE_STATE;
+
 typedef enum _PROFILE_HEADER_FIELD
 {
     PROFILE_HEADER_FIELD_RECORD_TYPE,
@@ -139,13 +166,7 @@ typedef enum _PROFILE_HEADER_FIELD
 #define BOX_TYPE_MASK               (0xC0)
 
 #define ATTRIBUTE_HANDLE_WAIT_TIME          (30 * 60)       /* default 30 minutes */
-#define PROFILE_EVALUATE_STEPS_PER_SLICE    (32)
-#define PROFILE_EVALUATE_DELAY_MS           (10)
-#define PROFILE_PARSE_BUFFER_SIZE          (256)
-#define PROFILE_PARSE_STEPS_PER_SLICE      (32)
-#define PROFILE_PARSE_DELAY_MS             (10)
-#define PROFILE_CLEANUP_RETRY_MS            (1000)
-#define PROFILE_RELEASE_STEPS_PER_SLICE     (32)
+#define CS_PROFILE_PAUSE_DELAY              (20)            /* Milliseconds between continuations. */
 
 #define INVALID_PROFILE_VERSION     (0xFFFF)
 #define COMBINE_IDS(identity) ((int)((identity.hardware_id << 8) | identity.manufacturer_id))
@@ -217,6 +238,13 @@ typedef struct _PROFILE_USER_DATA
     CS_PROFILE_DATA *evaluation_cursor;
     UBYTE applicable_profile_count;
     BOOLEAN refresh_required;
+    USHORT num_prof_processed;
+    CS_PROFILE_STATE next_state;
+    CS_PROFILE_NODE_STATE node_state;
+    CS_PROFILE_DATA *curr_node;
+    CS_PROFILE_UPDATE_RESULT parse_result;
+    STATUS processing_status;
+    BOOLEAN reevaluation_pending;
 }PROFILE_USER_DATA;
 
 typedef struct _APPLICABLE_PROFILES
@@ -228,172 +256,57 @@ typedef struct _APPLICABLE_PROFILES
 typedef struct _PROFILE_TIMERS
 {
     TIMEUTIL_TIMER attribute_update;
+    ULONG state_timer_id; /* continuation_pending, not the ID value, denotes ownership. */
+    ULONG user_ref_id; /* Preserve across jobs; each registration advances this reference. */
+    BOOLEAN continuation_pending;
 }PROFILE_TIMERS;
 
-typedef enum _PROFILE_PROCESSING_STATE
+typedef struct _PROFILE_BUFFER_INFO
 {
-    PROFILE_PROCESSING_IDLE,
-    PROFILE_PROCESSING_PARSING,
-    PROFILE_PROCESSING_EVALUATING,
-    PROFILE_PROCESSING_CLEANUP
-}PROFILE_PROCESSING_STATE;
+    UBYTE *binary_data; /* Owned full-file allocation; parsers borrow a const view. */
+    ULONG binary_data_size;
+    ULONG bytes_read;
+}PROFILE_BUFFER_INFO;
+
+typedef struct _PROFILE_CANDIDATE_INFO
+{
+    PROFILE_HEADER header;
+    USHORT received_num_profiles;
+    CS_PROFILE_DATA *prf_list;
+    CS_PROFILE_DATA **tail;
+}PROFILE_CANDIDATE_INFO;
 
 typedef struct _PROFILE_CONTEXT
 {
     PROFILE_HEADER header;
-    USHORT num_profiles;
+    USHORT accepted_num_profiles;
     CS_PROFILE_DATA *prf_list;
     PROFILE_USER_DATA user_data;
     APPLICABLE_PROFILES applicable_profiles;
     PROFILE_TIMERS timers;
-    PROFILE_PROCESSING_STATE processing_state;
-    BOOLEAN card_removed;
+    PROFILE_BUFFER_INFO buffer_info;
+    PROFILE_CANDIDATE_INFO candidate;
+    CS_PROFILE_ID_LIST working_ids;
 }PROFILE_CONTEXT;
 
 typedef struct _PROFILE_ATTRIBUTE_PARSE_CONTEXT
 {
+    const UBYTE *binary_data;
+    ULONG binary_data_size;
+    ULONG offset;
     UBYTE personal_bit_count;
     UBYTE personal_bit_attribute_count;
     UBYTE total_num_pbits_values;
     PBIT_POSITION_INFO *pbit_tails[2];
-    PBIT_POSITION_INFO *row;
-    UBYTE attribute_type;
-    USHORT presence_flag;
-    BOOLEAN duplicate;
-    UBYTE item_count;
-    USHORT item_index;
 }PROFILE_ATTRIBUTE_PARSE_CONTEXT;
 
-typedef enum _PROFILE_PARSE_STEP
-{
-    PROFILE_PARSE_ERROR,
-    PROFILE_PARSE_WAIT,
-    PROFILE_PARSE_MORE,
-    PROFILE_PARSE_DONE
-}PROFILE_PARSE_STEP;
-
-typedef enum _PROFILE_PARSE_PHASE
-{
-    PROFILE_PARSE_HEADER,
-    PROFILE_PARSE_PROFILE,
-    PROFILE_PARSE_ATTRIBUTE,
-    PROFILE_PARSE_ATTRIBUTE_COUNT,
-    PROFILE_PARSE_ITEMS,
-    PROFILE_PARSE_FINISHED
-}PROFILE_PARSE_PHASE;
-
-typedef struct _PROFILE_INPUT
-{
-    ULONG handle;
-    BOOLEAN opened;
-    ULONG size;
-    ULONG offset;
-    UBYTE buffer[PROFILE_PARSE_BUFFER_SIZE];
-    ULONG position;
-    ULONG available;
-    BOOLEAN refilled;
-    const UBYTE *memory; /* Borrowed input for the direct parser test seam. */
-}PROFILE_INPUT;
-
-typedef enum _PROFILE_RELEASE_STEP
-{
-    PROFILE_RELEASE_MORE,
-    PROFILE_RELEASE_DONE,
-    PROFILE_RELEASE_ERROR
-}PROFILE_RELEASE_STEP;
-
-typedef enum _PROFILE_RELEASE_STAGE
-{
-    PROFILE_RELEASE_BOUQUET,
-    PROFILE_RELEASE_ZIP,
-    PROFILE_RELEASE_PBIT_ROWS,
-    PROFILE_RELEASE_PBIT_GROUPS,
-    PROFILE_RELEASE_PLATFORM,
-    PROFILE_RELEASE_CA_OR,
-    PROFILE_RELEASE_CA_AND,
-    PROFILE_RELEASE_ATTRIBUTE,
-    PROFILE_RELEASE_NODE
-}PROFILE_RELEASE_STAGE;
-
-typedef struct _PROFILE_RELEASE_CONTEXT
-{
-    PROFILE_RELEASE_STAGE stage;
-    UBYTE group_index;
-}PROFILE_RELEASE_CONTEXT;
-
-typedef struct _PROFILE_PARSE_JOB
-{
-    PROFILE_INPUT input;
-    PROFILE_HEADER header;
-    CS_PROFILE_DATA *candidate; /* Candidate until publication, then retired definitions. */
-    CS_PROFILE_DATA *tail;
-    CS_PROFILE_DATA *profile;
-    USHORT num_profiles;
-    USHORT profile_index;
-    USHORT attribute_index;
-    PROFILE_ATTRIBUTE_PARSE_CONTEXT attribute;
-    PROFILE_PARSE_PHASE phase;
-    CS_PROFILE_UPDATE_RESULT result;
-    ULONG timer_id;
-    ULONG token; /* Continuation counter preserved across job initialization/reset. */
-    BOOLEAN timer_pending;
-    BOOLEAN attribute_timer_running;
-    BOOLEAN attribute_update_pending;
-    BOOLEAN candidate_published;
-    PROFILE_RELEASE_CONTEXT cleanup;
-}PROFILE_PARSE_JOB;
-
-typedef enum _PROFILE_EVALUATE_STEP
-{
-    PROFILE_EVALUATE_MORE,
-    PROFILE_EVALUATE_DONE,
-    PROFILE_EVALUATE_ERROR
-}PROFILE_EVALUATE_STEP;
-
-typedef enum _PROFILE_EVALUATE_STAGE
-{
-    PROFILE_EVALUATE_OTHER,
-    PROFILE_EVALUATE_BOUQUET,
-    PROFILE_EVALUATE_PLATFORM,
-    PROFILE_EVALUATE_ZIP,
-    PROFILE_EVALUATE_CLASSIFY_AND,
-    PROFILE_EVALUATE_CLASSIFY_OR,
-    PROFILE_EVALUATE_LINEAR_AND,
-    PROFILE_EVALUATE_LINEAR_OR,
-    PROFILE_EVALUATE_PBIT_AND,
-    PROFILE_EVALUATE_PBIT_OR,
-    PROFILE_EVALUATE_OPPV_AND,
-    PROFILE_EVALUATE_OPPV_OR,
-    PROFILE_EVALUATE_FINISHED
-}PROFILE_EVALUATE_STAGE;
-
+/* Scratch storage only; logical groups do not share traversal state. */
 typedef struct _PROFILE_ATTRIBUTE_COMPARE_CONTEXT
 {
-    PROFILE_EVALUATE_STAGE stage;
     USHORT list_index;
-    USHORT oppv_slot;
-    const PBIT_POSITION_INFO *row;
-    BOOLEAN matched;
-    BOOLEAN ca_and_oppv;
-    BOOLEAN ca_or_oppv;
-    BOOLEAN pbit_started;
-    BOOLEAN row_matched;
-    UBYTE stb_platform[STB_PLATFORM_LEN + 1];
     UBYTE oppv_data[256];
     ULONG oppv_data_size;
 }PROFILE_ATTRIBUTE_COMPARE_CONTEXT;
-
-typedef struct _PROFILE_EVALUATION_JOB
-{
-    PROFILE_ATTRIBUTE_COMPARE_CONTEXT attribute;
-    CS_STB_ATTRIBUTE_INFO stb_attributes;
-    CS_PROFILE_ID_LIST ids;
-    ULONG timer_id;
-    ULONG token; /* Continuation counter preserved across job initialization/reset. */
-    BOOLEAN timer_pending;
-    BOOLEAN profile_started;
-    BOOLEAN attribute_update_pending;
-}PROFILE_EVALUATION_JOB;
 
 typedef enum _PROFILE_ELEMENT_TYPE
 {
@@ -413,31 +326,63 @@ static PROFILE_CONTEXT f_profile_context =
 {
     {0, INVALID_PROFILE_VERSION, 0},
     0, NULL,
-    {CS_PROFILE_DATA_STATUS_NOT_AVAILABLE, CS_PROFILE_STATUS_NONE, 0, NULL, 0, TRUE},
+    {CS_PROFILE_DATA_STATUS_NOT_AVAILABLE, CS_PROFILE_STATUS_NONE, 0, NULL, 0, TRUE,
+        0, CS_PROFILE_STATE_IDLE, CS_PROFILE_NODE_STATE_IDLE, NULL,
+        CS_PROFILE_UPDATE_REJECTED, OK, FALSE},
     {INVALID_PROFILE_VERSION, {0}},
-    {{0, NULL, NULL}},
-    PROFILE_PROCESSING_IDLE, FALSE
+    {{0, NULL, NULL}, 0, 0, FALSE},
+    {NULL, 0, 0},
+    {{0, INVALID_PROFILE_VERSION, 0}, 0, NULL, NULL},
+    {0}
 };
 
 #define CSPROFILE_GET_CONTEXT() (&f_profile_context)
 static CS_STB_ATTRIBUTE_INFO f_stb_attributes = {0};
 #define GET_STB_ATTRIBUTES_INFO() (&f_stb_attributes)
-static PROFILE_PARSE_JOB f_profile_parse_job = {0};
-#define CSPROFILE_GET_PARSE_JOB() (&f_profile_parse_job)
-static PROFILE_EVALUATION_JOB f_profile_evaluation_job = {0};
-#define CSPROFILE_GET_EVALUATION_JOB() (&f_profile_evaluation_job)
 
 /***************************static function declarations ***********************/
-static void PopulateApplicableProfiles(void);
+static STATUS StartProfileEvaluation(void);
+static STATUS InitializeProfileEvaluation(void);
+static STATUS CompareAndPopulateApplicableProfiles(BOOLEAN *completed);
+static STATUS FinalizeApplicableProfiles(void);
+static void AbortProfileEvaluation(void);
+static STATUS NotifyProfileProcessingComplete(void);
 static void ParseProfileHeader(_in_ const UBYTE *profile_binary_data, _in_out_ ULONG *offset,
     _out_ PROFILE_HEADER *header);
-static PROFILE_PARSE_STEP ParseProfiletAttributes(PROFILE_PARSE_JOB *job);
-static PROFILE_PARSE_STEP ParseProfileStep(PROFILE_PARSE_JOB *job);
-static STATUS ProfileParseTimeoutProc(TAG user_data);
-static STATUS ScheduleProfileParse(ULONG delay);
-static void CompleteProfileParsing(void);
-static void ContinueProfileEvaluation(CS_PROFILE_UPDATE_RESULT result);
-static PROFILE_EVALUATE_STEP EvaluateAttributeStep(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in_ ULONG profile_binary_data_size, _in_out_ ULONG *offset,
+    _out_ CS_PROFILE_DATA *profile);
+static STATUS RejectDuplicateProfileAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    UBYTE attribute_type);
+static STATUS ParseProfileIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParseBouquetIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParseZipCodeAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParseCAServiceIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParseCAServiceIdAndAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParsePlatformTypeAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParseOtherAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static STATUS ParsePersonalBitAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data);
+static BOOLEAN ContainsOPPVService(const CA_SERVICE_DATA *services, UBYTE count);
+static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    _in_ CS_STB_ATTRIBUTE_INFO *stb_attributes);
+static BOOLEAN CompareBouquetIdAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    const CS_STB_ATTRIBUTE_INFO *stb_attributes, PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context);
+static BOOLEAN CompareZipCodeAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    const CS_STB_ATTRIBUTE_INFO *stb_attributes, PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context);
+static BOOLEAN ComparePersonalBitAttribute(
+    const CS_PROFILE_ATTRIBUTE_DATA *attribute, UBYTE attribute_type);
+static BOOLEAN CompareCAServiceIdAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context);
+static BOOLEAN CompareCAServiceIdAndAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context);
+static BOOLEAN ComparePlatformTypeAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
     const CS_STB_ATTRIBUTE_INFO *stb_attributes, PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context);
 static BOOLEAN CompareOtherAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
     const CS_STB_ATTRIBUTE_INFO *stb_attributes);
@@ -452,16 +397,26 @@ static STATUS GetCAPersonalBitStatus(_in_ UBYTE region_block_index ,
 static BOOLEAN MatchZipCode(const UBYTE *str, const UBYTE *pattern);
 static STATUS GetAreaAndRelativeBitFromAbsoluteBit(_in_ USHORT abs_num, 
     _out_ UBYTE *area, _out_ USHORT *rel_bit);
-static BOOLEAN HandleOtherAttributeUpdate(void);
-static PROFILE_RELEASE_STEP ReleaseProfileData(CS_PROFILE_DATA **list,
-    PROFILE_RELEASE_CONTEXT *cleanup);
+static BOOLEAN HandleOtherAttributeUpdate(BOOLEAN update_snapshot);
+static STATUS ReleaseProfileData(CS_PROFILE_DATA **list);
+static STATUS PrepareProfileDataForParsing(void);
+static void CommitProfileData(void);
+static STATUS ReleaseProfileCandidateData(void);
+static STATUS ReleaseProfileParsingData(void);
+static STATUS ReleaseProfileInputData(void);
+static STATUS PauseProfileProcessing(void);
+static STATUS PauseProfileTimeoutProc(TAG user_data);
+static STATUS StopProfileContinuation(void);
+static STATUS FinishProfileProcessing(STATUS result, BOOLEAN release_input);
+static STATUS CSPROFILE_ProcessProfileBinaryData(void);
 static void AttributeUpdateTimer(void);
 static STATUS AttributeUpdateTimeoutProc(_in_ TIMEUTIL_TIMER *Timer);
-static STATUS ScheduleProfileEvaluation(void);
-static void AbortProfileEvaluation(void);
-static void FinishProfileProcessing(void);
-static STATUS PopulateAPTimeoutProc(TAG user_data);
-static void StoreProfileInfo(void);
+static STATUS StoreApplicableProfiles(void);
+static STATUS ParseProfileFileHeader(const UBYTE *profile_binary_data, ULONG profile_binary_data_size,
+    BOOLEAN *unchanged);
+static STATUS ParseProfileNodes(const UBYTE *profile_binary_data, ULONG profile_binary_data_size,
+    BOOLEAN *completed);
+static STATUS FinalizeProfileParsing(ULONG profile_binary_data_size);
 static STATUS AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE type,
     USHORT num_elements, void **ptr);
 static STATUS DeAllocateMemoryForProfileElements(void **ptr);
@@ -473,98 +428,68 @@ static STATUS DeAllocateMemoryForProfileElements(void **ptr);
 void CSPROFILE_GenerateProfileIdList(void)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-    ULONG token = job->token;
-    STATUS status = NOT_OK;
+    STATUS status = OK;
 
-    if (TRUE == CSPROFILE_IsProcessing())
+    EPGE_ENTRY_DBG(("CSPROFILE_GenerateProfileIdList"));
+    EPGE_DBG(("CSPROFILE_GenerateProfileIdList profile_update_status = %d, cs_profile_data_status = %d",
+        pprf_ctx->user_data.update_status, pprf_ctx->user_data.data_status));
+    PRINT_START_TIMESTAMP(__func__);
+
+    if (CSPROFILE_IsProcessing())
     {
-        CSPROFILE_RetryCleanup();
-        EPGE_DBG(("CSPROFILE_GenerateProfileIdList: Profile work is already active"));
+        EPGE_ERROR_DBG(("CSPROFILE_GenerateProfileIdList: processing is already active"));
         return;
     }
-    pprf_ctx->processing_state = PROFILE_PROCESSING_PARSING;
-    PRINT_START_TIMESTAMP("ProfileParsing");
-#ifdef SAFEC_LIB_SUPPORT
-    if (EOK != memset_s(job, sizeof(*job), 0, sizeof(*job)))
-    {
-        job->token = token;
-        EPGE_ERROR_DBG(("CSPROFILE_GenerateProfileIdList: parser job initialization failed"));
-        FinishProfileProcessing();
-        return;
-    }
-#else
-    memset_s(job, sizeof(*job), 0, sizeof(*job));
-#endif
-    job->token = token;
-    job->attribute_timer_running = TIMEUTIL_IsTimerRunning(&pprf_ctx->timers.attribute_update);
-#ifdef FEATURE_TMPFS_SUPPORT
-    status = APPBASE_OFSOpen((const UBYTE *)CS_PROFILE_RAM_PATH,
-        &job->input.handle, &job->input.size, (UBYTE *)"r");
-#else
-    EPGE_ERROR_DBG(("CSPROFILE_GenerateProfileIdList: TMPFS is not supported"));
-#endif
+    pprf_ctx->user_data.parse_result = CS_PROFILE_UPDATE_REJECTED;
+    pprf_ctx->user_data.processing_status = OK;
+    /* The acquisition caller may remove/release its source after processing;
+     * take independent heap ownership and close the file before returning. */
+    status = PrepareProfileDataForParsing();
     if (OK == status)
     {
-        job->input.opened = TRUE;
-        if ((0 != job->input.size) && (OK == ScheduleProfileParse(PROFILE_PARSE_DELAY_MS)))
-        {
-            EPGE_DBG(("CSPROFILE_GenerateProfileIdList: scheduled buffered parsing, size=%lu",
-                (unsigned long)job->input.size));
-            return;
-        }
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_HEADER_PARSING;
+        status = PauseProfileProcessing();
     }
-    EPGE_ERROR_DBG(("CSPROFILE_GenerateProfileIdList: cannot start Profile parsing, status=%d size=%lu",
-        status, (unsigned long)job->input.size));
-    job->phase = PROFILE_PARSE_FINISHED;
-    CompleteProfileParsing();
+    if (OK != status)
+    {
+        FinishProfileProcessing(status, TRUE);
+    }
+
+    PRINT_END_TIMESTAMP(__func__);
+    EPGE_DBG(("CSPROFILE_GenerateProfileIdList: Exit"));
+    EPGE_EXIT_DBG(("CSPROFILE_GenerateProfileIdList"));
 }
 
 BOOLEAN CSPROFILE_IsProcessing(void)
 {
     PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
 
-    return (PROFILE_PROCESSING_IDLE != context->processing_state);
+    return (CS_PROFILE_STATE_IDLE != context->user_data.next_state) ||
+        context->timers.continuation_pending ||
+        (NULL != context->buffer_info.binary_data) ||
+        (NULL != context->candidate.prf_list) ||
+        (CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS == context->user_data.update_status);
 }
 
-void CSPROFILE_RetryCleanup(void)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-
-    if ((PROFILE_PROCESSING_CLEANUP == context->processing_state) &&
-        !job->timer_pending)
-    {
-        if (OK != ScheduleProfileParse(PROFILE_CLEANUP_RETRY_MS))
-        {
-            EPGE_ERROR_DBG(("CSPROFILE_RetryCleanup: Profile cleanup remains blocked"));
-        }
-    }
-}
-
-static void FinishProfileProcessing(void)
+STATUS CSPROFILE_ProcessPendingUpdates(void)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *parse_job = CSPROFILE_GET_PARSE_JOB();
-    PROFILE_EVALUATION_JOB *evaluation_job = CSPROFILE_GET_EVALUATION_JOB();
 
-    if (parse_job->input.opened || (NULL != parse_job->candidate) ||
-        parse_job->timer_pending || evaluation_job->timer_pending)
+    if (!pprf_ctx->user_data.reevaluation_pending || CSPROFILE_IsProcessing())
     {
-        pprf_ctx->processing_state = PROFILE_PROCESSING_CLEANUP;
-        EPGE_ERROR_DBG(("FinishProfileProcessing: Profile resources are still owned"));
-        return;
+        return OK;
     }
-    parse_job->profile = NULL;
-    parse_job->tail = NULL;
-    parse_job->attribute.row = NULL;
-    parse_job->attribute.pbit_tails[0] = NULL;
-    parse_job->attribute.pbit_tails[1] = NULL;
-    evaluation_job->attribute.row = NULL;
-    evaluation_job->profile_started = FALSE;
-    pprf_ctx->user_data.evaluation_cursor = NULL;
-    pprf_ctx->processing_state = PROFILE_PROCESSING_IDLE;
-    CSACQUISITION_ProfileProcessingComplete();
+    if (CSACQUISITION_ProfileUpdatePending())
+    {
+        EPGE_DBG(("CSPROFILE_ProcessPendingUpdates: carousel work has priority"));
+        return OK;
+    }
+    if ((NULL == pprf_ctx->prf_list) || (0 == pprf_ctx->accepted_num_profiles))
+    {
+        EPGE_DBG(("CSPROFILE_ProcessPendingUpdates: waiting for accepted definitions"));
+        return OK;
+    }
+    return StartProfileEvaluation();
 }
 
 /* Called on Bootup (NIT & TDT Acquired). Will be called once only. */
@@ -601,16 +526,22 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
     USHORT bouquet_id = 0;
     UBYTE card_status = CA_CARD_REMOVED;
     int32_t memdiff = 0;
+    BOOLEAN busy = CSPROFILE_IsProcessing();
+    STATUS status = OK;
 
     EPGE_ENTRY_DBG(("CSPROFILE_HandleStbAttributeUpdate"));
     EPGE_DBG(("CSPROFILE_HandleStbAttributeUpdate: changed_attribute = %d",changed_attribute));
 
-    ENGAPIVideoguardGetCardStatus(&card_status);
+    status = ENGAPIVideoguardGetCardStatus(&card_status);
+    if (OK != status)
+    {
+        EPGE_ERROR_DBG(("CSPROFILE_HandleStbAttributeUpdate: card status unavailable, status=%d", status));
+        return;
+    }
 
-    /* The first evaluation already has its scalar copy, even before IDs are ready. */
     if ((CA_CARD_READY == card_status) &&
         ((CS_PROFILE_DATA_STATUS_READY == pprf_ctx->user_data.data_status) ||
-         (PROFILE_PROCESSING_EVALUATING == pprf_ctx->processing_state)))
+         ((NULL != pprf_ctx->prf_list) && (0 != pprf_ctx->accepted_num_profiles)) || busy))
     {
         switch(changed_attribute)
         {
@@ -618,7 +549,10 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
                 if ((OK == ENGAPIVideoguardGetBouquetID(&bouquet_id)) &&
                     (bouquet_id != pstb_attr->bouquet_id))
                 {
-                    pstb_attr->bouquet_id = bouquet_id;
+                    if (!busy)
+                    {
+                        pstb_attr->bouquet_id = bouquet_id;
+                    }
                     update_flag = TRUE;
                 }
                 break;
@@ -627,28 +561,29 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
                 if (OK == ENGAPIVideoguardGetZipCode(zip_code))
                 {
 #ifdef SAFEC_LIB_SUPPORT
-                    if (EOK != memcmp_s(zip_code, sizeof(zip_code),
-                        pstb_attr->zip_code, MAX_ZIPCODE_STRING_LENGTH,
-                        &memdiff))
+                    if (EOK != memcmp_s(zip_code, sizeof(zip_code), pstb_attr->zip_code,
+                        MAX_ZIPCODE_STRING_LENGTH, &memdiff))
                     {
                         EPGE_ERROR_DBG(("CSPROFILE_HandleStbAttributeUpdate: ZIP comparison failed"));
                         break;
                     }
 #else
-                    memdiff = memcmp(zip_code, pstb_attr->zip_code,
-                        MAX_ZIPCODE_STRING_LENGTH);
+                    memdiff = memcmp(zip_code, pstb_attr->zip_code, MAX_ZIPCODE_STRING_LENGTH);
 #endif
                     if (0 != memdiff)
                     {
-                        memcpy_s(pstb_attr->zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH,
+                        if (!busy)
+                        {
+                            memcpy_s(pstb_attr->zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH,
                                 zip_code, (rsize_t)MAX_ZIPCODE_STRING_LENGTH);
+                        }
                         update_flag = TRUE;
                     }
                 }
                 break;
 
             case CS_PROFILE_ATTRIBUTE_BITNUMBEROR: /*same case is applicable for any personal bit update*/
-                update_flag = TRUE; /*Any personal bit change needs reparsing*/
+                update_flag = TRUE;
                 break;
 
             case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
@@ -659,7 +594,7 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
                 break;
 
             case CS_PROFILE_ATTRIBUTE_OTHER: /* handle only dunning and deactivated, remaining will not change */
-                update_flag = HandleOtherAttributeUpdate();
+                update_flag = HandleOtherAttributeUpdate(!busy);
                 break;
             default:
                 EPGE_DBG(("CSPROFILE_HandleStbAttributeUpdate: unhandled type"));
@@ -679,32 +614,13 @@ void CSPROFILE_HandleStbAttributeUpdate(_in_ CS_PROFILE_ATTRIBUTE changed_attrib
 void CSPROFILE_HandleAttributeUpdate(void *payload)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *parse_job = CSPROFILE_GET_PARSE_JOB();
-    PROFILE_EVALUATION_JOB *evaluation_job = CSPROFILE_GET_EVALUATION_JOB();
     EPGE_ENTRY_DBG(("CSPROFILE_HandleAttributeUpdate"));
 
     EPGE_DBG(("CSPROFILE_HandleAttributeUpdate: cs_profile_data_status = %d",pprf_ctx->user_data.data_status));
-    if ((PROFILE_PROCESSING_PARSING == pprf_ctx->processing_state) ||
-        (PROFILE_PROCESSING_CLEANUP == pprf_ctx->processing_state))
-    {
-        parse_job->attribute_update_pending = TRUE;
-        return;
-    }
-    if (PROFILE_PROCESSING_EVALUATING == pprf_ctx->processing_state)
-    {
-        evaluation_job->attribute_update_pending = TRUE;
-        return;
-    }
-        
-    /* Consider repopulating applicable profiles only if it was already available.*/    
-    if ((NULL != pprf_ctx->prf_list) &&
-       (0 != pprf_ctx->num_profiles) &&
-       (CS_PROFILE_DATA_STATUS_READY == pprf_ctx->user_data.data_status) &&
-       ((CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED == pprf_ctx->user_data.update_status) ||
-       (CS_PROFILE_STATUS_AP_UPDATE_COMPLETE == pprf_ctx->user_data.update_status)))
-    {
-        PopulateApplicableProfiles();
-    }
+
+    pprf_ctx->user_data.reevaluation_pending = TRUE;
+    pprf_ctx->user_data.refresh_required = TRUE;
+    CSPROFILE_ProcessPendingUpdates();
 
     EPGE_EXIT_DBG(("CSPROFILE_HandleAttributeUpdate"));
 }
@@ -779,64 +695,15 @@ STATUS CSPROFILE_GetProfileFileInfo(_out_ USHORT *version,
 void CSPROFILE_HandleCardStatus(UBYTE card_status)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *parse_job = CSPROFILE_GET_PARSE_JOB();
-    PROFILE_EVALUATION_JOB *evaluation_job = CSPROFILE_GET_EVALUATION_JOB();
-    STATUS status = OK;
     EPGE_ENTRY_DBG(("CSPROFILE_HandleCardStatus"));
 
-    if (CA_CARD_REMOVED == card_status)
+    if ((CA_CARD_READY == card_status) &&
+        ((CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == pprf_ctx->user_data.update_status) ||
+         CSPROFILE_IsProcessing() || pprf_ctx->user_data.refresh_required))
     {
-        pprf_ctx->card_removed = TRUE;
-        pprf_ctx->user_data.data_status = CS_PROFILE_DATA_STATUS_NOT_AVAILABLE;
-        pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE;
+        pprf_ctx->user_data.reevaluation_pending = TRUE;
         pprf_ctx->user_data.refresh_required = TRUE;
-        if (PROFILE_PROCESSING_PARSING == pprf_ctx->processing_state)
-        {
-            if (parse_job->timer_pending)
-            {
-                status = TIMERUTIL_StopTimer(parse_job->timer_id);
-                if (OK != status)
-                {
-                    EPGE_ERROR_DBG(("CSPROFILE_HandleCardStatus: parser timer cancellation failed status=%d", status));
-                }
-                parse_job->timer_pending = FALSE;
-            }
-            parse_job->result = CS_PROFILE_UPDATE_REJECTED;
-            parse_job->phase = PROFILE_PARSE_FINISHED;
-            CompleteProfileParsing();
-        }
-        else if (PROFILE_PROCESSING_EVALUATING == pprf_ctx->processing_state)
-        {
-            if (evaluation_job->timer_pending)
-            {
-                status = TIMERUTIL_StopTimer(evaluation_job->timer_id);
-                if (OK != status)
-                {
-                    EPGE_ERROR_DBG(("CSPROFILE_HandleCardStatus: evaluation timer cancellation failed status=%d", status));
-                }
-                evaluation_job->timer_pending = FALSE;
-            }
-            AbortProfileEvaluation();
-        }
-        return;
-    }
-    if (CA_CARD_READY == card_status)
-    {
-        pprf_ctx->card_removed = FALSE;
-        if ((PROFILE_PROCESSING_PARSING == pprf_ctx->processing_state) ||
-            (PROFILE_PROCESSING_CLEANUP == pprf_ctx->processing_state))
-        {
-            parse_job->attribute_update_pending = TRUE;
-            return;
-        }
-    }
-    if ( (CA_CARD_READY == card_status) && (CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == pprf_ctx->user_data.update_status) )
-    {
-        if ((PROFILE_PROCESSING_IDLE == pprf_ctx->processing_state) &&
-            (NULL != pprf_ctx->prf_list) && (OK == PopulateStbAttributeInfo()))
-        {
-            PopulateApplicableProfiles();
-        }
+        CSPROFILE_ProcessPendingUpdates();
     }
 
     EPGE_EXIT_DBG(("CSPROFILE_HandleCardStatus"));
@@ -920,616 +787,1027 @@ static STATUS DeAllocateMemoryForProfileElements(void **ptr)
     return status;
 }
 
-
-static void ContinueProfileEvaluation(CS_PROFILE_UPDATE_RESULT result)
+static STATUS PrepareProfileDataForParsing(void)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-    STATUS status = OK;
-
-    if (pprf_ctx->card_removed)
-    {
-        pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE;
-        FinishProfileProcessing();
-        return;
-    }
-    do
-    {
-        if (CS_PROFILE_UPDATE_REJECTED == result)
-        {
-            break;
-        }
-        if (job->attribute_update_pending)
-        {
-            pprf_ctx->user_data.refresh_required = TRUE;
-        }
-        if (CS_PROFILE_UPDATE_UNCHANGED == result)
-        {
-            /* A repeated delivery must not cancel an active batch or its dirty work. */
-            if ((CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS == pprf_ctx->user_data.update_status) ||
-                ((CS_PROFILE_STATUS_AP_UPDATE_COMPLETE == pprf_ctx->user_data.update_status) &&
-                 (FALSE == pprf_ctx->user_data.refresh_required)))
-            {
-                break;
-            }
-        }
-        else
-        {
-            pprf_ctx->user_data.refresh_required = TRUE;
-        }
-
-        if (job->attribute_timer_running)
-        {
-            TIMEUTIL_ClearTimer(&pprf_ctx->timers.attribute_update);
-        }
-        pprf_ctx->user_data.next_profile_index = 0;
-        pprf_ctx->user_data.evaluation_cursor = NULL;
-        pprf_ctx->user_data.applicable_profile_count = 0;
-
-        status = PopulateStbAttributeInfo();
-        if (OK != status)
-        {
-            pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE;
-            break;
-        }
-
-        pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED;
-        if ((pprf_ctx->header.version != pprf_ctx->applicable_profiles.completed_version) ||
-            (TRUE == pprf_ctx->user_data.refresh_required))
-        {
-            pprf_ctx->user_data.refresh_required = FALSE;
-            PopulateApplicableProfiles();
-            return;
-        }
-    }while(FALSE);
-
-    if (job->attribute_update_pending &&
-        (NULL != pprf_ctx->prf_list) && (0 != pprf_ctx->num_profiles) &&
-        ((CS_PROFILE_DATA_STATUS_READY == pprf_ctx->user_data.data_status) ||
-         (CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == pprf_ctx->user_data.update_status)) &&
-        ((CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED == pprf_ctx->user_data.update_status) ||
-         (CS_PROFILE_STATUS_AP_UPDATE_COMPLETE == pprf_ctx->user_data.update_status) ||
-         (CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == pprf_ctx->user_data.update_status)))
-    {
-        if ((CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == pprf_ctx->user_data.update_status) &&
-            (OK != PopulateStbAttributeInfo()))
-        {
-            FinishProfileProcessing();
-            return;
-        }
-        PopulateApplicableProfiles();
-        return;
-    }
-    if ((PROFILE_PROCESSING_PARSING == pprf_ctx->processing_state) ||
-        (PROFILE_PROCESSING_CLEANUP == pprf_ctx->processing_state))
-    {
-        FinishProfileProcessing();
-    }
-}
-
-static PROFILE_PARSE_STEP ReadProfileBytes(PROFILE_INPUT *input, ULONG need,
-    const UBYTE **bytes)
-{
-    ULONG remaining = 0;
-    ULONG requested = 0;
-    ULONG actual = 0;
     STATUS status = NOT_OK;
 
-    if (FALSE == CSUTIL_HAS_BYTES(input->size, input->offset, need))
+    if ((CS_PROFILE_STATE_IDLE != pprf_ctx->user_data.next_state) ||
+        (NULL != pprf_ctx->buffer_info.binary_data) ||
+        (NULL != pprf_ctx->candidate.prf_list))
     {
-        EPGE_ERROR_DBG(("ReadProfileBytes: truncated Profile offset=%lu size=%lu need=%lu",
-            (unsigned long)input->offset, (unsigned long)input->size, (unsigned long)need));
-        return PROFILE_PARSE_ERROR;
+        EPGE_ERROR_DBG(("PrepareProfileDataForParsing: parsing data still owned"));
+        return NOT_OK;
     }
-    if (NULL != input->memory)
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ACQ_COMPLETED;
+    status = LOAD_PROFILE_DATA_FROM_RAM(&pprf_ctx->buffer_info.binary_data,
+        &pprf_ctx->buffer_info.binary_data_size);
+    if ((OK != status) || (0 == pprf_ctx->buffer_info.binary_data_size) ||
+        (NULL == pprf_ctx->buffer_info.binary_data))
     {
-        *bytes = &input->memory[input->offset];
-        return PROFILE_PARSE_DONE;
-    }
-    if (need > sizeof(input->buffer))
-    {
-        EPGE_ERROR_DBG(("ReadProfileBytes: invalid read size=%lu", (unsigned long)need));
-        return PROFILE_PARSE_ERROR;
-    }
-    remaining = input->available - input->position;
-    if (remaining < need)
-    {
-        if (input->refilled)
-        {
-            return PROFILE_PARSE_WAIT;
-        }
-        if (0 != remaining)
-        {
-#ifdef SAFEC_LIB_SUPPORT
-            if (EOK != memmove_s(input->buffer, sizeof(input->buffer),
-                &input->buffer[input->position], remaining))
-            {
-                EPGE_ERROR_DBG(("ReadProfileBytes: buffer compaction failed"));
-                return PROFILE_PARSE_ERROR;
-            }
-#else
-            memmove_s(input->buffer, sizeof(input->buffer),
-                &input->buffer[input->position], remaining);
-#endif
-        }
-
-        input->position = 0;
-        input->available = remaining;
-        requested = input->size - input->offset - remaining;
-        if (requested > sizeof(input->buffer) - remaining)
-        {
-            requested = sizeof(input->buffer) - remaining;
-        }
-        actual = requested;
-        input->refilled = TRUE;
-        status = APPBASE_OFSRead(input->handle, &input->buffer[remaining], &actual);
-        if ((OK != status) || (actual != requested))
-        {
-            EPGE_ERROR_DBG(("ReadProfileBytes: read failed status=%d requested=%lu actual=%lu",
-                status, (unsigned long)requested, (unsigned long)actual));
-            return PROFILE_PARSE_ERROR;
-        }
-        input->available += actual;
-    }
-    *bytes = &input->buffer[input->position];
-    return PROFILE_PARSE_DONE;
-}
-
-static void ConsumeProfileBytes(PROFILE_INPUT *input, ULONG count)
-{
-    input->offset += count;
-    if (NULL == input->memory)
-    {
-        input->position += count;
-    }
-}
-
-static void PublishProfileCandidate(PROFILE_PARSE_JOB *job)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_EVALUATION_JOB *evaluation_job = CSPROFILE_GET_EVALUATION_JOB();
-    CS_PROFILE_DATA *retired = context->prf_list;
-
-    context->user_data.evaluation_cursor = NULL;
-    evaluation_job->attribute.row = NULL;
-    context->prf_list = job->candidate;
-    context->num_profiles = job->num_profiles;
-    context->header = job->header;
-    job->candidate = retired;
-    job->candidate_published = TRUE;
-}
-
-static STATUS ScheduleProfileParse(ULONG delay)
-{
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-    STATUS status = NOT_OK;
-
-    if (0 == ++job->token)
-    {
-        ++job->token;
-    }
-    status = TIMERUTIL_StartTimer(&job->timer_id, delay, ProfileParseTimeoutProc,
-        (TAG)(uintptr_t)job->token);
-    job->timer_pending = (OK == status);
-    if (OK != status)
-    {
-        EPGE_ERROR_DBG(("ScheduleProfileParse: timer start failed status=%d", status));
-    }
-    return status;
-}
-
-static void CompleteProfileParsing(void)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-    CS_PROFILE_UPDATE_RESULT result = CS_PROFILE_UPDATE_REJECTED;
-    STATUS status = OK;
-    PROFILE_RELEASE_STEP release = PROFILE_RELEASE_MORE;
-
-    context->processing_state = PROFILE_PROCESSING_CLEANUP;
-    job->profile = NULL;
-    job->tail = NULL;
-    job->attribute.row = NULL;
-    job->attribute.pbit_tails[0] = NULL;
-    job->attribute.pbit_tails[1] = NULL;
-
-    if (job->input.opened)
-    {
-        status = APPBASE_OFSClose(job->input.handle);
-        if (OK != status)
-        {
-            EPGE_ERROR_DBG(("CompleteProfileParsing: close failed status=%d; retaining input ownership", status));
-            job->result = CS_PROFILE_UPDATE_REJECTED;
-        }
-        else
-        {
-            job->input.opened = FALSE;
-        }
-    }
-    result = job->result;
-    if (!job->input.opened && (CS_PROFILE_UPDATE_UPDATED == result) &&
-        !job->candidate_published)
-    {
-        PublishProfileCandidate(job);
-    }
-    release = ReleaseProfileData(&job->candidate, &job->cleanup);
-    if (job->input.opened || (PROFILE_RELEASE_DONE != release))
-    {
-        if (OK != ScheduleProfileParse((job->input.opened || (PROFILE_RELEASE_ERROR == release)) ?
-            PROFILE_CLEANUP_RETRY_MS : PROFILE_PARSE_DELAY_MS))
-        {
-            EPGE_ERROR_DBG(("CompleteProfileParsing: cleanup continuation unavailable; Profile cleanup is blocked"));
-        }
-        return;
-    }
-    EPGE_DBG(("CompleteProfileParsing: result=%d version=%u profiles=%u offset=%lu size=%lu",
-        result, job->header.version, job->num_profiles,
-        (unsigned long)job->input.offset, (unsigned long)job->input.size));
-    PRINT_END_TIMESTAMP("ProfileParsing");
-    ContinueProfileEvaluation(result);
-}
-
-static STATUS ProfileParseTimeoutProc(TAG user_data)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_PARSE_JOB *job = CSPROFILE_GET_PARSE_JOB();
-    PROFILE_PARSE_STEP step = PROFILE_PARSE_MORE;
-    USHORT work = 0;
-
-    if (((PROFILE_PROCESSING_PARSING != context->processing_state) &&
-         (PROFILE_PROCESSING_CLEANUP != context->processing_state)) ||
-        (FALSE == job->timer_pending) || ((ULONG)(uintptr_t)user_data != job->token))
-    {
-        return OK;
-    }
-    /* The dispatcher owns the executing timer; only future timers may be stopped. */
-    job->timer_pending = FALSE;
-    if (PROFILE_PROCESSING_CLEANUP == context->processing_state)
-    {
-        CompleteProfileParsing();
-        return OK;
-    }
-    job->input.refilled = FALSE;
-    for (work = 0; work < PROFILE_PARSE_STEPS_PER_SLICE; work++)
-    {
-        step = ParseProfileStep(job);
-        if (PROFILE_PARSE_MORE != step)
-        {
-            break;
-        }
-    }
-    if ((PROFILE_PARSE_ERROR == step) || (PROFILE_PARSE_DONE == step))
-    {
-        if (PROFILE_PARSE_ERROR == step)
-        {
-            EPGE_ERROR_DBG(("ProfileParseTimeoutProc: rejected Profile offset=%lu phase=%d",
-                (unsigned long)job->input.offset, job->phase));
-            job->result = CS_PROFILE_UPDATE_REJECTED;
-        }
-        job->phase = PROFILE_PARSE_FINISHED;
-        CompleteProfileParsing();
-    }
-    else if (OK != ScheduleProfileParse(PROFILE_PARSE_DELAY_MS))
-    {
-        job->result = CS_PROFILE_UPDATE_REJECTED;
-        job->phase = PROFILE_PARSE_FINISHED;
-        CompleteProfileParsing();
+        EPGE_ERROR_DBG(("PrepareProfileDataForParsing: profile data not available, status=%d data_size=%lu",
+            status, pprf_ctx->buffer_info.binary_data_size));
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+        return (OK != status) ? status : NOT_OK;
     }
     return OK;
 }
 
-static PROFILE_PARSE_STEP ParseProfileStep(PROFILE_PARSE_JOB *job)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = PROFILE_PARSE_MORE;
-    ULONG offset = 0;
-    STATUS status = NOT_OK;
-    CS_PROFILE_DATA *profile = NULL;
-
-    switch (job->phase)
-    {
-        case PROFILE_PARSE_HEADER:
-            step = ReadProfileBytes(&job->input, 9, &bytes);
-            if (PROFILE_PARSE_DONE != step)
-            {
-                return step;
-            }
-            ParseProfileHeader(bytes, &offset, &job->header);
-            if (!APPLICABLE_PROFILE(job->header.record_type, job->header.schema))
-            {
-                return PROFILE_PARSE_ERROR;
-            }
-            ConsumeProfileBytes(&job->input, offset);
-            if ((NULL != context->prf_list) && (0 != context->num_profiles) &&
-                (job->header.version == context->header.version))
-            {
-                EPGE_DBG(("ProfileParsing: unchanged version=%u, skipping remaining payload",
-                    job->header.version));
-                job->result = CS_PROFILE_UPDATE_UNCHANGED;
-                job->phase = PROFILE_PARSE_FINISHED;
-                return PROFILE_PARSE_DONE;
-            }
-            job->num_profiles = bytes[offset];
-            ConsumeProfileBytes(&job->input, ONE_BYTE);
-            if ((0 == job->num_profiles) || (job->num_profiles > CS_MAX_NUM_PROFILE_SUPPORTED))
-            {
-                return PROFILE_PARSE_ERROR;
-            }
-            job->phase = PROFILE_PARSE_PROFILE;
-            return PROFILE_PARSE_MORE;
-
-        case PROFILE_PARSE_PROFILE:
-            if (job->profile_index == job->num_profiles)
-            {
-                if (job->input.offset != job->input.size)
-                {
-                    EPGE_ERROR_DBG(("ParseProfileStep: unexpected trailing Profile data"));
-                    return PROFILE_PARSE_ERROR;
-                }
-                job->result = CS_PROFILE_UPDATE_UPDATED;
-                job->phase = PROFILE_PARSE_FINISHED;
-                return PROFILE_PARSE_DONE;
-            }
-            step = ReadProfileBytes(&job->input, TWO_BYTES, &bytes);
-            if (PROFILE_PARSE_DONE != step)
-            {
-                return step;
-            }
-            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PRF_DATA_LIST,
-                1, (void **)&profile);
-            if (OK != status)
-            {
-                return PROFILE_PARSE_ERROR;
-            }
-            memset_s(profile, sizeof(*profile), 0, sizeof(*profile));
-            if (NULL == job->tail)
-            {
-                job->candidate = profile;
-            }
-            else
-            {
-                job->tail->next = profile;
-            }
-            job->tail = profile;
-            job->profile = profile;
-            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PRF_ATTRIBUTE_DATA,
-                1, (void **)&profile->prf_attr);
-            if (OK != status)
-            {
-                return PROFILE_PARSE_ERROR;
-            }
-            memset_s(profile->prf_attr, sizeof(*profile->prf_attr), 0, sizeof(*profile->prf_attr));
-#ifdef SAFEC_LIB_SUPPORT
-            if (EOK != memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute)))
-            {
-                EPGE_ERROR_DBG(("ParseProfileStep: attribute context initialization failed"));
-                return PROFILE_PARSE_ERROR;
-            }
-#else
-            memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute));
-#endif
-            profile->entry_info.total_num_attrs = bytes[0];
-            profile->entry_info.total_num_pbits_values = bytes[1];
-            job->attribute.total_num_pbits_values = bytes[1];
-            ConsumeProfileBytes(&job->input, TWO_BYTES);
-            job->attribute_index = 0;
-            job->phase = PROFILE_PARSE_ATTRIBUTE;
-            return PROFILE_PARSE_MORE;
-
-        case PROFILE_PARSE_ATTRIBUTE:
-        case PROFILE_PARSE_ATTRIBUTE_COUNT:
-        case PROFILE_PARSE_ITEMS:
-            return ParseProfiletAttributes(job);
-
-        case PROFILE_PARSE_FINISHED:
-            return PROFILE_PARSE_DONE;
-    }
-    EPGE_ERROR_DBG(("ParseProfileStep: invalid parser phase=%d", job->phase));
-    return PROFILE_PARSE_ERROR;
-}
-
-static void PopulateApplicableProfiles(void)
+static void CommitProfileData(void)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
-    PROFILE_EVALUATION_JOB *job = CSPROFILE_GET_EVALUATION_JOB();
-    ULONG token = job->token;
+    CS_PROFILE_DATA *previous = pprf_ctx->prf_list;
 
-#ifdef SAFEC_LIB_SUPPORT
-    if (EOK != memset_s(job, sizeof(*job), 0, sizeof(*job)))
+    pprf_ctx->user_data.evaluation_cursor = NULL;
+    pprf_ctx->prf_list = pprf_ctx->candidate.prf_list;
+    pprf_ctx->accepted_num_profiles = pprf_ctx->candidate.received_num_profiles;
+    pprf_ctx->header = pprf_ctx->candidate.header;
+    /* Retired definitions remain cleanup-owned if releasing them fails. */
+    pprf_ctx->candidate.prf_list = previous;
+    pprf_ctx->candidate.tail = NULL;
+    pprf_ctx->user_data.curr_node = NULL;
+}
+
+static STATUS ReleaseProfileCandidateData(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    PROFILE_HEADER empty_header = {0, INVALID_PROFILE_VERSION, 0};
+    STATUS status = OK;
+
+    pprf_ctx->candidate.tail = NULL;
+    pprf_ctx->user_data.curr_node = NULL;
+    status = ReleaseProfileData(&pprf_ctx->candidate.prf_list);
+    if (OK == status)
     {
-        job->token = token;
-        EPGE_ERROR_DBG(("PopulateApplicableProfiles: evaluation initialization failed"));
-        AbortProfileEvaluation();
-        return;
+        pprf_ctx->candidate.header = empty_header;
+        pprf_ctx->candidate.received_num_profiles = 0;
+        pprf_ctx->user_data.num_prof_processed = 0;
+        pprf_ctx->user_data.node_state = CS_PROFILE_NODE_STATE_IDLE;
+        pprf_ctx->buffer_info.bytes_read = 0;
     }
-#else
-    memset_s(job, sizeof(*job), 0, sizeof(*job));
-#endif
-    job->token = token;
-    job->stb_attributes = *GET_STB_ATTRIBUTES_INFO();
-    pprf_ctx->processing_state = PROFILE_PROCESSING_EVALUATING;
-    pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS;
+    return status;
+}
+
+static STATUS ReleaseProfileInputData(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = OK;
+    STATUS buffer_status = OK;
+
+    status = ReleaseProfileCandidateData();
+    buffer_status = DeAllocateMemoryForProfileElements(
+        (void **)&pprf_ctx->buffer_info.binary_data);
+    if (OK == buffer_status)
+    {
+        pprf_ctx->buffer_info.binary_data_size = 0;
+    }
+    if ((OK == status) && (OK == buffer_status))
+    {
+        return OK;
+    }
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+    EPGE_ERROR_DBG(("ReleaseProfileInputData: cleanup incomplete, candidate_status=%d buffer_status=%d",
+        status, buffer_status));
+    return (OK != status) ? status : buffer_status;
+}
+
+static STATUS ReleaseProfileParsingData(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = ReleaseProfileInputData();
+
+    if (OK == status)
+    {
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_IDLE;
+    }
+    return status;
+}
+
+static STATUS ParseProfileFileHeader(const UBYTE *profile_binary_data, ULONG profile_binary_data_size,
+    BOOLEAN *unchanged)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = OK;
+    PROFILE_CANDIDATE_INFO *candidate = &pprf_ctx->candidate;
+    PROFILE_BUFFER_INFO *buffer = &pprf_ctx->buffer_info;
+
+    if (NULL == unchanged)
+    {
+        EPGE_ERROR_DBG(("ParseProfileFileHeader: unchanged output is NULL"));
+        return NOT_OK;
+    }
+    *unchanged = FALSE;
+    if ((NULL != candidate->prf_list) ||
+        ((NULL != buffer->binary_data) && (profile_binary_data != buffer->binary_data)) ||
+        ((CS_PROFILE_STATE_IDLE != pprf_ctx->user_data.next_state) &&
+         (CS_PROFILE_STATE_ACQ_COMPLETED != pprf_ctx->user_data.next_state) &&
+         (CS_PROFILE_STATE_HEADER_PARSING != pprf_ctx->user_data.next_state)))
+    {
+        EPGE_ERROR_DBG(("ParseProfileFileHeader: parsing data still owned"));
+        return NOT_OK;
+    }
+    candidate->tail = &candidate->prf_list;
+    buffer->bytes_read = 0;
+    pprf_ctx->user_data.num_prof_processed = 0;
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_HEADER_PARSING;
+
+    do {
+        if (NULL == profile_binary_data)
+        {
+            status = NOT_OK;
+            EPGE_ERROR_DBG(("ParseProfileFileHeader: profile_binary_data is NULL"));
+            break;
+        }
+        CSPROFILE_EOF_BREAK(profile_binary_data_size, 0,
+            (ONE_BYTE + TWO_BYTES + FOUR_BYTES + ONE_BYTE + ONE_BYTE), status);
+
+        ParseProfileHeader(profile_binary_data, &buffer->bytes_read, &candidate->header);
+        EPGE_DBG(("ParseProfileFileHeader: record_type = 0x%x, schema = %d, version = %d",
+        candidate->header.record_type, candidate->header.schema, candidate->header.version));
+        if (!APPLICABLE_PROFILE(candidate->header.record_type, candidate->header.schema))
+        {
+            status = NOT_OK;
+            EPGE_ERROR_DBG(("ParseProfileFileHeader: invalid record type/schema"));
+            break;
+        }
+        if ((NULL != pprf_ctx->prf_list) &&
+            (0 != pprf_ctx->accepted_num_profiles) &&
+            (candidate->header.version == pprf_ctx->header.version))
+        {
+            *unchanged = TRUE;
+            pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ALL_DONE;
+            EPGE_DBG(("ParseProfileFileHeader: same version, not parsing"));
+            break;
+        }
+        CSPROFILE_EOF_BREAK(profile_binary_data_size, buffer->bytes_read, ONE_BYTE, status);
+        candidate->received_num_profiles = profile_binary_data[buffer->bytes_read++];
+
+        EPGE_DBG(("ParseProfileFileHeader: received_num_profiles = %d, offset = %d",
+            candidate->received_num_profiles, buffer->bytes_read));
+        if ((0 == candidate->received_num_profiles) || (candidate->received_num_profiles > CS_MAX_NUM_PROFILE_SUPPORTED))
+        {
+            status = NOT_OK;
+            EPGE_ERROR_DBG(("ParseProfileFileHeader: invalid profile count=%u", candidate->received_num_profiles));
+            break;
+        }
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_PRF_NODE_PARSING;
+        pprf_ctx->user_data.node_state = CS_PROFILE_NODE_STATE_NEW_NODE;
+    }while(FALSE);
+
+    if (OK != status)
+    {
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+    }
+    return status;
+}
+
+static STATUS ParseProfileNodes(const UBYTE *profile_binary_data, ULONG profile_binary_data_size,
+    BOOLEAN *completed)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    PROFILE_CANDIDATE_INFO *candidate = &pprf_ctx->candidate;
+    PROFILE_BUFFER_INFO *buffer = &pprf_ctx->buffer_info;
+    CS_PROFILE_DATA *profile = NULL;
+    STATUS status = OK;
+
+    if (NULL == completed)
+    {
+        EPGE_ERROR_DBG(("ParseProfileNodes: completed output is NULL"));
+        return NOT_OK;
+    }
+    *completed = FALSE;
+    if ((NULL == profile_binary_data) ||
+        ((NULL != buffer->binary_data) && (profile_binary_data != buffer->binary_data)) ||
+        (CS_PROFILE_STATE_PRF_NODE_PARSING != pprf_ctx->user_data.next_state) ||
+        (0 == candidate->received_num_profiles) || (NULL == candidate->tail) ||
+        (pprf_ctx->user_data.num_prof_processed > candidate->received_num_profiles))
+    {
+        EPGE_ERROR_DBG(("ParseProfileNodes: invalid input/parsing state"));
+        return NOT_OK;
+    }
+    if (pprf_ctx->user_data.num_prof_processed == candidate->received_num_profiles)
+    {
+        *completed = TRUE;
+        return OK;
+    }
+
+    do {
+        pprf_ctx->user_data.node_state = CS_PROFILE_NODE_STATE_NEW_NODE;
+        status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PRF_DATA_LIST,
+            1, (void **)&profile);
+        if (OK != status)
+        {
+            break;
+        }
+        memset_s(profile, sizeof(*profile), 0, sizeof(*profile));
+        *candidate->tail = profile;
+        candidate->tail = &profile->next;
+        pprf_ctx->user_data.curr_node = profile;
+        status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PRF_ATTRIBUTE_DATA,
+            1, (void **)&profile->prf_attr);
+        if (OK != status)
+        {
+            break;
+        }
+        memset_s(profile->prf_attr, sizeof(*profile->prf_attr),
+            0, sizeof(*profile->prf_attr));
+        pprf_ctx->user_data.node_state = CS_PROFILE_NODE_STATE_ATTRIBUTE_PARSING;
+        /* The existing parser consumes entry counts and all attributes once. */
+        status = ParseProfiletAttributes(profile_binary_data, profile_binary_data_size,
+            &buffer->bytes_read, profile);
+        if (OK != status)
+        {
+            break;
+        }
+        pprf_ctx->user_data.num_prof_processed++;
+        *completed = (pprf_ctx->user_data.num_prof_processed == candidate->received_num_profiles);
+        pprf_ctx->user_data.node_state = *completed ?
+            CS_PROFILE_NODE_STATE_ALL_NODE_DONE : CS_PROFILE_NODE_STATE_NEW_NODE;
+    }while(FALSE);
+
+    if (OK != status)
+    {
+        pprf_ctx->user_data.node_state = CS_PROFILE_NODE_STATE_ATTRIBUTE_ERROR;
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+    }
+    return status;
+}
+
+static STATUS FinalizeProfileParsing(ULONG profile_binary_data_size)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    PROFILE_CANDIDATE_INFO *candidate = &pprf_ctx->candidate;
+    PROFILE_BUFFER_INFO *buffer = &pprf_ctx->buffer_info;
+
+    if ((CS_PROFILE_STATE_PRF_NODE_PARSING != pprf_ctx->user_data.next_state) ||
+        (CS_PROFILE_NODE_STATE_ALL_NODE_DONE != pprf_ctx->user_data.node_state) ||
+        (0 == candidate->received_num_profiles) || (NULL == candidate->prf_list) ||
+        (pprf_ctx->user_data.num_prof_processed != candidate->received_num_profiles))
+    {
+        EPGE_ERROR_DBG(("FinalizeProfileParsing: candidate is incomplete"));
+        return NOT_OK;
+    }
+    if (buffer->bytes_read != profile_binary_data_size)
+    {
+        EPGE_ERROR_DBG(("FinalizeProfileParsing: unexpected trailing profile data: offset=%lu file_size=%lu profile_count=%u",
+            buffer->bytes_read, profile_binary_data_size, candidate->received_num_profiles));
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+        return NOT_OK;
+    }
+    EPGE_DBG(("FinalizeProfileParsing: parsed successfully: offset=%lu file_size=%lu profile_count=%u",
+        buffer->bytes_read, profile_binary_data_size, candidate->received_num_profiles));
+    CommitProfileData();
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_POP_STB_ATTRIBUTES;
+    return OK;
+}
+
+static STATUS InitializeProfileEvaluation(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+
+    if ((NULL == pprf_ctx->prf_list) || (0 == pprf_ctx->accepted_num_profiles))
+    {
+        EPGE_ERROR_DBG(("InitializeProfileEvaluation: accepted Profiles are unavailable"));
+        return NOT_OK;
+    }
+    memset_s(&pprf_ctx->working_ids, sizeof(pprf_ctx->working_ids),
+        0, sizeof(pprf_ctx->working_ids));
     pprf_ctx->user_data.next_profile_index = 0;
     pprf_ctx->user_data.applicable_profile_count = 0;
     pprf_ctx->user_data.evaluation_cursor = pprf_ctx->prf_list;
-    EPGE_DBG(("PopulateApplicableProfiles: starting sliced evaluation version=%u profiles=%u",
-        pprf_ctx->header.version, pprf_ctx->num_profiles));
-    if (OK != ScheduleProfileEvaluation())
-    {
-        AbortProfileEvaluation();
-    }
+    pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS;
+    return OK;
 }
 
-static PROFILE_EVALUATE_STEP AdvanceAttributeEvaluation(
-    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context, BOOLEAN matched)
+static STATUS CompareAndPopulateApplicableProfiles(BOOLEAN *completed)
 {
-    context->list_index = 0;
-    context->oppv_slot = 0;
-    context->pbit_started = FALSE;
-    context->row = NULL;
-    if (!matched)
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    CS_PROFILE_DATA *profile = NULL;
+
+    if (NULL == completed)
     {
-        context->matched = FALSE;
-        context->stage = PROFILE_EVALUATE_FINISHED;
-        return PROFILE_EVALUATE_DONE;
+        EPGE_ERROR_DBG(("CompareAndPopulateApplicableProfiles: completed output is NULL"));
+        return NOT_OK;
     }
-    context->stage++;
-    return (PROFILE_EVALUATE_FINISHED == context->stage) ?
-        PROFILE_EVALUATE_DONE : PROFILE_EVALUATE_MORE;
+    *completed = FALSE;
+    if ((CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS != pprf_ctx->user_data.update_status) ||
+        (pprf_ctx->user_data.applicable_profile_count > EPGE_NV_MAX_CS_APPLICABLE_PROFILES))
+    {
+        EPGE_ERROR_DBG(("CompareAndPopulateApplicableProfiles: invalid evaluation state/count"));
+        return NOT_OK;
+    }
+    if ((NULL == pprf_ctx->user_data.evaluation_cursor) ||
+        (EPGE_NV_MAX_CS_APPLICABLE_PROFILES == pprf_ctx->user_data.applicable_profile_count))
+    {
+        *completed = TRUE;
+        return OK;
+    }
+    profile = pprf_ctx->user_data.evaluation_cursor;
+    if (NULL == profile->prf_attr)
+    {
+        EPGE_ERROR_DBG(("CompareAndPopulateApplicableProfiles: Profile attributes are NULL"));
+        return NOT_OK;
+    }
+    if (CompareAttributes(profile->prf_attr, GET_STB_ATTRIBUTES_INFO()))
+    {
+        pprf_ctx->working_ids.profile_ids[pprf_ctx->user_data.applicable_profile_count++] =
+            profile->prf_attr->profile_id;
+    }
+    pprf_ctx->user_data.next_profile_index++;
+    pprf_ctx->user_data.evaluation_cursor = profile->next;
+    *completed = (NULL == profile->next) ||
+        (EPGE_NV_MAX_CS_APPLICABLE_PROFILES == pprf_ctx->user_data.applicable_profile_count);
+    return OK;
 }
 
-static PROFILE_EVALUATE_STEP ComparePersonalBitAttribute(
-    const CS_PROFILE_ATTRIBUTE_DATA *attribute, BOOLEAN and_group,
+static STATUS FinalizeApplicableProfiles(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+
+    if ((CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS != pprf_ctx->user_data.update_status) ||
+        (pprf_ctx->user_data.applicable_profile_count > EPGE_NV_MAX_CS_APPLICABLE_PROFILES) ||
+        ((NULL != pprf_ctx->user_data.evaluation_cursor) &&
+         (pprf_ctx->user_data.applicable_profile_count < EPGE_NV_MAX_CS_APPLICABLE_PROFILES)))
+    {
+        EPGE_ERROR_DBG(("FinalizeApplicableProfiles: evaluation is incomplete"));
+        return NOT_OK;
+    }
+    pprf_ctx->working_ids.num_profiles = pprf_ctx->user_data.applicable_profile_count;
+    pprf_ctx->applicable_profiles.ids = pprf_ctx->working_ids;
+    pprf_ctx->applicable_profiles.completed_version = pprf_ctx->header.version;
+    pprf_ctx->user_data.data_status = CS_PROFILE_DATA_STATUS_READY;
+    pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_AP_UPDATE_COMPLETE;
+    pprf_ctx->user_data.next_profile_index = 0;
+    pprf_ctx->user_data.applicable_profile_count = 0;
+    pprf_ctx->user_data.evaluation_cursor = NULL;
+    return OK;
+}
+
+static void AbortProfileEvaluation(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+
+    pprf_ctx->user_data.next_profile_index = 0;
+    pprf_ctx->user_data.applicable_profile_count = 0;
+    pprf_ctx->user_data.evaluation_cursor = NULL;
+    pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED;
+    pprf_ctx->user_data.refresh_required = TRUE;
+}
+
+static STATUS NotifyProfileProcessingComplete(void)
+{
+    STATUS status = CSACQUISITION_ProfileProcessingComplete();
+
+    if (OK != status)
+    {
+        EPGE_ERROR_DBG(("NotifyProfileProcessingComplete: acquisition completion failed, status=%d", status));
+    }
+    return status;
+}
+
+static STATUS StopProfileContinuation(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    BOOLEAN pending = pprf_ctx->timers.continuation_pending;
+    ULONG timer_id = pprf_ctx->timers.state_timer_id;
+    STATUS status = OK;
+
+    pprf_ctx->timers.continuation_pending = FALSE;
+    pprf_ctx->timers.state_timer_id = 0;
+    if (pending)
+    {
+        status = TIMERUTIL_StopTimer(timer_id);
+        if (OK != status)
+        {
+            EPGE_ERROR_DBG(("StopProfileContinuation: timer cancellation failed, status=%d", status));
+        }
+    }
+    return status;
+}
+
+static STATUS FinishProfileProcessing(STATUS result, BOOLEAN release_input)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = StopProfileContinuation();
+    STATUS cleanup_status = OK;
+
+    if ((OK != result) && (OK == pprf_ctx->user_data.processing_status))
+    {
+        pprf_ctx->user_data.processing_status = result;
+    }
+    if ((OK != status) && (OK == pprf_ctx->user_data.processing_status))
+    {
+        pprf_ctx->user_data.processing_status = status;
+    }
+    if (OK != result)
+    {
+        if (CS_PROFILE_STATUS_AP_UPDATE_IN_PROGRESS == pprf_ctx->user_data.update_status)
+        {
+            AbortProfileEvaluation();
+        }
+        else if ((CS_PROFILE_UPDATE_UPDATED == pprf_ctx->user_data.parse_result) &&
+            (CS_PROFILE_STATUS_AP_UPDATE_COMPLETE != pprf_ctx->user_data.update_status))
+        {
+            pprf_ctx->user_data.refresh_required = TRUE;
+        }
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+        EPGE_ERROR_DBG(("FinishProfileProcessing: processing failed, status=%d", result));
+    }
+    if (release_input)
+    {
+        cleanup_status = ReleaseProfileParsingData();
+    }
+    else if ((NULL != pprf_ctx->buffer_info.binary_data) ||
+        (NULL != pprf_ctx->candidate.prf_list))
+    {
+        /* A failed early release must remain owned, not be retried inline. */
+        cleanup_status = NOT_OK;
+    }
+    if (OK != cleanup_status)
+    {
+        pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ABORTED;
+        EPGE_ERROR_DBG(("FinishProfileProcessing: parsing ownership retained after cleanup failure"));
+        return cleanup_status;
+    }
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_IDLE;
+    /* Completion can start another job; preserve this job's result locally. */
+    status = pprf_ctx->user_data.processing_status;
+    cleanup_status = NotifyProfileProcessingComplete();
+    if (OK == cleanup_status)
+    {
+        cleanup_status = CSPROFILE_ProcessPendingUpdates();
+    }
+    if ((OK == status) && (OK != cleanup_status))
+    {
+        status = cleanup_status;
+        if ((CS_PROFILE_STATE_IDLE == pprf_ctx->user_data.next_state) &&
+            (OK == pprf_ctx->user_data.processing_status))
+        {
+            pprf_ctx->user_data.processing_status = cleanup_status;
+        }
+    }
+    return status;
+}
+
+static STATUS PauseProfileProcessing(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = NOT_OK;
+
+    if (pprf_ctx->timers.continuation_pending ||
+        (CS_PROFILE_STATE_IDLE == pprf_ctx->user_data.next_state) ||
+        (pprf_ctx->user_data.next_state >= CS_PROFILE_STATE_ALL_DONE))
+    {
+        EPGE_ERROR_DBG(("PauseProfileProcessing: invalid state or duplicate continuation"));
+        return NOT_OK;
+    }
+    if (0 == ++pprf_ctx->timers.user_ref_id)
+    {
+        ++pprf_ctx->timers.user_ref_id;
+    }
+    status = TIMERUTIL_StartTimer(&pprf_ctx->timers.state_timer_id,
+        CS_PROFILE_PAUSE_DELAY, PauseProfileTimeoutProc,
+        (TAG)(uintptr_t)pprf_ctx->timers.user_ref_id);
+    if (OK == status)
+    {
+        pprf_ctx->timers.continuation_pending = TRUE;
+    }
+    else
+    {
+        pprf_ctx->timers.state_timer_id = 0;
+        EPGE_ERROR_DBG(("PauseProfileProcessing: timer registration failed, status=%d", status));
+    }
+    return status;
+}
+
+static STATUS PauseProfileTimeoutProc(TAG user_data)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+
+    if (!pprf_ctx->timers.continuation_pending ||
+        ((ULONG)(uintptr_t)user_data != pprf_ctx->timers.user_ref_id) ||
+        (CS_PROFILE_STATE_IDLE == pprf_ctx->user_data.next_state) ||
+        (pprf_ctx->user_data.next_state >= CS_PROFILE_STATE_ALL_DONE))
+    {
+        EPGE_DBG(("PauseProfileTimeoutProc: ignoring stale continuation"));
+        return OK;
+    }
+    /* TIMERUTIL removes the expired registration after this callback returns. */
+    pprf_ctx->timers.continuation_pending = FALSE;
+    pprf_ctx->timers.state_timer_id = 0;
+    CSPROFILE_ProcessProfileBinaryData();
+    return OK;
+}
+
+static STATUS StartProfileEvaluation(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = OK;
+
+    /* Consume one request before scheduling, so registration failure cannot loop. */
+    pprf_ctx->user_data.reevaluation_pending = FALSE;
+    pprf_ctx->user_data.parse_result = CS_PROFILE_UPDATE_UNCHANGED;
+    pprf_ctx->user_data.processing_status = OK;
+    pprf_ctx->user_data.refresh_required = TRUE;
+    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_POP_STB_ATTRIBUTES;
+    status = PauseProfileProcessing();
+    if (OK != status)
+    {
+        return FinishProfileProcessing(status, TRUE);
+    }
+    return OK;
+}
+
+static STATUS CSPROFILE_ProcessProfileBinaryData(void)
+{
+    PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
+    STATUS status = OK;
+    BOOLEAN completed = FALSE;
+    BOOLEAN unchanged = FALSE;
+
+    EPGE_DBG(("CSPROFILE_ProcessProfileBinaryData: state=%d parsed=%u compared=%u",
+        pprf_ctx->user_data.next_state, pprf_ctx->user_data.num_prof_processed,
+        pprf_ctx->user_data.next_profile_index));
+    switch (pprf_ctx->user_data.next_state)
+    {
+        case CS_PROFILE_STATE_HEADER_PARSING:
+            status = ParseProfileFileHeader(pprf_ctx->buffer_info.binary_data,
+                pprf_ctx->buffer_info.binary_data_size, &unchanged);
+            if ((OK == status) && unchanged)
+            {
+                pprf_ctx->user_data.parse_result = CS_PROFILE_UPDATE_UNCHANGED;
+                if ((CS_PROFILE_STATUS_AP_UPDATE_COMPLETE == pprf_ctx->user_data.update_status) &&
+                    !pprf_ctx->user_data.refresh_required &&
+                    (pprf_ctx->header.version == pprf_ctx->applicable_profiles.completed_version))
+                {
+                    return FinishProfileProcessing(OK, TRUE);
+                }
+                pprf_ctx->user_data.next_state = CS_PROFILE_STATE_POP_STB_ATTRIBUTES;
+                status = ReleaseProfileInputData();
+                if (OK != status)
+                {
+                    return FinishProfileProcessing(status, FALSE);
+                }
+            }
+            break;
+
+        case CS_PROFILE_STATE_PRF_NODE_PARSING:
+            status = ParseProfileNodes(pprf_ctx->buffer_info.binary_data,
+                pprf_ctx->buffer_info.binary_data_size, &completed);
+            if ((OK == status) && completed)
+            {
+                status = FinalizeProfileParsing(pprf_ctx->buffer_info.binary_data_size);
+                if (OK == status)
+                {
+                    pprf_ctx->user_data.parse_result = CS_PROFILE_UPDATE_UPDATED;
+                    pprf_ctx->user_data.refresh_required = TRUE;
+                    status = ReleaseProfileInputData();
+                    if (OK != status)
+                    {
+                        return FinishProfileProcessing(status, FALSE);
+                    }
+                }
+            }
+            break;
+
+        case CS_PROFILE_STATE_POP_STB_ATTRIBUTES:
+            /* Requests before this snapshot are covered by this fresh pass. */
+            pprf_ctx->user_data.reevaluation_pending = FALSE;
+            if (TIMEUTIL_IsTimerRunning(&pprf_ctx->timers.attribute_update))
+            {
+                status = TIMEUTIL_ClearTimer(&pprf_ctx->timers.attribute_update);
+                if (OK != status)
+                {
+                    EPGE_ERROR_DBG(("CSPROFILE_ProcessProfileBinaryData: attribute timer cancellation failed, status=%d", status));
+                    pprf_ctx->user_data.processing_status = status;
+                }
+            }
+            status = PopulateStbAttributeInfo();
+            if (OK != status)
+            {
+                pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE;
+                return FinishProfileProcessing(status, TRUE);
+            }
+            pprf_ctx->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED;
+            status = InitializeProfileEvaluation();
+            if (OK != status)
+            {
+                AbortProfileEvaluation();
+            }
+            else
+            {
+                pprf_ctx->user_data.refresh_required = FALSE;
+                pprf_ctx->user_data.next_state = CS_PROFILE_STATE_COMPARE_ATTRIBUTES;
+            }
+            break;
+
+        case CS_PROFILE_STATE_COMPARE_ATTRIBUTES:
+            status = CompareAndPopulateApplicableProfiles(&completed);
+            if ((OK == status) && completed)
+            {
+                status = FinalizeApplicableProfiles();
+                if (OK == status)
+                {
+                    pprf_ctx->user_data.next_state = CS_PROFILE_STATE_STORE_APPL_PROFILES;
+                }
+            }
+            break;
+
+        case CS_PROFILE_STATE_STORE_APPL_PROFILES:
+            status = StoreApplicableProfiles();
+            if ((OK != status) && (OK == pprf_ctx->user_data.processing_status))
+            {
+                pprf_ctx->user_data.processing_status = status;
+            }
+            pprf_ctx->user_data.next_state = CS_PROFILE_STATE_PARSE_PROMO_TEXT;
+            status = OK; /* Preserve promo processing even after a storage failure. */
+            break;
+
+        case CS_PROFILE_STATE_PARSE_PROMO_TEXT:
+            CSCAMPAIGN_ParsePromoBlockAndPopulateData();
+            pprf_ctx->user_data.next_state = CS_PROFILE_STATE_ALL_DONE;
+            return FinishProfileProcessing(OK, TRUE);
+
+        default:
+            EPGE_ERROR_DBG(("CSPROFILE_ProcessProfileBinaryData: invalid processing state"));
+            status = NOT_OK;
+            break;
+    }
+    if (OK == status)
+    {
+        status = PauseProfileProcessing();
+    }
+    if (OK != status)
+    {
+        return FinishProfileProcessing(status, TRUE);
+    }
+    return OK;
+}
+static BOOLEAN CompareBouquetIdAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    const CS_STB_ATTRIBUTE_INFO *stb_attributes,
     PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+{
+    BOOLEAN matched = TRUE;
+
+    do
+    {
+        EPGE_DBG(("CompareBouquetIdAttribute num_bouquet_ids = %d",attribute->num_bouquet_ids));
+        if (attribute->num_bouquet_ids != 0)
+        {
+            if (NULL == attribute->bouquet_id_list)
+            {
+                matched = FALSE;
+                break;
+            }
+            for (context->list_index = 0; context->list_index < attribute->num_bouquet_ids; context->list_index++)
+            {
+                if (attribute->bouquet_id_list[context->list_index] == stb_attributes->bouquet_id)
+                {
+                    break;
+                }
+            }
+            if (context->list_index == attribute->num_bouquet_ids) /* no match */
+            {
+                matched = FALSE;
+            }
+        }
+        EPGE_DBG(("CompareBouquetIdAttribute CS_PROFILE_ATTRIBUTE_BOUQUET_ID matched = %d",matched));
+    } while (FALSE);
+
+    return matched;
+}
+
+static BOOLEAN CompareZipCodeAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    const CS_STB_ATTRIBUTE_INFO *stb_attributes,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+{
+    BOOLEAN matched = TRUE;
+
+    do
+    {
+        EPGE_DBG(("CompareZipCodeAttribute num_zip_codes = %d",attribute->num_zip_codes));
+        if (attribute->num_zip_codes != 0)
+        {
+            if (NULL == attribute->zip_code_list)
+            {
+                matched = FALSE;
+                break;
+            }
+            for (context->list_index = 0; context->list_index < attribute->num_zip_codes; context->list_index++)
+            {
+                /*Ignore first two bytes of zip code, as we should not consider
+                  first two char which represents state like KA560061 */
+                if(TRUE == MatchZipCode(attribute->zip_code_list[context->list_index], (UBYTE *)&stb_attributes->zip_code[2]))
+                {
+                    break;
+                }
+            }
+            if (context->list_index == attribute->num_zip_codes) // no match
+            {
+                matched = FALSE;
+            }
+        }
+        EPGE_DBG(("CompareZipCodeAttribute CS_PROFILE_ATTRIBUTE_ZIP_CODE matched = %d",matched));
+    } while (FALSE);
+
+    return matched;
+}
+
+static BOOLEAN ComparePersonalBitAttribute(
+    const CS_PROFILE_ATTRIBUTE_DATA *attribute, UBYTE attribute_type)
 {
     STATUS status = OK;
     UBYTE group_index = 0;
+    USHORT bit_cnt = 0;
     UBYTE region_block_index = CARD_PERSONAL_AREA_A;
     UBYTE sign = 0;
     USHORT personal_bit = 0;
     BOOLEAN personal_bit_set = FALSE;
     BOOLEAN matched = FALSE;
     BOOLEAN value_valid = FALSE;
-    UBYTE attribute_type = and_group ? CS_PROFILE_ATTRIBUTE_BITNUMBERAND : CS_PROFILE_ATTRIBUTE_BITNUMBEROR;
-    const char *failure_stage = "mapping";
+    BOOLEAN and_group =
+        (CS_PROFILE_ATTRIBUTE_BITNUMBERAND == attribute_type);
+    const char *failure_stage = NULL;
+    const PBIT_POSITION_INFO *row = NULL;
 
-    if (!context->pbit_started)
+    if (NULL == attribute->pbit_data)
     {
-        if (NULL != attribute->pbit_data)
+        return FALSE;
+    }
+    for (group_index = 0; group_index < attribute->num_pbit_data;
+         group_index++)
+    {
+        if (attribute_type == attribute->pbit_data[group_index].bit_number_type)
         {
-            for (group_index = 0; group_index < attribute->num_pbit_data; group_index++)
+            row = attribute->pbit_data[group_index].pbit_info_list;
+            break;
+        }
+    }
+    for (; NULL != row; row = row->next)
+    {
+        matched = and_group; /* Empty AND is true; empty OR is false. */
+        if ((row->num_items > 0) && (NULL == row->bit_posi_values))
+        {
+            return FALSE;
+        }
+        for (bit_cnt = 0; bit_cnt < row->num_items; bit_cnt++)
+        {
+            personal_bit_set = FALSE;
+            value_valid = FALSE;
+            failure_stage = "mapping";
+            sign = SIGN_BIT(row->bit_posi_values[bit_cnt]);
+            status = GetAreaAndRelativeBitFromAbsoluteBit(row->bit_posi_values[bit_cnt],
+                &region_block_index, &personal_bit);
+            if (OK == status)
             {
-                if (attribute_type == attribute->pbit_data[group_index].bit_number_type)
-                {
-                    context->row = attribute->pbit_data[group_index].pbit_info_list;
-                    break;
-                }
+                failure_stage = "read";
+                status = GetCAPersonalBitStatus(region_block_index,
+                    personal_bit, &personal_bit_set, &value_valid);
+            }
+            matched = (OK == status) &&
+                (((POSITIVE_SIGN == sign) && (TRUE == personal_bit_set)) ||
+                 ((NEGATIVE_SIGN == sign) && (FALSE == personal_bit_set)));
+            if (FALSE == matched)
+            {
+                EPGE_DBG(("PersonalBitFailure: profile=%u type=%s bit=%u expected=%u actual=%d status=%d reason=%s",
+                    attribute->profile_id, and_group ? "AND" : "OR",
+                    row->bit_posi_values[bit_cnt] & 0x7FFF,
+                    (POSITIVE_SIGN == sign) ? 1 : 0,
+                    value_valid ? (int)personal_bit_set : -1, status,
+                    (OK != status) ? failure_stage :
+                    (value_valid ? "mismatch" : "no-data")));
+            }
+            if ((and_group && !matched) || (!and_group && matched))
+            {
+                break;
             }
         }
-        if (NULL == context->row)
+        if (and_group)
         {
-            return AdvanceAttributeEvaluation(context, FALSE);
+            if (matched)
+            {
+                return TRUE; /* AND rows are alternatives. */
+            }
         }
-        context->row_matched = and_group;
-        context->pbit_started = TRUE;
-        return PROFILE_EVALUATE_MORE;
-    }
-    if (context->list_index == context->row->num_items)
-    {
-        if ((and_group && context->row_matched) || (!and_group && !context->row_matched))
+        else if (!matched)
         {
-            return AdvanceAttributeEvaluation(context, context->row_matched);
+            return FALSE; /* Every received OR row is a constraint. */
         }
-        context->row = context->row->next;
-        context->list_index = 0;
-        context->row_matched = and_group;
-        return (NULL == context->row) ?
-            AdvanceAttributeEvaluation(context, !and_group) : PROFILE_EVALUATE_MORE;
     }
-    if (NULL == context->row->bit_posi_values)
-    {
-        EPGE_ERROR_DBG(("ComparePersonalBitAttribute: missing bit values"));
-        return AdvanceAttributeEvaluation(context, FALSE);
-    }
-    sign = SIGN_BIT(context->row->bit_posi_values[context->list_index]);
-    status = GetAreaAndRelativeBitFromAbsoluteBit(context->row->bit_posi_values[context->list_index],
-        &region_block_index, &personal_bit);
-    if (OK == status)
-    {
-        failure_stage = "read";
-        status = GetCAPersonalBitStatus(region_block_index, personal_bit,
-            &personal_bit_set, &value_valid);
-    }
-    matched = (OK == status) &&
-        (((POSITIVE_SIGN == sign) && personal_bit_set) ||
-         ((NEGATIVE_SIGN == sign) && !personal_bit_set));
-    if (!matched)
-    {
-        EPGE_DBG(("PersonalBitFailure: profile=%u type=%s bit=%u expected=%u actual=%d status=%d reason=%s",
-            attribute->profile_id, and_group ? "AND" : "OR",
-            context->row->bit_posi_values[context->list_index] & 0x7FFF,
-            (POSITIVE_SIGN == sign) ? 1 : 0, value_valid ? (int)personal_bit_set : -1,
-            status, (OK != status) ? failure_stage : (value_valid ? "mismatch" : "no-data")));
-    }
-    context->row_matched = matched;
-    context->list_index++;
-    if ((and_group && !matched) || (!and_group && matched))
-    {
-        context->list_index = context->row->num_items;
-    }
-    return PROFILE_EVALUATE_MORE;
+    return matched;
 }
 
-static PROFILE_EVALUATE_STEP CompareCAServiceAttribute(const CA_SERVICE_DATA *services,
-    UBYTE count, BOOLEAN and_group, PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+static BOOLEAN CompareCAServiceIdAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
 {
-    BOOLEAN authorized = FALSE;
-    BOOLEAN matched = FALSE;
-    ULONG service_id = 0;
     STATUS status = OK;
-    const CA_SERVICE_DATA *service = NULL;
+    BOOLEAN is_ca_service_id_authorized = FALSE;
+    USHORT slot = 0;
+    ULONG ca_service_id = 0;
+    BOOLEAN ca_service_id_found = FALSE;
+    BOOLEAN matched = TRUE;
 
-    if ((0 == count) || (NULL == services))
+    do
     {
-        return AdvanceAttributeEvaluation(context, FALSE);
-    }
-    service = &services[context->list_index];
-    if (service->ca_service_id < 4096)
-    {
-        authorized = CASERVICEMAPPING_IsCAServiceIdAutorized(service->ca_service_id);
-    }
-    else
-    {
-        context->oppv_data_size = 0;
-        status = ENGAPIVideoguardGetOPPVTable(context->oppv_slot,
-            context->oppv_data, &context->oppv_data_size);
-        if (OK != status)
+        /*Check if any one of the ca service id match the condition (authorized or not authorized)
+        Ex: caServiceId : [20012,-20013] -> caServiceID 20012 is authorized OR caServiceID 20013 is not authorized*/
+        if (attribute->num_ca_service_Ids > 0)
         {
-            /* Preserve the existing negative-OPPV no-data/failure policy. */
-            EPGE_ERROR_DBG(("CompareCAServiceAttribute: OPPV read failed slot=%u status=%d",
-                context->oppv_slot, status));
-        }
-        else if (0 != context->oppv_data_size)
-        {
-            if ((context->oppv_data_size < 6) || (context->oppv_data_size > sizeof(context->oppv_data)))
+            if (NULL == attribute->ca_service_ids)
             {
-                EPGE_ERROR_DBG(("CompareCAServiceAttribute: invalid OPPV size=%lu",
-                    (unsigned long)context->oppv_data_size));
-                return PROFILE_EVALUATE_ERROR;
+                matched = FALSE;
+                break;
             }
-            service_id = READ_2_BYTES(context->oppv_data, 4);
-            authorized = (service_id == service->ca_service_id);
-            if ((0 != service_id) && !authorized)
+            ca_service_id_found = FALSE;
+            EPGE_DBG(("CompareCAServiceIdAttribute num_ca_service_Ids = %d",attribute->num_ca_service_Ids));
+            for (context->list_index = 0; (context->list_index < attribute->num_ca_service_Ids); context->list_index++)
             {
-                if (0xFFFF == context->oppv_slot)
+               // EPGE_DBG(("CompareCAServiceIdAttribute ca_service_id[%d] = 0x%X",context->list_index, attribute->ca_service_ids[context->list_index].ca_service_id));
+                /* The First 4096 CA Service ID's (0-4095) are used for Linear channel Authorization */
+                if (attribute->ca_service_ids[context->list_index].ca_service_id < 4096)
                 {
-                    EPGE_ERROR_DBG(("CompareCAServiceAttribute: OPPV slot range exhausted"));
-                    return PROFILE_EVALUATE_ERROR;
+                    is_ca_service_id_authorized = CASERVICEMAPPING_IsCAServiceIdAutorized(
+                        attribute->ca_service_ids[context->list_index].ca_service_id);
+
+                //    EPGE_DBG(("CompareCAServiceIdAttribute: is_ca_service_id_authorized = %d",is_ca_service_id_authorized));
+
+                    if ((TRUE == is_ca_service_id_authorized && POSITIVE_SIGN == attribute->ca_service_ids[context->list_index].sign)
+                        || ((FALSE == is_ca_service_id_authorized && NEGATIVE_SIGN == attribute->ca_service_ids[context->list_index].sign)))
+                    {
+                        break; /*one of the condition matched, break*/
+                    }
                 }
-                context->oppv_slot++;
-                return PROFILE_EVALUATE_MORE;
+                else /* Any Ids above 4095 are OPPV slots and has to be retrieved using CaApi_ReadCardSlot*/
+                {
+                    slot = 0; /*reset slot has it might have increased in previous execution*/
+                    while(TRUE) /*ENGAPIVideoguardGetOPPVTable() returns one ca service ID on every call*/
+                    {
+                        status = ENGAPIVideoguardGetOPPVTable(slot, context->oppv_data, &context->oppv_data_size);
+
+                        /*Error or output_data_size zero: No data returned, stop reading.*/
+                        if ((status != OK) || (context->oppv_data_size == 0))
+                        {
+                            break;
+                        }
+
+                        /*read byte from index 4 to index 5 to get 2 byte ca service id from output_data*/
+                        ca_service_id = READ_2_BYTES(context->oppv_data, 4);
+                        EPGE_DBG(("CompareCAServiceIdAttribute: ENGAPIVideoguardGetOPPVTable ca_service_id = 0x%x",ca_service_id));
+                        if (ca_service_id == 0)
+                        {
+                            EPGE_DBG(("CompareCAServiceIdAttribute End of OPPV slot"));
+                            break; /*No ca service id returned, stop reading. End of OPPV slot*/
+                        }
+                        /*compare only uppser 2 bytes of ca_service_id with  attribute ca service id*/
+                        if (ca_service_id == attribute->ca_service_ids[context->list_index].ca_service_id)
+                        {
+                            ca_service_id_found = TRUE;
+                            break;
+                        }
+                        slot++;
+                    }
+                    if ((TRUE == ca_service_id_found && POSITIVE_SIGN == attribute->ca_service_ids[context->list_index].sign)
+                        || ((FALSE == ca_service_id_found && NEGATIVE_SIGN == attribute->ca_service_ids[context->list_index].sign)))
+                    {
+                        break; /*one of the condition matched, break out for loop*/
+                    }
+                }
+            }
+            if (context->list_index == attribute->num_ca_service_Ids) // no match
+            {
+                matched = FALSE;
             }
         }
-    }
-    context->oppv_slot = 0;
-    if (and_group)
+        EPGE_DBG(("CompareCAServiceIdAttribute CS_PROFILE_ATTRIBUTE_CASERVICE_ID matched = %d",matched));
+    } while (FALSE);
+
+    return matched;
+}
+
+static BOOLEAN CompareCAServiceIdAndAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+{
+    STATUS status = OK;
+    BOOLEAN is_ca_service_id_authorized = FALSE;
+    USHORT slot = 0;
+    ULONG ca_service_id = 0;
+    BOOLEAN ca_service_id_found = FALSE;
+    BOOLEAN matched = TRUE;
+
+    do
     {
-        matched = !((!authorized && (POSITIVE_SIGN == service->sign)) ||
-            (authorized && (NEGATIVE_SIGN == service->sign)));
-    }
-    else
+        /*Check if all of the ca service id match the condition (authorized or not authorized)
+        Ex: caServiceId : [20012,-20013] -> caServiceID 20012 is authorized AND caServiceID 20013 is not authorized*/
+        if (attribute->num_ca_service_Ids_and > 0)
+        {
+            if (NULL == attribute->ca_service_ids_and)
+            {
+                matched = FALSE;
+                break;
+            }
+            ca_service_id_found = FALSE;
+            EPGE_DBG(("CompareCAServiceIdAndAttribute num_ca_service_Ids_and = %d",attribute->num_ca_service_Ids_and));
+            for (context->list_index = 0; (context->list_index < attribute->num_ca_service_Ids_and); context->list_index++)
+            {
+                //EPGE_DBG(("CompareCAServiceIdAndAttribute ca_service_id[%d] = 0x%X",context->list_index, attribute->ca_service_ids_and[context->list_index].ca_service_id));
+                /* The First 4096 CA Service ID's (0-4095) are used for Linear channel Authorization */
+                if (attribute->ca_service_ids_and[context->list_index].ca_service_id < 4096)
+                {
+                    is_ca_service_id_authorized = CASERVICEMAPPING_IsCAServiceIdAutorized(
+                        attribute->ca_service_ids_and[context->list_index].ca_service_id);
+                  //  EPGE_DBG(("CompareCAServiceIdAndAttribute: is_ca_service_id_authorized = %d",is_ca_service_id_authorized));
+                    if ((FALSE == is_ca_service_id_authorized && POSITIVE_SIGN == attribute->ca_service_ids_and[context->list_index].sign)
+                        || ((TRUE == is_ca_service_id_authorized && NEGATIVE_SIGN == attribute->ca_service_ids_and[context->list_index].sign)))
+                    {
+                        break; /*one of the condition not matched, break*/
+                    }
+                }
+                else /* Any Ids above 4095 are OPPV slots and has to be retrieved using CaApi_ReadCardSlot*/
+                {
+                    slot = 0; /*reset slot has it might have increased in previous execution*/
+                    while(TRUE) /*ENGAPIVideoguardGetOPPVTable() returns one ca service ID on every call*/
+                    {
+                        status = ENGAPIVideoguardGetOPPVTable(slot, context->oppv_data, &context->oppv_data_size);
+
+                        /*Error or output_data_size zero: No data returned, stop reading.*/
+                        if ((status != OK) || (context->oppv_data_size == 0))
+                        {
+                            break;
+                        }
+
+                        /*read byte from index 4 to index 5 to get 2 byte ca service id from output_data*/
+                        ca_service_id = READ_2_BYTES(context->oppv_data, 4);
+                        if (ca_service_id == 0)
+                        {
+                            EPGE_DBG(("CompareCAServiceIdAndAttribute End of OPPV slot"));
+                            break; /*No ca service id returned, stop reading. End of OPPV slot*/
+                        }
+                        EPGE_DBG(("CompareCAServiceIdAndAttribute: ENGAPIVideoguardGetOPPVTable ca_service_id = 0x%x",ca_service_id));
+                        /*compare only uppser 2 bytes of ca_service_id with  attribute ca service id*/
+                        if (ca_service_id == (ULONG)attribute->ca_service_ids_and[context->list_index].ca_service_id)
+                        {
+                            ca_service_id_found = TRUE;
+                            break;
+                        }
+                        slot++;
+                    }
+                    EPGE_DBG(("CompareCAServiceIdAndAttribute:ca_service_id_found = %d",ca_service_id_found));
+                    if ((FALSE == ca_service_id_found && POSITIVE_SIGN == attribute->ca_service_ids_and[context->list_index].sign)
+                        || ((TRUE == ca_service_id_found && NEGATIVE_SIGN == attribute->ca_service_ids_and[context->list_index].sign)))
+                    {
+                        break; /*one of the condition not matched, break out for loop*/
+                    }
+                }
+            }
+            if (context->list_index < attribute->num_ca_service_Ids_and) // no match
+            {
+                matched = FALSE;
+            }
+        }
+        EPGE_DBG(("CompareCAServiceIdAndAttribute CS_PROFILE_ATTRIBUTE_CASERVICE_ID matched = %d",matched));
+    } while (FALSE);
+
+    return matched;
+}
+
+static BOOLEAN ComparePlatformTypeAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    const CS_STB_ATTRIBUTE_INFO *stb_attributes,
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+{
+    STATUS status = OK;
+    UBYTE stb_platform[STB_PLATFORM_LEN + 1] = {0};
+    BOOLEAN matched = TRUE;
+
+    do
     {
-        matched = (authorized && (POSITIVE_SIGN == service->sign)) ||
-            (!authorized && (NEGATIVE_SIGN == service->sign));
-    }
-    context->list_index++;
-    if ((and_group && !matched) || (!and_group && matched))
-    {
-        return AdvanceAttributeEvaluation(context, matched);
-    }
-    return (context->list_index == count) ?
-        AdvanceAttributeEvaluation(context, and_group) : PROFILE_EVALUATE_MORE;
+        EPGE_DBG(("ComparePlatformTypeAttribute num_platform_type = %d",attribute->num_platform_type));
+        if (attribute->num_platform_type > 0)
+        {
+            if (NULL == attribute->platform_type_list)
+            {
+                matched = FALSE;
+                break;
+            }
+            status = APPBASE_Itoa(stb_attributes->stb_identity, stb_platform, 16);
+            if (OK == status)
+            {
+                for (context->list_index = 0; context->list_index < attribute->num_platform_type; context->list_index++)
+                {
+                    if (0 == strncasecmp(attribute->platform_type_list[context->list_index], stb_platform, STB_PLATFORM_LEN))
+                    {
+                        break;
+                    }
+                }
+            }
+            if(context->list_index == attribute->num_platform_type)
+            {
+                matched = FALSE;
+            }
+        }
+        EPGE_DBG(("ComparePlatformTypeAttribute CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE matched = %d",matched));
+    } while (FALSE);
+
+    return matched;
 }
 
 static BOOLEAN CompareOtherAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
@@ -1577,140 +1855,94 @@ static BOOLEAN CompareOtherAttribute(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
     return matched;
 }
 
-static PROFILE_EVALUATE_STEP EvaluateAttributeStep(const CS_PROFILE_ATTRIBUTE_DATA *attribute,
-    const CS_STB_ATTRIBUTE_INFO *stb_attributes, PROFILE_ATTRIBUTE_COMPARE_CONTEXT *context)
+static BOOLEAN ContainsOPPVService(const CA_SERVICE_DATA *services, UBYTE count)
 {
-    BOOLEAN matched = TRUE;
-    BOOLEAN and_group = FALSE;
-    USHORT presence = 0;
-    UBYTE count = 0;
-    STATUS status = OK;
-    const CA_SERVICE_DATA *services = NULL;
+    USHORT index = 0;
+
+    for (index = 0; (NULL != services) && (index < count); index++)
+    {
+        if (services[index].ca_service_id >= 4096)
+        {
+            return TRUE;
+        }
+    }
+    return FALSE;
+}
+
+static BOOLEAN CompareAttributes(_in_ CS_PROFILE_ATTRIBUTE_DATA *attribute,
+    _in_ CS_STB_ATTRIBUTE_INFO *stb_attributes)
+{
+    PROFILE_ATTRIBUTE_COMPARE_CONTEXT context = {0};
+    BOOLEAN matched = FALSE;
+    BOOLEAN ca_and_oppv = FALSE;
+    BOOLEAN ca_or_oppv = FALSE;
 
     if ((NULL == attribute) || (NULL == stb_attributes))
     {
-        EPGE_ERROR_DBG(("EvaluateAttributeStep: missing Profile or STB attributes"));
-        return AdvanceAttributeEvaluation(context, FALSE);
+        return FALSE;
     }
-    switch (context->stage)
+
+    ca_and_oppv = ContainsOPPVService(attribute->ca_service_ids_and,
+        attribute->num_ca_service_Ids_and);
+    ca_or_oppv = ContainsOPPVService(attribute->ca_service_ids,
+        attribute->num_ca_service_Ids);
+
+    /* Explicit stages; presence is not an evaluation sequence.
+     * A received empty list remains non-applicable, unlike an absent list. */
+    matched = TRUE;
+    if (attribute->attr_present & CS_PROFILE_PRESENT_OTHER)
     {
-        case PROFILE_EVALUATE_OTHER:
-            return AdvanceAttributeEvaluation(context,
-                !(attribute->present_attrs & CS_PROFILE_PRESENT_OTHER) ||
-                CompareOtherAttribute(attribute, stb_attributes));
-
-        case PROFILE_EVALUATE_BOUQUET:
-            if (!(attribute->present_attrs & CS_PROFILE_PRESENT_BOUQUET))
-            {
-                return AdvanceAttributeEvaluation(context, TRUE);
-            }
-            count = attribute->num_bouquet_ids;
-            matched = (NULL != attribute->bouquet_id_list) && (0 != count) &&
-                (attribute->bouquet_id_list[context->list_index] == stb_attributes->bouquet_id);
-            break;
-
-        case PROFILE_EVALUATE_PLATFORM:
-            if (!(attribute->present_attrs & CS_PROFILE_PRESENT_PLATFORM))
-            {
-                return AdvanceAttributeEvaluation(context, TRUE);
-            }
-            count = attribute->num_platform_type;
-            if ((0 != count) && (NULL != attribute->platform_type_list))
-            {
-                if (0 == context->list_index)
-                {
-                    status = APPBASE_Itoa(stb_attributes->stb_identity, context->stb_platform, 16);
-                    if (OK != status)
-                    {
-                        EPGE_ERROR_DBG(("EvaluateAttributeStep: platform conversion failed status=%d", status));
-                        return PROFILE_EVALUATE_ERROR;
-                    }
-                }
-                matched = (0 == strncasecmp(attribute->platform_type_list[context->list_index],
-                    context->stb_platform, STB_PLATFORM_LEN));
-            }
-            else
-            {
-                matched = FALSE;
-            }
-            break;
-
-        case PROFILE_EVALUATE_ZIP:
-            if (!(attribute->present_attrs & CS_PROFILE_PRESENT_ZIP))
-            {
-                return AdvanceAttributeEvaluation(context, TRUE);
-            }
-            count = attribute->num_zip_codes;
-            matched = (NULL != attribute->zip_code_list) && (0 != count) &&
-                MatchZipCode(attribute->zip_code_list[context->list_index], &stb_attributes->zip_code[2]);
-            break;
-
-        case PROFILE_EVALUATE_CLASSIFY_AND:
-        case PROFILE_EVALUATE_CLASSIFY_OR:
-            and_group = (PROFILE_EVALUATE_CLASSIFY_AND == context->stage);
-            services = and_group ? attribute->ca_service_ids_and : attribute->ca_service_ids;
-            count = and_group ? attribute->num_ca_service_Ids_and : attribute->num_ca_service_Ids;
-            if ((NULL != services) && (context->list_index < count))
-            {
-                if (services[context->list_index++].ca_service_id >= 4096)
-                {
-                    if (and_group)
-                    {
-                        context->ca_and_oppv = TRUE;
-                    }
-                    else
-                    {
-                        context->ca_or_oppv = TRUE;
-                    }
-                    return AdvanceAttributeEvaluation(context, TRUE);
-                }
-                if (context->list_index < count)
-                {
-                    return PROFILE_EVALUATE_MORE;
-                }
-            }
-            return AdvanceAttributeEvaluation(context, TRUE);
-
-        case PROFILE_EVALUATE_LINEAR_AND:
-        case PROFILE_EVALUATE_LINEAR_OR:
-        case PROFILE_EVALUATE_OPPV_AND:
-        case PROFILE_EVALUATE_OPPV_OR:
-            and_group = (PROFILE_EVALUATE_LINEAR_AND == context->stage) ||
-                (PROFILE_EVALUATE_OPPV_AND == context->stage);
-            presence = and_group ? CS_PROFILE_PRESENT_CA_AND : CS_PROFILE_PRESENT_CA;
-            matched = and_group ? context->ca_and_oppv : context->ca_or_oppv;
-            if (!(attribute->present_attrs & presence) ||
-                (matched != ((PROFILE_EVALUATE_OPPV_AND == context->stage) ||
-                             (PROFILE_EVALUATE_OPPV_OR == context->stage))))
-            {
-                return AdvanceAttributeEvaluation(context, TRUE);
-            }
-            return CompareCAServiceAttribute(
-                and_group ? attribute->ca_service_ids_and : attribute->ca_service_ids,
-                and_group ? attribute->num_ca_service_Ids_and : attribute->num_ca_service_Ids,
-                and_group, context);
-
-        case PROFILE_EVALUATE_PBIT_AND:
-        case PROFILE_EVALUATE_PBIT_OR:
-            and_group = (PROFILE_EVALUATE_PBIT_AND == context->stage);
-            presence = and_group ? CS_PROFILE_PRESENT_PBIT_AND : CS_PROFILE_PRESENT_PBIT_OR;
-            return (attribute->present_attrs & presence) ?
-                ComparePersonalBitAttribute(attribute, and_group, context) :
-                AdvanceAttributeEvaluation(context, TRUE);
-
-        case PROFILE_EVALUATE_FINISHED:
-            return PROFILE_EVALUATE_DONE;
-        default:
-            EPGE_ERROR_DBG(("EvaluateAttributeStep: invalid stage=%d", context->stage));
-            return PROFILE_EVALUATE_ERROR;
+        matched = CompareOtherAttribute(attribute, stb_attributes);
     }
-    if (matched)
+    if (matched && (attribute->attr_present & CS_PROFILE_PRESENT_BOUQUET))
     {
-        return AdvanceAttributeEvaluation(context, TRUE);
+        matched = (attribute->num_bouquet_ids > 0) &&
+            CompareBouquetIdAttribute(attribute, stb_attributes, &context);
     }
-    context->list_index++;
-    return (context->list_index >= count) ?
-        AdvanceAttributeEvaluation(context, FALSE) : PROFILE_EVALUATE_MORE;
+    if (matched && (attribute->attr_present & CS_PROFILE_PRESENT_PLATFORM))
+    {
+        matched = (attribute->num_platform_type > 0) &&
+            ComparePlatformTypeAttribute(attribute, stb_attributes, &context);
+    }
+    if (matched && (attribute->attr_present & CS_PROFILE_PRESENT_ZIP))
+    {
+        matched = (attribute->num_zip_codes > 0) &&
+            CompareZipCodeAttribute(attribute, stb_attributes, &context);
+    }
+    if (matched && !ca_and_oppv &&
+        (attribute->attr_present & CS_PROFILE_PRESENT_CA_AND))
+    {
+        matched = (attribute->num_ca_service_Ids_and > 0) &&
+            CompareCAServiceIdAndAttribute(attribute, &context);
+    }
+    if (matched && !ca_or_oppv &&
+        (attribute->attr_present & CS_PROFILE_PRESENT_CA))
+    {
+        matched = (attribute->num_ca_service_Ids > 0) &&
+            CompareCAServiceIdAttribute(attribute, &context);
+    }
+    if (matched && (attribute->attr_present & CS_PROFILE_PRESENT_PBIT_AND))
+    {
+        matched = ComparePersonalBitAttribute(attribute,
+            CS_PROFILE_ATTRIBUTE_BITNUMBERAND);
+    }
+    if (matched && (attribute->attr_present & CS_PROFILE_PRESENT_PBIT_OR))
+    {
+        matched = ComparePersonalBitAttribute(attribute,
+            CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
+    }
+    if (matched && ca_and_oppv &&
+        (attribute->attr_present & CS_PROFILE_PRESENT_CA_AND))
+    {
+        matched = CompareCAServiceIdAndAttribute(attribute, &context);
+    }
+    if (matched && ca_or_oppv &&
+        (attribute->attr_present & CS_PROFILE_PRESENT_CA))
+    {
+        matched = CompareCAServiceIdAttribute(attribute, &context);
+    }
+    EPGE_DBG(("CompareAttributes: return Applicable = %d", matched));
+    return matched;
 }
 
 static void ParseProfileHeader(_in_ const UBYTE *profile_binary_data, _in_out_ ULONG *offset,
@@ -1759,173 +1991,286 @@ static void ParseProfileHeader(_in_ const UBYTE *profile_binary_data, _in_out_ U
     }
 }
 
-static PROFILE_PARSE_STEP SkipDuplicateProfileAttribute(PROFILE_PARSE_JOB *job)
+static STATUS RejectDuplicateProfileAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    UBYTE attribute_type)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = PROFILE_PARSE_MORE;
-    ULONG need = ONE_BYTE;
-    UBYTE attribute_type = job->attribute.attribute_type;
+    EPGE_ERROR_DBG(("RejectDuplicateProfileAttribute: duplicate attribute[%u] at offset=%lu; aborting Profile processing",
+        attribute_type, (unsigned long)(context->offset - ONE_BYTE)));
+    return NOT_OK;
+}
 
-    switch (attribute_type)
+static STATUS ParseProfileIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
+{
+    STATUS status = OK;
+
+    do
     {
-        case CS_PROFILE_ATTRIBUTE_PROFILE_ID:
-        case CS_PROFILE_ATTRIBUTE_OTHER:
-            break;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParseProfileIdAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+        profile_attribute_data->profile_id = context->binary_data[context->offset];
+        context->offset++;
+        EPGE_DBG(("ParseProfileIdAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+    } while (FALSE);
 
-        case CS_PROFILE_ATTRIBUTE_BOUQUET_ID:
-            need = TWO_BYTES;
-            break;
-        case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
-        case CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND:
-            need = ONE_BYTE + TWO_BYTES;
-            break;
+    return status;
+}
 
-        case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
-        case CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE:
-            step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
-            if (PROFILE_PARSE_DONE != step)
+static STATUS ParseBouquetIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
+{
+    UBYTE cnt = 0;
+    UBYTE item_cnt = 0;
+    STATUS status = OK;
+
+    do
+    {
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParseBouquetIdAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+        item_cnt = context->binary_data[context->offset];
+        if (NULL != profile_attribute_data->bouquet_id_list)
+        {
+            DeAllocateMemoryForProfileElements((void **)&profile_attribute_data->bouquet_id_list);
+        }
+        profile_attribute_data->num_bouquet_ids = item_cnt;
+        context->offset++;
+        EPGE_DBG(("ParseBouquetIdAttribute: num_bouquet_ids = %d",item_cnt));
+        if (item_cnt > 0)
+        {
+            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_BOUQUET_ID_LIST,
+                item_cnt, (void **)&profile_attribute_data->bouquet_id_list);
+            if (OK == status)
             {
-                return step;
+                for (cnt =0; cnt < item_cnt; cnt++)
+                {
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, TWO_BYTES, status);
+                    APPBASE_GetShortFromByteArray((UBYTE *)&context->binary_data[context->offset], (USHORT *)&profile_attribute_data->bouquet_id_list[cnt]);
+                    context->offset+=TWO_BYTES;
+                }
             }
-            need += bytes[0];
-            break;
+        }
+        EPGE_DBG(("ParseBouquetIdAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+    } while (FALSE);
 
-        default:
-            EPGE_ERROR_DBG(("SkipDuplicateProfileAttribute: unsupported attribute[%u]", attribute_type));
-            return PROFILE_PARSE_ERROR;
-    }
-    step = ReadProfileBytes(&job->input, need, &bytes);
-    if (PROFILE_PARSE_DONE == step)
-    {
-        ConsumeProfileBytes(&job->input, need);
-        job->attribute.item_index++;
-    }
-    return step;
+    return status;
 }
 
-static PROFILE_PARSE_STEP ParseProfileIdAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParseZipCodeAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
+    UBYTE cnt = 0;
+    UBYTE string_len = 0;
+    UBYTE item_cnt = 0;
+    STATUS status = OK;
 
-    if (PROFILE_PARSE_DONE == step)
+    do
     {
-        profile_attribute_data->profile_id = bytes[0];
-        ConsumeProfileBytes(&job->input, ONE_BYTE);
-        job->attribute.item_index++;
-    }
-    return step;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParseZipCodeAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+        item_cnt = context->binary_data[context->offset];
+        profile_attribute_data->num_zip_codes = item_cnt;
+        if (NULL != profile_attribute_data->zip_code_list)
+        {
+            DeAllocateMemoryForProfileElements((void **)&profile_attribute_data->zip_code_list);
+        }
+        context->offset++;
+        EPGE_DBG(("ParseZipCodeAttribute: num_zip_codes = %d",item_cnt));
+        if (item_cnt > 0)
+        {
+            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_ZIP_CODE_LIST,
+                item_cnt, (void **)&profile_attribute_data->zip_code_list);
+
+            if (OK == status)
+            {
+                for (cnt = 0; cnt < item_cnt; cnt++)
+                {
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+                    string_len = context->binary_data[context->offset];
+                    if (string_len != MAX_ZIPCODE_LENGTH)
+                    {
+                        EPGE_DBG(("ParseZipCodeAttribute: zip code len issue"));
+                        status = NOT_OK;
+                        break;
+                    }
+                    context->offset++; /*skip string_len, as zip code is of fixed size MAX_ZIPCODE_LENGTH*/
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, MAX_ZIPCODE_LENGTH, status);
+                    /* copy zip code string */
+                    memcpy_s(profile_attribute_data->zip_code_list[cnt], MAX_ZIPCODE_LENGTH,
+                        (const void *)&context->binary_data[context->offset], MAX_ZIPCODE_LENGTH);
+                    context->offset+=MAX_ZIPCODE_LENGTH;
+                }
+            }
+        }
+        EPGE_DBG(("ParseZipCodeAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+    } while (FALSE);
+
+    return status;
 }
 
-static PROFILE_PARSE_STEP ParseBouquetIdAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParseCAServiceIdAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, TWO_BYTES, &bytes);
+    UBYTE cnt = 0;
+    UBYTE item_cnt = 0;
+    STATUS status = OK;
 
-    if (PROFILE_PARSE_DONE == step)
+    do
     {
-        APPBASE_GetShortFromByteArray((UBYTE *)bytes,
-            &profile_attribute_data->bouquet_id_list[job->attribute.item_index++]);
-        ConsumeProfileBytes(&job->input, TWO_BYTES);
-    }
-    return step;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParseCAServiceIdAttribute: CS_PROFILE_ATTRIBUTE_CASERVICE_ID start local_offset = %d",context->offset));
+        item_cnt = context->binary_data[context->offset];
+        profile_attribute_data->num_ca_service_Ids= item_cnt;
+        if (NULL != profile_attribute_data->ca_service_ids)
+        {
+            DeAllocateMemoryForProfileElements((void **)&profile_attribute_data->ca_service_ids);
+        }
+        context->offset++;
+        EPGE_DBG(("ParseCAServiceIdAttribute: num_ca_service_Ids = %d",item_cnt));
+
+        if (item_cnt > 0)
+        {
+            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_CA_SERVICE_LIST,
+                item_cnt, (void **)&profile_attribute_data->ca_service_ids);
+            if (OK == status)
+            {
+                for (cnt = 0; cnt < item_cnt; cnt++)
+                {
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, (ONE_BYTE + TWO_BYTES), status);
+                    profile_attribute_data->ca_service_ids[cnt].sign = context->binary_data[context->offset];
+                    context->offset++;
+                    APPBASE_GetShortFromByteArray((UBYTE *)&context->binary_data[context->offset], &profile_attribute_data->ca_service_ids[cnt].ca_service_id);
+                    context->offset+=TWO_BYTES;
+                }
+            }
+        }
+        EPGE_DBG(("ParseCAServiceIdAttribute: CS_PROFILE_ATTRIBUTE_CASERVICE_ID end local_offset = %d",context->offset));
+    } while (FALSE);
+
+    return status;
 }
 
-static PROFILE_PARSE_STEP ParseZipCodeAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParseCAServiceIdAndAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
+    UBYTE cnt = 0;
+    UBYTE item_cnt = 0;
+    STATUS status = OK;
 
-    if (PROFILE_PARSE_DONE != step)
+    do
     {
-        return step;
-    }
-    if (MAX_ZIPCODE_LENGTH != bytes[0])
-    {
-        EPGE_ERROR_DBG(("ParseZipCodeAttribute: invalid ZIP length=%u", bytes[0]));
-        return PROFILE_PARSE_ERROR;
-    }
-    step = ReadProfileBytes(&job->input, ONE_BYTE + MAX_ZIPCODE_LENGTH, &bytes);
-    if (PROFILE_PARSE_DONE == step)
-    {
-        memcpy_s(profile_attribute_data->zip_code_list[job->attribute.item_index++],
-            MAX_ZIPCODE_LENGTH, bytes + ONE_BYTE, MAX_ZIPCODE_LENGTH);
-        ConsumeProfileBytes(&job->input, ONE_BYTE + MAX_ZIPCODE_LENGTH);
-    }
-    return step;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParseCAServiceIdAndAttribute: CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND start local_offset = %d",context->offset));
+        item_cnt = context->binary_data[context->offset];
+        profile_attribute_data->num_ca_service_Ids_and= item_cnt;
+        if (NULL != profile_attribute_data->ca_service_ids_and)
+        {
+            DeAllocateMemoryForProfileElements((void **)&profile_attribute_data->ca_service_ids_and);
+        }
+        context->offset++;
+        EPGE_DBG(("ParseCAServiceIdAndAttribute: num_ca_service_Ids_and = %d",item_cnt));
+
+        if (item_cnt > 0)
+        {
+            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_CA_SERVICE_LIST,
+                item_cnt, (void **)&profile_attribute_data->ca_service_ids_and);
+            if (OK == status)
+            {
+                for (cnt = 0; cnt < item_cnt; cnt++)
+                {
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, (ONE_BYTE + TWO_BYTES), status);
+                    profile_attribute_data->ca_service_ids_and[cnt].sign = context->binary_data[context->offset];
+                    context->offset++;
+                    APPBASE_GetShortFromByteArray((UBYTE *)&context->binary_data[context->offset], &profile_attribute_data->ca_service_ids_and[cnt].ca_service_id);
+                    context->offset+=TWO_BYTES;
+                }
+            }
+        }
+        EPGE_DBG(("ParseCAServiceIdAndAttribute: CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND end local_offset = %d",context->offset));
+    } while (FALSE);
+
+    return status;
 }
 
-static PROFILE_PARSE_STEP ParseCAServiceIdAttribute(PROFILE_PARSE_JOB *job,
-    CA_SERVICE_DATA *services)
-{
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE + TWO_BYTES, &bytes);
-    CA_SERVICE_DATA *service = NULL;
-
-    if (PROFILE_PARSE_DONE == step)
-    {
-        service = &services[job->attribute.item_index++];
-        service->sign = bytes[0];
-        APPBASE_GetShortFromByteArray((UBYTE *)&bytes[1], &service->ca_service_id);
-        ConsumeProfileBytes(&job->input, ONE_BYTE + TWO_BYTES);
-    }
-    return step;
-}
-
-static PROFILE_PARSE_STEP ParsePlatformTypeAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParsePlatformTypeAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
+    UBYTE cnt = 0;
+    UBYTE string_len = 0;
+    UBYTE item_cnt = 0;
+    STATUS status = OK;
 
-    if (PROFILE_PARSE_DONE != step)
+    do
     {
-        return step;
-    }
-    if (MAX_PLATFORM_TYPE_LENGTH != bytes[0])
-    {
-        EPGE_ERROR_DBG(("ParsePlatformTypeAttribute: invalid platform length=%u", bytes[0]));
-        return PROFILE_PARSE_ERROR;
-    }
-    step = ReadProfileBytes(&job->input, ONE_BYTE + MAX_PLATFORM_TYPE_LENGTH, &bytes);
-    if (PROFILE_PARSE_DONE == step)
-    {
-        memcpy_s(profile_attribute_data->platform_type_list[job->attribute.item_index++],
-            MAX_PLATFORM_TYPE_LENGTH, bytes + ONE_BYTE, MAX_PLATFORM_TYPE_LENGTH);
-        ConsumeProfileBytes(&job->input, ONE_BYTE + MAX_PLATFORM_TYPE_LENGTH);
-    }
-    return step;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        EPGE_DBG(("ParsePlatformTypeAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+        item_cnt = context->binary_data[context->offset];
+        profile_attribute_data->num_platform_type = item_cnt;
+        if (NULL != profile_attribute_data->platform_type_list)
+        {
+            DeAllocateMemoryForProfileElements((void **)&profile_attribute_data->platform_type_list);
+        }
+        context->offset++;
+        EPGE_DBG(("ParsePlatformTypeAttribute: num_platform_type = %d",item_cnt));
+        if (item_cnt > 0)
+        {
+            status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PLATFORM_LIST,
+                item_cnt, (void **)&profile_attribute_data->platform_type_list);
+            if (OK == status)
+            {
+                for (cnt = 0; cnt < item_cnt; cnt++)
+                {
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+                    string_len = context->binary_data[context->offset];
+                    context->offset++;
+                    if (string_len != MAX_PLATFORM_TYPE_LENGTH)
+                    {
+                        EPGE_DBG(("ParsePlatformTypeAttribute: platform type len issue"));
+                        status = NOT_OK;
+                        break;
+                    }
+                    CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, MAX_PLATFORM_TYPE_LENGTH, status);
+                    /* copy platform string */
+                    memcpy_s(profile_attribute_data->platform_type_list[cnt], MAX_PLATFORM_TYPE_LENGTH,
+                        (const void *)&context->binary_data[context->offset], MAX_PLATFORM_TYPE_LENGTH);
+                    context->offset+=MAX_PLATFORM_TYPE_LENGTH;
+                    EPGE_DBG(("ParsePlatformTypeAttribute: platform_type = %c%c%c%c",
+                        profile_attribute_data->platform_type_list[cnt][0], profile_attribute_data->platform_type_list[cnt][1],
+                        profile_attribute_data->platform_type_list[cnt][2],profile_attribute_data->platform_type_list[cnt][3]));
+                }
+            }
+        }
+        EPGE_DBG(("ParsePlatformTypeAttribute Line = %d local_offset = %d",__LINE__, context->offset));
+    } while (FALSE);
+
+    return status;
 }
 
-static PROFILE_PARSE_STEP ParseOtherAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParseOtherAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
     UBYTE other_attr = 0;
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
+    STATUS status = OK;
 
-    if (PROFILE_PARSE_DONE == step)
+    do
     {
-        other_attr = bytes[0];
-        ConsumeProfileBytes(&job->input, ONE_BYTE);
-        job->attribute.item_index++;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
+        other_attr = context->binary_data[context->offset];
+        context->offset++;
         profile_attribute_data->box_resolution = GET_BOX_RESOLUTION(other_attr, BOX_RESOLUTION_MASK);
         profile_attribute_data->dunning_state = GET_DUNNING_STATE(other_attr, DUNNING_STATE_MASK);
         profile_attribute_data->subscription_state = GET_SUBSCRIPTION_STATE(other_attr, BOX_DEACTIVATION_STATE_MASK);
         profile_attribute_data->box_profile = GET_BOX_TYPE(other_attr, BOX_TYPE_MASK);
-    }
-    return step;
+    } while (FALSE);
+
+    return status;
 }
 
-static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
+static STATUS ParsePersonalBitAttribute(PROFILE_ATTRIBUTE_PARSE_CONTEXT *context,
     CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data)
 {
-    PROFILE_ATTRIBUTE_PARSE_CONTEXT *context = &job->attribute;
-    UBYTE attribute_type = context->attribute_type;
-    UBYTE num_item = context->item_count;
+    UBYTE cnt = 0;
+    UBYTE attribute_type = CS_PROFILE_ATTRIBUTE_NONE;
+    UBYTE num_item = 0;
     STATUS status = OK;
     UBYTE group_index = 0;
     UBYTE tail_index = 0;
@@ -1934,13 +2279,16 @@ static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
 
     do
     {
+        attribute_type = context->binary_data[context->offset - 1];
         tail_index = (CS_PROFILE_ATTRIBUTE_BITNUMBEROR == attribute_type) ? 0 : 1;
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset, ONE_BYTE, status);
         if ((0 == context->total_num_pbits_values) ||
             (context->personal_bit_attribute_count >= CS_MAX_NUM_PBIT_ROWS_PER_PROFILE))
         {
             status = NOT_OK;
             break;
         }
+        num_item = context->binary_data[context->offset++];
         if (((USHORT)context->personal_bit_count + num_item >
              context->total_num_pbits_values) ||
             ((USHORT)context->personal_bit_count + num_item >
@@ -1949,7 +2297,7 @@ static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
             status = NOT_OK;
             break;
         }
-        CSPROFILE_EOF_BREAK(job->input.size, job->input.offset,
+        CSPROFILE_EOF_BREAK(context->binary_data_size, context->offset,
             (ULONG)num_item * TWO_BYTES, status);
         if (NULL == profile_attribute_data->pbit_data)
         {
@@ -1991,7 +2339,6 @@ static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
             context->pbit_tails[tail_index]->next = row;
         }
         context->pbit_tails[tail_index] = row;
-        context->row = row;
         group->num_rows++;
         row->num_items = num_item;
         if (num_item > 0)
@@ -2003,6 +2350,12 @@ static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
         {
             break;
         }
+        for (cnt = 0; cnt < num_item; cnt++)
+        {
+            APPBASE_GetShortFromByteArray((UBYTE *)&context->binary_data[context->offset],
+                &row->bit_posi_values[cnt]);
+            context->offset += TWO_BYTES;
+        }
         context->personal_bit_count += num_item;
         context->personal_bit_attribute_count++;
     } while (FALSE);
@@ -2010,211 +2363,120 @@ static STATUS StartPersonalBitAttribute(PROFILE_PARSE_JOB *job,
     return status;
 }
 
-static PROFILE_PARSE_STEP ParsePersonalBitAttribute(PROFILE_PARSE_JOB *job)
+static STATUS ParseProfiletAttributes(_in_ const UBYTE *profile_binary_data, _in_ ULONG profile_binary_data_size, _in_out_ ULONG *offset,
+                                _out_ CS_PROFILE_DATA *profile)
 {
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, TWO_BYTES, &bytes);
-
-    if (PROFILE_PARSE_DONE == step)
-    {
-        APPBASE_GetShortFromByteArray((UBYTE *)bytes,
-            &job->attribute.row->bit_posi_values[job->attribute.item_index++]);
-        ConsumeProfileBytes(&job->input, TWO_BYTES);
-    }
-    return step;
-}
-
-static PROFILE_PARSE_STEP StartProfileAttribute(PROFILE_PARSE_JOB *job)
-{
-    PROFILE_ATTRIBUTE_PARSE_CONTEXT *context = &job->attribute;
-    CS_PROFILE_ATTRIBUTE_DATA *attribute = job->profile->prf_attr;
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
     STATUS status = OK;
+    PROFILE_ATTRIBUTE_PARSE_CONTEXT context = {0};
+    UBYTE num_attributes = 0;
+    UBYTE parsed_attribute_count = 0;
+    CS_PROFILE_ATTRIBUTE_DATA *profile_attribute_data = NULL;
+    UBYTE attribute_type = CS_PROFILE_ATTRIBUTE_NONE;
+    USHORT presence_flag = 0;
 
-    if (PROFILE_PARSE_DONE != step)
+    if ((NULL == profile_binary_data) || (NULL == offset) ||
+        (NULL == profile) || (NULL == profile->prf_attr))
     {
-        return step;
+        EPGE_ERROR_DBG(("ParseProfiletAttributes:Either profile_binary_data/offset/ profile_attribute_data is NULL"));
+        return NOT_OK;
     }
-    context->item_count = bytes[0];
-    context->item_index = 0;
-    ConsumeProfileBytes(&job->input, ONE_BYTE);
-    if (FALSE == context->duplicate)
-    {
-        switch (context->attribute_type)
-        {
-            case CS_PROFILE_ATTRIBUTE_BOUQUET_ID:
-                attribute->num_bouquet_ids = context->item_count;
-                if (0 != context->item_count)
-                {
-                    status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_BOUQUET_ID_LIST,
-                        context->item_count, (void **)&attribute->bouquet_id_list);
-                }
-                break;
-            case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
-                attribute->num_zip_codes = context->item_count;
-                if (0 != context->item_count)
-                {
-                    status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_ZIP_CODE_LIST,
-                        context->item_count, (void **)&attribute->zip_code_list);
-                }
-                break;
-            case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
-                attribute->num_ca_service_Ids = context->item_count;
-                if (0 != context->item_count)
-                {
-                    status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_CA_SERVICE_LIST,
-                        context->item_count, (void **)&attribute->ca_service_ids);
-                }
-                break;
-            case CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND:
-                attribute->num_ca_service_Ids_and = context->item_count;
-                if (0 != context->item_count)
-                {
-                    status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_CA_SERVICE_LIST,
-                        context->item_count, (void **)&attribute->ca_service_ids_and);
-                }
-                break;
-            case CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE:
-                attribute->num_platform_type = context->item_count;
-                if (0 != context->item_count)
-                {
-                    status = AllocateMemoryForProfileElements(PROFILE_ELEMENT_TYPE_PLATFORM_LIST,
-                        context->item_count, (void **)&attribute->platform_type_list);
-                }
-                break;
-            case CS_PROFILE_ATTRIBUTE_BITNUMBEROR:
-            case CS_PROFILE_ATTRIBUTE_BITNUMBERAND:
-                status = StartPersonalBitAttribute(job, attribute);
-                break;
-            default:
-                EPGE_ERROR_DBG(("StartProfileAttribute: invalid attribute=%u", context->attribute_type));
-                return PROFILE_PARSE_ERROR;
-        }
-    }
-    if (OK != status)
-    {
-        return PROFILE_PARSE_ERROR;
-    }
-    job->phase = PROFILE_PARSE_ITEMS;
-    return PROFILE_PARSE_MORE;
-}
+    profile_attribute_data = profile->prf_attr;
+    context.binary_data = profile_binary_data;
+    context.binary_data_size = profile_binary_data_size;
+    context.offset = *offset;
+    CSPROFILE_EOF_RETURN(profile_binary_data_size, context.offset, TWO_BYTES, NOT_OK);
+    EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, context.offset));
+    num_attributes = profile_binary_data[context.offset];
+    context.offset++;
+    profile->entry_info.total_num_attrs = num_attributes;
+    EPGE_DBG(("ParseProfiletAttributes: num_attributes = %d",num_attributes));
 
-static PROFILE_PARSE_STEP ParseProfiletAttributes(PROFILE_PARSE_JOB *job)
-{
-    PROFILE_ATTRIBUTE_PARSE_CONTEXT *context = &job->attribute;
-    CS_PROFILE_ATTRIBUTE_DATA *attribute = job->profile->prf_attr;
-    const UBYTE *bytes = NULL;
-    PROFILE_PARSE_STEP step = PROFILE_PARSE_MORE;
+    profile->entry_info.total_num_pbits_values = profile_binary_data[context.offset];
+    context.total_num_pbits_values = profile->entry_info.total_num_pbits_values;
+    context.offset++;
 
-    if (PROFILE_PARSE_ATTRIBUTE_COUNT == job->phase)
+    EPGE_DBG(("ParseProfiletAttributes Line = %d local_offset = %d",__LINE__, context.offset));
+    for (parsed_attribute_count = 0;
+         (parsed_attribute_count < num_attributes) && (OK == status);
+         parsed_attribute_count++)
     {
-        return StartProfileAttribute(job);
-    }
-    if (PROFILE_PARSE_ATTRIBUTE == job->phase)
-    {
-        if (job->attribute_index == job->profile->entry_info.total_num_attrs)
-        {
-            job->profile_index++;
-            job->phase = PROFILE_PARSE_PROFILE;
-            return PROFILE_PARSE_MORE;
-        }
-        step = ReadProfileBytes(&job->input, ONE_BYTE, &bytes);
-        if (PROFILE_PARSE_DONE != step)
-        {
-            return step;
-        }
-        context->attribute_type = bytes[0];
-        ConsumeProfileBytes(&job->input, ONE_BYTE);
-        context->presence_flag = 0;
-        switch (context->attribute_type)
+        CSPROFILE_EOF_BREAK(profile_binary_data_size, context.offset, ONE_BYTE, status);
+
+        attribute_type = context.binary_data[context.offset++];
+        presence_flag = 0;
+        switch (attribute_type)
         {
             case CS_PROFILE_ATTRIBUTE_PROFILE_ID:
-                context->presence_flag = CS_PROFILE_PRESENT_ID;
+                presence_flag = CS_PROFILE_PRESENT_ID;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseProfileIdAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_BOUQUET_ID:
-                context->presence_flag = CS_PROFILE_PRESENT_BOUQUET;
+                presence_flag = CS_PROFILE_PRESENT_BOUQUET;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseBouquetIdAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
-                context->presence_flag = CS_PROFILE_PRESENT_ZIP;
+                presence_flag = CS_PROFILE_PRESENT_ZIP;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseZipCodeAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
-                context->presence_flag = CS_PROFILE_PRESENT_CA;
+                presence_flag = CS_PROFILE_PRESENT_CA;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseCAServiceIdAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND:
-                context->presence_flag = CS_PROFILE_PRESENT_CA_AND;
+                presence_flag = CS_PROFILE_PRESENT_CA_AND;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseCAServiceIdAndAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE:
-                context->presence_flag = CS_PROFILE_PRESENT_PLATFORM;
+                presence_flag = CS_PROFILE_PRESENT_PLATFORM;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParsePlatformTypeAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_OTHER:
-                context->presence_flag = CS_PROFILE_PRESENT_OTHER;
+                presence_flag = CS_PROFILE_PRESENT_OTHER;
+                status = (profile_attribute_data->attr_present & presence_flag) ?
+                    RejectDuplicateProfileAttribute(&context, attribute_type) :
+                    ParseOtherAttribute(&context, profile_attribute_data);
                 break;
+
             case CS_PROFILE_ATTRIBUTE_BITNUMBEROR:
             case CS_PROFILE_ATTRIBUTE_BITNUMBERAND:
-                context->presence_flag = (CS_PROFILE_ATTRIBUTE_BITNUMBEROR == context->attribute_type) ?
+                status = ParsePersonalBitAttribute(&context, profile_attribute_data);
+                presence_flag = (CS_PROFILE_ATTRIBUTE_BITNUMBEROR == attribute_type) ?
                     CS_PROFILE_PRESENT_PBIT_OR : CS_PROFILE_PRESENT_PBIT_AND;
                 break;
+
             default:
-                EPGE_ERROR_DBG(("ParseProfiletAttributes: invalid attribute=%u", context->attribute_type));
-                return PROFILE_PARSE_ERROR;
+                EPGE_DBG(("ParseProfiletAttributes: Invalid attribute, fail it"));
+                status = NOT_OK;
+                break;
         }
-        context->duplicate = (0 != (attribute->present_attrs & context->presence_flag)) &&
-            (CS_PROFILE_ATTRIBUTE_BITNUMBEROR != context->attribute_type) &&
-            (CS_PROFILE_ATTRIBUTE_BITNUMBERAND != context->attribute_type);
-        context->item_index = 0;
-        context->item_count = 1;
-        job->phase = ((CS_PROFILE_ATTRIBUTE_PROFILE_ID == context->attribute_type) ||
-            (CS_PROFILE_ATTRIBUTE_OTHER == context->attribute_type)) ?
-            PROFILE_PARSE_ITEMS : PROFILE_PARSE_ATTRIBUTE_COUNT;
-        return PROFILE_PARSE_MORE;
-    }
-    if (context->item_index == context->item_count)
-    {
-        attribute->present_attrs |= context->presence_flag;
-        job->attribute_index++;
-        job->phase = PROFILE_PARSE_ATTRIBUTE;
-        return PROFILE_PARSE_MORE;
-    }
-    if (context->duplicate)
-    {
-        step = SkipDuplicateProfileAttribute(job);
-    }
-    else
-    {
-        switch (context->attribute_type)
+        if (OK == status)
         {
-            case CS_PROFILE_ATTRIBUTE_PROFILE_ID:
-                step = ParseProfileIdAttribute(job, attribute);
-                break;
-            case CS_PROFILE_ATTRIBUTE_BOUQUET_ID:
-                step = ParseBouquetIdAttribute(job, attribute);
-                break;
-            case CS_PROFILE_ATTRIBUTE_ZIP_CODE:
-                step = ParseZipCodeAttribute(job, attribute);
-                break;
-            case CS_PROFILE_ATTRIBUTE_CASERVICE_ID:
-                step = ParseCAServiceIdAttribute(job, attribute->ca_service_ids);
-                break;
-            case CS_PROFILE_ATTRIBUTE_CASERVICE_ID_AND:
-                step = ParseCAServiceIdAttribute(job, attribute->ca_service_ids_and);
-                break;
-            case CS_PROFILE_ATTRIBUTE_PLATFORM_TYPE:
-                step = ParsePlatformTypeAttribute(job, attribute);
-                break;
-            case CS_PROFILE_ATTRIBUTE_OTHER:
-                step = ParseOtherAttribute(job, attribute);
-                break;
-            case CS_PROFILE_ATTRIBUTE_BITNUMBEROR:
-            case CS_PROFILE_ATTRIBUTE_BITNUMBERAND:
-                step = ParsePersonalBitAttribute(job);
-                break;
-            default:
-                EPGE_ERROR_DBG(("ParseProfiletAttributes: invalid item attribute=%u", context->attribute_type));
-                return PROFILE_PARSE_ERROR;
+            profile_attribute_data->attr_present |= presence_flag;
         }
     }
-    return (PROFILE_PARSE_DONE == step) ? PROFILE_PARSE_MORE : step;
+
+    *offset = context.offset; /*return back the offset to caller*/
+    EPGE_DBG(("ParseProfiletAttributes: status = %d, *offset = %d",status,*offset));
+
+    return status;
 }
 
 static STATUS PopulateStbAttributeInfo(void)
@@ -2381,7 +2643,10 @@ static BOOLEAN MatchZipCode(const UBYTE *str, const UBYTE *pattern)
 {
     UBYTE cnt = 0;
     BOOLEAN match_found = FALSE;
+#ifdef SAFEC_LIB_SUPPORT
     int32_t memdiff = 0;
+    int compare_status = EOK;
+#endif
 
     for (cnt = 0; cnt < MAX_ZIPCODE_LENGTH; cnt++)
     {
@@ -2398,17 +2663,18 @@ static BOOLEAN MatchZipCode(const UBYTE *str, const UBYTE *pattern)
     else
     {
 #ifdef SAFEC_LIB_SUPPORT
-        int compare_status = memcmp_s(str, MAX_ZIPCODE_LENGTH,
-            pattern, cnt, &memdiff);
+        compare_status = memcmp_s(str, MAX_ZIPCODE_LENGTH, pattern, cnt, &memdiff);
         if (EOK != compare_status)
         {
             EPGE_ERROR_DBG(("MatchZipCode: comparison failed, status = %d", compare_status));
-            return FALSE;
+        }
+        else if (0 == memdiff)
+        {
+            match_found = TRUE;
         }
 #else
-        memdiff = memcmp(str, pattern, cnt);
+        match_found = (0 == memcmp(str, pattern, cnt));
 #endif
-        match_found = (0 == memdiff);
     }
     EPGE_DBG(("MatchZipCode: match_found = %d",match_found));
     return match_found;
@@ -2459,7 +2725,7 @@ static STATUS GetAreaAndRelativeBitFromAbsoluteBit(_in_ USHORT abs_num,
     return status;
 }
 
-static BOOLEAN HandleOtherAttributeUpdate(void)
+static BOOLEAN HandleOtherAttributeUpdate(BOOLEAN update_snapshot)
 {
     CS_STB_ATTRIBUTE_INFO *pstb_attr = GET_STB_ATTRIBUTES_INFO();
     BOOLEAN updated = FALSE;
@@ -2470,7 +2736,10 @@ static BOOLEAN HandleOtherAttributeUpdate(void)
     {
         if (pstb_attr->subscription_state != subscription_state )
         {
-            pstb_attr->subscription_state = subscription_state;
+            if (update_snapshot)
+            {
+                pstb_attr->subscription_state = subscription_state;
+            }
             updated = TRUE;
         }
     }
@@ -2478,7 +2747,10 @@ static BOOLEAN HandleOtherAttributeUpdate(void)
     {
         if (pstb_attr->dunning_state != dunning_state)
         {
-            pstb_attr->dunning_state = dunning_state;
+            if (update_snapshot)
+            {
+                pstb_attr->dunning_state = dunning_state;
+            }
             updated = TRUE;
         }
     }
@@ -2486,96 +2758,85 @@ static BOOLEAN HandleOtherAttributeUpdate(void)
     return updated;
 }
 
-static PROFILE_RELEASE_STEP ReleaseProfileData(CS_PROFILE_DATA **list,
-    PROFILE_RELEASE_CONTEXT *cleanup)
+static STATUS ReleaseProfileData(CS_PROFILE_DATA **list)
 {
     CS_PROFILE_DATA *profile = NULL;
     CS_PROFILE_DATA *next_profile = NULL;
     CS_PROFILE_ATTRIBUTE_DATA *attribute = NULL;
-    USHORT work = 0;
-    STATUS status = OK;
+    UBYTE group_index = 0;
     PBIT_POSITION_INFO *row = NULL;
     PBIT_POSITION_INFO *next_row = NULL;
 
-    if ((NULL == list) || (NULL == cleanup))
+    if (NULL == list)
     {
-        EPGE_ERROR_DBG(("ReleaseProfileData: missing list or cleanup context"));
-        return PROFILE_RELEASE_ERROR;
+        EPGE_ERROR_DBG(("ReleaseProfileData: list pointer is NULL"));
+        return NOT_OK;
     }
-    for (work = 0; (work < PROFILE_RELEASE_STEPS_PER_SLICE) && (NULL != *list); work++)
+    profile = *list;
+    while (NULL != profile)
     {
-        profile = *list;
+        next_profile = profile->next;
         attribute = profile->prf_attr;
-        if (NULL == attribute)
+        if (NULL != attribute)
         {
-            cleanup->stage = PROFILE_RELEASE_NODE;
-        }
-        switch (cleanup->stage)
-        {
-            case PROFILE_RELEASE_BOUQUET:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->bouquet_id_list);
-                break;
-            case PROFILE_RELEASE_ZIP:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->zip_code_list);
-                break;
-            case PROFILE_RELEASE_PBIT_ROWS:
-                if ((NULL != attribute->pbit_data) && (cleanup->group_index < attribute->num_pbit_data))
+            if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->bouquet_id_list))
+            {
+                return NOT_OK;
+            }
+            if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->zip_code_list))
+            {
+                return NOT_OK;
+            }
+            if (NULL != attribute->pbit_data)
+            {
+                for (group_index = 0; group_index < attribute->num_pbit_data; group_index++)
                 {
-                    row = attribute->pbit_data[cleanup->group_index].pbit_info_list;
-                    if (NULL == row)
-                    {
-                        cleanup->group_index++;
-                        continue;
-                    }
-                    if (NULL != row->bit_posi_values)
-                    {
-                        status = DeAllocateMemoryForProfileElements((void **)&row->bit_posi_values);
-                    }
-                    else
+                    row = attribute->pbit_data[group_index].pbit_info_list;
+                    while (NULL != row)
                     {
                         next_row = row->next;
-                        status = DeAllocateMemoryForProfileElements(
-                            (void **)&attribute->pbit_data[cleanup->group_index].pbit_info_list);
-                        if (OK == status)
+                        if (OK != DeAllocateMemoryForProfileElements((void **)&row->bit_posi_values))
                         {
-                            attribute->pbit_data[cleanup->group_index].pbit_info_list = next_row;
+                            return NOT_OK;
                         }
+                        if (OK != DeAllocateMemoryForProfileElements((void **)&row))
+                        {
+                            return NOT_OK;
+                        }
+                        attribute->pbit_data[group_index].pbit_info_list = next_row;
+                        row = next_row;
                     }
-                    if (OK != status) return PROFILE_RELEASE_ERROR;
-                    continue;
                 }
-                break;
-            case PROFILE_RELEASE_PBIT_GROUPS:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->pbit_data);
-                break;
-            case PROFILE_RELEASE_PLATFORM:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->platform_type_list);
-                break;
-            case PROFILE_RELEASE_CA_OR:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->ca_service_ids);
-                break;
-            case PROFILE_RELEASE_CA_AND:
-                status = DeAllocateMemoryForProfileElements((void **)&attribute->ca_service_ids_and);
-                break;
-            case PROFILE_RELEASE_ATTRIBUTE:
-                status = DeAllocateMemoryForProfileElements((void **)&profile->prf_attr);
-                break;
-            case PROFILE_RELEASE_NODE:
-                next_profile = profile->next;
-                status = DeAllocateMemoryForProfileElements((void **)list);
-                if (OK != status) return PROFILE_RELEASE_ERROR;
-                *list = next_profile;
-                cleanup->stage = PROFILE_RELEASE_BOUQUET;
-                cleanup->group_index = 0;
-                continue;
-            default:
-                EPGE_ERROR_DBG(("ReleaseProfileData: invalid cleanup stage=%d", cleanup->stage));
-                return PROFILE_RELEASE_ERROR;
+                if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->pbit_data))
+                {
+                    return NOT_OK;
+                }
+            }
+            if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->platform_type_list))
+            {
+                return NOT_OK;
+            }
+            if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->ca_service_ids))
+            {
+                return NOT_OK;
+            }
+            if (OK != DeAllocateMemoryForProfileElements((void **)&attribute->ca_service_ids_and))
+            {
+                return NOT_OK;
+            }
+            if (OK != DeAllocateMemoryForProfileElements((void **)&profile->prf_attr))
+            {
+                return NOT_OK;
+            }
         }
-        if (OK != status) return PROFILE_RELEASE_ERROR;
-        cleanup->stage++;
+        if (OK != DeAllocateMemoryForProfileElements((void **)&profile))
+        {
+            return NOT_OK;
+        }
+        *list = next_profile;
+        profile = next_profile;
     }
-    return (NULL == *list) ? PROFILE_RELEASE_DONE : PROFILE_RELEASE_MORE;
+    return OK;
 }
 
 static STATUS AttributeUpdateTimeoutProc(TIMEUTIL_TIMER *Timer)
@@ -2603,130 +2864,7 @@ static void AttributeUpdateTimer(void)
     }
 }
 
-static void AbortProfileEvaluation(void)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_EVALUATION_JOB *job = CSPROFILE_GET_EVALUATION_JOB();
-
-    job->timer_pending = FALSE;
-    job->profile_started = FALSE;
-    job->attribute.row = NULL;
-    context->user_data.refresh_required = TRUE;
-    if (CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE != context->user_data.update_status)
-    {
-        context->user_data.update_status = CS_PROFILE_STATUS_STB_ATTRIBUTES_ACQUIRED;
-    }
-    context->user_data.next_profile_index = 0;
-    context->user_data.applicable_profile_count = 0;
-    context->user_data.evaluation_cursor = NULL;
-    FinishProfileProcessing();
-}
-
-static STATUS PopulateAPTimeoutProc(TAG user_data)
-{
-    PROFILE_CONTEXT *context = CSPROFILE_GET_CONTEXT();
-    PROFILE_EVALUATION_JOB *job = CSPROFILE_GET_EVALUATION_JOB();
-    PROFILE_EVALUATE_STEP step = PROFILE_EVALUATE_MORE;
-    USHORT work = 0;
-    CS_PROFILE_DATA *profile = NULL;
-
-    if ((PROFILE_PROCESSING_EVALUATING != context->processing_state) ||
-        !job->timer_pending || ((ULONG)(uintptr_t)user_data != job->token))
-    {
-        return OK;
-    }
-    job->timer_pending = FALSE;
-    for (work = 0; (work < PROFILE_EVALUATE_STEPS_PER_SLICE) &&
-         (NULL != context->user_data.evaluation_cursor) &&
-         (job->ids.num_profiles < EPGE_NV_MAX_CS_APPLICABLE_PROFILES); work++)
-    {
-        profile = context->user_data.evaluation_cursor;
-        if (!job->profile_started)
-        {
-#ifdef SAFEC_LIB_SUPPORT
-            if (EOK != memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute)))
-            {
-                EPGE_ERROR_DBG(("PopulateAPTimeoutProc: attribute context initialization failed"));
-                AbortProfileEvaluation();
-                return OK;
-            }
-#else
-            memset_s(&job->attribute, sizeof(job->attribute), 0, sizeof(job->attribute));
-#endif
-            job->attribute.matched = TRUE;
-            job->profile_started = TRUE;
-            continue;
-        }
-        step = EvaluateAttributeStep(profile->prf_attr, &job->stb_attributes, &job->attribute);
-        if (PROFILE_EVALUATE_ERROR == step)
-        {
-            AbortProfileEvaluation();
-            return OK;
-        }
-        if (PROFILE_EVALUATE_DONE == step)
-        {
-            if (job->attribute.matched)
-            {
-                job->ids.profile_ids[job->ids.num_profiles++] = profile->prf_attr->profile_id;
-            }
-            context->user_data.applicable_profile_count = job->ids.num_profiles;
-            context->user_data.next_profile_index++;
-            context->user_data.evaluation_cursor = profile->next;
-            job->profile_started = FALSE;
-        }
-    }
-    if ((NULL != context->user_data.evaluation_cursor) &&
-        (job->ids.num_profiles < EPGE_NV_MAX_CS_APPLICABLE_PROFILES))
-    {
-        if (OK != ScheduleProfileEvaluation())
-        {
-            AbortProfileEvaluation();
-        }
-        return OK;
-    }
-    context->applicable_profiles.ids = job->ids;
-    context->applicable_profiles.completed_version = context->header.version;
-    context->user_data.data_status = CS_PROFILE_DATA_STATUS_READY;
-    context->user_data.update_status = CS_PROFILE_STATUS_AP_UPDATE_COMPLETE;
-    context->user_data.refresh_required = FALSE;
-    StoreProfileInfo();
-    CSCAMPAIGN_ParsePromoBlockAndPopulateData();
-    EPGE_DBG(("PopulateApplicableProfiles completed: f_ap_profile_id_counter = %u",
-        job->ids.num_profiles));
-    context->user_data.next_profile_index = 0;
-    context->user_data.applicable_profile_count = 0;
-    context->user_data.evaluation_cursor = NULL;
-    if (job->attribute_update_pending)
-    {
-        PopulateApplicableProfiles();
-    }
-    else
-    {
-        FinishProfileProcessing();
-    }
-    return OK;
-}
-
-static STATUS ScheduleProfileEvaluation(void)
-{
-    PROFILE_EVALUATION_JOB *job = CSPROFILE_GET_EVALUATION_JOB();
-    STATUS status = NOT_OK;
-
-    if (0 == ++job->token)
-    {
-        ++job->token;
-    }
-    status = TIMERUTIL_StartTimer(&job->timer_id, PROFILE_EVALUATE_DELAY_MS,
-        PopulateAPTimeoutProc, (TAG)(uintptr_t)job->token);
-    job->timer_pending = (OK == status);
-    if (OK != status)
-    {
-        EPGE_ERROR_DBG(("ScheduleProfileEvaluation: timer start failed status=%d", status));
-    }
-    return status;
-}
-
-static void StoreProfileInfo(void)
+static STATUS StoreApplicableProfiles(void)
 {
     PROFILE_CONTEXT *pprf_ctx = CSPROFILE_GET_CONTEXT();
     STATUS status = NOT_OK;
@@ -2773,18 +2911,29 @@ static void StoreProfileInfo(void)
         {
             channel_seg_info.profiles_count = pprf_ctx->applicable_profiles.ids.num_profiles;
             channel_seg_info.profile_version = pprf_ctx->applicable_profiles.completed_version;
-            memcpy_s(channel_seg_info.profile_ids_list , sizeof(channel_seg_info.profile_ids_list),
+#ifdef SAFEC_LIB_SUPPORT
+            status = memcpy_s(channel_seg_info.profile_ids_list, sizeof(channel_seg_info.profile_ids_list),
                 pprf_ctx->applicable_profiles.ids.profile_ids, pprf_ctx->applicable_profiles.ids.num_profiles);
+            if (EOK != status)
+            {
+                EPGE_ERROR_DBG(("StoreApplicableProfiles: IDs copy failed, status=%d", status));
+                return status;
+            }
+#else
+            memcpy_s(channel_seg_info.profile_ids_list, sizeof(channel_seg_info.profile_ids_list),
+                pprf_ctx->applicable_profiles.ids.profile_ids, pprf_ctx->applicable_profiles.ids.num_profiles);
+#endif
             status = STORAGE_API_PutChannelSegmentationInfo(&channel_seg_info);
             if (OK != status)
             {
-                EPGE_ERROR_DBG(("StoreProfileInfo: storage write failed, status=%d", status));
+                EPGE_ERROR_DBG(("StoreApplicableProfiles: storage write failed, status=%d", status));
             }
         }
     }
     else
     {
-        EPGE_ERROR_DBG(("StoreProfileInfo: storage read failed, status=%d", status));
+        EPGE_ERROR_DBG(("StoreApplicableProfiles: storage read failed, status=%d", status));
     }
-    EPGE_DBG(("StoreProfileInfo: update = %d, status = %d",update, status));
+    EPGE_DBG(("StoreApplicableProfiles: update = %d, status = %d",update, status));
+    return status;
 }

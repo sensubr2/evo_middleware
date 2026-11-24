@@ -180,6 +180,20 @@ errno_t strstr_s(char *s1, rsize_t s1max, const char *s2, rsize_t s2max, char **
        ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition_test_support.c
        PROPERTIES COMPILE_DEFINITIONS FEATURE_TMPFS_SUPPORT)
 
+   # Keep tests and their support sources on the same TMPFS configuration
+   # without changing the real MHC client in this shared test executable.
+   set_source_files_properties(
+       channelsegmentation/csutilTest.cpp
+       channelsegmentation/csutilNoTmpfsTest.cpp
+       channelsegmentation/cscampaignTest.cpp
+       channelsegmentation/csacquisitionTest.cpp
+       channelsegmentation/csprofileTest.cpp
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csutil_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/cscampaign_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csprofile_test_support.c
+       ${MOCK_FILE_OFFSET}/AppEngine/channelsegmentation/csacquisition_test_support.c
+       PROPERTIES COMPILE_DEFINITIONS FEATURE_TMPFS_SUPPORT)
+
    include_directories(
         ${EMPTY_HEADERS_INC_OFFSET}/projects/
         ${EMPTY_HEADERS_INC_OFFSET}/ciscosafec/

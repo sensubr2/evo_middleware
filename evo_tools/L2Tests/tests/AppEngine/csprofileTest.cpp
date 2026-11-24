@@ -37,8 +37,6 @@
 #include <cstring>
 #include <cstdlib>
 
-extern "C" int memmove_s(void *dest, size_t dmax, const void *src, size_t n);
-
 AppEngineCsProfileL2Mocks::AppEngineCsProfileL2Mocks()
     : Core_4_0CommonMock(),
       core_4_0Client_cfgMock(),
@@ -82,17 +80,6 @@ void AppEngineCsProfileL2Test::SetUp()
             memcpy(dest, src, count);
             return 0;
         });
-    ON_CALL(GetInstance<ciscosafecCommonMock>(),
-        memmove_s(testing::_, testing::_, testing::_, testing::_))
-        .WillByDefault([](void *dest, size_t capacity, const void *src, size_t count) {
-            if (dest == NULL || src == NULL || count > capacity)
-            {
-                ADD_FAILURE() << "Invalid memmove_s arguments";
-                return 1;
-            }
-            memmove(dest, src, count);
-            return 0;
-        });
     CSPROFILE_ResetForL2Test();
 }
 
@@ -104,16 +91,6 @@ void AppEngineCsProfileL2Test::TearDown()
     ON_CALL(GetCoreMock(), APIFree(testing::_))
         .WillByDefault([](void *ptr) { free(ptr); });
     CSPROFILE_ResetForL2Test();
-}
-
-TEST_F(AppEngineCsProfileL2Test, positive_MemmoveCompactsOverlappingProfileBuffer)
-{
-    char buffer[] = "abcdef";
-    EXPECT_CALL(GetInstance<ciscosafecCommonMock>(),
-        memmove_s(buffer, sizeof(buffer), buffer + 2, 5)).Times(1);
-
-    ASSERT_EQ(0, ::memmove_s(buffer, sizeof(buffer), buffer + 2, 5));
-    EXPECT_STREQ("cdef", buffer);
 }
 
 TEST_F(AppEngineCsProfileL2Test, ResetRestoresUnavailableAfterNvramSeed)
@@ -181,12 +158,12 @@ TEST_F(AppEngineCsProfileL2Test, positive_CSPROFILE_HandleStbAttributeUpdate_Car
  *              test environment). The function should return without accessing
  *              NVRAM storage and without crashing.
  * Expected Result: Function completes gracefully; STORAGE_API_GetChannelSegmentationInfo
- *                  not called because ParseProfileFile fails first.
+ *                  not called because full-file preparation fails first.
  */
 TEST_F(AppEngineCsProfileL2Test, negative_CSPROFILE_GenerateProfileIdList_ProfileFileNotAvailable)
 {
     /* LOAD_PROFILE_DATA_FROM_RAM calls APPBASE_OFSOpen which will fail in the
-     * L2 test environment (no actual profile file). ParseProfileFile returns
+     * L2 test environment (no actual profile file). Preparation returns
      * NOT_OK so STORAGE_API_GetChannelSegmentationInfo should not be called. */
     EXPECT_CALL(GetStorageMock(),
         STORAGE_API_GetChannelSegmentationInfo(testing::_))
