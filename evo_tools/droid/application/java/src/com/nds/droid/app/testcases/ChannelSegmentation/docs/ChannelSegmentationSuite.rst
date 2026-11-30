@@ -9,7 +9,7 @@ Channel Segmentation Test Suite
 1. Overview
 ===========
 
-This document describes the Channel Segmentation L3 test suite. It validates channel segmentation profile diagnostics and checks switched-service information exposed by the service list.
+This document describes the Channel Segmentation L3 test suite. It validates channel segmentation profile diagnostics, switched-service information exposed by the service list, and currently applicable promo text.
 
 2. Test Suite Details
 =====================
@@ -17,7 +17,7 @@ This document describes the Channel Segmentation L3 test suite. It validates cha
 Test Suite Overview
 -------------------
 
-The suite initializer does not tune a service. T1 reads channel segmentation profile data through diagnostics. T2 scans the available DVB services for switched-service information.
+The suite initializer does not tune a service. T1 reads channel segmentation profile data through diagnostics. T2 scans the available DVB services for switched-service information. T3 reads the currently applicable campaign promo text and validates its language code.
 
 Key functionality tested:
 
@@ -25,6 +25,7 @@ Key functionality tested:
 * Applicable profile identifiers are in the unsigned-byte range
 * Switched-service locators are available for an original and switched service
 * Optional switched-service audio language is read when available
+* Applicable promo text is non-empty and has a non-null three-character language code
 
 Suite Configuration
 -------------------
@@ -43,8 +44,8 @@ Suite Configuration
      - S28
      - Channel Segmentation test suite identifier
    * - Test Components
-     - 2 test cases
-     - Profile diagnostics and switched-service information
+     - 3 test cases
+     - Profile diagnostics, switched-service information, and promo text
    * - Feature
      - ``FEATURE_CHANNEL_SEGMENTATION_ON``
      - Suite is built and linked when Channel Segmentation is enabled
@@ -54,6 +55,9 @@ Suite Configuration
    * - Service Information
      - DVB service list
      - Provides switched-service information for available services
+   * - Promo Text
+     - Campaign promo text information
+     - Provides the currently applicable promo text and its language code
 
 3. Test Cases Summary
 =====================
@@ -64,6 +68,8 @@ Suite Configuration
 | TC-001: S28_T1_ProfileData              | S28_T1_ProfileData.java              | Validates profile and campaign diagnostics           |
 +-----------------------------------------+--------------------------------------+------------------------------------------------------+
 | TC-002: S28_T2_SwitchedServiceInfo      | S28_T2_SwitchedServiceInfo.java      | Validates switched-service information               |
++-----------------------------------------+--------------------------------------+------------------------------------------------------+
+| TC-003: S28_T3_PromoTextInfo            | S28_T3_PromoTextInfo.java            | Validates applicable promo text and language code    |
 +-----------------------------------------+--------------------------------------+------------------------------------------------------+
 
 4. Detailed Test Cases
@@ -127,13 +133,41 @@ Fail Criteria
 
 * The service list is unavailable, no qualifying switched service is found, or an exception occurs while filtering or scanning services.
 
+4.3 TC-003: S28_T3_PromoTextInfo
+--------------------------------
+
+Scope
+~~~~~
+
+Reads the currently applicable campaign promo text through ``SIManager`` and validates that the text is non-empty and its language code is non-null and exactly three characters.
+
+Test Steps
+~~~~~~~~~~
+
+1. Obtain the applicable promo text information from ``SIManager``.
+2. Read the promo text and its language code.
+3. Pass if the promo text is non-empty and the language code contains exactly three characters; otherwise fail.
+
+Pass Criteria
+~~~~~~~~~~~~~
+
+* Applicable promo text is available and non-empty.
+* The promo text language code is non-null and exactly three characters.
+
+Fail Criteria
+~~~~~~~~~~~~~
+
+* Promo text information is unavailable, the text is null or empty, or the language code is null or not three characters.
+* An exception occurs while retrieving promo text information.
+
 5. Dependencies and Requirements
 ================================
 
 * The build must enable ``FEATURE_CHANNEL_SEGMENTATION_ON`` for the Channel Segmentation test classes and run link to be included.
 * The platform must provide channel segmentation diagnostics through ``DiagnosticsManager``.
-* The SI service list and switched-service information APIs must be available.
+* The SI service list and switched-service information must be available.
 * At least one available service must provide switched-service information for T2 to pass.
+* The SI promo text information and an applicable campaign promo text must be available for T3 to pass.
 
 6. Test Execution Flow
 ======================
@@ -141,22 +175,20 @@ Fail Criteria
 .. code-block:: text
 
    Initialize suite
-          ↓
-   T1: Read Channel Segmentation diagnostics
-          ↓
-   Validate filenames, versions, and profile identifiers
-          ↓
+      ↓
+   T1: Read and validate Channel Segmentation diagnostics
+      ↓
    Report T1 result
-          ↓
-   T2: Get service list for all DVB service types
-          ↓
-   Scan services for switched-service information
-          ↓
-   Original and switched locators available?
-          ↓
-   At least one qualifying service? → Yes → Pass
-                            |
-                            No → Fail
+      ↓
+   T2: Scan services for switched-service information
+      ↓
+   Report T2 result
+      ↓
+   T3: Read applicable campaign promo text
+      ↓
+   Validate non-empty text and three-character language code
+      ↓
+   Report T3 result
 
 7. Usage Notes
 ==============
@@ -164,3 +196,4 @@ Fail Criteria
 * The suite and its run link are included only when ``FEATURE_CHANNEL_SEGMENTATION_ON`` is enabled.
 * T1 validates the availability and numeric ranges of diagnostics values; it does not require the profile array to contain a particular identifier.
 * T2 requires at least one qualifying switched service; audio language is optional.
+* T3 validates the presence and three-character length of the returned language code; it does not assert a specific language.

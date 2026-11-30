@@ -649,5 +649,6 @@ ChannelSegmentation
    * - ChannelSegmentation
      - 1. S28_T1_ProfileData
        2. S28_T2_SwitchedServiceInfo
+       3. S28_T3_PromoTextInfo
 
 **Documentation:** `ChannelSegmentationSuite.rst <../ChannelSegmentation/docs/ChannelSegmentationSuite.rst>`_

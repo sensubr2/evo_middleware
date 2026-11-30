@@ -389,28 +389,36 @@ ul.auto-toc {
 <li><a class="reference internal" href="#fail-criteria-1" id="toc-entry-16">Fail Criteria</a></li>
 </ul>
 </li>
+<li><a class="reference internal" href="#tc-003-s28-t3-promotextinfo" id="toc-entry-17">4.3 TC-003: S28_T3_PromoTextInfo</a><ul>
+<li><a class="reference internal" href="#scope-2" id="toc-entry-18">Scope</a></li>
+<li><a class="reference internal" href="#test-steps-2" id="toc-entry-19">Test Steps</a></li>
+<li><a class="reference internal" href="#pass-criteria-2" id="toc-entry-20">Pass Criteria</a></li>
+<li><a class="reference internal" href="#fail-criteria-2" id="toc-entry-21">Fail Criteria</a></li>
 </ul>
 </li>
-<li><a class="reference internal" href="#dependencies-and-requirements" id="toc-entry-17">5. Dependencies and Requirements</a></li>
-<li><a class="reference internal" href="#test-execution-flow" id="toc-entry-18">6. Test Execution Flow</a></li>
-<li><a class="reference internal" href="#usage-notes" id="toc-entry-19">7. Usage Notes</a></li>
+</ul>
+</li>
+<li><a class="reference internal" href="#dependencies-and-requirements" id="toc-entry-22">5. Dependencies and Requirements</a></li>
+<li><a class="reference internal" href="#test-execution-flow" id="toc-entry-23">6. Test Execution Flow</a></li>
+<li><a class="reference internal" href="#usage-notes" id="toc-entry-24">7. Usage Notes</a></li>
 </ul>
 </div>
 <div class="section" id="overview">
 <h1><a class="toc-backref" href="#toc-entry-1">1. Overview</a></h1>
-<p>This document describes the Channel Segmentation L3 test suite. It validates channel segmentation profile diagnostics and checks switched-service information exposed by the service list.</p>
+<p>This document describes the Channel Segmentation L3 test suite. It validates channel segmentation profile diagnostics, switched-service information exposed by the service list, and currently applicable promo text.</p>
 </div>
 <div class="section" id="test-suite-details">
 <h1><a class="toc-backref" href="#toc-entry-2">2. Test Suite Details</a></h1>
 <div class="section" id="test-suite-overview">
 <h2><a class="toc-backref" href="#toc-entry-3">Test Suite Overview</a></h2>
-<p>The suite initializer does not tune a service. T1 reads channel segmentation profile data through diagnostics. T2 scans the available DVB services for switched-service information.</p>
+<p>The suite initializer does not tune a service. T1 reads channel segmentation profile data through diagnostics. T2 scans the available DVB services for switched-service information. T3 reads the currently applicable campaign promo text and validates its language code.</p>
 <p>Key functionality tested:</p>
 <ul class="simple">
 <li>Availability and validity of channel segmentation profile and campaign data</li>
 <li>Applicable profile identifiers are in the unsigned-byte range</li>
 <li>Switched-service locators are available for an original and switched service</li>
 <li>Optional switched-service audio language is read when available</li>
+<li>Applicable promo text is non-empty and has a non-null three-character language code</li>
 </ul>
 </div>
 <div class="section" id="suite-configuration">
@@ -437,8 +445,8 @@ ul.auto-toc {
 <td>Channel Segmentation test suite identifier</td>
 </tr>
 <tr><td>Test Components</td>
-<td>2 test cases</td>
-<td>Profile diagnostics and switched-service information</td>
+<td>3 test cases</td>
+<td>Profile diagnostics, switched-service information, and promo text</td>
 </tr>
 <tr><td>Feature</td>
 <td><tt class="docutils literal">FEATURE_CHANNEL_SEGMENTATION_ON</tt></td>
@@ -451,6 +459,10 @@ ul.auto-toc {
 <tr><td>Service Information</td>
 <td>DVB service list</td>
 <td>Provides switched-service information for available services</td>
+</tr>
+<tr><td>Promo Text</td>
+<td>Campaign promo text information</td>
+<td>Provides the currently applicable promo text and its language code</td>
 </tr>
 </tbody>
 </table>
@@ -478,6 +490,10 @@ ul.auto-toc {
 <tr><td>TC-002: S28_T2_SwitchedServiceInfo</td>
 <td>S28_T2_SwitchedServiceInfo.java</td>
 <td>Validates switched-service information</td>
+</tr>
+<tr><td>TC-003: S28_T3_PromoTextInfo</td>
+<td>S28_T3_PromoTextInfo.java</td>
+<td>Validates applicable promo text and language code</td>
 </tr>
 </tbody>
 </table>
@@ -546,44 +562,73 @@ ul.auto-toc {
 </ul>
 </div>
 </div>
+<div class="section" id="tc-003-s28-t3-promotextinfo">
+<h2><a class="toc-backref" href="#toc-entry-17">4.3 TC-003: S28_T3_PromoTextInfo</a></h2>
+<div class="section" id="scope-2">
+<h3><a class="toc-backref" href="#toc-entry-18">Scope</a></h3>
+<p>Reads the currently applicable campaign promo text through <tt class="docutils literal">SIManager</tt> and validates that the text is non-empty and its language code is non-null and exactly three characters.</p>
+</div>
+<div class="section" id="test-steps-2">
+<h3><a class="toc-backref" href="#toc-entry-19">Test Steps</a></h3>
+<ol class="arabic simple">
+<li>Obtain the applicable promo text information from <tt class="docutils literal">SIManager</tt>.</li>
+<li>Read the promo text and its language code.</li>
+<li>Pass if the promo text is non-empty and the language code contains exactly three characters; otherwise fail.</li>
+</ol>
+</div>
+<div class="section" id="pass-criteria-2">
+<h3><a class="toc-backref" href="#toc-entry-20">Pass Criteria</a></h3>
+<ul class="simple">
+<li>Applicable promo text is available and non-empty.</li>
+<li>The promo text language code is non-null and exactly three characters.</li>
+</ul>
+</div>
+<div class="section" id="fail-criteria-2">
+<h3><a class="toc-backref" href="#toc-entry-21">Fail Criteria</a></h3>
+<ul class="simple">
+<li>Promo text information is unavailable, the text is null or empty, or the language code is null or not three characters.</li>
+<li>An exception occurs while retrieving promo text information.</li>
+</ul>
+</div>
+</div>
 </div>
 <div class="section" id="dependencies-and-requirements">
-<h1><a class="toc-backref" href="#toc-entry-17">5. Dependencies and Requirements</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-22">5. Dependencies and Requirements</a></h1>
 <ul class="simple">
 <li>The build must enable <tt class="docutils literal">FEATURE_CHANNEL_SEGMENTATION_ON</tt> for the Channel Segmentation test classes and run link to be included.</li>
 <li>The platform must provide channel segmentation diagnostics through <tt class="docutils literal">DiagnosticsManager</tt>.</li>
-<li>The SI service list and switched-service information APIs must be available.</li>
+<li>The SI service list and switched-service information must be available.</li>
 <li>At least one available service must provide switched-service information for T2 to pass.</li>
+<li>The SI promo text information and an applicable campaign promo text must be available for T3 to pass.</li>
 </ul>
 </div>
 <div class="section" id="test-execution-flow">
-<h1><a class="toc-backref" href="#toc-entry-18">6. Test Execution Flow</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-23">6. Test Execution Flow</a></h1>
 <pre class="code text literal-block">
 Initialize suite
        ↓
-T1: Read Channel Segmentation diagnostics
-       ↓
-Validate filenames, versions, and profile identifiers
+T1: Read and validate Channel Segmentation diagnostics
        ↓
 Report T1 result
        ↓
-T2: Get service list for all DVB service types
+T2: Scan services for switched-service information
        ↓
-Scan services for switched-service information
+Report T2 result
        ↓
-Original and switched locators available?
+T3: Read applicable campaign promo text
        ↓
-At least one qualifying service? → Yes → Pass
-                         |
-                         No → Fail
+Validate non-empty text and three-character language code
+       ↓
+Report T3 result
 </pre>
 </div>
 <div class="section" id="usage-notes">
-<h1><a class="toc-backref" href="#toc-entry-19">7. Usage Notes</a></h1>
+<h1><a class="toc-backref" href="#toc-entry-24">7. Usage Notes</a></h1>
 <ul class="simple">
 <li>The suite and its run link are included only when <tt class="docutils literal">FEATURE_CHANNEL_SEGMENTATION_ON</tt> is enabled.</li>
 <li>T1 validates the availability and numeric ranges of diagnostics values; it does not require the profile array to contain a particular identifier.</li>
 <li>T2 requires at least one qualifying switched service; audio language is optional.</li>
+<li>T3 validates the presence and three-character length of the returned language code; it does not assert a specific language.</li>
 </ul>
 </div>
 </div>
