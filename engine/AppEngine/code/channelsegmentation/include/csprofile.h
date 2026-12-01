@@ -165,22 +165,22 @@ typedef struct _CS_STB_ATTRIBUTE_INFO
 }CS_STB_ATTRIBUTE_INFO;
 
 /**********************************************************************/
-/* Function: CSPROFILE_GenerateProfileIdList                          */
+/* Function: CSPROFILE_ProcessAcquiredProfileData                          */
 /*                                                                    */
 /* Description: load/close the complete RAM file, then start sliced    */
 /* parsing/evaluation. Return does not mean IDs are finalized;         */
 /* acquisition is notified after terminal processing and cleanup.     */
 /*                                                                    */
-/* Parameters: void                                         */
-/* Return    : void                                                   */
+/* Parameters: void                                                   */
+/* Return    : ERROR/NOT_OK/OK                                         */
 /**********************************************************************/
-void CSPROFILE_GenerateProfileIdList(void);
+STATUS CSPROFILE_ProcessAcquiredProfileData(void);
 
 /* Parsing ownership or a pending whole-Profile evaluation is still active. */
 BOOLEAN CSPROFILE_IsProcessing(void);
-/* Resume coalesced cached reevaluation after carousel ownership is clear.
- * OK may mean deferred; this never opens a Profile file. */
-STATUS CSPROFILE_ProcessPendingUpdates(void);
+
+/* Update new received new profile version when current version is processing*/
+STATUS CSPROFILE_UpdateNewVersion(void);
 
 
 /**********************************************************************/

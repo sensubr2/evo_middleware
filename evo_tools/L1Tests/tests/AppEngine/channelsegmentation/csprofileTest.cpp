@@ -22,7 +22,7 @@
  * @Created date - 21-03-2025
  *
  * @brief This file contains the Test case implementation for AppEngine/code/channelsegmentation/csprofile.c file.
-  it has UNIT test cases for CSPROFILE_GenerateProfileIdList.
+  it has UNIT test cases for CSPROFILE_ProcessAcquiredProfileData.
  */
 
 #include "cscampaignMock.h"
@@ -78,7 +78,7 @@ public:
 
     void GenerateAndCompleteProfile()
     {
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         DrainProfileContinuations();
     }
 
@@ -312,6 +312,20 @@ public:
             CSPROFILE_LoadApplicableProfileList();
         }
 
+        void DeliverRegisteredAttributeUpdate()
+        {
+            TIMEUTIL_TIMER *timer = CSPROFILE_GetAttributeTimerForTest();
+            ASSERT_EQ(1u, registered_timers.size());
+            ASSERT_EQ(1u, registered_timers.erase(timer));
+            ASSERT_NE(nullptr, timer->timer_proc);
+            EXPECT_EQ(5u * 60u, timer->delay);
+            EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+                APISendSelfEvent(AP_EV_MISC_CHANNEL_SEGMENTATION_UPDATE_EVENT, testing::_, testing::_))
+                .WillOnce(testing::Return(OK));
+            ASSERT_EQ(OK, timer->timer_proc(timer));
+            CSPROFILE_HandleAttributeUpdate(NULL);
+        }
+
         void ExpectPublished(USHORT version, UBYTE id)
         {
             CS_PROFILE_ID_LIST profiles = {0};
@@ -361,25 +375,33 @@ public:
         Restore(1);
         card_ready = TRUE;
         input = Simple(2, 8);
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         const ULONG state_timer = CSPROFILE_GetStateTimerForTest();
         ASSERT_EQ(1u, continuations.count(state_timer));
         CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
-        EXPECT_EQ(1u, registered_timers.count(attribute));
-        EXPECT_EQ(30u * 60u, attribute->delay);
-        ASSERT_EQ(1u, registered_timers.size());
+        EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+        EXPECT_TRUE(registered_timers.empty());
         input = Simple(3, 8);
-        CSPROFILE_GenerateProfileIdList();
+        EXPECT_EQ(NOT_OK, CSPROFILE_ProcessAcquiredProfileData());
         EXPECT_EQ(0u, timer_clears);
         EXPECT_EQ(state_timer, CSPROFILE_GetStateTimerForTest());
+        ASSERT_EQ(1u, continuations.size());
+        EXPECT_EQ(1u, continuations.count(state_timer));
         EXPECT_EQ(attribute, CSPROFILE_GetAttributeTimerForTest());
+        CSPROFILE_ResetForTest();
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_TRUE(allocations.empty());
+
+        Restore(1);
+        CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
+        ASSERT_EQ(1u, registered_timers.count(attribute));
+        EXPECT_EQ(5u * 60u, attribute->delay);
         CSPROFILE_ResetForTest();
         EXPECT_EQ(1u, timer_clears);
         EXPECT_TRUE(registered_timers.empty());
         EXPECT_TRUE(allocations.empty());
         EXPECT_EQ(TRUE, CSPROFILE_HasInitialStateForTest());
         EXPECT_TRUE(continuations.empty());
-        EXPECT_EQ(0u, CSPROFILE_GetStateTimerForTest());
         EXPECT_EQ(attribute, CSPROFILE_GetAttributeTimerForTest());
     }
 
@@ -417,7 +439,7 @@ public:
                 ++storage_writes;
                 return OK;
             }));
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         EXPECT_EQ(previous, CSPROFILE_GetProfilesForTest());
         EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
         EXPECT_EQ(0u, CSPROFILE_GetParsingOffsetForTest());
@@ -457,7 +479,6 @@ public:
         EXPECT_EQ(0u, storage_reads);
         EXPECT_EQ(0u, storage_writes);
         EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
-        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
         RunNextProfileContinuation();
         EXPECT_EQ(1u, storage_reads);
         EXPECT_EQ(1u, storage_writes);
@@ -465,17 +486,15 @@ public:
         EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
         RunNextProfileContinuation();
         EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
-        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
         EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
         EXPECT_TRUE(continuations.empty());
-        EXPECT_EQ(OK, CSPROFILE_GetProcessingStatusForTest());
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, StaleContinuationCannotAdvanceOrRestartANewerJob)
     {
         input = Simple(1, 2);
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         ASSERT_EQ(1u, continuations.size());
         const Continuation first = continuations.begin()->second;
         RunNextProfileContinuation();
@@ -487,7 +506,7 @@ public:
         CSPROFILE_ResetForTest();
         EXPECT_TRUE(continuations.empty());
         input = Simple(2);
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         const ULONG timer_id = CSPROFILE_GetStateTimerForTest();
         EXPECT_EQ(OK, first.callback(first.user_data));
         EXPECT_EQ(OK, next.callback(next.user_data));
@@ -496,7 +515,7 @@ public:
         EXPECT_EQ(0, CSPROFILE_GetNumProfilesForTest());
         DrainProfileContinuations();
         EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+        EXPECT_TRUE(continuations.empty());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, TimerFailureBeforeOrDuringParsingReleasesOnlyTheCandidate)
@@ -515,38 +534,44 @@ public:
                 registration.WillOnce(testing::DoDefault());
             }
             registration.WillOnce(testing::Return(NOT_OK)).WillRepeatedly(testing::DoDefault());
-            CSPROFILE_GenerateProfileIdList();
+            CSPROFILE_ProcessAcquiredProfileData();
             DrainProfileContinuations();
             EXPECT_EQ(previous, CSPROFILE_GetProfilesForTest());
             ExpectPublished(1, 77);
             EXPECT_EQ(10u, allocations.size());
             EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-            EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
-            EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+            EXPECT_TRUE(continuations.empty());
             ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
             CSPROFILE_ResetForTest();
         }
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, FailedEarlyInputReleaseRetainsOwnershipWithoutInlineRetry)
+    TEST_F(AppEngineCsProfileOwnershipTest, TransientRetiredNodeFreeFailurePreservesNewMasterAndPublishedIds)
     {
         ASSERT_EQ(2, Parse(Simple(1)));
+        const CS_PROFILE_DATA *retired = CSPROFILE_GetProfilesForTest();
+        ASSERT_NE(nullptr, retired);
         Restore(1);
         input = Simple(2);
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
-            .Times(testing::AnyNumber())
-            .WillOnce(testing::DoDefault()).WillOnce(testing::DoDefault())
-            .WillOnce(testing::Return(NOT_OK)).WillRepeatedly(testing::DoDefault());
-        CSPROFILE_GenerateProfileIdList();
+            .Times(testing::AnyNumber());
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            APPBASE_Free(testing::Pointee(testing::Eq(static_cast<const void *>(retired)))))
+            .WillOnce(testing::Return(NOT_OK))
+            .WillOnce(testing::DoDefault());
+        CSPROFILE_ProcessAcquiredProfileData();
         DrainProfileContinuations();
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
         ExpectPublished(1, 77);
         EXPECT_TRUE(continuations.empty());
-        EXPECT_EQ(TRUE, CSPROFILE_IsProcessing());
-        EXPECT_EQ(3u, allocations.size());
-        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
-        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
-        EXPECT_EQ(2u, allocations.size());
+        EXPECT_FALSE(CSPROFILE_IsProcessing());
+        EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
+        auto *master = CSPROFILE_GetProfilesForTest();
+        ASSERT_NE(nullptr, master);
+        ASSERT_THAT(allocations, testing::Contains(static_cast<const void *>(master)));
+        EXPECT_THAT(allocations, testing::UnorderedElementsAre(
+            static_cast<const void *>(master), master->prf_attr));
+        testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, TimerFailureDuringEvaluationKeepsPublishedIdsAndRefreshIntent)
@@ -554,7 +579,7 @@ public:
         Restore(1);
         card_ready = TRUE;
         input = Simple(2, 4);
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         AdvanceToEvaluation();
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
             .WillOnce(testing::Return(NOT_OK));
@@ -563,10 +588,19 @@ public:
         EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
         EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
         EXPECT_TRUE(continuations.empty());
-        EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
-        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
         ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
-        GenerateAndCompleteProfile();
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+        ASSERT_EQ(1u, registered_timers.size());
+        TIMEUTIL_TIMER *attribute_timer = *registered_timers.begin();
+        registered_timers.erase(attribute_timer);
+        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+            APISendSelfEvent(AP_EV_MISC_CHANNEL_SEGMENTATION_UPDATE_EVENT, testing::_, testing::_))
+            .WillOnce(testing::Return(OK));
+        ASSERT_EQ(OK, attribute_timer->timer_proc(attribute_timer));
+        CSPROFILE_HandleAttributeUpdate(NULL);
+        ExpectPublished(1, 77);
+        DrainProfileContinuations();
         EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
         EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
     }
@@ -639,16 +673,28 @@ public:
 
     TEST_F(AppEngineCsProfileOwnershipTest, FailedRetiredListReleaseDoesNotFreeNewAcceptedProfiles)
     {
-        ASSERT_EQ(2, Parse(AllArrays(1)));
+        ASSERT_EQ(2, Parse(AllArrays(1, 2)));
+        const CS_PROFILE_DATA *retired = CSPROFILE_GetProfilesForTest();
+        ASSERT_NE(nullptr, retired);
+        auto *attribute = retired->prf_attr;
+        ASSERT_NE(nullptr, attribute);
+        auto *bouquet = attribute->bouquet_id_list;
+        ASSERT_NE(nullptr, bouquet);
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Free(testing::_))
-            .Times(testing::AnyNumber()).WillOnce(testing::Return(NOT_OK))
-            .WillRepeatedly(testing::DoDefault());
+            .Times(testing::AnyNumber());
+        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
+            APPBASE_Free(testing::Pointee(testing::Eq(static_cast<const void *>(bouquet)))))
+            .WillOnce(testing::Return(NOT_OK)).WillOnce(testing::DoDefault());
         EXPECT_EQ(2, Parse(Simple(2)));
         EXPECT_NE(OK, CSPROFILE_GetParseStatusForTest());
         const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
         ASSERT_NE(nullptr, accepted);
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        EXPECT_EQ(12u, allocations.size());
+        ASSERT_THAT(allocations, testing::UnorderedElementsAre(
+            static_cast<const void *>(retired), attribute, bouquet,
+            static_cast<const void *>(accepted), accepted->prf_attr));
+        EXPECT_EQ(retired, CSPROFILE_GetCandidateForTest());
+        EXPECT_EQ(nullptr, retired->next);
         EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
         EXPECT_EQ(2u, allocations.size());
         EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
@@ -663,7 +709,8 @@ public:
         input = Simple(3);
         GenerateAndCompleteProfile();
         EXPECT_EQ(1, CSPROFILE_GetNumProfilesForTest());
-        EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+        EXPECT_EQ(3, CSPROFILE_GetMasterVersionForTest());
+        EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
         ExpectPublished(3, 77);
     }
 
@@ -702,7 +749,7 @@ public:
             expected_offset += (ULONG)records[index].size();
             EXPECT_EQ(expected_offset, CSPROFILE_GetParsingOffsetForTest());
             EXPECT_EQ(index + 1, CSPROFILE_GetParsedCountForTest());
-            EXPECT_EQ(index + 1 == records.size(), completed != FALSE);
+            ASSERT_EQ(index + 1 == records.size(), completed != FALSE);
             const CS_PROFILE_DATA *node = CSPROFILE_GetCandidateForTest();
             for (unsigned previous = 0; previous < index; ++previous)
             {
@@ -725,12 +772,7 @@ public:
         EXPECT_EQ(1, candidate->prf_attr->num_pbit_data);
         EXPECT_EQ(2, candidate->next->prf_attr->num_pbit_data);
         ASSERT_EQ(input.size(), expected_offset);
-        const unsigned allocated = allocation_calls;
-        BOOLEAN completed = FALSE;
-        EXPECT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
-        EXPECT_EQ(TRUE, completed);
-        EXPECT_EQ(allocated, allocation_calls);
-        EXPECT_EQ(expected_offset, CSPROFILE_GetParsingOffsetForTest());
+        ASSERT_EQ(input.size(), CSPROFILE_GetParsingOffsetForTest());
         ASSERT_EQ(OK, CSPROFILE_FinishParsingForTest());
         EXPECT_EQ(candidate, CSPROFILE_GetProfilesForTest());
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
@@ -744,6 +786,7 @@ public:
     {
         ASSERT_EQ(2, Parse(AllArrays(1)));
         const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
+        const auto accepted_allocations = allocations;
         input = AllArrays(2, 2);
         input.pop_back();
         ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
@@ -753,21 +796,18 @@ public:
         ASSERT_EQ(OK, CSPROFILE_ParseNodeForTest(&completed));
         EXPECT_EQ(FALSE, completed);
         EXPECT_EQ(1, CSPROFILE_GetParsedCountForTest());
-        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
+        ASSERT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
         EXPECT_EQ(FALSE, completed);
         EXPECT_EQ(1, CSPROFILE_GetParsedCountForTest());
         const CS_PROFILE_DATA *candidate = CSPROFILE_GetCandidateForTest();
         ASSERT_NE(nullptr, candidate);
         ASSERT_NE(nullptr, candidate->next);
         EXPECT_EQ(nullptr, candidate->next->next);
-        const unsigned allocated = allocation_calls;
-        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
-        EXPECT_EQ(allocated, allocation_calls);
-        EXPECT_NE(OK, CSPROFILE_FinishParsingForTest());
         EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
         EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
-        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
-        EXPECT_EQ(10u, allocations.size());
+        ASSERT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
+        EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
+        EXPECT_EQ(accepted_allocations, allocations);
         EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
     }
 
@@ -799,24 +839,19 @@ public:
     {
         ASSERT_EQ(2, Parse(Simple(1)));
         const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
-        input = Simple(1);
-        input[8] = 0;
-        input[11] = 255;
-        ASSERT_EQ(OK, CSPROFILE_PrepareParsingForTest());
-        BOOLEAN unchanged = FALSE;
-        BOOLEAN completed = TRUE;
+        const auto accepted_allocations = allocations;
         const unsigned allocated = allocation_calls;
-        ASSERT_EQ(OK, CSPROFILE_ParseHeaderForTest(&unchanged));
-        EXPECT_EQ(TRUE, unchanged);
-        EXPECT_EQ(8u, CSPROFILE_GetParsingOffsetForTest());
-        EXPECT_EQ(0, CSPROFILE_GetParsedCountForTest());
+        input = Simple(1);
+        input[11] = 255;
+        ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
+        ASSERT_EQ(1u, continuations.size());
+        ASSERT_EQ(accepted_allocations.size() + 1, allocations.size());
+        RunNextProfileContinuation();
+        EXPECT_TRUE(continuations.empty());
+        EXPECT_FALSE(CSPROFILE_IsProcessing());
         EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
-        EXPECT_NE(OK, CSPROFILE_ParseNodeForTest(&completed));
-        EXPECT_EQ(FALSE, completed);
         EXPECT_EQ(allocated, allocation_calls);
-        EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
-        EXPECT_EQ(OK, CSPROFILE_ReleaseParsingForTest());
-        EXPECT_EQ(2u, allocations.size());
+        EXPECT_EQ(accepted_allocations, allocations);
         EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
     }
 
@@ -955,9 +990,7 @@ public:
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_)).Times(0);
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_)).Times(0);
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_)).Times(0);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce(testing::Return(OK));
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         RunNextProfileContinuation();
         RunNextProfileContinuation();
         ASSERT_EQ(1, CSPROFILE_GetParsedCountForTest());
@@ -965,7 +998,6 @@ public:
         RunNextProfileContinuation();
         EXPECT_TRUE(continuations.empty());
         EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-        EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
         EXPECT_EQ(before + 4, allocation_calls);
         EXPECT_EQ(2u, allocations.size());
         EXPECT_EQ(nullptr, CSPROFILE_GetCandidateForTest());
@@ -973,7 +1005,6 @@ public:
         EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
         ExpectPublished(1, 77);
         EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
-        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
     }
 
     TEST_F(AppEngineCsProfileOwnershipTest, TruncatedDuplicateAttributesRetainAcceptedDataset)
@@ -1012,7 +1043,7 @@ public:
             .WillByDefault(testing::Return((BOOLEAN)TRUE));
         EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetCardStatus(testing::_)).Times(0);
         input = Simple(1, 8);
-        CSPROFILE_GenerateProfileIdList();
+        CSPROFILE_ProcessAcquiredProfileData();
         EXPECT_EQ(5, CSPROFILE_GetProfileCounterForTest());
         EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
         EXPECT_EQ(5, CSPROFILE_GetUpdateStatusForTest());
@@ -1041,13 +1072,14 @@ public:
         EXPECT_TRUE(allocations.empty());
     }
 
-    TEST_F(AppEngineCsProfileOwnershipTest, TerminalNotificationUsesTheProfileFixtureDependency)
+    TEST_F(AppEngineCsProfileOwnershipTest, CompletionWithoutPendingVersionDoesNotRequestAnotherCollection)
     {
+        card_ready = TRUE;
         input = Simple(1);
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileProcessingComplete())
-            .WillOnce(testing::Return(NOT_OK));
         GenerateAndCompleteProfile();
-        EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+        ExpectPublished(1, 10);
+        EXPECT_EQ(0u, CSPROFILE_GetCollectionRequestsForTest());
+        EXPECT_TRUE(continuations.empty());
         EXPECT_EQ(1, CSPROFILE_GetNumProfilesForTest());
         EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
         EXPECT_EQ(1, CSPROFILE_GetMasterVersionForTest());
@@ -1060,7 +1092,8 @@ public:
         input = Simple(2);
         GenerateAndCompleteProfile();
         EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
-        EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+        EXPECT_FALSE(CSPROFILE_IsProcessing());
+        EXPECT_TRUE(continuations.empty());
         ExpectPublished(1, 77);
     }
 
@@ -1080,7 +1113,8 @@ public:
             }));
         GenerateAndCompleteProfile();
         ExpectPublished(2, 10);
-        EXPECT_EQ(6, CSPROFILE_GetUpdateStatusForTest());
+        EXPECT_FALSE(CSPROFILE_IsProcessing());
+        EXPECT_TRUE(continuations.empty());
     }
 
 TEST_F(AppEngineCsProfileOwnershipTest, EvaluationStepsKeepPublishedIdsUntilExplicitFinalization)
@@ -1096,16 +1130,10 @@ TEST_F(AppEngineCsProfileOwnershipTest, EvaluationStepsKeepPublishedIdsUntilExpl
         SCOPED_TRACE(index);
         BOOLEAN completed = TRUE;
         ASSERT_EQ(OK, CSPROFILE_CompareProfileForTest(&completed));
-        EXPECT_EQ(index == 2, completed != FALSE);
+        ASSERT_EQ(index == 2, completed != FALSE);
         EXPECT_EQ(index + 1, CSPROFILE_GetProfileCounterForTest());
         ExpectPublished(1, 77);
         EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
-        EXPECT_EQ(0u, CSPROFILE_GetCompletionCallsForTest());
-        if (!completed)
-        {
-            EXPECT_NE(OK, CSPROFILE_FinalizeEvaluationForTest());
-            ExpectPublished(1, 77);
-        }
     }
     ASSERT_EQ(OK, CSPROFILE_FinalizeEvaluationForTest());
     CS_PROFILE_ID_LIST ids = {0};
@@ -1117,7 +1145,6 @@ TEST_F(AppEngineCsProfileOwnershipTest, EvaluationStepsKeepPublishedIdsUntilExpl
     }
     EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
     EXPECT_EQ(0u, CSPROFILE_GetPromoCallsForTest());
-    EXPECT_NE(OK, CSPROFILE_FinalizeEvaluationForTest());
 }
 
 TEST_F(AppEngineCsProfileOwnershipTest, CardReadyUsesCachedDefinitionsAfterTheDownloadIsRemoved)
@@ -1125,7 +1152,8 @@ TEST_F(AppEngineCsProfileOwnershipTest, CardReadyUsesCachedDefinitionsAfterTheDo
     Restore(1);
     input = Simple(2);
     GenerateAndCompleteProfile();
-    ASSERT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    ASSERT_FALSE(CSPROFILE_IsProcessing());
+    ASSERT_EQ(2, CSPROFILE_GetMasterVersionForTest());
     const CS_PROFILE_DATA *definitions = CSPROFILE_GetProfilesForTest();
     ExpectPublished(1, 77);
     read_status = NOT_OK;
@@ -1169,7 +1197,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, BusyMaturedUpdatesAndCardReadyCoalesceIn
         }));
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .Times(2).WillRepeatedly(testing::Return(OK));
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     const CS_PROFILE_DATA *definitions = CSPROFILE_GetProfilesForTest();
     RunNextProfileContinuation();
@@ -1185,10 +1213,19 @@ TEST_F(AppEngineCsProfileOwnershipTest, BusyMaturedUpdatesAndCardReadyCoalesceIn
     }
     EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
     DrainProfileContinuations();
+    ASSERT_EQ(1u, registered_timers.size());
+    TIMEUTIL_TIMER *attribute_timer = *registered_timers.begin();
+    registered_timers.erase(attribute_timer);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        APISendSelfEvent(AP_EV_MISC_CHANNEL_SEGMENTATION_UPDATE_EVENT, testing::_, testing::_))
+        .WillOnce(testing::Return(OK));
+    ASSERT_EQ(OK, attribute_timer->timer_proc(attribute_timer));
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    DrainProfileContinuations();
     EXPECT_EQ(6u, comparisons);
     EXPECT_EQ(definitions, CSPROFILE_GetProfilesForTest());
     EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
-    EXPECT_EQ(2u, CSPROFILE_GetCompletionCallsForTest());
+    EXPECT_EQ(0u, CSPROFILE_GetCollectionRequestsForTest());
     EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
     EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
     CS_PROFILE_ID_LIST ids = {0};
@@ -1202,30 +1239,21 @@ TEST_F(AppEngineCsProfileOwnershipTest, BusyMaturedUpdatesAndCardReadyCoalesceIn
 TEST_F(AppEngineCsProfileOwnershipTest, PendingCachedUpdatesWaitForCarouselPriorityToClear)
 {
     Restore(1);
-    ASSERT_EQ(2, Parse(Simple(2)));
+    input = Simple(2);
     card_ready = TRUE;
-    BOOLEAN carousel_pending = TRUE;
-    ON_CALL(GetInstance<AppEngine_csprofileMock>(), CSACQUISITION_ProfileUpdatePending())
-        .WillByDefault(testing::Invoke([&]() -> BOOLEAN { return carousel_pending; }));
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .WillOnce(testing::Return(OK));
-    for (unsigned event = 0; event < 3; ++event)
-    {
-        CSPROFILE_HandleAttributeUpdate(NULL);
-        CSPROFILE_HandleCardStatus(CA_CARD_READY);
-        ASSERT_TRUE(continuations.empty());
-        ExpectPublished(1, 77);
-    }
-    EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
-    EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    carousel_pending = FALSE;
-    ASSERT_EQ(OK, CSPROFILE_ProcessPendingUpdates());
-    ASSERT_EQ(1u, continuations.size());
+    ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
+    AdvanceToEvaluation();
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
+    ASSERT_EQ(OK, CSPROFILE_UpdateNewVersion());
+    ExpectPublished(1, 77);
     DrainProfileContinuations();
+    EXPECT_EQ(1u, CSPROFILE_GetCollectionRequestsForTest());
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
     ExpectPublished(2, 10);
-    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
-    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
 }
 
 TEST_F(AppEngineCsProfileOwnershipTest, RawBusyBouquetUpdatesPreserveTheActiveSnapshotUntilCollectionMatures)
@@ -1242,22 +1270,23 @@ TEST_F(AppEngineCsProfileOwnershipTest, RawBusyBouquetUpdatesPreserveTheActiveSn
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .Times(2).WillRepeatedly(testing::Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(1);
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     bouquet = 51;
     const ULONG timer = CSPROFILE_GetStateTimerForTest();
     CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
     CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BOUQUET_ID);
     EXPECT_EQ(timer, CSPROFILE_GetStateTimerForTest());
-    EXPECT_EQ(30u * 60u, CSPROFILE_GetAttributeTimerForTest()->delay);
-    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
     DrainProfileContinuations();
     ExpectPublished(2, 10);
-    EXPECT_EQ(1u, registered_timers.size());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
     EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
-    CSPROFILE_HandleAttributeUpdate(NULL);
+    ASSERT_NO_FATAL_FAILURE(DeliverRegisteredAttributeUpdate());
     DrainProfileContinuations();
     ExpectPublished(2, 11);
+    EXPECT_FALSE(CSPROFILE_GetReevaluationPendingForTest());
     EXPECT_TRUE(registered_timers.empty());
     EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
 }
@@ -1271,7 +1300,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, RequestsBeforeTheFreshSnapshotDoNotSched
         .WillOnce(testing::Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .WillOnce(testing::Return(OK));
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     const ULONG timer = CSPROFILE_GetStateTimerForTest();
     CSPROFILE_HandleCardStatus(CA_CARD_READY);
     CSPROFILE_HandleAttributeUpdate(NULL);
@@ -1280,8 +1309,63 @@ TEST_F(AppEngineCsProfileOwnershipTest, RequestsBeforeTheFreshSnapshotDoNotSched
     DrainProfileContinuations();
     ExpectPublished(2, 10);
     EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
-    EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_TRUE(continuations.empty());
     EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, BusyExpiryRearmsOnceUntilTheNewFileSnapshotConsumesTheChange)
+{
+    ASSERT_EQ(2, Parse(Simple(1)));
+    Restore(1);
+    card_ready = TRUE;
+    TIMEUTIL_TIMER *attribute = CSPROFILE_GetAttributeTimerForTest();
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(attribute)).Times(2);
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
+    input = Simple(2);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
+    ASSERT_NO_FATAL_FAILURE(DeliverRegisteredAttributeUpdate());
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    ASSERT_EQ(1u, registered_timers.count(attribute));
+    EXPECT_EQ(300u, attribute->delay);
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+    ExpectPublished(1, 77);
+
+    DrainProfileContinuations();
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_FALSE(CSPROFILE_GetReevaluationPendingForTest());
+    CSPROFILE_HandleAttributeUpdate(NULL);
+    EXPECT_TRUE(continuations.empty());
+    EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
+    ExpectPublished(2, 10);
+}
+
+TEST_F(AppEngineCsProfileOwnershipTest, FailedAttributeEventPostRearmsForCachedEvaluation)
+{
+    ASSERT_EQ(2, Parse(Simple(2)));
+    Restore(1);
+    card_ready = TRUE;
+    TIMEUTIL_TIMER *attribute = CSPROFILE_GetAttributeTimerForTest();
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
+    ASSERT_EQ(1u, registered_timers.erase(attribute));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        APISendSelfEvent(AP_EV_MISC_CHANNEL_SEGMENTATION_UPDATE_EVENT, testing::_, testing::_))
+        .WillOnce(testing::Return(NOT_OK));
+    ASSERT_EQ(NOT_OK, attribute->timer_proc(attribute));
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_TRUE(continuations.empty());
+    ExpectPublished(1, 77);
+
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
+        .WillOnce(testing::Return(OK));
+    ASSERT_NO_FATAL_FAILURE(DeliverRegisteredAttributeUpdate());
+    DrainProfileContinuations();
+    ExpectPublished(2, 10);
+    EXPECT_TRUE(registered_timers.empty());
 }
 
 TEST_F(AppEngineCsProfileOwnershipTest, RawBusyOtherUpdatesKeepDunningAndSubscriptionSnapshotStable)
@@ -1303,17 +1387,21 @@ TEST_F(AppEngineCsProfileOwnershipTest, RawBusyOtherUpdatesKeepDunningAndSubscri
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .Times(2).WillRepeatedly(testing::Return(OK));
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(), TIMEUTIL_SetTimer(testing::_)).Times(1);
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     authorization = (UBYTE)(CARD_NOT_AUTHORIZED + 1);
     threshold = THRESHOLD_TYPE_WARNING;
     CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_OTHER);
+    EXPECT_TRUE(registered_timers.empty());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
     DrainProfileContinuations();
     ExpectPublished(2, 10);
-    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
-    CSPROFILE_HandleAttributeUpdate(NULL);
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+    ASSERT_NO_FATAL_FAILURE(DeliverRegisteredAttributeUpdate());
     DrainProfileContinuations();
     ExpectPublished(2, 11);
+    EXPECT_FALSE(CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_TRUE(registered_timers.empty());
     EXPECT_EQ(2u, CSPROFILE_GetPromoCallsForTest());
 }
 
@@ -1325,12 +1413,10 @@ TEST_F(AppEngineCsProfileOwnershipTest, CachedSchedulingFailureDoesNotLoopAndCar
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), TIMERUTIL_StartTimer(testing::_, testing::_, testing::_, testing::_))
         .WillOnce(testing::Return(NOT_OK));
-    CSPROFILE_HandleAttributeUpdate(NULL);
+    CSPROFILE_HandleCardStatus(CA_CARD_READY);
     EXPECT_TRUE(continuations.empty());
     EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
-    EXPECT_EQ(FALSE, CSPROFILE_GetReevaluationPendingForTest());
-    EXPECT_EQ(TRUE, CSPROFILE_GetRefreshForTest());
-    EXPECT_NE(OK, CSPROFILE_GetProcessingStatusForTest());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
     ExpectPublished(1, 77);
     ::testing::Mock::VerifyAndClearExpectations(&GetInstance<AppEngine_csprofileMock>());
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
@@ -1340,7 +1426,8 @@ TEST_F(AppEngineCsProfileOwnershipTest, CachedSchedulingFailureDoesNotLoopAndCar
     ASSERT_EQ(1u, continuations.size());
     DrainProfileContinuations();
     ExpectPublished(2, 10);
-    EXPECT_EQ(OK, CSPROFILE_GetProcessingStatusForTest());
+    EXPECT_FALSE(CSPROFILE_GetReevaluationPendingForTest());
+    EXPECT_TRUE(registered_timers.empty());
     EXPECT_EQ(1u, CSPROFILE_GetPromoCallsForTest());
 }
 
@@ -1351,7 +1438,6 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingUpdatesWithoutDefinitionsWaitForT
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(0);
     CSPROFILE_HandleAttributeUpdate(NULL);
     CSPROFILE_HandleCardStatus(CA_CARD_READY);
-    ASSERT_EQ(OK, CSPROFILE_ProcessPendingUpdates());
     EXPECT_TRUE(continuations.empty());
     EXPECT_EQ(TRUE, CSPROFILE_GetReevaluationPendingForTest());
     ExpectPublished(1, 77);
@@ -1470,7 +1556,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingEvaluationKeepsCompletedVersionUn
         .Times(0);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     RunNextProfileContinuation();
     EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
@@ -1492,7 +1578,8 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingEvaluationKeepsCompletedVersionUn
         }));
     DrainProfileContinuations();
     EXPECT_EQ(2, CSPROFILE_GetCompletedVersionForTest());
-    EXPECT_EQ(1u, CSPROFILE_GetCompletionCallsForTest());
+    EXPECT_FALSE(CSPROFILE_IsProcessing());
+    EXPECT_TRUE(continuations.empty());
     CS_PROFILE_ID_LIST profiles = {0};
     ASSERT_EQ(OK, CSPROFILE_GetApplicableProfiles(&profiles));
     ASSERT_EQ(8, profiles.num_profiles);
@@ -1521,15 +1608,24 @@ TEST_F(AppEngineCsProfileOwnershipTest, UnchangedDirtyCompletedMasterRestartsEva
 {
     Restore(1);
     ASSERT_EQ(2, Parse(Simple(1)));
-    CSPROFILE_SetPendingForTest(0, 0, TRUE);
-    CSPROFILE_SetUpdateStatusForTest(6);
+    const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
     card_ready = TRUE;
+    CSPROFILE_HandleStbAttributeUpdate(CS_PROFILE_ATTRIBUTE_BITNUMBEROR);
+    ASSERT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+    ASSERT_EQ(1u, registered_timers.count(CSPROFILE_GetAttributeTimerForTest()));
     input = Simple(1);
+    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), CSUTIL_GetFileData(testing::_, testing::_, testing::_)).Times(1);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), STORAGE_API_GetChannelSegmentationInfo(testing::_))
         .WillOnce(testing::Return(OK));
-    GenerateAndCompleteProfile();
+    ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
+    DrainProfileContinuations();
+    EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
+    EXPECT_TRUE(CSPROFILE_GetReevaluationPendingForTest());
+    ExpectPublished(1, 77);
+    ASSERT_NO_FATAL_FAILURE(DeliverRegisteredAttributeUpdate());
+    DrainProfileContinuations();
     ExpectPublished(1, 10);
-    EXPECT_EQ(FALSE, CSPROFILE_GetRefreshForTest());
+    EXPECT_FALSE(CSPROFILE_GetReevaluationPendingForTest());
 }
 
 TEST_F(AppEngineCsProfileTest, SuccessfulCaStatusOverridesFailedCardAuthorizationAndAppliesDeactivation)
@@ -1558,7 +1654,9 @@ TEST_F(AppEngineCsProfileOwnershipTest, FailedZipAcquisitionRetainsPublishedResu
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), ENGAPIVideoguardGetZipCode(testing::_))
         .WillOnce(testing::Return(NOT_OK));
     GenerateAndCompleteProfile();
-    EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    EXPECT_EQ(2, CSPROFILE_GetMasterVersionForTest());
+    EXPECT_FALSE(CSPROFILE_IsProcessing());
+    EXPECT_TRUE(continuations.empty());
     ExpectPublished(1, 77);
 }
 
@@ -1755,7 +1853,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, MaximumLinkedDatasetUsesOneWholeProfileP
             ++comparisons;
             return FALSE;
         });
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     ASSERT_EQ(255, CSPROFILE_GetNumProfilesForTest());
     ASSERT_EQ(0u, comparisons);
@@ -1812,8 +1910,6 @@ TEST_F(AppEngineCsProfileOwnershipTest, FixedCheapStagesBlockAllExpensiveWireFir
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         VIDEOGUARD_GetCARegionData(testing::_, testing::_)).Times(0);
     /* OTHER rejects before bouquet/platform/ZIP. */
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-        APPBASE_Itoa(testing::_, testing::_, testing::_)).Times(0);
     EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
         memcmp_s(testing::_, testing::_, testing::_, testing::_, testing::_))
         .Times(0);
@@ -1826,30 +1922,22 @@ TEST_F(AppEngineCsProfileOwnershipTest, FixedCheapStagesBlockAllExpensiveWireFir
     testing::Mock::VerifyAndClearExpectations(
         &GetInstance<AppEngine_periodicRebootMock>());
     stb.bouquet_id = 99;
+    stb.stb_identity = 0x1234;
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         CASERVICEMAPPING_IsCAServiceIdAutorized(testing::_)).Times(0);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         ENGAPIVideoguardGetOPPVTable(testing::_, testing::_, testing::_)).Times(0);
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         VIDEOGUARD_GetCARegionData(testing::_, testing::_)).Times(0);
-    {
-        testing::InSequence order;
-        EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
-            APPBASE_Itoa(testing::_, testing::_, 16))
-            .WillOnce([](ULONG, UBYTE *text, UBYTE) -> STATUS {
-                memcpy(text, "1234", 5);
-                return OK;
-            });
 #ifdef SAFEC_LIB_SUPPORT
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-            memcmp_s(testing::_, testing::_, testing::_, 6, testing::_))
-            .WillOnce(testing::DoAll(testing::SetArgPointee<4>(1),
-                testing::Return(0)));
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcmp_s(testing::_, testing::_, testing::_, 6, testing::_))
+        .WillOnce(testing::DoAll(testing::SetArgPointee<4>(1),
+            testing::Return(0)));
 #else
-        EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
-            memcmp_s(testing::_, testing::_, testing::_, 6, testing::_)).Times(0);
+    EXPECT_CALL(GetInstance<AppEngine_periodicRebootMock>(),
+        memcmp_s(testing::_, testing::_, testing::_, 6, testing::_)).Times(0);
 #endif
-    }
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(attribute, &stb));
 }
 
@@ -2106,18 +2194,18 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingCursorRejectsReentryAndAllowsRepl
         .Times(2)
         .WillRepeatedly(testing::Return(OK));
     input = Simple(2, 8);
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     RunNextProfileContinuation();
     ASSERT_EQ(1, CSPROFILE_GetProfileCounterForTest());
     const CS_PROFILE_DATA *accepted = CSPROFILE_GetProfilesForTest();
     input = Simple(3, 8);
     input.pop_back();
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     EXPECT_EQ(accepted, CSPROFILE_GetProfilesForTest());
     EXPECT_EQ(1, CSPROFILE_GetProfileCounterForTest());
     input = Simple(2, 8);
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     EXPECT_EQ(0u, timer_clears);
     DrainProfileContinuations();
     CS_PROFILE_ID_LIST ids = {0};
@@ -2132,7 +2220,7 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingCursorRejectsReentryAndAllowsRepl
     {
         input[12 + 4 * index] = (UBYTE)(100 + index);
     }
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     AdvanceToEvaluation();
     RunNextProfileContinuation();
     EXPECT_EQ(0u, timer_clears);
@@ -2149,15 +2237,15 @@ TEST_F(AppEngineCsProfileOwnershipTest, PendingCursorRejectsReentryAndAllowsRepl
 }
 
 /**************************************************************************************************
-* Unit Test functions for CSPROFILE_GenerateProfileIdList function
+* Unit Test functions for CSPROFILE_ProcessAcquiredProfileData function
 *
-* CSPROFILE_GenerateProfileIdList:
+* CSPROFILE_ProcessAcquiredProfileData:
 *       This function generates the applicable profile ID list based on the STB attributes and profile data.
 **************************************************************************************************/
 
 /**
 * @Test Case Number: 1
-* @brief: Test CSPROFILE_GenerateProfileIdList when LOAD_PROFILE_DATA_FROM_RAM fails
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when LOAD_PROFILE_DATA_FROM_RAM fails
 * @details: Verify that when LOAD_PROFILE_DATA_FROM_RAM returns ERROR,
 *          the function handles the error properly and exits.
 * @param[in]    :  None
@@ -2393,8 +2481,10 @@ TEST_F(AppEngineCsProfileTest, AttributeDispatchRequiresEveryConstraintToMatch)
     stb.zip_code[2] = '1';
     stb.box_resolution = BOX_RESOLUTION_SD;
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-    EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(NULL, &stb));
-    EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, NULL));
+    /* A missing evaluation cursor is rejected before the matcher is invoked. */
+    BOOLEAN completed = TRUE;
+    EXPECT_NE(OK, CSPROFILE_CompareProfileForTest(&completed));
+    EXPECT_FALSE(completed);
 }
 
 TEST_F(AppEngineCsProfileTest, ListAttributeHandlersPreserveEmptyAndMissingStorageRules)
@@ -2521,19 +2611,18 @@ TEST_F(AppEngineCsProfileTest, PlatformHandlerPreservesCaseInsensitiveComparison
 {
     CS_PROFILE_ATTRIBUTE_DATA attribute = {0};
     CS_STB_ATTRIBUTE_INFO stb = {0};
-    UBYTE platforms[][MAX_PLATFORM_TYPE_LENGTH] = {{'a', 'B', 'c', 'D'}};
-
-    EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(), APPBASE_Itoa(testing::_, testing::_, 16))
-        .Times(2)
-        .WillRepeatedly([](ULONG, UBYTE *text, UBYTE) -> STATUS {
-            memcpy(text, "AbCd", 5);
-            return OK;
-        });
+    UBYTE platforms[][MAX_PLATFORM_TYPE_LENGTH] = {
+        {'a', 'B', 'c', 'D'}, {'0', 'a', 'B', 'c'}, {'9', 'a', 'B', 'c'}
+    };
     attribute.attr_present = CS_PROFILE_PRESENT_PLATFORM;
     attribute.num_platform_type = 1;
     attribute.platform_type_list = platforms;
+    stb.stb_identity = 0xABCD;
     EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
-    platforms[0][0] = '9';
+    stb.stb_identity = 0x0ABC;
+    attribute.platform_type_list = &platforms[1];
+    EXPECT_TRUE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
+    attribute.platform_type_list = &platforms[2];
     EXPECT_FALSE(CSPROFILE_CompareAttributesForTest(&attribute, &stb));
 }
 
@@ -2556,7 +2645,7 @@ TEST_F(AppEngineCsProfileTest, ZipComparisonFailureDoesNotMatch)
         .WillOnce(testing::DoAll(testing::SetArgPointee<4>(0), testing::Return(1)));
     EXPECT_FALSE(CSPROFILE_MatchZipCodeForTest(zip, zip));
 }
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDataErrorTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_GetProfileFileDataErrorTestNegative)
 {
     // Setup expectations
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
@@ -2581,13 +2670,13 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
 
 /**
 * @Test Case Number: 2
-* @brief: Test CSPROFILE_GenerateProfileIdList when LOAD_PROFILE_DATA_FROM_RAM returns OK but with no data
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when LOAD_PROFILE_DATA_FROM_RAM returns OK but with no data
 * @details: Verify that when LOAD_PROFILE_DATA_FROM_RAM returns OK but ffs_data_size is 0,
 *          the function handles the empty data case properly and exits.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDataEmptyTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_GetProfileFileDataEmptyTestNegative)
 {
     // Setup expectations
     UBYTE *profile_binary_data = NULL;
@@ -2618,14 +2707,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_GetProfileFileDat
 
 /**
 * @Test Case Number: 3
-* @brief: Test CSPROFILE_GenerateProfileIdList when ParseProfileFile fails due to invalid record type
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when ParseProfileFile fails due to invalid record type
 * @details: Verify that when ParseProfileFile returns ERROR because of an invalid record type in the profile header,
 *          the function handles the error properly, sets the profile update status to PARSING_FAILED,
 *          and sets the profile data status to NOT_AVAILABLE.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileInvalidRecordTypeTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ParseProfileFileInvalidRecordTypeTestNegative)
 {
     // Setup expectations
     UBYTE profile_binary_data[10] = {0x00, 0x00, TEST_PROFILEVERSION_5, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01, 0x03};
@@ -2677,14 +2766,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileI
 
 /**
 * @Test Case Number: 4
-* @brief: Test CSPROFILE_GenerateProfileIdList when PopulateStbAttributeInfo fails due to card removal
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when PopulateStbAttributeInfo fails due to card removal
 * @details: Verify that when PopulateStbAttributeInfo returns ERROR because the card is removed,
 *          the function handles the error properly and sets the profile update status to
 *          STB_ATTRIBUTES_NOT_AVAILALBE.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PopulateStbAttributeInfoCardRemovedTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_PopulateStbAttributeInfoCardRemovedTestNegative)
 {
     // Setup expectations
     UBYTE profile_binary_data[] = {0xFA, 0x00, TEST_PROFILEVERSION_5, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01,
@@ -2761,14 +2850,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PopulateStbAttrib
 
 /**
 * @Test Case Number: 5
-* @brief: Test CSPROFILE_GenerateProfileIdList happy path with a new profile version and one profile ID
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData happy path with a new profile version and one profile ID
 * @details: Verify that when all function calls succeed and the profile version is new,
 *          the function proceeds to populate applicable profiles.
 *          The profile data contains one profile with profile ID 100.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_HappyPathOneProfileTestPositive)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_HappyPathOneProfileTestPositive)
 {
     // Provided binary data
     UBYTE profile_binary_data[] = {0xFA, 0x00, TEST_PROFILEVERSION_2, 0x67, 0xEB, 0x2C, 0x80,
@@ -2935,13 +3024,13 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_HappyPathOneProfi
 
 /**
 * @Test Case Number: 6
-* @brief: Test CSPROFILE_GenerateProfileIdList when APPBASE_Malloc fails in ParseProfileFile()
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when APPBASE_Malloc fails in ParseProfileFile()
 * @details: Verify that when APPBASE_Malloc fails during the allocation of profile_attribute_data in ParseProfileFile(),
 *          the function handles the error properly and exits.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileMallocFailsTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ParseProfileFileMallocFailsTestNegative)
 {
     // Setup expectations, profile_binary_data with valid header
     UBYTE profile_binary_data[10] = {0xFA, 0x00, TEST_PROFILEVERSION_3, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01, 0x03};
@@ -3002,13 +3091,13 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileFileM
 
 /**
 * @Test Case Number: 7
-* @brief: Test CSPROFILE_GenerateProfileIdList when APPBASE_Malloc fails in ParseProfiletAttributes() for CS_PROFILE_ATTRIBUTE_BOUQUET_ID
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when APPBASE_Malloc fails in ParseProfiletAttributes() for CS_PROFILE_ATTRIBUTE_BOUQUET_ID
 * @details: Verify that when APPBASE_Malloc fails during the allocation of bouquet_id within ParseProfiletAttributes(),
 *          the function handles the error properly and exits.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfiletAttributesMallocFailsTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ParseProfiletAttributesMallocFailsTestNegative)
 {
     // Setup expectations, profile_binary_data with valid header
     UBYTE profile_binary_data[21] = {0xFA, 0x00, TEST_PROFILEVERSION_4, 0x67, 0xEB, 0x2C, 0x80, 0x01, 0x01,
@@ -3073,13 +3162,13 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfiletAttr
 
 /**
 * @Test Case Number: 8
-* @brief: Test CSPROFILE_GenerateProfileIdList with no applicable profiles
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with no applicable profiles
 * @details: Verify that when no profiles are applicable based on the STB attributes, the function completes successfully
 *          and the applicable profile list is empty.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoApplicableProfilesTestPositive)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_NoApplicableProfilesTestPositive)
 {
     // Setup expectations, profile_binary_data with valid header
     UBYTE profile_binary_data[21] = {0xFA, 0x00, TEST_PROFILEVERSION_5, 0x67, 0xEB, 0x2C, 0x80,
@@ -3246,14 +3335,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoApplicableProfi
 
 /**
  * @Test Case Number: 9
- * @brief: Test CSPROFILE_GenerateProfileIdList with multiple applicable profiles using specific binary data
- * @details: Verify that CSPROFILE_GenerateProfileIdList correctly identifies and processes multiple applicable profiles
+ * @brief: Test CSPROFILE_ProcessAcquiredProfileData with multiple applicable profiles using specific binary data
+ * @details: Verify that CSPROFILE_ProcessAcquiredProfileData correctly identifies and processes multiple applicable profiles
  *           based on the provided binary data. This test uses a specific binary data set designed to result in
  *           multiple matching profiles.
  * @param[in]    :  None
  * @return       :  None
  */
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_MultipleApplicableProfilesTestPositive) {
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_MultipleApplicableProfilesTestPositive) {
     // Provided binary data
     UBYTE profile_binary_data[] = {0xFA, 0x00, TEST_PROFILEVERSION_6, 0x67, 0xEB, 0x2C, 0x80,
                 0x01, 0x02, 0x03, 0x00, 0x01, 0x64, 0x02, 0x02, 0x61, 0x07, 0x61, 0x05, 0x0E,
@@ -3487,7 +3576,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchang
     UBYTE zip_code[MAX_ZIPCODE_STRING_LENGTH] = "123456";
     USHORT bouquet_id = 0x1234;
 
-    /* ---- Seed: CSPROFILE_GenerateProfileIdList ---- */
+    /* ---- Seed: CSPROFILE_ProcessAcquiredProfileData ---- */
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
         .Times(1)
@@ -3624,7 +3713,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchang
 
 /**
 * @Test Case Number: 12
-* @brief: Test CSPROFILE_GenerateProfileIdList when pb_list_data overflows
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when pb_list_data overflows
 * @details: Verify that when a profile binary contains more BITNUMBERAND entries
 *           than CS_MAX_NUM_PBIT_ROWS_PER_PROFILE (16), ParseProfiletAttributes detects the
 *           overflow (csprofile.c:1377) and returns NOT_OK, preventing an
@@ -3647,7 +3736,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_HandleStbAttributeUpdate_ZipCodeUnchang
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNumberAndOverflowTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ParseProfileBitNumberAndOverflowTestNegative)
 {
     /* Profile: PROFILE_ID + 17 BITNUMBERAND entries (each with 1 item).
      * The combined row limit is 16, so the 17th entry triggers the overflow check.
@@ -3747,7 +3836,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNu
 }
 
 /**************************************************************************************************
-* Parsing-focused test cases for CSPROFILE_GenerateProfileIdList
+* Parsing-focused test cases for CSPROFILE_ProcessAcquiredProfileData
 *
 * Customer-reported bugs cluster in the binary-parsing area.  The following tests drive binary
 * data through ParseProfileFile / ParseProfiletAttributes to cover header-validation,
@@ -3758,14 +3847,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ParseProfileBitNu
 
 /**
 * @Test Case Number: 13
-* @brief: Test CSPROFILE_GenerateProfileIdList when the binary has an invalid schema byte
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when the binary has an invalid schema byte
 * @details: Verify that when the profile binary's schema field is not PROFILE_SCHEMA_VERSION
 *           (0x01) the APPLICABLE_PROFILE check fails, ParseProfileFile returns NOT_OK, and
 *           the data-status is set to NOT_AVAILABLE.  No memory is allocated; the binary is freed.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_InvalidSchemaTestNegative)
 {
     /* Binary (9 bytes): valid record_type (0xFA), version placeholder (bytes 1-2),
      * creation_date skip (bytes 3-6), schema = 0x02 (invalid, must be 0x01),
@@ -3822,7 +3911,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTest
 
 /**
 * @Test Case Number: 14
-* @brief: Test CSPROFILE_GenerateProfileIdList when num_profiles is zero
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when num_profiles is zero
 * @details: Seed the module cache with a valid profile dataset, then verify that a second binary
 *           with num_profiles == 0 makes ParseProfileFile:
 *           - Free the previously cached profile data created earlier in this test.
@@ -3832,7 +3921,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidSchemaTest
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ZeroProfilesTestNegative)
 {
     UBYTE seed_profile_binary_data[] = {0xFA, 0x00, TEST_PROFILEVERSION_6, 0x67, 0xEB, 0x2C, 0x80,
                 0x01, 0x02, 0x03, 0x00, 0x01, 0x64, 0x02, 0x02, 0x61, 0x07, 0x61, 0x05, 0x0E,
@@ -3990,7 +4079,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestN
 
 /**
 * @Test Case Number: 15
-* @brief: Test CSPROFILE_GenerateProfileIdList when a ZIP_CODE attribute has the wrong string length
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when a ZIP_CODE attribute has the wrong string length
 * @details: The binary contains one profile with a PROFILE_ID attribute followed by a ZIP_CODE
 *           attribute whose string_len field is 4 instead of the required MAX_ZIPCODE_LENGTH (6).
 *           ParseProfiletAttributes must:
@@ -4002,7 +4091,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroProfilesTestN
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengthTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ZipCodeWrongLengthTestNegative)
 {
     /* Binary layout:
      * [0-7]  header
@@ -4078,7 +4167,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengt
 
 /**
 * @Test Case Number: 16
-* @brief: Test CSPROFILE_GenerateProfileIdList when a PLATFORM_TYPE attribute has the wrong length
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when a PLATFORM_TYPE attribute has the wrong length
 * @details: The binary contains one profile with a PROFILE_ID attribute followed by a
 *           PLATFORM_TYPE attribute whose string_len field is 2 instead of MAX_PLATFORM_TYPE_LENGTH
 *           (4).  The error is detected after the sub-array is allocated (same pattern as
@@ -4088,7 +4177,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZipCodeWrongLengt
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrongLengthTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_PlatformTypeWrongLengthTestNegative)
 {
     /* Binary layout:
      * [0-7]  header
@@ -4163,7 +4252,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrong
 
 /**
 * @Test Case Number: 17
-* @brief: Test CSPROFILE_GenerateProfileIdList with an unknown attribute type
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with an unknown attribute type
 * @details: The binary contains one profile with a PROFILE_ID attribute followed by an attribute
 *           type (0xFF) that has no case in ParseProfiletAttributes.  The default case sets
 *           status = NOT_OK.  ParseProfileFile then sets num_profiles = profile_cnt + 1 and calls
@@ -4172,7 +4261,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_PlatformTypeWrong
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeTypeTestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_InvalidAttributeTypeTestNegative)
 {
     /* Binary layout:
      * [0-7]  header
@@ -4244,7 +4333,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeT
 
 /**
 * @Test Case Number: 18
-* @brief: Test CSPROFILE_GenerateProfileIdList with a profile containing only the OTHER attribute
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with a profile containing only the OTHER attribute
 * @details: The binary contains one profile with PROFILE_ID (100) and OTHER (0x55 = all UNDEF).
 *           The OTHER attribute parser extracts box_resolution, dunning_state, subscription_state,
 *           and box_profile from the single byte using GET_BOX_RESOLUTION / GET_DUNNING_STATE /
@@ -4254,7 +4343,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_InvalidAttributeT
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_OtherAttributeParsedTestPositive)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_OtherAttributeParsedTestPositive)
 {
     /* Binary layout:
      * [0-7]  header
@@ -4436,7 +4525,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_OtherAttributePar
 
 /**
 * @Test Case Number: 19
-* @brief: Test CSPROFILE_GenerateProfileIdList when profile binary pointer is NULL
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when profile binary pointer is NULL
 * @details: Mock LOAD_PROFILE_DATA_FROM_RAM to return success but NULL binary pointer.
 *           Verify the function exits safely without parsing, leaves the cached/
 *           applicable profile state empty, and keeps the data-status path in the
@@ -4444,7 +4533,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_OtherAttributePar
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NullBinaryPointerFromCSUTIL_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_NullBinaryPointerFromCSUTIL_TestNegative)
 {
     EXPECT_CALL(GetInstance<AppEngine_csprofileMock>(),
         TIMEUTIL_IsTimerRunning(testing::_))
@@ -4477,7 +4566,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NullBinaryPointer
 
 /**
 * @Test Case Number: 20
-* @brief: Test CSPROFILE_GenerateProfileIdList with a profile entry that has zero attributes.
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with a profile entry that has zero attributes.
 * @details: Craft a valid profile-format binary (record_type 0xFA, schema 0x01,
 *           num_profiles = 1) whose single profile entry declares num_attributes = 0
 *           and num_personal_bit = 0. This drives ParseProfileHeader past the
@@ -4494,7 +4583,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NullBinaryPointer
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInBinary_TestPositive)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_ZeroAttributesInBinary_TestPositive)
 {
     /* Valid profile binary:
      * [0]     record_type = 0xFA
@@ -4571,9 +4660,8 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInB
 
     /* The zero-attribute profile parsed successfully and was cached. */
     EXPECT_EQ((USHORT)1, CSPROFILE_GetNumProfilesForTest());
-    /* Card removed -> STB attributes not acquired.
-       CS_PROFILE_STATUS_STB_ATTRIBUTES_NOT_AVAILALBE == 4. */
-    EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    EXPECT_FALSE(CSPROFILE_IsProcessing());
+    EXPECT_TRUE(continuations.empty());
     /* Applicable-profile list is not populated until STB attributes are acquired,
        so the data status remains NOT_AVAILABLE (0). */
     EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
@@ -4596,7 +4684,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInB
 
 /**
 * @Test Case Number: 21
-* @brief: Test CSPROFILE_GenerateProfileIdList when a BITNUMBER attribute's item
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData when a BITNUMBER attribute's item
 *         count exceeds the declared combined personal-bit total.
 * @details: Craft a single profile with num_personal_bit = 5 but a BITNUMBERAND
 *           attribute declaring num_item = 10. Without the bounds check this would
@@ -4607,7 +4695,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_ZeroAttributesInB
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumbersCountExceedsAllocatedBuffer_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_BitNumbersCountExceedsAllocatedBuffer_TestNegative)
 {
     /* Header(8) + num_profiles(1) + num_attributes(1) + num_personal_bit(1) +
        BITNUMBERAND type(1) + num_item(1) + 10 shorts(20) = 43 bytes.
@@ -4686,7 +4774,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumbersCountEx
 
 /**
 * @Test Case Number: 22
-* @brief: Test CSPROFILE_GenerateProfileIdList with num_attributes at the
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with num_attributes at the
 *         maximum wire-count boundary whose first attribute is malformed.
 * @details: The one-byte attribute count remains wire metadata, not an ordered
 *           dispatch array. A count of 255 with an invalid first tag is rejected
@@ -4698,7 +4786,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumbersCountEx
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NumAttributesAtCapacityMalformedFirstAttribute_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_NumAttributesAtCapacityMalformedFirstAttribute_TestNegative)
 {
     /* Header(8) + num_profiles(1) + num_attributes(1) + num_personal_bit(1) +
        one invalid attribute type(1). */
@@ -4769,7 +4857,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NumAttributesAtCa
 
 /**
 * @Test Case Number: 23
-* @brief: Test CSPROFILE_GenerateProfileIdList with BITNUMBEROR/BITNUMBERAND values
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData with BITNUMBEROR/BITNUMBERAND values
 *         above 255 and cumulative item-count overflow.
 * @details: Craft one profile with PROFILE_ID + BITNUMBEROR + BITNUMBERAND.
 *           BITNUMBEROR carries two absolute personal-bit values >255 (0x0100,
@@ -4781,7 +4869,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NumAttributesAtCa
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumberOrAndValuesAbove255_OverflowGuard_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_BitNumberOrAndValuesAbove255_OverflowGuard_TestNegative)
 {
     /* Header(8) + num_profiles(1) + num_attributes(1) + num_personal_bit(1)
      * + PROFILE_ID(2) + BITNUMBEROR(type+count+2 items=6)
@@ -4858,7 +4946,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumberOrAndVal
 /**
 * @Test Case Number: 24
 * @brief: Test ParseProfileFile trailing-bytes guard through
-*         CSPROFILE_GenerateProfileIdList.
+*         CSPROFILE_ProcessAcquiredProfileData.
 * @details: Provide a structurally valid single-profile payload and append one
 *           extra byte after the last attribute. ParseProfiletAttributes
 *           succeeds, but ParseProfileFile must detect `offset != size`, fail the
@@ -4866,7 +4954,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_BitNumberOrAndVal
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_TrailingProfileDataDetected_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_TrailingProfileDataDetected_TestNegative)
 {
     /* Valid minimal profile (PROFILE_ID + OTHER) plus one trailing byte 0xAA. */
     UBYTE raw[] = {
@@ -4937,14 +5025,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_TrailingProfileDa
 /**
 * @Test Case Number: 25
 * @brief: Test ParseProfileFile exact-EOF success branch through
-*         CSPROFILE_GenerateProfileIdList.
+*         CSPROFILE_ProcessAcquiredProfileData.
 * @details: Provide the same minimal valid payload with no trailing bytes so
 *           ParseProfileFile completes with `offset == size` and keeps parsed
 *           profile data cached.
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfileData_ExactOffset_TestPositive)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_NoTrailingProfileData_ExactOffset_TestPositive)
 {
     /* Valid minimal profile: PROFILE_ID + OTHER, exact payload length. */
     UBYTE raw[] = {
@@ -5012,13 +5100,14 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfile
 
     /* Parse succeeded and profile data is cached; STB attrs were unavailable. */
     EXPECT_EQ((USHORT)1, CSPROFILE_GetNumProfilesForTest());
-    EXPECT_EQ(4, CSPROFILE_GetUpdateStatusForTest());
+    EXPECT_FALSE(CSPROFILE_IsProcessing());
+    EXPECT_TRUE(continuations.empty());
     EXPECT_EQ(0, CSPROFILE_GetDataStatusForTest());
 }
 
 /**
 * @Test Case Number: 26
-* @brief: Test CSPROFILE_GenerateProfileIdList rejects duplicate PLATFORM_TYPE attributes.
+* @brief: Test CSPROFILE_ProcessAcquiredProfileData rejects duplicate PLATFORM_TYPE attributes.
 * @details: Provide one profile with PROFILE_ID, one valid PLATFORM_TYPE entry,
 *           and then a second PLATFORM_TYPE tag in the same profile. The parser
 *           must reject the duplicate attribute tag before reusing the existing
@@ -5026,7 +5115,7 @@ TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_NoTrailingProfile
 * @param[in]    :  None
 * @return       :  None
 **/
-TEST_F(AppEngineCsProfileTest, CSPROFILE_GenerateProfileIdList_DuplicatePlatformTypeAttribute_TestNegative)
+TEST_F(AppEngineCsProfileTest, CSPROFILE_ProcessAcquiredProfileData_DuplicatePlatformTypeAttribute_TestNegative)
 {
     /* Header(8) + num_profiles(1) + num_attributes(1) + num_personal_bit(1)
      * + PROFILE_ID(2) + PLATFORM_TYPE(type+count+len+4 chars = 7)

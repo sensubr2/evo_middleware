@@ -95,6 +95,7 @@ extern "C" {
 void CSPROFILE_ResetForTest(void);
 STATUS CSPROFILE_StoreProfileInfoForTest(void);
 ULONG CSPROFILE_GetPromoCallsForTest(void);
+ULONG CSPROFILE_GetCollectionRequestsForTest(void);
 ULONG CSPROFILE_GetCompletionCallsForTest(void);
 BOOLEAN CSPROFILE_GetReevaluationPendingForTest(void);
 BOOLEAN CSPROFILE_Test_AcquisitionPending(void);
@@ -119,22 +120,16 @@ const CS_PROFILE_DATA *CSPROFILE_GetCandidateForTest(void);
 BOOLEAN CSPROFILE_HasInitialStateForTest(void);
 TIMEUTIL_TIMER *CSPROFILE_GetAttributeTimerForTest(void);
 ULONG CSPROFILE_GetStateTimerForTest(void);
-STATUS CSPROFILE_GetProcessingStatusForTest(void);
 STATUS CSPROFILE_Test_StartTimer(ULONG *timer_id, ULONG delay, TIMER_CALLBACK callback, TAG user_data);
 STATUS CSPROFILE_Test_StopTimer(ULONG timer_id);
 
-/* Read-only accessors for csprofile module state, used by L1 tests to assert on
-   the parse outcome. CSPROFILE_GetUpdateStatusForTest() returns the
-   CS_PROFILE_UPDATE_STATUS enum value (CS_PROFILE_STATUS_PARSING_FAILED == 2)
-   and CSPROFILE_GetDataStatusForTest() returns the CS_PROFILE_DATA_STATUS enum
-   value (CS_PROFILE_DATA_STATUS_NOT_AVAILABLE == 0). The enums are private to
-   csprofile.c, hence the int-based accessors. */
+/* Inspect the accepted definitions, published-result availability, and
+   CS_PROFILE_STATE (private to the included production translation unit). */
 USHORT CSPROFILE_GetNumProfilesForTest(void);
 int CSPROFILE_GetDataStatusForTest(void);
 int CSPROFILE_GetUpdateStatusForTest(void);
 
-/* Write accessor for private update state, including STB-unavailable == 4.
-   Card-ready recovery schedules cached evaluation, not file generation. */
+/* Set CS_PROFILE_STATE for state-specific fixtures. */
 void CSPROFILE_SetUpdateStatusForTest(int update_status);
 /* Private parser outcomes: rejected=0, unchanged=1, updated=2. */
 int CSPROFILE_ParseForTest(const UBYTE *data, ULONG size);

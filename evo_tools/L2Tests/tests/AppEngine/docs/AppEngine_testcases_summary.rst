@@ -953,11 +953,10 @@ Coverity fixes).
 Profile acquisition release regression (Part 4)
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-``ProfileReadFailurePerformsTerminalSyncReleaseBeforeFileCleanup`` uses real
-acquisition, Profile generation and file utilities. A failed Profile open still
-finishes processing, releases its module synchronously and only then removes the
-source file. The expected call order is file-open failure -> core Sync deletion ->
-file removal; no asynchronous acknowledgement is injected.
+``ProfileReadFailureRemovesFileThenRequestsModuleDeletion`` uses real acquisition,
+Profile processing and file utilities. After a failed Profile open, the handler
+removes the RAM file, requests asynchronous MHC module deletion, and returns
+the processing error even when both cleanup operations succeed.
 Only the core file/MHC boundaries are mocked. Acquisition test state is reset
 independently of Campaign state between fixtures.
 
@@ -1387,9 +1386,9 @@ All tests follow L2 best practices with:
 
 **Integration Paths Tested (csprofileTest.cpp):**
   - CSPROFILE_HandleStbAttributeUpdate → ENGAPIVideoguardGetCardStatus (real) → CA_CARD_REMOVED → early exit (no STORAGE_API call)
-  - CSPROFILE_GenerateProfileIdList → CSUTIL_GetProfileFileData (real) → file read failure → ParseProfileFile error path → no STORAGE_API call
-  - CSPROFILE_GenerateProfileIdList with file unavailable → initial result remains unavailable, with zero IDs and no storage access
-  - CSPROFILE_GenerateProfileIdList (APIOfsObjectOpen NOT_OK) → CSPROFILE_GetApplicableProfiles returns ERROR (f_cs_profile_data_status = NOT_AVAILABLE) (EVOLUTION-484 Change 2)
+  - CSPROFILE_ProcessAcquiredProfileData reports a file load failure without accessing storage.
+  - With no previously published result, the applicable ID list remains unavailable.
+  - A failed APIOfsObjectOpen leaves the previously published result unchanged (EVOLUTION-484 Change 2).
 
 **Mock Infrastructure (csprofileTest.cpp):**
   - AppEngineCsProfileL2Mocks (Core_4_0CommonMock + core_4_0Client_cfgMock + storage_utilCommonMock + cmcf_evolutionMock)

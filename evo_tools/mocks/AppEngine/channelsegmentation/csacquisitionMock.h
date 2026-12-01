@@ -93,12 +93,10 @@ STATUS CSACQUISITION_Test_MHCCLIENT_GetModuleInfo(ULONG client_id, USHORT module
 STATUS CSACQUISITION_Test_MHCCLIENT_AcquireModule(ULONG client_id, UBYTE *module_name, ULONG *module_handle);
 STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModule(ULONG client_id, ULONG module_handle);
 STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id, ULONG module_handle);
-void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void);
+STATUS CSACQUISITION_Test_CSPROFILE_ProcessAcquiredProfileData(void);
 BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void);
-STATUS CSACQUISITION_Test_CSPROFILE_ProcessPendingUpdates(void);
+STATUS CSACQUISITION_Test_CSPROFILE_UpdateNewVersion(void);
 void CSACQUISITION_ResetForTest(void);
-BOOLEAN CSACQUISITION_HasPendingProfileForTest(void);
-BOOLEAN CSACQUISITION_ProfileBusyForTest(void);
 void CSACQUISITION_SetMHCClientHooksForTest(
     STATUS (*set_app_info_hook)(APPENG_MHC_CLIENT_ID client_id, APPENG_MHC_APP_INFO *app_info),
     STATUS (*create_client_hook)(APPENG_MHC_CLIENT_ID client_id),
@@ -108,7 +106,6 @@ void CSACQUISITION_SetMHCClientHooksForTest(
     STATUS (*delete_module_hook)(ULONG client_id, ULONG module_handle));
 void CSACQUISITION_ResetMHCClientHooksForTest(void);
 STATUS CSACQUISITION_CompleteCampaignForTest(void);
-void CSPROFILE_GenerateProfileIdList(void);
 
 #ifdef __cplusplus
 }
@@ -138,9 +135,9 @@ public:
         (ULONG client_id, ULONG module_handle), ());
     MOCK_METHOD(STATUS, MHCCLIENT_DeleteModuleSync,
         (ULONG client_id, ULONG module_handle), ());
-    MOCK_METHOD(void, CSPROFILE_GenerateProfileIdList, (), ());
+    MOCK_METHOD(STATUS, CSPROFILE_ProcessAcquiredProfileData, (), ());
     MOCK_METHOD(BOOLEAN, CSPROFILE_IsProcessing, (), ());
-    MOCK_METHOD(STATUS, CSPROFILE_ProcessPendingUpdates, (), ());
+    MOCK_METHOD(STATUS, CSPROFILE_UpdateNewVersion, (), ());
     MOCK_METHOD(void, CSUTIL_CreateFileStoragePath,
         (STORAGE_FILE_SYSTEM_TYPE storage_type, UBYTE *file_name,
          UBYTE *src_file_path), ());

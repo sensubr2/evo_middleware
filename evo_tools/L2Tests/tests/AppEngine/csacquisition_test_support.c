@@ -15,7 +15,6 @@ STATUS CSACQUISITION_CompleteProfileForL2Test(void)
 
     module->module_handle = acquired.handle;
     strcpy((char *)module->module_info.module_name, PROFILE_BINARY_FILE);
-    context->profile.state = CS_PROFILE_ACQUISITION_ACQUIRING;
     return CSMHCClientEventHandler(AP_EV_MHC_CLIENT_MODULE_ACQUIRE, &acquired);
 }
 

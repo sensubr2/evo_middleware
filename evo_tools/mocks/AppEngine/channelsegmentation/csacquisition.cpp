@@ -33,9 +33,9 @@ extern "C" STATUS CLIENT_GetCSProfileMHCAppInfo(void *app_info)
     return (GetInstance<AppEngine_csacquisitionMock>().CLIENT_GetCSProfileMHCAppInfo(app_info));
 }
 
-extern "C" void CSACQUISITION_Test_CSPROFILE_GenerateProfileIdList(void)
+extern "C" STATUS CSACQUISITION_Test_CSPROFILE_ProcessAcquiredProfileData(void)
 {
-    GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_GenerateProfileIdList();
+    return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_ProcessAcquiredProfileData();
 }
 
 extern "C" BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void)
@@ -43,9 +43,9 @@ extern "C" BOOLEAN CSACQUISITION_Test_CSPROFILE_IsProcessing(void)
     return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_IsProcessing();
 }
 
-extern "C" STATUS CSACQUISITION_Test_CSPROFILE_ProcessPendingUpdates(void)
+extern "C" STATUS CSACQUISITION_Test_CSPROFILE_UpdateNewVersion(void)
 {
-    return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_ProcessPendingUpdates();
+    return GetInstance<AppEngine_csacquisitionMock>().CSPROFILE_UpdateNewVersion();
 }
 
 extern "C" STATUS CSACQUISITION_Test_MHCCLIENT_DeleteModuleSync(ULONG client_id, ULONG module_handle)

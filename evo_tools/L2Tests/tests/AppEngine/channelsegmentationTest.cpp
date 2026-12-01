@@ -162,7 +162,7 @@ void AppEngineChannelSegmentationTest::TearDown()
 
 void AppEngineChannelSegmentationTest::GenerateAndCompleteProfile()
 {
-    CSPROFILE_GenerateProfileIdList();
+    CSPROFILE_ProcessAcquiredProfileData();
     DrainProfileContinuations();
 }
 
@@ -278,25 +278,25 @@ void AppEngineChannelSegmentationTest::ExpectAcquisitionCleanup()
  * Test Cases
  * =================================================================== */
 
-TEST_F(AppEngineChannelSegmentationTest, ProfileReadFailurePerformsTerminalSyncReleaseBeforeFileCleanup)
+TEST_F(AppEngineChannelSegmentationTest, ProfileReadFailureRemovesFileThenRequestsModuleDeletion)
 {
     testing::InSequence terminal_cleanup_order;
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
         .WillOnce(testing::Return(NOT_OK));
-    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModuleSync(0xC502))
-        .WillOnce(testing::Return(MHC_API_STATUS_OK));
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(),
         APIOfsObjectRemove(testing::Truly([](const UBYTE *name) {
             return name != NULL && strcmp(reinterpret_cast<const char *>(name), CS_PROFILE_RAM_PATH) == 0;
         }))).WillOnce(testing::Return(OK));
-    EXPECT_EQ(OK, CSACQUISITION_CompleteProfileForL2Test());
+    EXPECT_CALL(GetInstance<MhcApiMock>(), MHC_API_MODULE_DeleteModule(0xC502))
+        .WillOnce(testing::Return(MHC_API_STATUS_OK));
+    EXPECT_NE(OK, CSACQUISITION_CompleteProfileForL2Test());
     EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
 }
 
 TEST_F(AppEngineChannelSegmentationTest, ProfileFourRecordCallbacksUseClosedInputAndCommitOnlyAtEof)
 {
     ExpectFileRead(ProfileBinary(2, 4), CS_PROFILE_RAM_PATH);
-    CSPROFILE_GenerateProfileIdList();
+    ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
     ASSERT_TRUE(testing::Mock::VerifyAndClearExpectations(&GetInstance<Core_4_0CommonMock>()));
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_)).Times(0);
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIOfsObjectReadData(testing::_, testing::_, testing::_, testing::_, testing::_)).Times(0);
@@ -341,7 +341,7 @@ TEST_F(AppEngineChannelSegmentationTest, ProfileTruncatedFourthRecordKeepsAccept
     auto replacement = ProfileBinary(3, 4);
     replacement.pop_back();
     ExpectFileRead(replacement, CS_PROFILE_RAM_PATH);
-    CSPROFILE_GenerateProfileIdList();
+    ASSERT_EQ(OK, CSPROFILE_ProcessAcquiredProfileData());
     RunNextProfileContinuation();
     for (unsigned count = 1; count <= 3; ++count)
     {
@@ -361,7 +361,7 @@ TEST_F(AppEngineChannelSegmentationTest, ProfileCoreTimerRegistrationFailureRele
     ExpectFileRead(ProfileBinary(2, 1), CS_PROFILE_RAM_PATH);
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APISetTimerCallback(testing::_, testing::_, testing::_, testing::_))
         .WillOnce(testing::Return(NOT_OK));
-    CSPROFILE_GenerateProfileIdList();
+    EXPECT_NE(OK, CSPROFILE_ProcessAcquiredProfileData());
     EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
     EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());
     EXPECT_TRUE(profile_continuations_.empty());
@@ -381,7 +381,7 @@ TEST_F(AppEngineChannelSegmentationTest, ProfileTimerNodeAllocationFailureCancel
             return malloc(size);
         }));
     EXPECT_CALL(GetInstance<Core_4_0CommonMock>(), APIClearTimerCallback(testing::_)).Times(1);
-    CSPROFILE_GenerateProfileIdList();
+    EXPECT_NE(OK, CSPROFILE_ProcessAcquiredProfileData());
     EXPECT_EQ(1u, failures);
     EXPECT_EQ(FALSE, CSPROFILE_IsProcessing());
     EXPECT_EQ(nullptr, CSPROFILE_GetDefinitionsForL2Test());

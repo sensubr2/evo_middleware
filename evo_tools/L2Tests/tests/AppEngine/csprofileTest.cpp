@@ -22,7 +22,7 @@
  *
  * @brief L2 component test cases for AppEngine/code/channelsegmentation/csprofile.c.
  *        Tests the component integration paths for CSPROFILE_HandleStbAttributeUpdate
- *        and CSPROFILE_GenerateProfileIdList covering the three bug fixes:
+ *        and CSPROFILE_ProcessAcquiredProfileData covering the three bug fixes:
  *
  *        Fix 1: ParseProfiletAttributes pb_list_data overflow prevention
  *        Fix 2: CSPROFILE_HandleStbAttributeUpdate zip code full-byte comparison
@@ -152,8 +152,8 @@ TEST_F(AppEngineCsProfileL2Test, positive_CSPROFILE_HandleStbAttributeUpdate_Car
 
 /*
  * Test Case Number: 2
- * Test: CSPROFILE_GenerateProfileIdList - Profile file not available
- * Description: Verify that CSPROFILE_GenerateProfileIdList handles the case
+ * Test: CSPROFILE_ProcessAcquiredProfileData - Profile file not available
+ * Description: Verify that CSPROFILE_ProcessAcquiredProfileData handles the case
  *              when LOAD_PROFILE_DATA_FROM_RAM fails (no profile file in L2
  *              test environment). The function should return without accessing
  *              NVRAM storage and without crashing.
@@ -173,8 +173,9 @@ TEST_F(AppEngineCsProfileL2Test, negative_CSPROFILE_GenerateProfileIdList_Profil
         STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
 
-    /* Function should complete without crash despite missing profile file */
-    CSPROFILE_GenerateProfileIdList();
+    EXPECT_CALL(GetCoreMock(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return((STATUS)NOT_OK));
+    EXPECT_NE(OK, CSPROFILE_ProcessAcquiredProfileData());
 }
 
 /*
@@ -221,7 +222,9 @@ TEST_F(AppEngineCsProfileL2Test,
         STORAGE_API_PutChannelSegmentationInfo(testing::_))
         .Times(0);
 
-    CSPROFILE_GenerateProfileIdList();
+    EXPECT_CALL(GetCoreMock(), APIOfsObjectOpen(testing::_, testing::_, testing::_, testing::_))
+        .WillOnce(testing::Return((STATUS)NOT_OK));
+    EXPECT_NE(OK, CSPROFILE_ProcessAcquiredProfileData());
     CS_PROFILE_ID_LIST profiles = {0};
     EXPECT_EQ(ERROR, CSPROFILE_GetApplicableProfiles(&profiles));
     EXPECT_EQ(0, profiles.num_profiles);
@@ -229,7 +232,7 @@ TEST_F(AppEngineCsProfileL2Test,
 
 /*
  * Test Case Number: 5
- * Test: CSPROFILE_GenerateProfileIdList - OFSOpen failure propagates NOT_OK
+ * Test: CSPROFILE_ProcessAcquiredProfileData - OFSOpen failure propagates NOT_OK
  *       through the call chain (EVOLUTION-484 Change 2)
  * Description: When APIOfsObjectOpen returns NOT_OK, CSUTIL_GetFileData returns
  *              NOT_OK, and ParseProfileAndFetchSTBData exits the do-while early.
@@ -270,7 +273,7 @@ TEST_F(AppEngineCsProfileL2Test,
         .Times(1)
         .WillOnce(testing::Return((STATUS)NOT_OK));
 
-    CSPROFILE_GenerateProfileIdList();
+    EXPECT_NE(OK, CSPROFILE_ProcessAcquiredProfileData());
 
     /* A missing replacement is not a request to invalidate a completed result. */
     status = CSPROFILE_GetApplicableProfiles(&profiles);
