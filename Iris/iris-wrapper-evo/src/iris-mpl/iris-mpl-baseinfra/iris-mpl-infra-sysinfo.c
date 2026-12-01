@@ -294,7 +294,11 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROPID propi
 
             IRIS_LOG_MIL(("PropId[%u] Smart Card Info, card_id:%u",propid,card_viewing_config.unchecked_card_id));
 
+#ifdef ENABLE_VSTB_PROFILE
+            *p_value = 700000055; //Used the Smart card for which Ads availale in the stream;
+#else
             *p_value = card_viewing_config.unchecked_card_id;
+#endif
 
             /* For subscriber_id expecting to add separate sysinfo propid to get the value like below
                *p_value = card_viewing_config.subscriber_id;
@@ -322,7 +326,11 @@ IRIS_MPL_STATUS IRIS_MPL_SYSINFO_GetPropertyUi32(E_IRIS_MPL_SYSINFO_PROPID propi
             IRIS_LOG_MIL(("PropId[%u] Smart Card Info, card_id_with_checksum:%u",propid,card_viewing_config.card_id));
 
 #ifdef IRIS_UUID_WITH_UNCHECKED_CARD
+#ifdef ENABLE_VSTB_PROFILE
+            *p_value = 700000055; //Used the Smart card for which Ads availale in the stream;
+#else
             *p_value = card_viewing_config.unchecked_card_id;
+#endif
 #else
             *p_value = card_viewing_config.card_id;
 #endif /* IRIS_UUID_WITH_UNCHECKED_CARD */

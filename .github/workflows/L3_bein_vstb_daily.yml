@@ -30,7 +30,7 @@ jobs:
           - { name: vSTB_ZapHD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asztb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_DvrliteType1.5HD_Humax, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asphb1_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_DvrliteType1.5HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
-          - { name: vSTB_DvrliteType1.5HD_Tch_Iris, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v_iris, extra_params: "MAKE=/usr/bin/make", build_only: true }
+          - { name: vSTB_DvrliteType1.5HD_Tch_Iris, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb3_v_iris, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_DvrliteType2HD_Tch, runner_group: CICD, project: Bein, type: Zapper, repo_branch: ajs, command: "./make_evo", target: asptb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_PVRHD_Pace, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asppb2_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }
           - { name: vSTB_PVRHD_Tch, runner_group: CICD, project: Bein, type: PVR, repo_branch: ajs, command: "./make_evo", target: asptb4_v, extra_params: "MAKE=/usr/bin/make TEST_LEVEL=DAILY_RUN" }

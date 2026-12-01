@@ -838,6 +838,14 @@ static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
         f_live_stream_info.isirisenabled = true;
     }
 
+#ifdef ENABLE_VSTB_PROFILE
+     if (f_live_stream_info.isirisenabled)
+     	{
+       is_iris_live_service = true;
+       f_live_stream_info.is_service_in_cwt = true;
+     	}
+#endif
+
     return is_iris_live_service;
 }
 
@@ -942,6 +950,14 @@ static bool IsIrisEnabledLiveService(uint16_t onid, uint16_t tsid, uint16_t sid)
             is_iris_live_service = false;
         }
     }
+
+#ifdef ENABLE_VSTB_PROFILE
+     if (f_live_stream_info.isirisenabled)
+     	{
+       is_iris_live_service = true;
+       f_live_stream_info.is_service_in_cwt = true;    
+     	}
+#endif
 
     return is_iris_live_service;
 }
@@ -1477,8 +1493,14 @@ static void IrisMplLive_AudioVideoCompSelectHandler(LIVE_XCON_INFO* p_xcon,
     {
         p_comp_info = &p_xcon->m_selected_audio;
         f_live_stream_info.audio_pid = p_event_data->es_pid;
+#ifdef ENABLE_VSTB_PROFILE
+        /* Forcing the AV params for vstb profile to match with Ads till we find the proper stream for beIN.  */
+        f_live_stream_info.audio_encoding_type = E_IRIS_MPL_COMP_ENCODING_TYPE_AUDIO_MPEG;
+        f_live_stream_info.audio_stream_type = 0x03; 
+#else
         f_live_stream_info.audio_encoding_type = IrisMplLive_ToIrisEncodingType(p_event_data->encoding_type);
         f_live_stream_info.audio_stream_type = p_event_data->stream_type;
+#endif
     }
 
     if ((can_process) && (p_comp_info))
@@ -1504,6 +1526,10 @@ static void IrisMplLive_AudioVideoCompSelectHandler(LIVE_XCON_INFO* p_xcon,
         else
         {
             comp_config.comp_type = E_IRIS_MPL_LIVE_DEVICE_COMP_TYPE_AUDIO;
+#ifdef ENABLE_VSTB_PROFILE
+        /* Forcing the AV params for vstb profile to match with Ads till we find the proper stream for beIN.  */
+            p_comp_info->comp_encoding_type = E_IRIS_MPL_COMP_ENCODING_TYPE_AUDIO_MPEG;
+#endif
         }
 
         comp_config.comp_encode_type = p_comp_info->comp_encoding_type;
@@ -2015,7 +2041,11 @@ static void IrisMplLive_OnXconVideoParamUpdateHandler(
             p_xcon->m_selected_video.u.video.resolution =
                         IrisMplLive_ToIrisResolution(p_event_data->vert_size,
                                                         p_event_data->fr);
-
+#ifdef ENABLE_VSTB_PROFILE
+        /* Forcing the AV params for vstb profile to match with Ads till we find the proper stream for beIN.  */
+            p_xcon->m_selected_video.u.video.resolution = E_IRIS_MPL_VIDEO_RESOLUTION_HD_1080_i;
+            p_xcon->m_selected_video.u.video.aspect_ratio = E_IRIS_MPL_VIDEO_ASPECT_RATIO_16_9;
+#endif
             IrisMplLive_NotifySelectCompInfoUpdate(p_xcon,
                                                     &p_xcon->m_selected_video);
         }
@@ -2027,9 +2057,16 @@ static void IrisMplLive_OnXconVideoParamUpdateHandler(
         }
     }
 
+#ifdef ENABLE_VSTB_PROFILE
+     /* Forcing the AV params for vstb profile to match with Ads till we find the proper stream for beIN.  */
+    /*Store Aspect Ratio and Resolution in Live Stream Info*/
+    f_live_stream_info.aspect_ratio = E_IRIS_MPL_VIDEO_ASPECT_RATIO_16_9;
+    f_live_stream_info.resolution = E_IRIS_MPL_VIDEO_RESOLUTION_HD_1080_i;
+#else
     /*Store Aspect Ratio and Resolution in Live Stream Info*/
     f_live_stream_info.aspect_ratio = IrisMplLive_ToIrisAspectRatio(p_event_data->aspect_ratio);
     f_live_stream_info.resolution = IrisMplLive_ToIrisResolution(p_event_data->vert_size, p_event_data->fr);
+#endif
 }
 
 /*---------------------------------------------------------------------------*/

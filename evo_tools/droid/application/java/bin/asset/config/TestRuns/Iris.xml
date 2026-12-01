@@ -1,0 +1,6 @@
+<project name="EPG Engine">
+	<suite name="Iris" desc="IRIS Ad Substitution Test Suite" enable="true">
+		<testcase name="TuneBaseline208" enable="true" desc="Test AV acquisition on baseline service"/>
+		<testcase name="LiveAdsSubstitution" enable="true" desc="Test live ads substitution with IRIS SDK"/>
+	</suite>
+</project>

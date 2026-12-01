@@ -2,71 +2,73 @@
 
 <project name="Master_RUN_LINK">
 
-  <link name="config/TestRuns/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
+  <link name="config/TestRuns/ChannelZapping.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All"/>
+  <link name="config/TestRuns/SignalLock.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/L1/Graphics.xml" desc="Graphics Link" enable="false" run="All" if="FEATURE_HD_OSD_ON"/>
+  <link name="config/L1/Graphics.xml" desc="Graphics Link" enable="false" run="All" if="FEATURE_HD_OSD_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/liveView.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All"/>
+  <link name="config/TestRuns/liveView.xml" desc="List of test cases to be enabled on Recorded stream" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ServiceInfo.xml" desc="Serviceinfo test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/ServiceInfo.xml" desc="Serviceinfo test cases" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Event.xml"  desc="Event Feature" enable="true" run="All"/>
+  <link name="config/TestRuns/Event.xml"  desc="Event Feature" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="Daily"/>
+  <link name="config/TestRuns/ReminderBooking.xml" desc="ReminderBookings" enable="true" run="Daily" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All"/>
+  <link name="config/TestRuns/ProgramInfo.xml" desc="program info" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="true" run="Daily" if="FEATURE_GSA_ON"/>
+  <link name="config/TestRuns/SIData.xml" desc="SIData test cases" enable="true" run="Daily" if="FEATURE_GSA_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/StandBy.xml" desc="Standby test cases" enable="true" run="Daily"/>
+  <link name="config/TestRuns/StandBy.xml" desc="Standby test cases" enable="true" run="Daily" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/LnbSetup.xml" desc="LNB test cases" enable="false" run="All"/>
+  <link name="config/TestRuns/LnbSetup.xml" desc="LNB test cases" enable="false" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
+  <link name="config/TestRuns/BookRecording_DailyRun.xml" desc="List of test cases to Book Recordings" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE"/>
+  <link name="config/TestRuns/StreamState.xml" desc="List of test cases to be enabled on recorded stream" enable="true" run="Daily" if="PVR_TEST_SUITE_ENABLE" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily"/>
+  <link name="config/TestRuns/Bmail.xml" desc="Bmail Feature" enable="false" run="Daily" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All"/>
+  <link name="config/TestRuns/favouriteService.xml" desc="Favourite Service Feature" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/StatEngineWatchedChannel_PRCommit.xml" desc="StatEngine watched channel PR/commit smoke tests" enable="true" run="Commit" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED"/>
+  <link name="config/TestRuns/StatEngineWatchedChannel_PRCommit.xml" desc="StatEngine watched channel PR/commit smoke tests" enable="true" run="Commit" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/StatEngineWatchedChannel_Daily.xml" desc="StatEngine watched channel long/functional validation" enable="true" run="Daily" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED"/>
+  <link name="config/TestRuns/StatEngineWatchedChannel_Daily.xml" desc="StatEngine watched channel long/functional validation" enable="true" run="Daily" if="STATENGINE_WATCHED_CHANNEL_SUPPORTED" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="Daily" if="FEATURE_HD_OSD_ON"/>
+  <link name="config/TestRuns/Resolution.xml"  desc="Resolution test cases" enable="true" run="Daily" if="FEATURE_HD_OSD_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/AspectRatio.xml"  desc="AspectRatio test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/AspectRatio.xml"  desc="AspectRatio test cases" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ServiceFilterAndSort.xml" desc="service filter and sort " enable="true" run="All" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"/>
+  <link name="config/TestRuns/ServiceFilterAndSort.xml" desc="service filter and sort " enable="true" run="All" if="EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/Diagnostics.xml"  desc="Diagnostics test cases" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="Daily"/>
+  <link name="config/TestRuns/ServiceGenre.xml"  desc="Service Genre test cases" enable="true" run="Daily" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ServiceInformation.xml"  desc="Service information test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/ServiceInformation.xml"  desc="Service information test cases" enable="true" run="All" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress"/>
+  <link name="config/TestRuns/StressTest.xml"  desc="Stress Tests" enable="true" run="Stress" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" />
+  <link name="config/TestRuns/Audio.xml"  desc="Audio test cases" enable="true" run="All" unless="IRIS_SDK"/>
   
-  <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" />
+  <link name="config/TestRuns/Settings.xml" desc="Settings test cases" enable="true" run="All" unless="IRIS_SDK"/>
   
-  <link name="config/TestRuns/QRCode.xml" desc="QR Code test cases" enable="true" run="All" if="TATAPLAY_TARGET" />
+  <link name="config/TestRuns/QRCode.xml" desc="QR Code test cases" enable="true" run="All" if="TATAPLAY_TARGET" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/PinManager.xml" if="HARDWARE_TARGETS" desc="Parental pin test cases" enable="true" run="All"/>
+  <link name="config/TestRuns/PinManager.xml" if="HARDWARE_TARGETS" desc="Parental pin test cases" enable="true" run="All" unless="IRIS_SDK"/>
   
-  <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY"/>
+  <link name="config/TestRuns/GlobalSearch.xml" desc="Global Search test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY" unless="IRIS_SDK"/>
   
-  <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY"/>
+  <link name="config/TestRuns/GlobalSearchHistory.xml" desc="Global Search history test cases" enable="true" run="All" if="GLOBAL_SEARCH_ON_TATAPLAY" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/HdmiCec.xml" desc="HDMI CEC test cases" enable="true" run="All" if="FEATURE_HDMI_CEC_SUPPORT_ON"/>
+  <link name="config/TestRuns/HdmiCec.xml" desc="HDMI CEC test cases" enable="true" run="All" if="FEATURE_HDMI_CEC_SUPPORT_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/Antipiracy.xml" desc="Antipiracy test cases" enable="true" run="Daily" if="FEATURE_FP_MONITORING_ON"/>
+  <link name="config/TestRuns/Antipiracy.xml" desc="Antipiracy test cases" enable="true" run="Daily" if="FEATURE_FP_MONITORING_ON" unless="IRIS_SDK"/>
 
-  <link name="config/TestRuns/ChannelSegmentation.xml" desc="Channel Segmentation test cases" enable="true" run="All" if="FEATURE_CHANNEL_SEGMENTATION_ON"/>
+  <link name="config/TestRuns/ChannelSegmentation.xml" desc="Channel Segmentation test cases" enable="true" run="All" if="FEATURE_CHANNEL_SEGMENTATION_ON" unless="IRIS_SDK"/>
+
+   <link name="config/TestRuns/Iris.xml" desc="IRIS Ad Substitution test cases" enable="true" run="Daily" if="IRIS_SDK"/>
 
 </project>
 

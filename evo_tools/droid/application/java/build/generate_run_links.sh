@@ -61,6 +61,9 @@ filter_xml_testcases() {
                         if [ "$cond2" = "STATENGINE_WATCHED_CHANNEL_SUPPORTED" ]; then
                             cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
                         fi
+                        if [ "$cond2" = "IRIS_SDK" ]; then
+                            cond_value="$IRIS_SDK"
+                        fi
 
                         if [ "$cond_value" != "true" ]; then
                             include_testcase=false
@@ -218,6 +221,13 @@ else
     FEATURE_CHANNEL_SEGMENTATION_ON=false
 fi
 
+# Normalize IRIS_SDK to boolean
+if [[ "${IRIS_SDK,,}" == "on" ]]; then
+    IRIS_SDK=true
+else
+    IRIS_SDK=false
+fi
+
 # Configuration: Test cases to disable for specific targets and run types
 # Format: "TARGET_PATTERN|RUN_TYPE|TEST_CASE_NAME"
 # - TARGET_PATTERN: Pattern to match against TARGET variable (supports wildcards, e.g., tsppb2*)
@@ -333,14 +343,16 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
     RUN=$(echo "$line" | grep -o 'run="[^"]*"' | cut -d'"' -f2 | tr '[:upper:]' '[:lower:]')
     # Support multiple if attributes (comma or space separated)
     IF_ATTRS=$(echo "$line" | grep -o 'if="[^"]*"' | sed 's/if="\([^"]*\)"/\1/g')
+    # Extract unless attributes (links excluded when these conditions are true)
+    UNLESS_ATTRS=$(echo "$line" | grep -o 'unless="[^"]*"' | sed 's/unless="\([^"]*\)"/\1/g')
     
     # Check if run attribute is missing
     if ! echo "$line" | grep -q 'run="[^"]*"'; then
         echo "[ERROR] <link> entry missing mandatory run attribute: $line" >&2
         exit 1
     fi
-    # Remove run and if parameters from the line
-    line_no_run_if=$(echo "$line" | sed 's/ *run="[^"]*"//g' | sed 's/ *if="[^"]*"//g')
+    # Remove run, if, and unless parameters from the line
+    line_no_run_if=$(echo "$line" | sed 's/ *run="[^"]*"//g' | sed 's/ *if="[^"]*"//g' | sed 's/ *unless="[^"]*"//g')
     #
     # Evaluate all if conditions (supporting multiple, separated by comma or space)
     include_link=true
@@ -380,8 +392,60 @@ grep '<link ' "$MASTER_XML" | while read -r line; do
                     cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
                 elif [ "$cond2" = "FEATURE_CHANNEL_SEGMENTATION_ON" ]; then
                     cond_value="$FEATURE_CHANNEL_SEGMENTATION_ON"
+                elif [ "$cond2" = "IRIS_SDK" ]; then
+                    cond_value="$IRIS_SDK"
                 fi
                 if [ "$cond_value" != "true" ]; then
+                    include_link=false
+                fi
+            done
+        done
+        IFS="$OLD_IFS"
+    fi
+    
+    # Evaluate all unless conditions (supporting multiple, separated by comma or space)
+    # unless conditions EXCLUDE the link when TRUE (inverse of if)
+    if [ -n "$UNLESS_ATTRS" ]; then
+        # Split on comma or space
+        OLD_IFS="$IFS"; IFS=','
+        for cond in $UNLESS_ATTRS; do
+            # Also split on space if needed
+            for cond2 in $cond; do
+                cond2=$(echo "$cond2" | xargs) # trim
+                cond_value="true"
+                if [ "$cond2" = "PVR_TEST_SUITE_ENABLE" ]; then
+                    cond_value="$PVR_TEST_SUITE_ENABLE"
+                elif [ "$cond2" = "FEATURE_GSA_ON" ]; then
+                    cond_value="$FEATURE_GSA_ON"
+                elif [ "$cond2" = "FEATURE_XTV_TWO_STEP_INIT_ON" ]; then
+                    cond_value="$FEATURE_XTV_TWO_STEP_INIT_ON"
+                elif [ "$cond2" = "EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON" ]; then
+                    cond_value="$EPGENGINE_ALPHABET_BASED_SORTING_SUPPORTED_ON"
+                elif [ "$cond2" = "HARDWARE_TARGETS" ]; then
+                    cond_value="$HARDWARE_TARGETS"
+                elif [ "$cond2" = "FEATURE_HD_OSD_ON" ]; then
+                    cond_value="$FEATURE_HD_OSD_ON"
+                elif [ "$cond2" = "TATAPLAY_TARGET" ]; then
+                    cond_value="$TATAPLAY_TARGET"
+                elif [ "$cond2" = "HEVC_ON" ]; then
+                    cond_value="$HEVC_ON"
+                elif [ "$cond2" = "FEATURE_HDMI_CEC_SUPPORT_ON" ]; then
+                    cond_value="$FEATURE_HDMI_CEC_SUPPORT_ON"
+                elif [ "$cond2" = "FEATURE_FP_MONITORING_ON" ]; then
+                    cond_value="$FEATURE_FP_MONITORING_ON"
+                elif [ "$cond2" = "GLOBAL_SEARCH_ON_TATAPLAY" ]; then
+                    cond_value="$GLOBAL_SEARCH_ON_TATAPLAY"
+                elif [ "$cond2" = "FEATURE_APPSTORE" ]; then
+                    cond_value="$FEATURE_APPSTORE"
+                elif [ "$cond2" = "STATENGINE_WATCHED_CHANNEL_SUPPORTED" ]; then
+                    cond_value="$STATENGINE_WATCHED_CHANNEL_SUPPORTED"
+                elif [ "$cond2" = "FEATURE_CHANNEL_SEGMENTATION_ON" ]; then
+                    cond_value="$FEATURE_CHANNEL_SEGMENTATION_ON"
+                elif [ "$cond2" = "IRIS_SDK" ]; then
+                    cond_value="$IRIS_SDK"
+                fi
+                # For unless: if condition is true, exclude the link
+                if [ "$cond_value" = "true" ]; then
                     include_link=false
                 fi
             done
